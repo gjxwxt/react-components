@@ -20,7 +20,7 @@ export const 圆角按钮 = {
       <ProButton dashed shape="round">
         虚线按钮
       </ProButton>
-      <ProButton type="primary" ghost shape="round">
+      <ProButton type="text" shape="round">
         文字按钮
       </ProButton>
     </div>

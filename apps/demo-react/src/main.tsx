@@ -5,7 +5,6 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles.css';
 import 'antd/dist/reset.css';
-import '@cvicse/style-base';
 
 ReactDOM.render(
   <BrowserRouter>

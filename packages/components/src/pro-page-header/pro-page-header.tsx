@@ -2,6 +2,7 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
+import { ProButton } from '../pro-button';
 
 export interface ProPageHeaderProps {
   title?: React.ReactNode;
@@ -27,15 +28,14 @@ export const ProPageHeader: React.FC<ProPageHeaderProps> = ({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         {onBack && (
-          <button
-            type="button"
+          <ProButton
+            type="text"
+            size="small"
             aria-label="Back"
             onClick={onBack}
+            icon={<ArrowLeftOutlined />}
             data-testid={createTestId(scope, 'back-button')}
-            style={{ border: 0, background: 'transparent', cursor: 'pointer' }}
-          >
-            <ArrowLeftOutlined />
-          </button>
+          />
         )}
         <div>
           {title && <div style={{ fontWeight: 600 }}>{title}</div>}

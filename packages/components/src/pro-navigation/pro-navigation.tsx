@@ -13,6 +13,7 @@ import {
 import type { MenuProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { ProButton } from '../pro-button';
 
 export interface ProNavigationMenuItem {
   title: string;
@@ -115,45 +116,85 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
-          <button type="button" onClick={onAlert} data-testid={createTestId(scope, 'action-alert')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onAlert}
+            data-testid={createTestId(scope, 'action-alert')}
+          >
             <AlertOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showHouseButton && (
-          <button type="button" onClick={onHouse} data-testid={createTestId(scope, 'action-house')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onHouse}
+            data-testid={createTestId(scope, 'action-house')}
+          >
             <HomeOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showSearchButton && (
-          <button type="button" onClick={onSearch} data-testid={createTestId(scope, 'action-search')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onSearch}
+            data-testid={createTestId(scope, 'action-search')}
+          >
             <SearchOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showBellButton && (
-          <button type="button" onClick={onBell} data-testid={createTestId(scope, 'action-bell')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onBell}
+            data-testid={createTestId(scope, 'action-bell')}
+          >
             <BellOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showRefreshButton && (
-          <button type="button" onClick={onRefresh} data-testid={createTestId(scope, 'action-refresh')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onRefresh}
+            data-testid={createTestId(scope, 'action-refresh')}
+          >
             <ReloadOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showFullButton && (
-          <button type="button" onClick={toggleFullScreen} data-testid={createTestId(scope, 'action-full-screen')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={toggleFullScreen}
+            data-testid={createTestId(scope, 'action-full-screen')}
+          >
             <FullscreenOutlined />
-          </button>
+          </ProButton>
         )}
         {config.showDivider && <span data-testid={createTestId(scope, 'divider')}>|</span>}
         {config.showUserInfo && (
-          <button type="button" onClick={onUserInfo} data-testid={createTestId(scope, 'action-user-info')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onUserInfo}
+            data-testid={createTestId(scope, 'action-user-info')}
+          >
             <UserOutlined /> <span style={{ marginLeft: 6 }}>{userName}</span>
-          </button>
+          </ProButton>
         )}
         {config.showSwitchButton && (
-          <button type="button" onClick={onLogout} data-testid={createTestId(scope, 'action-logout')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onLogout}
+            data-testid={createTestId(scope, 'action-logout')}
+          >
             <LogoutOutlined />
-          </button>
+          </ProButton>
         )}
       </div>
     </div>

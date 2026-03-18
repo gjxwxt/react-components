@@ -12,3 +12,6 @@ export * from './pro-page-header';
 export * from './svg-icon';
 export * from './pro-description';
 export * from './pro-navigation';
+export * from './pro-select';
+export * from './search-form';
+export * from './pro-config-provider';

@@ -1,9 +1,11 @@
-﻿import React from 'react';
+import React from 'react';
 import { Card, Dropdown } from 'antd';
 import { MoreOutlined } from '@ant-design/icons';
 import type { CardProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { ProButton } from '../pro-button';
+import { useStyles } from './style';
 
 export interface CardAction {
   label: string;
@@ -44,6 +46,7 @@ export const ProCard: React.FC<ProCardProps> = ({
   children,
   ...rest
 }) => {
+  const { styles: s } = useStyles();
   const scope = dataTestid ?? 'pro-card';
 
   const menu = {
@@ -55,17 +58,17 @@ export const ProCard: React.FC<ProCardProps> = ({
   };
 
   return (
-    <div className="hover-card-wrapper">
+    <div className={s.hoverCardWrapper}>
       {showActions ? (
-        <div className="card-actions">
+        <div className={s.cardActions}>
           <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
-            <button
-              type="button"
-              className="action-trigger"
+            <ProButton
+              type="text"
+              size="small"
+              className={s.actionTrigger}
+              icon={<MoreOutlined />}
               data-testid={createTestId(scope, 'dropdown-trigger')}
-            >
-              <MoreOutlined />
-            </button>
+            />
           </Dropdown>
         </div>
       ) : null}
@@ -81,5 +84,3 @@ export const ProCard: React.FC<ProCardProps> = ({
     </div>
   );
 };
-
-

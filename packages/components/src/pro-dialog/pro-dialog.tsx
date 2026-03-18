@@ -3,6 +3,7 @@ import { Button, Modal } from 'antd';
 import type { ModalProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { useStyles } from './style';
 
 export interface ProDialogProps
   extends Omit<ModalProps, 'visible' | 'title' | 'width' | 'onCancel' | 'footer'> {
@@ -48,6 +49,7 @@ export const ProDialog: React.FC<ProDialogProps> = ({
   children,
   ...rest
 }) => {
+  const { styles } = useStyles();
   const scope = dataTestid ?? 'pro-dialog';
   const bodyMaxHeight = resolveMaxHeight(maxHeight);
 
@@ -78,9 +80,9 @@ export const ProDialog: React.FC<ProDialogProps> = ({
         {...rest}
       >
         <div
-          className="pro-dialog-body"
+          className={styles.body}
           data-testid={createTestId(scope, 'body')}
-          style={{ maxHeight: bodyMaxHeight, overflowY: 'auto' }}
+          style={{ maxHeight: bodyMaxHeight }}
         >
           {children}
         </div>

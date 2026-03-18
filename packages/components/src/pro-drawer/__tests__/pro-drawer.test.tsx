@@ -1,0 +1,42 @@
+﻿import React from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { ProDrawer } from '..';
+
+describe('ProDrawer', () => {
+  afterEach(cleanup);
+
+  it('opens and calls onClose', () => {
+    const onClose = vi.fn();
+    render(
+      <ProDrawer drawerVisible title="抽屉标题" onClose={onClose} getContainer={false}>
+        内容
+      </ProDrawer>,
+    );
+
+    expect(screen.getByText('抽屉标题')).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Close'));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('expands parent drawer size when nested drawer is opened', async () => {
+    render(
+      <ProDrawer drawerVisible title="外层抽屉" width={400} getContainer={false}>
+        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
+          内容
+        </ProDrawer>
+      </ProDrawer>,
+    );
+
+    const drawers = document.querySelectorAll('.ant-drawer');
+    expect(drawers.length).toBeGreaterThan(1);
+
+    await waitFor(() => {
+      const outerWidth = (drawers[0] as HTMLElement).style.width;
+      expect(outerWidth).toBe('500px');
+    });
+  });
+});
+

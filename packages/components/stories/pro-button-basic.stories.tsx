@@ -16,9 +16,7 @@ export const 基础按钮 = {
       <ProButton type="primary">主要按钮</ProButton>
       <ProButton>次要按钮</ProButton>
       <ProButton dashed>虚线按钮</ProButton>
-      <ProButton type="primary" ghost>
-        文字按钮
-      </ProButton>
+      <ProButton type="text">文字按钮</ProButton>
     </div>
   ),
 };

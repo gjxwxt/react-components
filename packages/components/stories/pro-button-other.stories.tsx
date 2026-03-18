@@ -21,7 +21,7 @@ export const 其他按钮 = {
       <ProButton dashed icon={<EditOutlined />}>
         虚线按钮
       </ProButton>
-      <ProButton type="primary" ghost icon={<EditOutlined />}>
+      <ProButton type="text" icon={<EditOutlined />}>
         文字按钮
       </ProButton>
     </div>

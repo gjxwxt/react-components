@@ -20,9 +20,7 @@ export const 危险按钮 = {
       <ProButton danger dashed>
         虚线按钮
       </ProButton>
-      <ProButton danger type="primary" ghost>
-        文字按钮
-      </ProButton>
+      <ProButton danger type="text">文字按钮</ProButton>
     </div>
   ),
 };

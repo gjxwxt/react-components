@@ -3,6 +3,7 @@ import { Steps } from 'antd';
 import type { StepsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { useStyles } from './style';
 
 export type ProStepItem = NonNullable<StepsProps['items']>[number];
 
@@ -20,8 +21,9 @@ export const ProSteps: React.FC<ProStepsProps> = ({
   responsive = false,
   ...rest
 }) => {
+  const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-steps';
-  const mergedClassName = `${className ?? ''} ${isHorizontal ? 'ishorizontal' : ''}`.trim();
+  const mergedClassName = cx(className, isHorizontal && styles.horizontal);
 
   return (
     <Steps

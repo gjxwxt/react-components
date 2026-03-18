@@ -15,31 +15,44 @@
 2. 按执行计划分阶段推进：基础设施搭建 -> 核心组件迁移 -> 批量迁移与收敛。
 3. 使用任务清单跟踪进度、风险和阻塞项，逐项验收。
 4. 在迁移过程中同步沉淀架构与开发规范，确保团队协同一致。
+5. 采用“原子优先”策略：先建设原子组件，再由复合组件统一复用原子层。
 
 ## 当前进度（2026-03-18）
 
 - 已完成：Monorepo 基线、CI、Storybook、测试框架、发布流程。
 - 已完成：Pilot（ProButton / ProCard / ProDialog）。
 - 已完成：Batch-1（ProAlert / ProDrawer / ProEllipsis / ProBreadCrumb / ProSteps）。
+- 已完成：Batch-2（HeaderTags / ProPageHeader / SvgIcon / ProDescription / ProNavigation）。
+- 已完成：antd v5 迁移与核心兼容改造。
+- 已完成：Batch-3 首批（ProSelect / SearchForm）与 demo 联动验证。
+- 已完成：测试目录收敛到组件内 `src/**/__tests__`。
 - 当前公共能力路线：`@cvicse/utils` + `@cvicse/style-base` + `@cvicse/icons`（多包协同）。
-- 下一步重点：抽离 `config-react` 公共配置并启动 Batch-2 迁移。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并固化 DoD/评审门禁。
 
 执行计划参考：
 
-- `F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-execution-plan.md`
-- `F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-migration-tasklist.md`
+- `docs/plans/2026-03-16-vue-to-react-execution-plan.md`
+- `docs/plans/2026-03-16-vue-to-react-migration-tasklist.md`
 
 ## 执行入口（按此顺序）
 
-1. 任务清单：`F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-migration-tasklist.md`
+1. 任务清单：`docs/plans/2026-03-16-vue-to-react-migration-tasklist.md`
 2. 迁移执行规则：`docs/migration-rules.md`
 3. 功能一致性硬规则：`docs/feature-parity-rules.md`
 4. 二开价值与问题分析：`docs/vue-element-plus-secondary-development-analysis.md`
 5. 组件映射手册：`docs/vue-to-react-component-mapping-manual.md`
 6. 业务替换指南：`docs/business-replacement-guide.md`
 
+## 原子优先硬规则（新增）
+
+1. 复合组件禁止直接使用原生交互控件（`button/input/select/textarea`）。
+2. 复合组件优先复用组件库原子层（如 `ProButton`），不得绕过原子层直接散落使用底层控件。
+3. 如复合组件需求超出现有原子层能力，必须先补齐原子组件能力，再进入复合组件开发。
+4. 已有复合组件发现绕过原子层时，按迁移清单逐步回收，不得继续新增同类绕过用法。
+
 ## 关键文档
 
 - `docs/architecture-analysis.md`
 - `docs/development-guidelines.md`
 - `docs/monorepo-shared-packages-guidelines.md`
+- `docs/release-strategy.md`

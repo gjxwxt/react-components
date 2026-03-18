@@ -3,6 +3,7 @@ import { Button } from 'antd';
 import type { ButtonProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { useStyles } from './style';
 
 export interface ProButtonProps extends ButtonProps {
   dashed?: boolean;
@@ -12,14 +13,14 @@ export interface ProButtonProps extends ButtonProps {
 export const ProButton: React.FC<ProButtonProps> = ({
   dashed = false,
   dataTestid,
+  'data-testid': explicitTestId,
   className,
   style,
   ...rest
 }) => {
-  const mergedClassName = `${className ?? ''} ${dashed ? 'is-dashed' : ''}`.trim();
-  const testId = createTestId(dataTestid ?? 'pro-button', 'button');
-  const mergedStyle = dashed ? { ...style, borderStyle: 'dashed' } : style;
+  const { styles, cx } = useStyles();
+  const mergedClassName = cx(className, dashed && styles.dashed);
+  const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-button', 'button');
 
-  return <Button {...rest} className={mergedClassName || undefined} style={mergedStyle} data-testid={testId} />;
+  return <Button {...rest} className={mergedClassName || undefined} style={style} data-testid={testId} />;
 };
-

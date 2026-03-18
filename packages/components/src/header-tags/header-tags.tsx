@@ -3,6 +3,7 @@ import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { ProButton } from '../pro-button';
 
 export type HeaderTagsCommand = 'closeOtherstabs' | 'closeLefttabs' | 'closeRighttabs' | 'closeAlltabs';
 
@@ -163,9 +164,9 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
           onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
         }}
       >
-        <button type="button" data-testid={createTestId(scope, 'more-trigger')}>
+        <ProButton type="text" size="small" data-testid={createTestId(scope, 'more-trigger')}>
           更多操作
-        </button>
+        </ProButton>
       </Dropdown>
     </div>
   );
