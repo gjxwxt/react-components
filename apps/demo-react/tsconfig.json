@@ -5,7 +5,11 @@
     "types": ["vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@cvicse/config-react": ["../../packages/config-react/src/index.ts"]
+      "@cvicse/config-react": ["../../packages/config-react/src/index.ts"],
+      "@cvicse/components": ["../../packages/components/src/index.ts"],
+      "@cvicse/icons": ["../../packages/icons/src/index.ts"],
+      "@cvicse/style-base": ["../../packages/style-base/src/index.ts"],
+      "@cvicse/utils": ["../../packages/utils/src/index.ts"]
     }
   },
   "include": ["src", "vite.config.ts"]

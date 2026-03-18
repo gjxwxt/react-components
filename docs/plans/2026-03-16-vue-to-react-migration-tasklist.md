@@ -15,7 +15,7 @@
 - [x] 原子优先规范落地（README + 规范文档）
 - [x] 测试目录收敛到组件内 `src/**/__tests__`
 - [x] Storybook 补齐 ProConfigProvider
-- [ ] Batch-3 ~ Batch-5 待推进
+- [ ] Batch-4 ~ Batch-5 待推进
 
 ## 1. 决策与范围
 
@@ -70,8 +70,8 @@
 - [x] 6.1 Pilot 完成并复盘
 - [x] 6.2 Batch-1 完成
 - [x] 6.3 Batch-2 完成
-- [ ] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm 已完成）
-- [ ] 6.5 Batch-4：ProECharts / BatchUpload / SideBar
+- [x] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm / TreeFilter / Grid 已完成）
+- [ ] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（ProECharts / BatchUpload 已完成 MVP，SideBar 待推进）
 - [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm（ProTable 预研原型已完成）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [ ] 6.8 每批输出“二开能力保留清单”
@@ -117,4 +117,4 @@
 - [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
 - [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
 - [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
-- [ ] N8 启动 TreeFilter / Grid 组件建设并纳入 L3 对照矩阵
+- [ ] N8 启动 TreeFilter / Grid 组件建设并纳入 L3 对照矩阵（TreeFilter / Grid 已完成 MVP，L3 对照矩阵待补齐）

@@ -64,12 +64,33 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-table', 'table');
   const [current, setCurrent] = React.useState(pagination && pagination.current ? pagination.current : 1);
   const [pageSize, setPageSize] = React.useState(pagination && pagination.pageSize ? pagination.pageSize : 10);
-  const initialVisibleKeys = React.useMemo(() => columns.filter((col) => !col.hidden).map((col) => col.key), [columns]);
-  const [visibleKeys, setVisibleKeys] = React.useState<string[]>(initialVisibleKeys);
+  const defaultVisibleKeys = React.useMemo(() => columns.filter((col) => !col.hidden).map((col) => col.key), [columns]);
+  const allColumnKeys = React.useMemo(() => columns.map((col) => col.key), [columns]);
+  const [visibleKeys, setVisibleKeys] = React.useState<string[]>(defaultVisibleKeys);
+  const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
 
   React.useEffect(() => {
-    setVisibleKeys(initialVisibleKeys);
-  }, [initialVisibleKeys]);
+    setVisibleKeys((prevKeys) => {
+      const allKeysSet = new Set(allColumnKeys);
+      const previousAllKeysSet = new Set(previousAllColumnKeysRef.current);
+      const nextKeys = prevKeys.filter((key) => allKeysSet.has(key));
+      const nextKeysSet = new Set(nextKeys);
+
+      defaultVisibleKeys.forEach((key) => {
+        const isNewColumn = !previousAllKeysSet.has(key);
+        if (isNewColumn && !nextKeysSet.has(key)) {
+          nextKeys.push(key);
+          nextKeysSet.add(key);
+        }
+      });
+
+      if (nextKeys.length === prevKeys.length && nextKeys.every((key, index) => key === prevKeys[index])) {
+        return prevKeys;
+      }
+      return nextKeys;
+    });
+    previousAllColumnKeysRef.current = allColumnKeys;
+  }, [allColumnKeys, defaultVisibleKeys]);
 
   React.useEffect(() => {
     if (!pagination) return;

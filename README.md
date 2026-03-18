@@ -56,6 +56,12 @@
 12. L3 标杆对照矩阵：`docs/l3-benchmark-matrix.md`
 13. ProTable 预研结论：`docs/pro-table-pre-research.md`
 
+## 文档维护约定（收敛）
+
+1. 任务清单只维护在：`docs/plans/2026-03-16-vue-to-react-migration-tasklist.md`
+2. 架构主文档只维护在：`docs/architecture-analysis.md`
+3. 同类型内容优先更新上述现有文档，不新增平行“任务清单/架构说明”文档。
+
 ## 原子优先硬规则（新增）
 
 1. 复合组件禁止直接使用原生交互控件（`button/input/select/textarea`）。

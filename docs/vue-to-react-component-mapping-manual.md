@@ -19,12 +19,12 @@
 | `SvgIcon` | `SvgIcon` | Batch-2 已完成 | class 前缀图标方案保留。 |
 | `ProDescription` | `ProDescription` | Batch-2 已完成 | `schema + data` 配置模式保留。 |
 | `ProNavigation` | `ProNavigation` | Batch-2 已完成 | 顶部导航与动作区能力迁移。 |
-| `TreeFilter` | `TreeFilter` | 未开始 | Batch-3 计划。 |
-| `ProSelect` | `ProSelect` | 未开始 | Batch-3 计划。 |
-| `Grid` | `Grid` | 未开始 | Batch-3 计划。 |
-| `SearchForm` | `SearchForm` | 未开始 | Batch-3 计划。 |
-| `ProECharts` | `ProECharts` | 未开始 | Batch-4 计划。 |
-| `BatchUpload` | `BatchUpload` | 未开始 | Batch-4 计划。 |
+| `TreeFilter` | `TreeFilter` | 已完成 | Batch-3 完成，支持树筛选与受控模式。 |
+| `ProSelect` | `ProSelect` | 已完成 | Batch-3 完成。 |
+| `Grid` | `Grid` | 已完成 | Batch-3 完成，支持固定列与自适应列宽。 |
+| `SearchForm` | `SearchForm` | 已完成 | Batch-3 完成。 |
+| `ProECharts` | `ProECharts` | 已完成（MVP） | Batch-4 已启动，支持 option 与事件透传。 |
+| `BatchUpload` | `BatchUpload` | 已完成（MVP） | Batch-4 已启动，支持手动批量文件导入与列表清空。 |
 | `SideBar` | `SideBar` | 未开始 | Batch-4 计划。 |
 | `ProTable` | `ProTable` | 未开始 | Batch-5 高风险组件。 |
 | `ProForm` | `ProForm` | 未开始 | Batch-5 高风险组件。 |
@@ -45,4 +45,3 @@
 3. `DynamicForm`：动态增删行、行级校验、批量重置。
 4. `ProDrawer`：嵌套抽屉尺寸联动。
 5. `ProEllipsis`：真实溢出判定。
-

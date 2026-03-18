@@ -53,11 +53,11 @@
 
 目标：按业务接入优先级持续迁移，边迁移边验收。
 
-状态：进行中（Batch-3 首批已完成）
+状态：进行中（Batch-3 已完成，Batch-4 启动）
 
 计划范围：
-1. Batch-3：`TreeFilter / Grid`（`ProSelect / SearchForm` 已完成）
-2. Batch-4：`ProECharts / BatchUpload / SideBar`
+1. Batch-3：`TreeFilter / Grid`（已完成）
+2. Batch-4：`ProECharts / BatchUpload / SideBar`（`ProECharts / BatchUpload` 已完成 MVP）
 
 ### Phase 4：复杂组件攻坚
 
@@ -72,7 +72,7 @@
 
 ## 3. 当前重点（下一步）
 
-1. 推进 Batch-3 剩余组件（`TreeFilter / Grid`）
+1. 推进 Batch-4 剩余组件（`SideBar`）
 2. 启动 Batch-5 高风险组件专项（`ProTable` 从预研进入增强阶段）
 3. 持续执行批次门禁并补齐场景级回归用例（6.9）
 

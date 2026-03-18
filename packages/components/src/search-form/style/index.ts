@@ -11,9 +11,6 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   fieldItem: css`
-    margin-right: ${token.marginMD}px !important;
-    margin-bottom: ${token.marginSM}px !important;
-
     .ant-form-item-label > label {
       color: ${token.colorTextSecondary};
     }
@@ -24,8 +21,6 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   actionItem: css`
-    margin-right: 0 !important;
-    margin-bottom: ${token.marginSM}px !important;
   `,
   actionSpace: css`
     gap: ${token.marginSM}px !important;

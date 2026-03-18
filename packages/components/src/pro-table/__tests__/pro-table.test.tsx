@@ -57,6 +57,34 @@ describe('ProTable', () => {
     });
   });
 
+  it('keeps user column visibility choice after parent rerender', async () => {
+    const onColumnVisibilityChange = vi.fn();
+    const { rerender } = render(
+      <ProTable<DemoRow> columns={columns} dataSource={dataSource} onColumnVisibilityChange={onColumnVisibilityChange} />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+      expect(onColumnVisibilityChange).toHaveBeenCalledWith(['name']);
+    });
+
+    rerender(
+      <ProTable<DemoRow>
+        columns={columns.map((item) => ({ ...item }))}
+        dataSource={dataSource}
+        onColumnVisibilityChange={onColumnVisibilityChange}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+    });
+  });
+
   it('supports pagination callback', () => {
     const onPageChange = vi.fn();
     render(

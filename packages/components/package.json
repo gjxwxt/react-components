@@ -47,6 +47,8 @@
     "dependencies": {
         "@cvicse/style-base": "workspace:*",
         "@cvicse/utils": "workspace:*",
-        "antd-style": "^4.1.0"
+        "antd-style": "^4.1.0",
+        "echarts": "^5.6.0",
+        "echarts-for-react": "^3.0.2"
     }
 }
