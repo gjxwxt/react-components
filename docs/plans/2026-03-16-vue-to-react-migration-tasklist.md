@@ -88,8 +88,8 @@
 
 ## 8. 质量与治理
 
-- [ ] 8.1 Definition of Done 固化
-- [ ] 8.2 Code Review 清单固化（兼容/a11y/性能）
+- [x] 8.1 Definition of Done 固化（`docs/quality-gates.md`）
+- [x] 8.2 Code Review 清单固化（兼容/a11y/性能，见 `docs/quality-gates.md`）
 - [ ] 8.3 周级看板与里程碑节奏
 - [ ] 8.4 风险预警机制
 - [ ] 8.5 API 兼容性自动检查
@@ -110,6 +110,6 @@
 ## 10. 下一步（建议优先级）
 
 - [x] N1 启动 Batch-3：先落 `ProSelect` + `SearchForm`（最高复用）
-- [ ] N2 输出 DoD + Code Review 清单，作为批次门禁
+- [x] N2 输出 DoD + Code Review 清单，作为批次门禁（`docs/quality-gates.md`）
 - [ ] N3 完成兼容边界文档（7.2），供业务接入与评估
 - [ ] N4 启动自动化迁移脚手架最小可用版（5.1/5.2）

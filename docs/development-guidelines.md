@@ -41,7 +41,7 @@
 2. 组件测试：`packages/components/src/**/__tests__/*.test.tsx`
 3. Storybook：`packages/components/stories/**/*`
 4. 统一导出入口：`packages/components/src/index.ts`
-5. 测试全局初始化：`packages/components/src/__tests__/setup.ts`（通过 Vitest `setupFiles` 自动加载）
+5. 测试全局初始化：`packages/components/src/__tests__/setup.ts`（由各测试文件显式引入，后续统一到全局配置）
 
 ## 6. 测试与质量门禁
 
@@ -66,6 +66,7 @@
 1. 架构边界变化：更新 `docs/architecture-analysis.md` 与 `docs/monorepo-shared-packages-guidelines.md`。
 2. 迁移策略变化：更新 `docs/migration-rules.md` 与 `docs/feature-parity-rules.md`。
 3. 分层规则变化：更新本文件与 `README.md` 的“原子优先硬规则”。
+4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
 
 ## 9. 禁止事项
 

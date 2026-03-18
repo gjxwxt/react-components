@@ -27,7 +27,8 @@
 - 已完成：Batch-3 首批（ProSelect / SearchForm）与 demo 联动验证。
 - 已完成：测试目录收敛到组件内 `src/**/__tests__`。
 - 当前公共能力路线：`@cvicse/utils` + `@cvicse/style-base` + `@cvicse/icons`（多包协同）。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并固化 DoD/评审门禁。
+- 已完成：迁移批次门禁（DoD + Code Review 清单）文档化。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并补齐兼容边界文档。
 
 执行计划参考：
 
@@ -42,6 +43,7 @@
 4. 二开价值与问题分析：`docs/vue-element-plus-secondary-development-analysis.md`
 5. 组件映射手册：`docs/vue-to-react-component-mapping-manual.md`
 6. 业务替换指南：`docs/business-replacement-guide.md`
+7. 批次质量门禁：`docs/quality-gates.md`
 
 ## 原子优先硬规则（新增）
 
@@ -56,3 +58,4 @@
 - `docs/development-guidelines.md`
 - `docs/monorepo-shared-packages-guidelines.md`
 - `docs/release-strategy.md`
+- `docs/quality-gates.md`
