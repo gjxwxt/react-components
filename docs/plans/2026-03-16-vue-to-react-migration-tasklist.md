@@ -81,7 +81,7 @@
 ## 7. 兼容与切换
 
 - [x] 7.1 Vue -> React 组件映射手册
-- [ ] 7.2 API 兼容边界与例外说明
+- [x] 7.2 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 - [x] 7.3 业务替换指南
 - [ ] 7.4 双轨维护窗口与冻结策略
 - [ ] 7.5 最终切换与下线计划
@@ -111,5 +111,5 @@
 
 - [x] N1 启动 Batch-3：先落 `ProSelect` + `SearchForm`（最高复用）
 - [x] N2 输出 DoD + Code Review 清单，作为批次门禁（`docs/quality-gates.md`）
-- [ ] N3 完成兼容边界文档（7.2），供业务接入与评估
+- [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
 - [ ] N4 启动自动化迁移脚手架最小可用版（5.1/5.2）

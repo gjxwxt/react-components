@@ -28,7 +28,8 @@
 - 已完成：测试目录收敛到组件内 `src/**/__tests__`。
 - 当前公共能力路线：`@cvicse/utils` + `@cvicse/style-base` + `@cvicse/icons`（多包协同）。
 - 已完成：迁移批次门禁（DoD + Code Review 清单）文档化。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并补齐兼容边界文档。
+- 已完成：API 兼容边界与例外说明（7.2）文档化。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并启动自动化迁移脚手架 MVP。
 
 执行计划参考：
 
@@ -44,6 +45,7 @@
 5. 组件映射手册：`docs/vue-to-react-component-mapping-manual.md`
 6. 业务替换指南：`docs/business-replacement-guide.md`
 7. 批次质量门禁：`docs/quality-gates.md`
+8. API 兼容边界：`docs/api-compatibility-boundaries.md`
 
 ## 原子优先硬规则（新增）
 
@@ -59,3 +61,4 @@
 - `docs/monorepo-shared-packages-guidelines.md`
 - `docs/release-strategy.md`
 - `docs/quality-gates.md`
+- `docs/api-compatibility-boundaries.md`

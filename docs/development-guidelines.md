@@ -67,6 +67,7 @@
 2. 迁移策略变化：更新 `docs/migration-rules.md` 与 `docs/feature-parity-rules.md`。
 3. 分层规则变化：更新本文件与 `README.md` 的“原子优先硬规则”。
 4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
+5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务替换指南。
 
 ## 9. 禁止事项
 
