@@ -1,0 +1,12 @@
+import { Meta } from '@storybook/blocks';
+
+import { IconGallery } from './IconGallery';
+import { resourceGroups } from './catalog';
+
+<Meta title="设计资源/插画库" />
+
+# 插画库
+
+用于空状态、引导页、欢迎页等场景的插画素材。
+
+<IconGallery items={resourceGroups.find((group) => group.id === 'illustrations')?.items ?? []} />

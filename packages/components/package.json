@@ -1,0 +1,49 @@
+{
+    "name": "@cvicse/components",
+    "version": "0.1.0",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "pnpm --filter @cvicse/utils build && tsc -p tsconfig.build.json",
+        "build-storybook": "storybook build",
+        "lint": "eslint \"src/**/*.{ts,tsx}\" \"stories/**/*.{ts,tsx}\" \"tests/**/*.{ts,tsx}\"",
+        "start": "pnpm storybook",
+        "storybook": "storybook dev -p 6006",
+        "test": "pnpm --filter @cvicse/utils build && vitest run --environment jsdom",
+        "test:watch": "pnpm --filter @cvicse/utils build && vitest --environment jsdom",
+        "typecheck": "tsc -p tsconfig.json --noEmit"
+    },
+    "devDependencies": {
+        "@babel/preset-react": "^7.28.5",
+        "@babel/preset-typescript": "^7.28.5",
+        "@ant-design/icons": "^4.8.3",
+        "antd": "^4.24.16",
+        "@storybook/addon-essentials": "^7.6.20",
+        "@storybook/blocks": "^7.6.20",
+        "@cvicse/icons": "workspace:*",
+        "@testing-library/jest-dom": "^6.6.3",
+        "@testing-library/react": "^12.1.5",
+        "@types/react": "^16.14.66",
+        "@types/react-dom": "^16.9.25",
+        "jsdom": "^26.0.0",
+        "react": "^16.14.0",
+        "react-dom": "^16.14.0",
+        "storybook": "^7.6.20",
+        "@storybook/react-vite": "^7.6.20",
+        "vite": "^4.5.5",
+        "@storybook/react": "^7.6.20"
+    },
+    "peerDependencies": {
+        "@ant-design/icons": "^4.8.3",
+        "antd": "^4.24.16",
+        "react": "^16.14.0",
+        "react-dom": "^16.14.0"
+    },
+    "dependencies": {
+        "@cvicse/style-base": "workspace:*",
+        "@cvicse/utils": "workspace:*"
+    }
+}

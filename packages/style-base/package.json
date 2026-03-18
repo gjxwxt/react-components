@@ -1,0 +1,14 @@
+{
+  "name": "@cvicse/style-base",
+  "version": "0.1.0",
+  "main": "index.css",
+  "style": "index.css",
+  "files": ["index.css", "style-base.scss", "tokens.css", "antd-bridge.css", "normalize.css", "fonts.css", "fonts", "scss"],
+  "sideEffects": ["**/*.css", "**/*.scss"],
+  "scripts": {
+    "build": "node -e \"console.log('style-base has no build step')\"",
+    "lint": "node -e \"console.log('style-base has no lint step')\"",
+    "test": "node -e \"console.log('style-base has no test step')\"",
+    "typecheck": "node -e \"console.log('style-base has no typecheck step')\""
+  }
+}

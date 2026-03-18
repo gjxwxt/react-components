@@ -1,0 +1,36 @@
+{
+  "name": "@cvicse/react-components-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "pnpm storybook",
+    "build": "pnpm -r build",
+    "clean": "pnpm -r exec node -e \"const fs=require('fs');['dist','storybook-static'].forEach((d)=>fs.rmSync(d,{recursive:true,force:true}));\"",
+    "changeset": "changeset",
+    "changeset:version": "changeset version",
+    "changeset:publish": "changeset publish",
+    "storybook": "pnpm --filter @cvicse/components storybook",
+    "storybook:build": "pnpm --filter @cvicse/components build-storybook",
+    "demo:dev": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/components build && pnpm --filter @cvicse/demo-react dev",
+    "demo:build": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/components build && pnpm --filter @cvicse/demo-react build",
+    "lint": "pnpm -r lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "release": "pnpm check && pnpm build && pnpm changeset:publish",
+    "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@typescript-eslint/eslint-plugin": "^8.28.0",
+    "@typescript-eslint/parser": "^8.28.0",
+    "@changesets/cli": "^2.29.5",
+    "eslint": "^9.22.0",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

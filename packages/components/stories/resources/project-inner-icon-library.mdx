@@ -1,0 +1,12 @@
+import { Meta } from '@storybook/blocks';
+
+import { IconGallery } from './IconGallery';
+import { resourceGroups } from './catalog';
+
+<Meta title="设计资源/项目内图标" />
+
+# 项目内图标
+
+沉淀项目内部高频图标资源，统一命名并可直接复用。
+
+<IconGallery items={resourceGroups.find((group) => group.id === 'project-inner')?.items ?? []} />

@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/blocks';
+
+import { IconGallery } from './IconGallery';
+import { resourceGroups } from './catalog';
+
+<Meta title="设计资源/中间件业务图标库" />
+
+# 中间件业务图标库
+
+## 使用方法
+
+1. 安装：`pnpm add @cvicse/components @cvicse/icons @cvicse/style-base`
+2. 在应用入口引入：`import '@cvicse/style-base'`
+3. 在业务代码中按需具名导入：
+
+```tsx
+import { UmpAddIcon } from '@cvicse/icons';
+
+<img src={UmpAddIcon} alt="ump-add" />
+```
+
+点击卡片可复制示例代码。
+
+<IconGallery items={resourceGroups.find((group) => group.id === 'middleware-business')?.items ?? []} />

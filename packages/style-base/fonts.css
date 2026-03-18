@@ -1,0 +1,74 @@
+@font-face {
+  font-family: 'cvicse-iconfont';
+  src: url('./fonts/iconfont.woff2') format('woff2'), url('./fonts/iconfont.woff') format('woff'),
+    url('./fonts/iconfont.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'SourceHanSansCN';
+  src: url('./fonts/SourceHanSansCN-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'SourceHanSansCN';
+  src: url('./fonts/SourceHanSansCN-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'SourceHanSansCN';
+  src: url('./fonts/SourceHanSansCN-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+
+.c-iconfont {
+  font-family: 'cvicse-iconfont' !important;
+  font-style: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-huanfu-mianxing:before {
+  content: '\e650';
+}
+
+.icon-huanfu-xianxing:before {
+  content: '\e735';
+}
+
+.icon-gaojing-mianxing:before {
+  content: '\e734';
+}
+
+.icon-tuichu-xianxing:before {
+  content: '\e72d';
+}
+
+.icon-shuaxin-mianxing:before {
+  content: '\e72e';
+}
+
+.icon-gaojing-xianxing:before {
+  content: '\e72f';
+}
+
+.icon-guanji-mianxing:before {
+  content: '\e730';
+}
+
+.icon-sousuo-mianxing:before {
+  content: '\e731';
+}
+
+.icon-tuichu-mianxing:before {
+  content: '\e732';
+}
+
+.icon-quanping-mianxing:before {
+  content: '\e733';
+}

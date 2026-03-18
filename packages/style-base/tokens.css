@@ -1,0 +1,71 @@
+:root {
+  --cv-color-primary: #1171ff;
+  --cv-color-primary-light-3: #3688ff;
+  --cv-color-primary-dark-2: #0553d2;
+  --cv-color-primary-light-5: #69acff;
+  --cv-color-primary-light-7: #8fc3ff;
+  --cv-color-primary-light-8: #badbff;
+  --cv-color-primary-light-9: #eaf3ff;
+
+  --cv-color-success: #59c523;
+  --cv-color-success-light-3: #78d14c;
+  --cv-color-success-dark-2: #48a619;
+  --cv-color-success-light-5: #8ed16d;
+  --cv-color-success-light-7: #afe594;
+  --cv-color-success-light-8: #dff2d5;
+  --cv-color-success-light-9: #f1fceb;
+
+  --cv-color-warning: #ef9918;
+  --cv-color-warning-light-3: #faba5b;
+  --cv-color-warning-dark-2: #d68813;
+  --cv-color-warning-light-5: #f2c98c;
+  --cv-color-warning-light-7: #fbdcac;
+  --cv-color-warning-light-8: #ffeed6;
+  --cv-color-warning-light-9: #fffaf1;
+
+  --cv-color-danger: #ee3838;
+  --cv-color-danger-light-3: #fe6262;
+  --cv-color-danger-dark-2: #d23434;
+  --cv-color-danger-light-5: #ffa9a9;
+  --cv-color-danger-light-7: #ffb9b9;
+  --cv-color-danger-light-8: #fde0e0;
+  --cv-color-danger-light-9: #fff1f1;
+
+  --cv-color-error: #ee3838;
+  --cv-color-error-light-3: #fe6262;
+  --cv-color-error-dark-2: #d23434;
+  --cv-color-error-light-5: #ffa9a9;
+  --cv-color-error-light-7: #ffb9b9;
+  --cv-color-error-light-8: #fde0e0;
+  --cv-color-error-light-9: #fff1f1;
+
+  --cv-text-color-primary: #33383d;
+  --cv-text-color-regular: #64696e;
+  --cv-text-color-secondary: #94999e;
+  --cv-text-color-placeholder: #dadfe4;
+  --cv-text-color-disabled: #c5cacf;
+
+  --cv-border-color: #d4dce7;
+  --cv-border-color-light: #dbe3ee;
+  --cv-border-color-lighter: #e2eaf6;
+  --cv-border-color-extra-light: #e9f1fc;
+  --cv-border-color-dark: #cdd5e0;
+  --cv-border-color-darker: #c7cdd8;
+
+  --cv-fill-color: #e8eef5;
+  --cv-fill-color-light: #ecf2fa;
+  --cv-fill-color-lighter: #f0f5fa;
+  --cv-fill-color-extra-light: #f0f7ff;
+  --cv-fill-color-dark: #e3e9f1;
+  --cv-fill-color-darker: #dde4ec;
+  --cv-fill-color-blank: #ffffff;
+
+  --cv-box-shadow-darker: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
+    0 3px 6px -4px rgba(0, 0, 0, 0.12);
+  --cv-font-family: 'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', Arial, sans-serif;
+}
+
+body {
+  font-family: var(--cv-font-family);
+}

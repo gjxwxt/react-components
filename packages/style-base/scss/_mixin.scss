@@ -1,0 +1,42 @@
+$base-font-size: 10px;
+
+@function rem($size) {
+    $remSize: $size / $base-font-size;
+    @return #{$remSize}rem;
+}
+
+@mixin position($type, $top: null, $right: null, $bottom: null, $left: null) {
+    position: $type;
+    top: $top;
+    right: $right;
+    bottom: $bottom;
+    left: $left;
+}
+
+@mixin size($width, $height: $width) {
+    width: $width;
+    height: $height;
+}
+
+@mixin lineClamp($count: 2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: $count;
+    -webkit-box-orient: vertical;
+}
+
+@mixin displayFlex($justifyContent: center, $alignItems: center, $direction: row, $wrap: null, $alignContent: null) {
+    display: flex;
+    display: -webkit-flex;
+    justify-content: $justifyContent;
+    -webkit-justify-content: $justifyContent;
+    align-items: $alignItems;
+    -webkit-align-items: $alignItems;
+    flex-direction: $direction;
+    -webkit-flex-direction: $direction;
+    flex-wrap: $wrap;
+    -webkit-flex-wrap: $wrap;
+    align-content: $alignContent;
+    -webkit-align-content: $alignContent;
+}

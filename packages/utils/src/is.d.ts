@@ -1,0 +1,17 @@
+export declare function is(val: unknown, type: string): boolean;
+export declare function isFunction<T = Function>(val: unknown): val is T;
+export declare const isUndefined: <T = unknown>(val?: T) => val is T;
+export declare const isObject: (val: any) => val is Record<any, any>;
+export declare function isDate(val: unknown): val is Date;
+export declare function isNumber(val: unknown): val is number;
+export declare function isAsyncFunction<T = any>(val: unknown): val is Promise<T>;
+export declare function isPromise<T = any>(val: unknown): val is Promise<T>;
+export declare function isString(val: unknown): val is string;
+export declare function isBoolean(val: unknown): val is boolean;
+export declare function isArray(val: any): val is Array<any>;
+export declare const isClient: () => boolean;
+export declare const isWindow: (val: any) => val is Window;
+export declare const isElement: (val: unknown) => val is Element;
+export declare function isNull(val: unknown): val is null;
+export declare function isNullAndUnDefined(val: unknown): val is null | undefined;
+export declare function isNullOrUnDefined(val: unknown): val is null | undefined;

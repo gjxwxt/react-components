@@ -1,0 +1,38 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="项目简介/Welcome" />
+
+# @cvicse/react-components
+
+基于 React + Ant Design 的业务组件库，服务于中创内部项目。
+
+## 包说明
+
+| 包名 | 说明 |
+| --- | --- |
+| `@cvicse/components` | React 业务组件库主包 |
+| `@cvicse/style-base` | 统一基础样式与主题桥接 |
+| `@cvicse/utils` | 通用工具函数 |
+
+## 开始使用
+
+1. 安装：
+
+```bash
+pnpm add @cvicse/components @cvicse/style-base
+```
+
+2. 在应用入口引入样式：
+
+```tsx
+import 'antd/dist/antd.css';
+import '@cvicse/style-base';
+```
+
+3. 组件使用：
+
+```tsx
+import { ProButton, ProDialog } from '@cvicse/components';
+```
+
+请从左侧导航进入对应组件与设计资源页面查看详细示例。

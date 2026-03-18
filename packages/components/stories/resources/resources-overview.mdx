@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/blocks';
+
+import { ResourceGallery } from './ResourceGallery';
+import { resourceGroups } from './catalog';
+
+<Meta title="设计资源/资源总览" />
+
+# 设计资源总览
+
+资源页采用配置驱动方式构建，新增图标优先更新 `catalog.ts`。  
+业务项目推荐按需具名导入：
+
+```tsx
+import { UmpAddIcon } from '@cvicse/icons';
+
+<img src={UmpAddIcon} alt="ump-add" />
+```
+
+<ResourceGallery groups={resourceGroups} />

@@ -1,0 +1,19 @@
+:root {
+  --ant-primary-color: var(--cv-color-primary);
+  --ant-success-color: var(--cv-color-success);
+  --ant-warning-color: var(--cv-color-warning);
+  --ant-error-color: var(--cv-color-danger);
+  --ant-text-color: var(--cv-text-color-primary);
+  --ant-border-color-base: var(--cv-border-color);
+}
+
+.ant-btn-primary {
+  background-color: var(--cv-color-primary);
+  border-color: var(--cv-color-primary);
+}
+
+.ant-btn-primary:hover,
+.ant-btn-primary:focus {
+  background-color: var(--cv-color-primary-light-3);
+  border-color: var(--cv-color-primary-light-3);
+}

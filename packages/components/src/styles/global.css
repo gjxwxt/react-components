@@ -1,0 +1,32 @@
+﻿.is-dashed {
+  border-style: dashed !important;
+}
+
+.hover-card-wrapper {
+  position: relative;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+  margin-right: 10px;
+}
+
+.action-trigger {
+  cursor: pointer;
+  color: #909399;
+  background: #fff;
+  border: none;
+  border-radius: 50%;
+  padding: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.action-trigger:hover {
+  color: #1677ff;
+}
+
+.pro-dialog-body {
+  overflow-y: auto;
+}
