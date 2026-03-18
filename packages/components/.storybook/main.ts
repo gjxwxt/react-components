@@ -1,7 +1,7 @@
-﻿import path from 'node:path';
+import path from 'node:path';
 
 import type { StorybookConfig } from '@storybook/react-vite';
-import { mergeConfig } from 'vite';
+import { withWorkspaceAliasesForStorybook } from '@cvicse/config-react';
 
 const config: StorybookConfig = {
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx|js|jsx)'],
@@ -14,15 +14,10 @@ const config: StorybookConfig = {
     autodocs: 'tag',
   },
   async viteFinal(baseConfig) {
-    return mergeConfig(baseConfig, {
-      resolve: {
-        alias: {
-          '@cvicse/utils': path.resolve(__dirname, '../../utils/src/index.ts'),
-          '@cvicse/icons': path.resolve(__dirname, '../../icons/src/index.ts'),
-        },
-      },
-    });
+    const workspaceRoot = path.resolve(__dirname, '../../..');
+    return withWorkspaceAliasesForStorybook(baseConfig, { workspaceRoot });
   },
 };
 
 export default config;
+

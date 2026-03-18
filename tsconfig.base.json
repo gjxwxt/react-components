@@ -6,7 +6,9 @@
     "baseUrl": ".",
     "paths": {
       "@cvicse/utils": ["packages/utils/src/index.ts"],
-      "@cvicse/icons": ["packages/icons/src/index.ts"]
+      "@cvicse/icons": ["packages/icons/src/index.ts"],
+      "@cvicse/style-base": ["packages/style-base/index.css"],
+      "@cvicse/config-react": ["packages/config-react/src/index.ts"]
     },
     "strict": true,
     "declaration": true,

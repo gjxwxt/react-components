@@ -69,6 +69,17 @@
   - 构建通过：`pnpm --filter @cvicse/components build-storybook`
   - 关键 story 在 Docs 与 Canvas 均可正常展示
 
+## 7.1 二开能力专项门槛（新增）
+
+- 每个迁移组件必须附“二开能力对照表”：`已还原 / 已替代 / 未还原`。
+- 以下能力默认视为高风险，必须有独立测试或 Story 验证：
+  - `ProTable`：搜索、分页、列设置、筛选/枚举映射
+  - `ProForm`：配置化渲染、字段依赖联动、动态隐藏
+  - `DynamicForm`：动态增删行、行级校验、批量重置
+  - `ProDrawer`：嵌套抽屉联动与尺寸策略
+  - `ProEllipsis`：仅在真实溢出时启用 tooltip
+- 若存在“未还原”项，PR 必须注明影响范围、替代方案、补齐计划；否则评审不通过。
+
 ## 8. 审查结论模板（统一输出）
 
 - 审查组件：`ProXXX`

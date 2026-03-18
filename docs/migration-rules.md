@@ -34,3 +34,17 @@ For each migrated component:
 
 1. Add at least one default story and one behavior story.
 2. Keep stories focused on compatibility props and expected usage.
+
+## Rule 7: Secondary-Development Preservation Checklist
+
+For each migrated component, you must explicitly verify secondary-development assets from Vue implementation:
+
+1. Scenario capability: keep composed behaviors (search/pagination/column settings/form dependencies/dynamic rows) instead of only base UI wrappers.
+2. Interaction enhancement: preserve custom behaviors (e.g. nested drawer resize, real overflow tooltip enablement).
+3. Testing contract: keep `data-testid` and compatibility props/events (`dialogVisible`, `drawerVisible`, etc.).
+4. Extensibility contract: preserve slot/render extensibility via React children/render props.
+
+Delivery requirement per component:
+
+1. Add a short parity note: `restored / replaced / not-restored`.
+2. If not restored, record fallback plan and impact before merge.

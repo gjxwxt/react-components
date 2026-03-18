@@ -7,3 +7,8 @@ export * from './pro-drawer';
 export * from './pro-ellipsis';
 export * from './pro-breadcrumb';
 export * from './pro-steps';
+export * from './header-tags';
+export * from './pro-page-header';
+export * from './svg-icon';
+export * from './pro-description';
+export * from './pro-navigation';

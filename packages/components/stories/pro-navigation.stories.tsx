@@ -1,0 +1,38 @@
+import React from 'react';
+
+import { ProNavigation } from '../src/pro-navigation';
+
+const meta = {
+  title: '导航/ProNavigation-顶部导航',
+  component: ProNavigation,
+  tags: ['autodocs'],
+};
+
+export default meta;
+
+export const 基础示例 = {
+  render: () => (
+    <ProNavigation
+      userName="管理员"
+      data={[
+        { title: '首页', url: '/home' },
+        {
+          title: '资产中心',
+          url: '/assets',
+          children: [
+            { title: '资源总览', url: '/assets/overview' },
+            { title: '实例列表', url: '/assets/list' },
+          ],
+        },
+      ]}
+      buttonConfig={{
+        showAlertButton: true,
+        showSearchButton: true,
+        showDivider: true,
+        showUserInfo: true,
+        showSwitchButton: true,
+      }}
+    />
+  ),
+};
+

@@ -29,6 +29,15 @@
 - `F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-execution-plan.md`
 - `F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-migration-tasklist.md`
 
+## 执行入口（按此顺序）
+
+1. 任务清单：`F:\F-code\infor\components\docs\plans\2026-03-16-vue-to-react-migration-tasklist.md`
+2. 迁移执行规则：`docs/migration-rules.md`
+3. 功能一致性硬规则：`docs/feature-parity-rules.md`
+4. 二开价值与问题分析：`docs/vue-element-plus-secondary-development-analysis.md`
+5. 组件映射手册：`docs/vue-to-react-component-mapping-manual.md`
+6. 业务替换指南：`docs/business-replacement-guide.md`
+
 ## 关键文档
 
 - `docs/architecture-analysis.md`

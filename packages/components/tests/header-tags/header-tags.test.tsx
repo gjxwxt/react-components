@@ -1,0 +1,37 @@
+import React from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { HeaderTags } from '../../src/header-tags';
+
+describe('HeaderTags', () => {
+  afterEach(cleanup);
+
+  const routes = [
+    { path: '/home', title: '首页', affix: true },
+    { path: '/assets', title: '资产中心' },
+    { path: '/detail', title: '详情页' },
+  ];
+
+  it('renders tabs from routes', () => {
+    render(<HeaderTags routes={routes} activePath="/assets" />);
+
+    expect(screen.getByText('首页')).toBeInTheDocument();
+    expect(screen.getByText('资产中心')).toBeInTheDocument();
+    expect(screen.getByText('详情页')).toBeInTheDocument();
+  });
+
+  it('supports close command callback', () => {
+    const onRoutesChange = vi.fn();
+    render(<HeaderTags routes={routes} activePath="/assets" onRoutesChange={onRoutesChange} />);
+
+    fireEvent.click(screen.getByTestId('header-tags--more-trigger'));
+    fireEvent.click(screen.getByTestId('header-tags--close-others'));
+
+    expect(onRoutesChange).toHaveBeenCalledTimes(1);
+    const nextRoutes = onRoutesChange.mock.calls[0][0];
+    expect(nextRoutes).toHaveLength(2);
+  });
+});
+

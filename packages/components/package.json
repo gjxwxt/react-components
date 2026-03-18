@@ -23,6 +23,7 @@
         "antd": "^4.24.16",
         "@storybook/addon-essentials": "^7.6.20",
         "@storybook/blocks": "^7.6.20",
+        "@cvicse/config-react": "workspace:*",
         "@cvicse/icons": "workspace:*",
         "@testing-library/jest-dom": "^6.6.3",
         "@testing-library/react": "^12.1.5",
