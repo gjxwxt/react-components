@@ -9,6 +9,7 @@
     "scripts": {
         "build": "pnpm --filter @cvicse/utils build && tsc -p tsconfig.build.json",
         "build-storybook": "storybook build",
+        "gen:component": "node ./scripts/generate-component.mjs",
         "lint": "eslint \"src/**/*.{ts,tsx}\" \"stories/**/*.{ts,tsx}\"",
         "start": "pnpm storybook",
         "storybook": "storybook dev -p 6006",

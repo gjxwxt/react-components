@@ -29,7 +29,8 @@
 - 当前公共能力路线：`@cvicse/utils` + `@cvicse/style-base` + `@cvicse/icons`（多包协同）。
 - 已完成：迁移批次门禁（DoD + Code Review 清单）文档化。
 - 已完成：API 兼容边界与例外说明（7.2）文档化。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并启动自动化迁移脚手架 MVP。
+- 已完成：自动化迁移脚手架 MVP（N4）落地。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并形成双轨维护冻结策略（7.4）。
 
 执行计划参考：
 
@@ -46,6 +47,7 @@
 6. 业务替换指南：`docs/business-replacement-guide.md`
 7. 批次质量门禁：`docs/quality-gates.md`
 8. API 兼容边界：`docs/api-compatibility-boundaries.md`
+9. 自动化迁移脚手架：`docs/migration-scaffold-mvp.md`
 
 ## 原子优先硬规则（新增）
 
@@ -62,3 +64,4 @@
 - `docs/release-strategy.md`
 - `docs/quality-gates.md`
 - `docs/api-compatibility-boundaries.md`
+- `docs/migration-scaffold-mvp.md`

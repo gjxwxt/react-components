@@ -72,8 +72,8 @@
 ## 3. 当前重点（下一步）
 
 1. 推进 Batch-3 剩余组件（`TreeFilter / Grid`）
-2. 启动自动化迁移脚手架最小可用版（5.1/5.2）
-3. 形成双轨维护窗口与冻结策略（7.4）
+2. 形成双轨维护窗口与冻结策略（7.4）
+3. 持续执行批次门禁并补齐场景级回归用例（6.9）
 
 ## 4. 执行状态快照
 
@@ -83,3 +83,4 @@
 4. 已完成测试目录内聚（`src/**/__tests__`）与 Storybook 缺失项补齐
 5. 已完成 DoD + Code Review 门禁文档化（`docs/quality-gates.md`）
 6. 已完成 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
+7. 已完成自动化迁移脚手架 MVP（`docs/migration-scaffold-mvp.md`）

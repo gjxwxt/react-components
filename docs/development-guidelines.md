@@ -81,6 +81,13 @@
 2. 复合组件内原生表单控件逐步迁移到原子表单层（后续补齐 `ProInput` / `ProSelect`）。
 3. 新增复合组件时必须先校验是否可完全由原子层组合完成。
 
+## 10.1 脚手架约定（N4）
+
+1. 新组件优先通过脚手架生成：`pnpm gen:component <ComponentName>`。
+2. 脚手架默认生成 `component/style/test/story/index` 五件套并回写总导出。
+3. 生成后必须补齐真实业务逻辑，不允许保留模板 TODO 直接发布。
+4. 脚手架规则与使用说明见：`docs/migration-scaffold-mvp.md`。
+
 ## 11. 样式架构决策（新增）
 
 1. 组件局部样式统一使用 `antd-style` 的 `createStyles`（`useStyles`）管理。

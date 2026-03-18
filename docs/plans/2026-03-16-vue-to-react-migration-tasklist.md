@@ -60,8 +60,8 @@
 
 ## 5. 自动化迁移能力（半自动）
 
-- [ ] 5.1 定义自动化边界（骨架生成 + TODO 注记）
-- [ ] 5.2 迁移脚手架（component/test/story/style）
+- [x] 5.1 定义自动化边界（骨架生成 + TODO 注记）
+- [x] 5.2 迁移脚手架（component/test/story/style）
 - [ ] 5.3 TODO 注记规则（slot/指令/副作用）
 - [ ] 5.4 静态门禁（lint/typecheck/test）
 
@@ -112,4 +112,4 @@
 - [x] N1 启动 Batch-3：先落 `ProSelect` + `SearchForm`（最高复用）
 - [x] N2 输出 DoD + Code Review 清单，作为批次门禁（`docs/quality-gates.md`）
 - [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
-- [ ] N4 启动自动化迁移脚手架最小可用版（5.1/5.2）
+- [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/migration-scaffold-mvp.md`）

@@ -12,6 +12,7 @@
     "changeset:publish": "changeset publish",
     "storybook": "pnpm --filter @cvicse/components storybook",
     "storybook:build": "pnpm --filter @cvicse/components build-storybook",
+    "gen:component": "pnpm --filter @cvicse/components gen:component",
     "demo:dev": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/components build && pnpm --filter @cvicse/demo-react dev",
     "demo:build": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/components build && pnpm --filter @cvicse/demo-react build",
     "lint": "pnpm -r lint",
