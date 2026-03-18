@@ -66,7 +66,7 @@
 
 1. 已完成首轮 L3 标杆：`SearchForm / ProDrawer / ProSelect`。
 2. 已沉淀首轮能力对照矩阵：`docs/l3-benchmark-matrix.md`。
-3. 下一轮聚焦：`ProTable` 预研与标杆能力拆解。
+3. 已完成 `ProTable` 预研原型与能力拆解：`docs/pro-table-pre-research.md`。
 
 ## 6. 度量指标（建议）
 

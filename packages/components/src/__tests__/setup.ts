@@ -17,6 +17,9 @@ if (!window.matchMedia) {
   });
 }
 
+const nativeGetComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = ((elt: Element) => nativeGetComputedStyle(elt)) as typeof window.getComputedStyle;
+
 const originalConsoleError = console.error;
 
 console.error = (...args: unknown[]) => {

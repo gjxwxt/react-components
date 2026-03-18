@@ -73,7 +73,7 @@
 ## 3. 当前重点（下一步）
 
 1. 推进 Batch-3 剩余组件（`TreeFilter / Grid`）
-2. 启动第二轮产品化标杆组件（含 `ProTable` 预研）
+2. 启动 Batch-5 高风险组件专项（`ProTable` 从预研进入增强阶段）
 3. 持续执行批次门禁并补齐场景级回归用例（6.9）
 
 ## 4. 执行状态快照
@@ -88,3 +88,4 @@
 8. 已完成并行演进协作策略（`docs/parallel-evolution-collaboration-strategy.md`）
 9. 已完成 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
 10. 已完成 L3 标杆首轮（`SearchForm / ProDrawer / ProSelect`）与对照矩阵（`docs/l3-benchmark-matrix.md`）
+11. 已完成 `ProTable` 预研原型（`docs/pro-table-pre-research.md`）

@@ -15,3 +15,4 @@ export * from './pro-navigation';
 export * from './pro-select';
 export * from './search-form';
 export * from './pro-config-provider';
+export * from './pro-table';

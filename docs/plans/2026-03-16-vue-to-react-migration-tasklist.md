@@ -72,7 +72,7 @@
 - [x] 6.3 Batch-2 完成
 - [ ] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm 已完成）
 - [ ] 6.5 Batch-4：ProECharts / BatchUpload / SideBar
-- [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm
+- [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm（ProTable 预研原型已完成）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [ ] 6.8 每批输出“二开能力保留清单”
 - [ ] 6.9 高风险组件补齐场景级回归用例
@@ -116,4 +116,5 @@
 - [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/migration-scaffold-mvp.md`）
 - [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
 - [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
-- [ ] N7 推进第二轮 L3 标杆组件（含 ProTable 预研）
+- [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
+- [ ] N8 启动 TreeFilter / Grid 组件建设并纳入 L3 对照矩阵

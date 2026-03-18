@@ -39,3 +39,9 @@
 
 1. 将 `TreeFilter` 纳入矩阵，并按同样标准验收。
 2. 针对 `ProTable` 预建 L3 标杆项（分页、筛选、列配置、性能）。
+
+### 执行进展（2026-03-18）
+
+1. 已完成 `ProTable` 首版预研原型（分页/刷新/列设置）。
+2. 已完成 `ProTable` stories 与单测基线。
+3. 预研文档：`docs/pro-table-pre-research.md`。
