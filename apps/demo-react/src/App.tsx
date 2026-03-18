@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
 import {
   BellOutlined,
@@ -6,7 +6,6 @@ import {
   DatabaseOutlined,
   DeploymentUnitOutlined,
   HomeOutlined,
-  SafetyOutlined,
   SearchOutlined,
   SettingOutlined,
   UserOutlined,
@@ -25,10 +24,12 @@ import {
   ProNavigation,
   ProPageHeader,
   ProSteps,
+  ProTable,
   ReadyBadge,
   SearchForm,
   SvgIcon,
   type HeaderTagRoute,
+  type ProTableColumn,
 } from '@cvicse/components';
 import {
   CloudIcon,
@@ -60,11 +61,7 @@ interface TaskRecord {
   updatedAt: string;
 }
 
-interface TabMeta {
-  path: string;
-  title: string;
-  icon?: string;
-  affix?: boolean;
+interface TabMeta extends HeaderTagRoute {
   moduleFilter: TaskModule | 'all';
   breadcrumb: Array<{ path: string; name: string }>;
 }
@@ -73,7 +70,7 @@ const TASKS: TaskRecord[] = [
   {
     id: 'TASK-901',
     title: '跨地域流量调度策略上线',
-    owner: '王淼',
+    owner: '王晨',
     module: 'ops',
     status: 'running',
     priority: 'P0',
@@ -84,7 +81,7 @@ const TASKS: TaskRecord[] = [
   {
     id: 'TASK-902',
     title: '零信任网关策略基线巡检',
-    owner: '杨璐',
+    owner: '杨璇',
     module: 'security',
     status: 'review',
     priority: 'P1',
@@ -133,7 +130,7 @@ const TASKS: TaskRecord[] = [
     status: 'running',
     priority: 'P0',
     progress: 2,
-    description: '落盘攻击链路证据与用户行为画像，支撑审计复盘。',
+    description: '落盘攻击链路证据与用户行为画像，支持审计复盘。',
     updatedAt: '2026-03-16 17:51',
   },
 ];
@@ -221,14 +218,7 @@ function moduleLabel(module: TaskModule): string {
 }
 
 const WorkbenchPage: React.FC = () => {
-  const searchInitialValues = useMemo(
-    () => ({
-      keyword: '',
-      status: 'all' as const,
-      priority: 'all' as const,
-    }),
-    [],
-  );
+  const searchInitialValues = useMemo(() => ({ keyword: '', status: 'all' as const, priority: 'all' as const }), []);
   const [tasks, setTasks] = useState<TaskRecord[]>(TASKS);
   const [tabs, setTabs] = useState<HeaderTagRoute[]>(INITIAL_TABS);
   const [activePath, setActivePath] = useState('/dashboard');
@@ -236,7 +226,7 @@ const WorkbenchPage: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [priorityFilter, setPriorityFilter] = useState<'all' | TaskPriority>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [page, setPage] = useState(1);
+  const [tablePageable, setTablePageable] = useState({ current: 1, pageSize: 3 });
   const [drawerTaskId, setDrawerTaskId] = useState<string | null>(null);
   const [innerDrawerOpen, setInnerDrawerOpen] = useState(false);
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>({
@@ -247,7 +237,6 @@ const WorkbenchPage: React.FC = () => {
     open: boolean;
     title: string;
     content: string;
-    width?: number;
     onSubmit?: () => void;
   }>({ open: false, title: '', content: '' });
   const [pendingAction, setPendingAction] = useState('');
@@ -256,14 +245,13 @@ const WorkbenchPage: React.FC = () => {
     '[09:24] 进入总览工作台。',
   ]);
 
-  const pageSize = 3;
   const iconMap = useMemo(
     () => ({
       dashboard: <DashboardOutlined />,
       ops: <DeploymentUnitOutlined />,
-      security: <SafetyOutlined />,
+      security: <SettingOutlined />,
       data: <DatabaseOutlined />,
-      workflow: <SettingOutlined />,
+      workflow: <DeploymentUnitOutlined />,
     }),
     [],
   );
@@ -286,12 +274,17 @@ const WorkbenchPage: React.FC = () => {
     });
   }, [activeMeta.moduleFilter, keyword, priorityFilter, statusFilter, tasks]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredTasks.length / pageSize));
   const currentPageTasks = useMemo(() => {
-    const safePage = Math.min(page, totalPages);
-    const start = (safePage - 1) * pageSize;
-    return filteredTasks.slice(start, start + pageSize);
-  }, [filteredTasks, page, totalPages]);
+    const start = (tablePageable.current - 1) * tablePageable.pageSize;
+    return filteredTasks.slice(start, start + tablePageable.pageSize);
+  }, [filteredTasks, tablePageable.current, tablePageable.pageSize]);
+
+  useEffect(() => {
+    const maxPage = Math.max(1, Math.ceil(filteredTasks.length / tablePageable.pageSize));
+    if (tablePageable.current > maxPage) {
+      setTablePageable((prev) => ({ ...prev, current: maxPage }));
+    }
+  }, [filteredTasks.length, tablePageable.current, tablePageable.pageSize]);
 
   const withAsyncGuard = (label: string, mutate: () => void) => {
     setPendingAction(label);
@@ -303,28 +296,20 @@ const WorkbenchPage: React.FC = () => {
         setPendingAction('');
         return;
       }
-
       mutate();
       setAlert({ type: 'success', message: `操作成功：${label}` });
       setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] ${label} 执行成功。`, ...prev]);
       setPendingAction('');
-    }, 650);
+    }, 520);
   };
 
   const openTab = (path: string) => {
     const config = TAB_CATALOG[path];
-    if (!config) {
-      return;
-    }
-    setTabs((prev) => {
-      if (prev.some((item) => item.path === path)) {
-        return prev;
-      }
-      return [...prev, config];
-    });
+    if (!config) return;
+    setTabs((prev) => (prev.some((item) => item.path === path) ? prev : [...prev, config]));
     setActivePath(path);
     setSelectedIds([]);
-    setPage(1);
+    setTablePageable((prev) => ({ ...prev, current: 1 }));
   };
 
   const handleBatchPromote = () => {
@@ -335,7 +320,7 @@ const WorkbenchPage: React.FC = () => {
     setDialogConfig({
       open: true,
       title: `批量推进 ${selectedIds.length} 个任务`,
-      content: '将选中任务推进到下一状态，并生成审计记录，是否确认？',
+      content: '将选中任务推进到下一个状态并记录审计日志，确认继续？',
       onSubmit: () =>
         withAsyncGuard('批量推进任务', () => {
           setTasks((prev) =>
@@ -355,7 +340,7 @@ const WorkbenchPage: React.FC = () => {
       setAlert({ type: 'warning', message: '请先选择任务再执行优先级升级。' });
       return;
     }
-    withAsyncGuard('批量优先级升级', () => {
+    withAsyncGuard('批量升级优先级', () => {
       setTasks((prev) =>
         prev.map((task) =>
           selectedIds.includes(task.id) ? { ...task, priority: task.priority === 'P2' ? 'P1' : 'P0' } : task,
@@ -364,15 +349,64 @@ const WorkbenchPage: React.FC = () => {
     });
   };
 
+  const taskTableColumns: ProTableColumn<TaskRecord>[] = [
+    {
+      key: 'title',
+      title: '任务',
+      dataIndex: 'title',
+      render: (_, record) => (
+        <div className="task-table-meta">
+          <ProEllipsis width="100%" lineClamp={1} title={record.title}>
+            {record.title}
+          </ProEllipsis>
+          <span>{record.id}</span>
+        </div>
+      ),
+    },
+    { key: 'owner', title: '负责人', dataIndex: 'owner' },
+    { key: 'module', title: '业务域', dataIndex: 'module', render: (value) => moduleLabel(value as TaskModule) },
+    { key: 'status', title: '状态', dataIndex: 'status', render: (value) => statusLabel(value as TaskStatus) },
+    { key: 'priority', title: '优先级', dataIndex: 'priority' },
+    { key: 'updatedAt', title: '更新时间', dataIndex: 'updatedAt' },
+    {
+      key: 'operation',
+      title: '操作',
+      render: (_, record) => (
+        <div className="task-table-actions">
+          <ProButton size="small" type="primary" onClick={() => setDrawerTaskId(record.id)}>
+            查看
+          </ProButton>
+          <ProButton
+            size="small"
+            dashed
+            onClick={() =>
+              withAsyncGuard(`单任务推进 ${record.id}`, () => {
+                setTasks((prev) =>
+                  prev.map((item) =>
+                    item.id === record.id
+                      ? { ...item, status: nextStatus(item.status), progress: Math.min(item.progress + 1, 3) }
+                      : item,
+                  ),
+                );
+              })
+            }
+          >
+            推进
+          </ProButton>
+        </div>
+      ),
+    },
+  ];
+
   const taskDescriptionSchema = activeTask
     ? [
-      { label: '任务编号', prop: 'id' },
-      { label: '负责人', prop: 'owner' },
-      { label: '优先级', prop: 'priority' },
-      { label: '状态', prop: 'status', render: (value: unknown) => statusLabel(value as TaskStatus) },
-      { label: '业务域', prop: 'module', render: (value: unknown) => moduleLabel(value as TaskModule) },
-      { label: '更新时间', prop: 'updatedAt' },
-    ]
+        { label: '任务编号', prop: 'id' },
+        { label: '负责人', prop: 'owner' },
+        { label: '优先级', prop: 'priority' },
+        { label: '状态', prop: 'status', render: (value: unknown) => statusLabel(value as TaskStatus) },
+        { label: '业务域', prop: 'module', render: (value: unknown) => moduleLabel(value as TaskModule) },
+        { label: '更新时间', prop: 'updatedAt' },
+      ]
     : [];
 
   return (
@@ -428,7 +462,7 @@ const WorkbenchPage: React.FC = () => {
       <div className="workbench-header">
         <ProPageHeader
           title={activeMeta.title}
-          subTitle="高覆盖联动演示：筛选、分页、批量操作、抽屉、弹窗、流程状态机"
+          subTitle="高覆盖联动演示：筛选、分页、列设置、批量操作、抽屉、弹窗、流程状态机"
           onBack={() => openTab('/dashboard')}
           extra={
             <div className="header-extra">
@@ -444,27 +478,12 @@ const WorkbenchPage: React.FC = () => {
 
       {alert ? (
         <div className="alert-wrap">
-          <ProAlert
-            showIcon
-            closable
-            type={alert.type}
-            message={alert.message}
-            onClose={() => setAlert(null)}
-          />
+          <ProAlert showIcon closable type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
         </div>
       ) : null}
 
       <div className="summary-grid">
-        <ProCard
-          header="系统资源"
-          shadow="always"
-          showActions
-          actions={[
-            { label: '导出快照', command: 'export' },
-            { label: '刷新缓存', command: 'refresh' },
-          ]}
-          onActionClick={(command) => setAlert({ type: 'success', message: `资源面板动作：${command}` })}
-        >
+        <ProCard header="系统资源" shadow="always">
           <div className="icon-row">
             <img src={CloudIcon} alt="cloud" />
             <img src={DatabaseIcon} alt="database" />
@@ -472,7 +491,6 @@ const WorkbenchPage: React.FC = () => {
             <img src={MqIcon} alt="mq" />
           </div>
         </ProCard>
-
         <ProCard header="流程与风险" shadow="always">
           <div className="icon-row">
             <img src={ShieldIcon} alt="shield" />
@@ -481,7 +499,6 @@ const WorkbenchPage: React.FC = () => {
             <img src={UmpBugIcon} alt="bug" />
           </div>
         </ProCard>
-
         <ProCard header="组件能力探针" shadow="always">
           <div className="probe-row">
             <SvgIcon name="success" iconStyle={{ width: 24, height: 24, border: '1px dashed #2f54eb' }} />
@@ -492,50 +509,48 @@ const WorkbenchPage: React.FC = () => {
       </div>
 
       <div className="toolbar">
-        <div>
-          <SearchForm
-            initialValues={searchInitialValues}
-            onSearch={(values) => {
-              setKeyword(values.keyword || '');
-              setStatusFilter(values.status || 'all');
-              setPriorityFilter(values.priority || 'all');
-              setPage(1);
-            }}
-            onReset={(values) => {
-              setKeyword(values.keyword || searchInitialValues.keyword);
-              setStatusFilter(values.status || searchInitialValues.status);
-              setPriorityFilter(values.priority || searchInitialValues.priority);
-              setPage(1);
-            }}
-            fields={[
-              { type: 'text', name: 'keyword', label: '关键字', placeholder: '任务标题 / 编号 / 负责人' },
-              {
-                type: 'select',
-                name: 'status',
-                label: '状态',
-                options: [
-                  { label: '全部', value: 'all' },
-                  { label: '草稿', value: 'draft' },
-                  { label: '审核中', value: 'review' },
-                  { label: '执行中', value: 'running' },
-                  { label: '阻塞', value: 'blocked' },
-                  { label: '已完成', value: 'done' },
-                ],
-              },
-              {
-                type: 'select',
-                name: 'priority',
-                label: '优先级',
-                options: [
-                  { label: '全部', value: 'all' },
-                  { label: 'P0', value: 'P0' },
-                  { label: 'P1', value: 'P1' },
-                  { label: 'P2', value: 'P2' },
-                ],
-              },
-            ]}
-          />
-        </div>
+        <SearchForm
+          initialValues={searchInitialValues}
+          onSearch={(values) => {
+            setKeyword((values.keyword as string) || '');
+            setStatusFilter(((values.status as TaskStatus | 'all') || 'all') as 'all' | TaskStatus);
+            setPriorityFilter(((values.priority as TaskPriority | 'all') || 'all') as 'all' | TaskPriority);
+            setTablePageable((prev) => ({ ...prev, current: 1 }));
+          }}
+          onReset={() => {
+            setKeyword(searchInitialValues.keyword);
+            setStatusFilter(searchInitialValues.status);
+            setPriorityFilter(searchInitialValues.priority);
+            setTablePageable((prev) => ({ ...prev, current: 1 }));
+          }}
+          fields={[
+            { type: 'text', name: 'keyword', label: '关键字', placeholder: '任务标题 / 编号 / 负责人' },
+            {
+              type: 'select',
+              name: 'status',
+              label: '状态',
+              options: [
+                { label: '全部', value: 'all' },
+                { label: '草稿', value: 'draft' },
+                { label: '审核中', value: 'review' },
+                { label: '执行中', value: 'running' },
+                { label: '阻塞', value: 'blocked' },
+                { label: '已完成', value: 'done' },
+              ],
+            },
+            {
+              type: 'select',
+              name: 'priority',
+              label: '优先级',
+              options: [
+                { label: '全部', value: 'all' },
+                { label: 'P0', value: 'P0' },
+                { label: 'P1', value: 'P1' },
+                { label: 'P2', value: 'P2' },
+              ],
+            },
+          ]}
+        />
         <div className="toolbar-actions">
           <ProButton type="primary" loading={pendingAction !== ''} onClick={handleBatchPromote}>
             批量推进
@@ -549,98 +564,36 @@ const WorkbenchPage: React.FC = () => {
 
       <div className="content-grid">
         <div className="task-list">
-          {currentPageTasks.map((task) => {
-            const checked = selectedIds.includes(task.id);
-            return (
-              <ProCard
-                key={task.id}
-                shadow="hover"
-                showActions
-                header={
-                  <div className="task-title">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() =>
-                        setSelectedIds((prev) =>
-                          prev.includes(task.id) ? prev.filter((id) => id !== task.id) : [...prev, task.id],
-                        )
-                      }
-                    />
-                    <ProEllipsis width="calc(100% - 26px)" lineClamp={1} title={task.title}>
-                      {task.title}
-                    </ProEllipsis>
-                  </div>
-                }
-                actions={[
-                  { label: '查看详情', command: 'detail' },
-                  { label: '推进状态', command: 'promote' },
-                ]}
-                onActionClick={(command) => {
-                  if (command === 'detail') {
-                    setDrawerTaskId(task.id);
-                  }
-                  if (command === 'promote') {
-                    withAsyncGuard(`推进 ${task.id}`, () => {
-                      setTasks((prev) =>
-                        prev.map((item) =>
-                          item.id === task.id
-                            ? { ...item, status: nextStatus(item.status), progress: Math.min(item.progress + 1, 3) }
-                            : item,
-                        ),
-                      );
-                    });
-                  }
-                }}
-              >
-                <div className="task-meta">
-                  <span>{task.id}</span>
-                  <span>{moduleLabel(task.module)}</span>
-                  <span>{statusLabel(task.status)}</span>
-                  <span>{task.priority}</span>
-                </div>
-                <ProEllipsis lineClamp={2}>{task.description}</ProEllipsis>
-                <div className="task-footer">
-                  <span>负责人：{task.owner}</span>
-                  <span>更新时间：{task.updatedAt}</span>
-                </div>
-                <div className="task-actions-row">
-                  <ProButton type="primary" size="small" onClick={() => setDrawerTaskId(task.id)}>
-                    查看
-                  </ProButton>
-                  <ProButton
-                    size="small"
-                    dashed
-                    onClick={() =>
-                      withAsyncGuard(`单任务推进 ${task.id}`, () => {
-                        setTasks((prev) =>
-                          prev.map((item) =>
-                            item.id === task.id
-                              ? { ...item, status: nextStatus(item.status), progress: Math.min(item.progress + 1, 3) }
-                              : item,
-                          ),
-                        );
-                      })
-                    }
-                  >
-                    推进
-                  </ProButton>
-                </div>
-              </ProCard>
-            );
-          })}
-
-          <div className="pagination">
-            <ProButton disabled={page <= 1} onClick={() => setPage((prev) => Math.max(prev - 1, 1))}>
-              上一页
-            </ProButton>
-            <span>
-              第 {page} / {totalPages} 页（共 {filteredTasks.length} 条）
-            </span>
-            <ProButton disabled={page >= totalPages} onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}>
-              下一页
-            </ProButton>
-          </div>
+          <ProTable<TaskRecord>
+            dataTestid="workbench-task-table"
+            headerExtra={<strong>任务作战看板（ProTable）</strong>}
+            columns={taskTableColumns}
+            dataSource={currentPageTasks}
+            rowKey="id"
+            rowSelection={{
+              selectedRowKeys: selectedIds,
+              onChange: (keys) => setSelectedIds(keys as string[]),
+            }}
+            pagination={{
+              current: tablePageable.current,
+              pageSize: tablePageable.pageSize,
+              total: filteredTasks.length,
+              pageSizeOptions: [3, 5, 10],
+              showSizeChanger: true,
+            }}
+            onRefresh={() => {
+              setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] ProTable 手动刷新数据。`, ...prev]);
+              setAlert({ type: 'success', message: 'ProTable 数据刷新完成。' });
+            }}
+            onPageChange={(current, pageSize) => setTablePageable({ current, pageSize })}
+            onPageSizeChange={(current, pageSize) => setTablePageable({ current, pageSize })}
+            onColumnVisibilityChange={(visibleKeys) => {
+              setAuditTrail((prev) => [
+                `[${new Date().toLocaleTimeString()}] ProTable 列可见性变更：${visibleKeys.join(', ')}`,
+                ...prev,
+              ]);
+            }}
+          />
         </div>
 
         <ProCard header="操作审计日志" shadow="always">
@@ -671,15 +624,7 @@ const WorkbenchPage: React.FC = () => {
         {activeTask ? (
           <div className="drawer-content">
             <ProDescription data={activeTask as unknown as Record<string, unknown>} schema={taskDescriptionSchema} column={2} />
-            <ProSteps
-              current={Math.min(activeTask.progress, 3)}
-              steps={[
-                { title: '草稿' },
-                { title: '审核' },
-                { title: '执行' },
-                { title: '完成' },
-              ]}
-            />
+            <ProSteps current={Math.min(activeTask.progress, 3)} steps={[{ title: '草稿' }, { title: '审核' }, { title: '执行' }, { title: '完成' }]} />
             <div className="drawer-actions">
               <ProButton
                 type="primary"
@@ -688,7 +633,6 @@ const WorkbenchPage: React.FC = () => {
                     open: true,
                     title: `审批 ${activeTask.id}`,
                     content: `确认将任务 ${activeTask.title} 推进到下一状态吗？`,
-                    width: 640,
                     onSubmit: () =>
                       withAsyncGuard(`审批 ${activeTask.id}`, () => {
                         setTasks((prev) =>
@@ -710,12 +654,7 @@ const WorkbenchPage: React.FC = () => {
         ) : null}
       </ProDrawer>
 
-      <ProDrawer
-        drawerVisible={innerDrawerOpen && activeTask !== null}
-        title="执行轨迹"
-        width={320}
-        onClose={() => setInnerDrawerOpen(false)}
-      >
+      <ProDrawer drawerVisible={innerDrawerOpen && activeTask !== null} title="执行轨迹" width={320} onClose={() => setInnerDrawerOpen(false)}>
         {activeTask ? (
           <ul className="trace-list">
             <li>创建任务：{activeTask.updatedAt}</li>
@@ -735,7 +674,6 @@ const WorkbenchPage: React.FC = () => {
           dialogConfig.onSubmit?.();
           setDialogConfig({ open: false, title: '', content: '' });
         }}
-        width={640}
       >
         <p>{dialogConfig.content}</p>
       </ProDialog>
@@ -754,55 +692,51 @@ const iconEntries: Array<{ name: string; src: string; code: string }> = [
   { name: 'UmpDashboardIcon', src: UmpDashboardIcon, code: 'UmpDashboardIcon' },
 ];
 
-const IconsPage: React.FC = () => {
-  return (
-    <div className="page">
-      <h2>图标资产验证</h2>
-      <p>
-        用法示例：<code>{"import { UmpAddIcon } from '@cvicse/icons'"}</code>
-      </p>
-      <div className="row" style={{ marginTop: 12 }}>
-        <HomeOutlined />
-        <UserOutlined />
-        <SettingOutlined />
-        <SearchOutlined />
-      </div>
-      <div className="grid">
-        {iconEntries.map(({ name, src, code }) => (
-          <div className="card" key={name}>
-            <img src={src} alt={name} className="icon" />
-            <div className="name">{name}</div>
-            <code className="code">{code}</code>
-          </div>
-        ))}
-      </div>
+const IconsPage: React.FC = () => (
+  <div className="page">
+    <h2>图标资产验证</h2>
+    <p>
+      用法示例：<code>{"import { UmpAddIcon } from '@cvicse/icons'"}</code>
+    </p>
+    <div className="row" style={{ marginTop: 12 }}>
+      <HomeOutlined />
+      <UserOutlined />
+      <SettingOutlined />
+      <SearchOutlined />
     </div>
-  );
-};
+    <div className="grid">
+      {iconEntries.map(({ name, src, code }) => (
+        <div className="card" key={name}>
+          <img src={src} alt={name} className="icon" />
+          <div className="name">{name}</div>
+          <code className="code">{code}</code>
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
-const App: React.FC = () => {
-  return (
-    <div className="layout">
-      <header>
-        <h1>CVICSE React Components Demo</h1>
-        <nav className="tabs">
-          <NavLink to="/components" className={({ isActive }) => (isActive ? 'active' : '')}>
-            混合演练工位
-          </NavLink>
-          <NavLink to="/icons" className={({ isActive }) => (isActive ? 'active' : '')}>
-            图标验证
-          </NavLink>
-        </nav>
-      </header>
-      <main>
-        <Routes>
-          <Route path="/" element={<WorkbenchPage />} />
-          <Route path="/components" element={<WorkbenchPage />} />
-          <Route path="/icons" element={<IconsPage />} />
-        </Routes>
-      </main>
-    </div>
-  );
-};
+const App: React.FC = () => (
+  <div className="layout">
+    <header>
+      <h1>CVICSE React Components Demo</h1>
+      <nav className="tabs">
+        <NavLink to="/components" className={({ isActive }) => (isActive ? 'active' : '')}>
+          混合演练工位
+        </NavLink>
+        <NavLink to="/icons" className={({ isActive }) => (isActive ? 'active' : '')}>
+          图标验证
+        </NavLink>
+      </nav>
+    </header>
+    <main>
+      <Routes>
+        <Route path="/" element={<WorkbenchPage />} />
+        <Route path="/components" element={<WorkbenchPage />} />
+        <Route path="/icons" element={<IconsPage />} />
+      </Routes>
+    </main>
+  </div>
+);
 
 export default App;

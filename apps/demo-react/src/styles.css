@@ -209,6 +209,22 @@ h1 {
   gap: 8px;
 }
 
+.task-table-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-table-meta span {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.task-table-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .audit-list {
   max-height: 360px;
   overflow: auto;
