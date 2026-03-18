@@ -31,7 +31,8 @@
 - 已完成：API 兼容边界与例外说明（7.2）文档化。
 - 已完成：自动化迁移脚手架 MVP（N4）落地。
 - 已完成：并行演进协作策略（非替代）与产品化路线文档化。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并建设 L3 标杆组件。
+- 已完成：L3 标杆首轮建设（SearchForm / ProDrawer / ProSelect）与对照矩阵。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并启动第二轮 L3 标杆（含 ProTable 预研）。
 
 执行计划参考：
 
@@ -51,6 +52,7 @@
 9. 自动化迁移脚手架：`docs/migration-scaffold-mvp.md`
 10. 并行演进协作策略：`docs/parallel-evolution-collaboration-strategy.md`
 11. React 产品化路线：`docs/react-component-library-productization-roadmap.md`
+12. L3 标杆对照矩阵：`docs/l3-benchmark-matrix.md`
 
 ## 原子优先硬规则（新增）
 
@@ -70,3 +72,4 @@
 - `docs/migration-scaffold-mvp.md`
 - `docs/parallel-evolution-collaboration-strategy.md`
 - `docs/react-component-library-productization-roadmap.md`
+- `docs/l3-benchmark-matrix.md`

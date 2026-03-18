@@ -82,6 +82,17 @@ describe('SearchForm', () => {
     expect(root.className).not.toContain('cvicse-search-form');
   });
 
+  it('supports explicit data-testid', () => {
+    render(
+      <SearchForm
+        data-testid="search-form-explicit"
+        fields={[{ type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-explicit')).toBeInTheDocument();
+  });
+
   it('resets fields to initial values and emits reset payload with reset values', async () => {
     const onReset = vi.fn();
     render(

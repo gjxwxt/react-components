@@ -62,6 +62,12 @@
 2. 选 2-3 个组件做 L3 标杆（建议：SearchForm、ProDrawer、ProTable）。
 3. 在脚手架模板中持续内置 L2/L3 要求（测试、stories、a11y、受控模式）。
 
+### 当前进展
+
+1. 已完成首轮 L3 标杆：`SearchForm / ProDrawer / ProSelect`。
+2. 已沉淀首轮能力对照矩阵：`docs/l3-benchmark-matrix.md`。
+3. 下一轮聚焦：`ProTable` 预研与标杆能力拆解。
+
 ## 6. 度量指标（建议）
 
 1. L2 组件占比

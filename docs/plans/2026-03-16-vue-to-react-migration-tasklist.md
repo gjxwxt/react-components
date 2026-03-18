@@ -104,7 +104,7 @@
 - [ ] 9.4 自动化迁移工具与说明
 - [x] 9.5 测试报告与发布记录基线
 - [x] 9.6 业务接入迁移手册
-- [ ] 9.7 并行演进能力对照矩阵
+- [x] 9.7 并行演进能力对照矩阵（首轮，`docs/l3-benchmark-matrix.md`）
 - [x] 9.8 公共包策略文档
 - [x] 9.9 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
 
@@ -115,4 +115,5 @@
 - [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
 - [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/migration-scaffold-mvp.md`）
 - [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
-- [ ] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（9.7）
+- [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
+- [ ] N7 推进第二轮 L3 标杆组件（含 ProTable 预研）

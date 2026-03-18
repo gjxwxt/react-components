@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../../__tests__/setup';
 
 import { ProSelect } from '..';
 
@@ -55,6 +56,11 @@ describe('ProSelect', () => {
     expect(root).not.toBeNull();
     expect(root?.className).toContain('custom-pro-select');
     expect(root?.className).not.toContain('cvicse-pro-select');
+  });
+
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<ProSelect dataTestid="legacy-id" data-testid="explicit-id" />);
+    expect(screen.getByTestId('explicit-id')).toBeInTheDocument();
   });
 });
 

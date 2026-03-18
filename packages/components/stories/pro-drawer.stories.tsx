@@ -1,46 +1,78 @@
-﻿import React, { useState } from 'react';
+import React from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
 
 import { ProButton } from '../src/pro-button';
 import { ProDrawer } from '../src/pro-drawer';
 
 const meta = {
-  title: '数据展示/ProDrawer-抽屉',
+  title: 'Components/ProDrawer',
   component: ProDrawer,
-  tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
   },
-};
+  tags: ['autodocs'],
+} satisfies Meta<typeof ProDrawer>;
 
 export default meta;
+type Story = StoryObj<typeof meta>;
 
-const DrawerDemo = ({ placement = 'right' as 'left' | 'right' }) => {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div style={{ padding: 24 }}>
-      <ProButton type="primary" onClick={() => setOpen(true)}>
-        点击打开抽屉
-      </ProButton>
-      <ProDrawer
-        drawerVisible={open}
-        title="抽屉标题"
-        placement={placement}
-        width={420}
-        onClose={() => setOpen(false)}
-      >
-        <div>这里是抽屉内容区域。</div>
-      </ProDrawer>
-    </div>
-  );
+export const Basic: Story = {
+  render: () => {
+    const [open, setOpen] = React.useState(false);
+    return (
+      <div style={{ padding: 24 }}>
+        <ProButton type="primary" onClick={() => setOpen(true)}>
+          Open Drawer
+        </ProButton>
+        <ProDrawer drawerVisible={open} title="Basic Drawer" width={420} onClose={() => setOpen(false)}>
+          Basic drawer content.
+        </ProDrawer>
+      </div>
+    );
+  },
 };
 
-export const 按钮触发打开 = {
-  render: () => <DrawerDemo />,
+export const Controlled: Story = {
+  render: () => {
+    const [open, setOpen] = React.useState(true);
+    return (
+      <div style={{ padding: 24 }}>
+        <ProButton onClick={() => setOpen((prev) => !prev)}>
+          Toggle Drawer
+        </ProButton>
+        <ProDrawer drawerVisible={open} title="Controlled Drawer" width={480} onClose={() => setOpen(false)}>
+          This story demonstrates externally controlled open state.
+        </ProDrawer>
+      </div>
+    );
+  },
 };
 
-export const 从左侧打开 = {
-  render: () => <DrawerDemo placement="left" />,
+export const EdgeCases: Story = {
+  render: () => {
+    const [open, setOpen] = React.useState(false);
+    const [innerOpen, setInnerOpen] = React.useState(false);
+
+    return (
+      <div style={{ padding: 24 }}>
+        <ProButton type="primary" onClick={() => setOpen(true)}>
+          Open Outer Drawer
+        </ProButton>
+        <ProDrawer drawerVisible={open} title="Outer Drawer" width={420} onClose={() => setOpen(false)}>
+          <p>Nested drawers should keep visual and scrolling behavior stable.</p>
+          <ProButton onClick={() => setInnerOpen(true)}>Open Inner Drawer</ProButton>
+          <ProDrawer
+            drawerVisible={innerOpen}
+            title="Inner Drawer"
+            width={320}
+            autoWidth={100}
+            getContainer={false}
+            onClose={() => setInnerOpen(false)}
+          >
+            Inner content for nested drawer case.
+          </ProDrawer>
+        </ProDrawer>
+      </div>
+    );
+  },
 };
-
-

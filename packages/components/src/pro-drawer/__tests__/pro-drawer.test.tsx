@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../../__tests__/setup';
 
 import { ProDrawer } from '..';
 
@@ -19,6 +20,15 @@ describe('ProDrawer', () => {
     expect(screen.getByText('抽屉标题')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('Close'));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('supports data-testid mapping', () => {
+    render(
+      <ProDrawer drawerVisible title="抽屉标题" dataTestid="custom-drawer" getContainer={false}>
+        内容
+      </ProDrawer>,
+    );
+    expect(screen.getByTestId('custom-drawer--drawer')).toBeInTheDocument();
   });
 
   it('expands parent drawer size when nested drawer is opened', async () => {
