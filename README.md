@@ -5,14 +5,14 @@
 ## 任务目标
 
 - 在本仓库完成 `@cvicse` React 组件库的基础设施搭建。
-- 以现有 Vue 组件体系为参照，推进向 React 生态迁移。
+- 以现有 Vue 组件体系为参照，建设高质量 React 组件产品体系。
 - 统一工程规范、架构约束与共享包协作方式。
 - 形成可持续迭代的组件开发、测试与发布基础。
 
 ## 计划概要
 
 1. 对齐迁移范围与优先级，明确组件与能力清单。
-2. 按执行计划分阶段推进：基础设施搭建 -> 核心组件迁移 -> 批量迁移与收敛。
+2. 按执行计划分阶段推进：基础设施搭建 -> 核心组件建设 -> 批量演进与产品化收敛。
 3. 使用任务清单跟踪进度、风险和阻塞项，逐项验收。
 4. 在迁移过程中同步沉淀架构与开发规范，确保团队协同一致。
 5. 采用“原子优先”策略：先建设原子组件，再由复合组件统一复用原子层。
@@ -30,7 +30,8 @@
 - 已完成：迁移批次门禁（DoD + Code Review 清单）文档化。
 - 已完成：API 兼容边界与例外说明（7.2）文档化。
 - 已完成：自动化迁移脚手架 MVP（N4）落地。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并形成双轨维护冻结策略（7.4）。
+- 已完成：并行演进协作策略（非替代）与产品化路线文档化。
+- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并建设 L3 标杆组件。
 
 执行计划参考：
 
@@ -48,6 +49,8 @@
 7. 批次质量门禁：`docs/quality-gates.md`
 8. API 兼容边界：`docs/api-compatibility-boundaries.md`
 9. 自动化迁移脚手架：`docs/migration-scaffold-mvp.md`
+10. 并行演进协作策略：`docs/parallel-evolution-collaboration-strategy.md`
+11. React 产品化路线：`docs/react-component-library-productization-roadmap.md`
 
 ## 原子优先硬规则（新增）
 
@@ -65,3 +68,5 @@
 - `docs/quality-gates.md`
 - `docs/api-compatibility-boundaries.md`
 - `docs/migration-scaffold-mvp.md`
+- `docs/parallel-evolution-collaboration-strategy.md`
+- `docs/react-component-library-productization-roadmap.md`

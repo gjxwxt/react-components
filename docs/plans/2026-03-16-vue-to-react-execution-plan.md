@@ -8,9 +8,10 @@
 2. 仓库形态：`pnpm monorepo`
 3. 仓库目录：`F:\F-code\infor\cvicse-react-components`
 4. 包 scope：`@cvicse`
-5. 迁移原则：功能等价优先，不强求 props 100% 同名
+5. 演进原则：功能等价优先 + React 产品化增强，不强求 props 100% 同名
 6. 发布策略：`next/rc` -> `latest`
 7. 复杂组件后置：`ProTable / ProForm / DynamicForm`
+8. 跨库关系：Vue/React 并行演进，非替代关系
 
 ## 2. 分阶段计划
 
@@ -72,7 +73,7 @@
 ## 3. 当前重点（下一步）
 
 1. 推进 Batch-3 剩余组件（`TreeFilter / Grid`）
-2. 形成双轨维护窗口与冻结策略（7.4）
+2. 推进产品化标杆组件（L3）与能力对照矩阵（9.7）
 3. 持续执行批次门禁并补齐场景级回归用例（6.9）
 
 ## 4. 执行状态快照
@@ -84,3 +85,5 @@
 5. 已完成 DoD + Code Review 门禁文档化（`docs/quality-gates.md`）
 6. 已完成 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 7. 已完成自动化迁移脚手架 MVP（`docs/migration-scaffold-mvp.md`）
+8. 已完成并行演进协作策略（`docs/parallel-evolution-collaboration-strategy.md`）
+9. 已完成 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）

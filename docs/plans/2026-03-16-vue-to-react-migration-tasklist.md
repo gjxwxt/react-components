@@ -2,7 +2,7 @@
 
 更新时间：2026-03-18
 
-目标：基于现有 Vue + Element Plus 组件体系，分批迁移到 React + Antd5，保证功能等价、可测试、可发布。
+目标：基于现有 Vue + Element Plus 经验，建设 React + Antd5 组件库，兼顾快速落地与产品化质量提升。
 
 ### 当前状态快照
 
@@ -83,8 +83,8 @@
 - [x] 7.1 Vue -> React 组件映射手册
 - [x] 7.2 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 - [x] 7.3 业务替换指南
-- [ ] 7.4 双轨维护窗口与冻结策略
-- [ ] 7.5 最终切换与下线计划
+- [x] 7.4 并行演进协作策略（非替代，`docs/parallel-evolution-collaboration-strategy.md`）
+- [ ] 7.5 跨库协作治理与版本对齐机制
 
 ## 8. 质量与治理
 
@@ -104,8 +104,9 @@
 - [ ] 9.4 自动化迁移工具与说明
 - [x] 9.5 测试报告与发布记录基线
 - [x] 9.6 业务接入迁移手册
-- [ ] 9.7 双轨期兼容矩阵
+- [ ] 9.7 并行演进能力对照矩阵
 - [x] 9.8 公共包策略文档
+- [x] 9.9 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
 
 ## 10. 下一步（建议优先级）
 
@@ -113,3 +114,5 @@
 - [x] N2 输出 DoD + Code Review 清单，作为批次门禁（`docs/quality-gates.md`）
 - [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
 - [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/migration-scaffold-mvp.md`）
+- [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
+- [ ] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（9.7）
