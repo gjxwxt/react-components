@@ -1,12 +1,12 @@
 ﻿import React from 'react';
 import { Steps } from 'antd';
-import type { StepProps, StepsProps } from 'antd';
+import type { StepsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 
-export type ProStepItem = StepProps;
+export type ProStepItem = NonNullable<StepsProps['items']>[number];
 
-export interface ProStepsProps extends StepsProps {
+export interface ProStepsProps extends Omit<StepsProps, 'items'> {
   steps?: ProStepItem[];
   isHorizontal?: boolean;
   dataTestid?: string;
@@ -26,14 +26,10 @@ export const ProSteps: React.FC<ProStepsProps> = ({
   return (
     <Steps
       {...rest}
+      items={steps}
       responsive={responsive}
       className={mergedClassName || undefined}
       data-testid={createTestId(scope, 'steps')}
-    >
-      {steps.map((step, index) => (
-        <Steps.Step {...step} key={index} data-testid={createTestId(scope, `step-${index}`)} />
-      ))}
-    </Steps>
+    />
   );
 };
-

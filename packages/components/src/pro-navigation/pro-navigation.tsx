@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+﻿import React, { useMemo } from 'react';
 import { Menu } from 'antd';
 import {
   AlertOutlined,
@@ -52,19 +52,14 @@ export interface ProNavigationProps {
   dataTestid?: string;
 }
 
-function renderMenuNode(item: ProNavigationMenuItem): React.ReactNode {
-  if (item.children?.length) {
-    return (
-      <Menu.SubMenu key={item.url} title={item.title} disabled={item.disabled}>
-        {item.children.map((child) => renderMenuNode(child))}
-      </Menu.SubMenu>
-    );
-  }
-  return (
-    <Menu.Item key={item.url} disabled={item.disabled}>
-      {item.title}
-    </Menu.Item>
-  );
+function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
+  return data.map((item) => ({
+    key: item.url,
+    label: item.title,
+    icon: item.icon,
+    disabled: item.disabled,
+    children: item.children?.length ? toMenuItems(item.children) : undefined,
+  }));
 }
 
 export const ProNavigation: React.FC<ProNavigationProps> = ({
@@ -99,6 +94,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   };
 
   const selectedKeys = useMemo(() => (defaultActive ? [defaultActive] : undefined), [defaultActive]);
+  const items = useMemo(() => toMenuItems(data), [data]);
 
   const toggleFullScreen = () => {
     if (onFullScreen) {
@@ -115,9 +111,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }} data-testid={createTestId(scope, 'navigation')}>
       <div style={{ flex: 1 }} data-testid={createTestId(scope, 'menu-section')}>
-        <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={onSelect}>
-          {data.map((item) => renderMenuNode(item))}
-        </Menu>
+        <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={onSelect} items={items} />
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
@@ -165,4 +159,3 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     </div>
   );
 };
-

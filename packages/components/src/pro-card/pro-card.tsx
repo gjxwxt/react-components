@@ -39,6 +39,7 @@ export const ProCard: React.FC<ProCardProps> = ({
   onActionClick,
   shadow = 'hover',
   bodyStyle = { padding: '16px' },
+  styles,
   style,
   children,
   ...rest
@@ -48,8 +49,7 @@ export const ProCard: React.FC<ProCardProps> = ({
   const menu = {
     items: actions.map((action, index) => ({
       key: action.command,
-      label: action.label,
-      'data-testid': createTestId(scope, `dropdown-item-${index}`),
+      label: <span data-testid={createTestId(scope, `dropdown-item-${index}`)}>{action.label}</span>,
     })),
     onClick: ({ key }: { key: string }) => onActionClick?.(key),
   };
@@ -58,7 +58,7 @@ export const ProCard: React.FC<ProCardProps> = ({
     <div className="hover-card-wrapper">
       {showActions ? (
         <div className="card-actions">
-          <Dropdown menu={menu} trigger={['click']} destroyPopupOnHide>
+          <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
             <button
               type="button"
               className="action-trigger"
@@ -70,7 +70,12 @@ export const ProCard: React.FC<ProCardProps> = ({
         </div>
       ) : null}
 
-      <Card {...rest} title={header} bodyStyle={bodyStyle} style={resolveCardStyle(shadow, style)}>
+      <Card
+        {...rest}
+        title={header}
+        styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
+        style={resolveCardStyle(shadow, style)}
+      >
         {children}
       </Card>
     </div>

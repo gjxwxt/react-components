@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Dropdown, Menu, Tabs } from 'antd';
-import type { TabsProps } from 'antd';
+﻿import React, { useEffect, useMemo, useState } from 'react';
+import { Dropdown, Tabs } from 'antd';
+import type { MenuProps, TabsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 
@@ -123,38 +123,24 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
     [iconMap, scope, tabsData],
   );
 
-  const menu = (
-    <Menu>
-      <Menu.Item
-        key="closeOtherstabs"
-        data-testid={createTestId(scope, 'close-others')}
-        onClick={() => closeByCommand('closeOtherstabs')}
-      >
-        关闭其他
-      </Menu.Item>
-      <Menu.Item
-        key="closeLefttabs"
-        data-testid={createTestId(scope, 'close-left')}
-        onClick={() => closeByCommand('closeLefttabs')}
-      >
-        关闭左侧
-      </Menu.Item>
-      <Menu.Item
-        key="closeRighttabs"
-        data-testid={createTestId(scope, 'close-right')}
-        onClick={() => closeByCommand('closeRighttabs')}
-      >
-        关闭右侧
-      </Menu.Item>
-      <Menu.Item
-        key="closeAlltabs"
-        data-testid={createTestId(scope, 'close-all')}
-        onClick={() => closeByCommand('closeAlltabs')}
-      >
-        关闭全部
-      </Menu.Item>
-    </Menu>
-  );
+  const menuItems: MenuProps['items'] = [
+    {
+      key: 'closeOtherstabs',
+      label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
+    },
+    {
+      key: 'closeLefttabs',
+      label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
+    },
+    {
+      key: 'closeRighttabs',
+      label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
+    },
+    {
+      key: 'closeAlltabs',
+      label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
+    },
+  ];
 
   return (
     <div data-testid={createTestId(scope, 'container')}>
@@ -170,7 +156,13 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
         items={items}
         data-testid={createTestId(scope, 'tabs')}
       />
-      <Dropdown overlay={menu} trigger={['click']}>
+      <Dropdown
+        trigger={['click']}
+        menu={{
+          items: menuItems,
+          onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
+        }}
+      >
         <button type="button" data-testid={createTestId(scope, 'more-trigger')}>
           更多操作
         </button>
@@ -178,4 +170,3 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
     </div>
   );
 };
-

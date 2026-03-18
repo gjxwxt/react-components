@@ -74,7 +74,7 @@ export const ProDialog: React.FC<ProDialogProps> = ({
         onCancel={onClose}
         getContainer={appendToBody ? () => document.body : false}
         maskClosable={false}
-        destroyOnClose
+        destroyOnHidden
         {...rest}
       >
         <div

@@ -15,7 +15,7 @@
     "@cvicse/components": "workspace:*",
     "@cvicse/icons": "workspace:*",
     "@cvicse/style-base": "workspace:*",
-    "antd": "^4.24.16",
+    "antd": "^5.29.2",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
     "react-router-dom": "^6.30.1"

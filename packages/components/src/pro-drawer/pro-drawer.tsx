@@ -4,7 +4,7 @@ import type { DrawerProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 
-export interface ProDrawerProps extends Omit<DrawerProps, 'visible'> {
+export interface ProDrawerProps extends Omit<DrawerProps, 'open'> {
   drawerVisible?: boolean;
   autoWidth?: string | number;
   dataTestid?: string;
@@ -53,7 +53,8 @@ export const ProDrawer: React.FC<ProDrawerProps> = ({
         return;
       }
 
-      let parent = currentDrawer.parentElement;
+      const currentRootDrawer = currentDrawer.closest('.ant-drawer');
+      let parent = currentRootDrawer?.parentElement ?? null;
       let parentDrawer: HTMLElement | null = null;
 
       while (parent && parent !== document.documentElement) {
@@ -103,7 +104,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = ({
   return (
     <Drawer
       {...rest}
-      visible={drawerVisible}
+      open={drawerVisible}
       placement={placement}
       width={width}
       height={height}

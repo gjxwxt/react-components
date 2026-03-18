@@ -1,4 +1,4 @@
-import 'antd/dist/antd.css';
+import 'antd/dist/reset.css';
 import '@cvicse/style-base';
 import '../src/styles/global.css';
 

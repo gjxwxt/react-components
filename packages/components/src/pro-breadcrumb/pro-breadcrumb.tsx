@@ -23,15 +23,17 @@ export const ProBreadCrumb: React.FC<ProBreadCrumbProps> = ({
 }) => {
   const scope = dataTestid ?? 'pro-breadcrumb';
   const finalSeparator = separatorIcon ?? separator;
+  const items = data.map((item, index) => ({
+    key: item.path,
+    title: <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>,
+  }));
 
   return (
-    <Breadcrumb separator={finalSeparator} data-testid={createTestId(scope, 'breadcrumb')}>
-      {data.map((item, index) => (
-        <Breadcrumb.Item key={item.path} data-testid={createTestId(scope, `breadcrumb-item-${index}`)}>
-          <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>
-        </Breadcrumb.Item>
-      ))}
-    </Breadcrumb>
+    <Breadcrumb
+      separator={finalSeparator}
+      items={items}
+      data-testid={createTestId(scope, 'breadcrumb')}
+    />
   );
 };
 
