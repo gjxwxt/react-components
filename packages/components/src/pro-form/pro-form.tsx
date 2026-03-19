@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Form, Input, InputNumber, Select, Switch, Tooltip } from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
@@ -11,6 +11,25 @@ type ProFormFieldType = 'input' | 'textarea' | 'select' | 'number' | 'switch';
 
 type HiddenResolver = boolean | ((values: Record<string, unknown>) => boolean);
 
+type DependencyHiddenResolver =
+  | boolean
+  | Record<string, boolean>
+  | ((sourceValue: unknown, values: Record<string, unknown>) => boolean);
+
+export interface ProFormDependency {
+  source: string;
+  target: string;
+  optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
+  hidden?: DependencyHiddenResolver;
+  resetOnSourceChange?: boolean;
+}
+
+export interface ProFormFieldRenderContext {
+  field: ProFormField;
+  values: Record<string, unknown>;
+  form: FormInstance;
+}
+
 export interface ProFormField {
   name: string;
   label: React.ReactNode;
@@ -21,10 +40,20 @@ export interface ProFormField {
   options?: SelectProps['options'];
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   componentProps?: Record<string, unknown>;
+  render?: (context: ProFormFieldRenderContext) => React.ReactNode;
+}
+
+export interface ProFormRef {
+  form: FormInstance;
+  getValues: () => Record<string, unknown>;
+  setValues: (values: Record<string, unknown>) => void;
+  resetFields: () => void;
+  validate: () => Promise<Record<string, unknown>>;
 }
 
 export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   fields: ProFormField[];
+  dependencies?: ProFormDependency[];
   initialValues?: Record<string, unknown>;
   submitText?: string;
   cancelText?: string;
@@ -54,23 +83,94 @@ const resolveHidden = (hidden: HiddenResolver | undefined, values: Record<string
   return Boolean(hidden);
 };
 
-export const ProForm: React.FC<ProFormProps> = ({
-  fields,
-  initialValues,
-  submitText = '确定',
-  cancelText = '取消',
-  operation,
-  showFootButton = true,
-  dataTestid,
-  onSubmit,
-  onCancel,
-  layout = 'vertical',
-  ...formProps
-}) => {
+const resolveDependencyHidden = (
+  hidden: DependencyHiddenResolver | undefined,
+  sourceValue: unknown,
+  values: Record<string, unknown>,
+): boolean | undefined => {
+  if (hidden === undefined) return undefined;
+
+  if (typeof hidden === 'function') {
+    return hidden(sourceValue, values);
+  }
+
+  if (typeof hidden === 'object' && hidden !== null) {
+    return hidden[String(sourceValue)] ?? false;
+  }
+
+  return Boolean(hidden);
+};
+
+const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
+  {
+    fields,
+    dependencies = [],
+    initialValues,
+    submitText = '确定',
+    cancelText = '取消',
+    operation,
+    showFootButton = true,
+    dataTestid,
+    onSubmit,
+    onCancel,
+    layout = 'vertical',
+    ...formProps
+  },
+  ref,
+) => {
   const { styles, cx } = useStyles();
   const [form] = Form.useForm();
-  const values = Form.useWatch([], form) ?? {};
+  const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const scope = dataTestid ?? 'pro-form';
+
+  const dependencyResult = React.useMemo(() => {
+    const hiddenMap = new Map<string, boolean>();
+    const optionsMap = new Map<string, NonNullable<SelectProps['options']>>();
+
+    dependencies.forEach((dependency) => {
+      const sourceValue = values[dependency.source];
+
+      if (dependency.optionsMap) {
+        optionsMap.set(dependency.target, dependency.optionsMap[String(sourceValue)] ?? []);
+      }
+
+      const hidden = resolveDependencyHidden(dependency.hidden, sourceValue, values);
+      if (hidden !== undefined) {
+        hiddenMap.set(dependency.target, hidden);
+      }
+    });
+
+    return { hiddenMap, optionsMap };
+  }, [dependencies, values]);
+
+  const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
+  React.useEffect(() => {
+    dependencies.forEach((dependency) => {
+      if (!dependency.optionsMap || dependency.resetOnSourceChange === false) return;
+
+      const sourceKey = `${dependency.source}->${dependency.target}`;
+      const previousValue = previousSourceValuesRef.current[sourceKey];
+      const currentValue = values[dependency.source];
+
+      if (previousValue !== undefined && previousValue !== currentValue) {
+        form.setFieldValue(dependency.target, undefined);
+      }
+
+      previousSourceValuesRef.current[sourceKey] = currentValue;
+    });
+  }, [dependencies, form, values]);
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      form,
+      getValues: () => form.getFieldsValue(true),
+      setValues: (nextValues) => form.setFieldsValue(nextValues),
+      resetFields: () => form.resetFields(),
+      validate: async () => (await form.validateFields()) as Record<string, unknown>,
+    }),
+    [form],
+  );
 
   const handleSubmit = async () => {
     const nextValues = (await form.validateFields()) as Record<string, unknown>;
@@ -83,6 +183,10 @@ export const ProForm: React.FC<ProFormProps> = ({
   };
 
   const renderControl = (field: ProFormField) => {
+    if (field.render) {
+      return field.render({ field, values, form });
+    }
+
     const componentProps = field.componentProps ?? {};
     const inputLikeProps = { placeholder: field.placeholder, ...componentProps };
 
@@ -91,7 +195,9 @@ export const ProForm: React.FC<ProFormProps> = ({
     }
 
     if (field.type === 'select') {
-      return <Select options={field.options} allowClear {...inputLikeProps} />;
+      const dependencyOptions = dependencyResult.optionsMap.get(field.name);
+      const options = dependencyOptions ?? field.options;
+      return <Select options={options} allowClear {...inputLikeProps} />;
     }
 
     if (field.type === 'number') {
@@ -122,7 +228,10 @@ export const ProForm: React.FC<ProFormProps> = ({
     <div className={styles.root} data-testid={createTestId(scope, 'container')}>
       <Form form={form} initialValues={initialValues} layout={layout} {...formProps}>
         {fields.map((field) => {
-          if (resolveHidden(field.hidden, values)) return null;
+          const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
+          const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
+          if (hidden) return null;
+
           const valuePropName = field.type === 'switch' ? 'checked' : 'value';
           return (
             <Form.Item
@@ -142,3 +251,7 @@ export const ProForm: React.FC<ProFormProps> = ({
     </div>
   );
 };
+
+export const ProForm = React.forwardRef<ProFormRef, ProFormProps>(ProFormInner);
+
+ProForm.displayName = 'ProForm';
