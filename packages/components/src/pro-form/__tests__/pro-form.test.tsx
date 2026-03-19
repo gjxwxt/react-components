@@ -4,10 +4,27 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
+import { ProConfigProvider } from '../../pro-config-provider';
 import { ProForm, type ProFormRef } from '..';
 
 describe('ProForm', () => {
   afterEach(cleanup);
+
+  const CustomInput: React.FC<{
+    value?: string;
+    onChange?: (value: string) => void;
+    placeholder?: string;
+    ['data-testid']?: string;
+  }> = ({ value, onChange, placeholder, 'data-testid': dataTestId }) => {
+    return (
+      <input
+        data-testid={dataTestId}
+        value={value ?? ''}
+        placeholder={placeholder}
+        onChange={(event) => onChange?.(event.target.value)}
+      />
+    );
+  };
 
   it('renders configured fields and supports tooltip label', () => {
     render(
@@ -149,6 +166,99 @@ describe('ProForm', () => {
     );
 
     expect(screen.getByText('自定义渲染控件')).toBeInTheDocument();
+  });
+
+  it('supports dynamic field component', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        onSubmit={onSubmit}
+        fields={[
+          {
+            name: 'dynamicName',
+            label: '动态字段',
+            type: 'dynamic-input',
+            component: CustomInput,
+            componentProps: { 'data-testid': 'dynamic-input' },
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId('dynamic-input'), { target: { value: '动态组件值' } });
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          dynamicName: '动态组件值',
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('supports component registry from provider', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProConfigProvider componentRegistry={{ 'custom-field': CustomInput }}>
+        <ProForm
+          onSubmit={onSubmit}
+          fields={[
+            {
+              name: 'registryName',
+              label: '注册字段',
+              type: 'custom-field',
+              componentProps: { 'data-testid': 'registry-input', placeholder: '请输入注册字段' },
+            },
+          ]}
+        />
+      </ProConfigProvider>,
+    );
+
+    fireEvent.change(screen.getByTestId('registry-input'), { target: { value: '注册表值' } });
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          registryName: '注册表值',
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('supports root style and global form item style', () => {
+    render(
+      <ProForm
+        dataTestid="styled-pro-form"
+        style={{ width: 640 }}
+        formItemStyle={{ width: 360 }}
+        fields={[
+          { name: 'styledName', label: '样式字段', type: 'input', placeholder: '请输入样式字段' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('styled-pro-form--container')).toHaveStyle({ width: '640px' });
+    expect(screen.getByText('样式字段').closest('.ant-form-item')).toHaveStyle({ width: '360px' });
+  });
+
+  it('supports built-in date, time and dateRange field types', () => {
+    const { container } = render(
+      <ProForm
+        fields={[
+          { name: 'scheduleDate', label: '计划日期', type: 'date' },
+          { name: 'scheduleTime', label: '计划时间', type: 'time' },
+          { name: 'activeRange', label: '生效区间', type: 'dateRange' },
+        ]}
+      />,
+    );
+
+    expect(container.querySelectorAll('.ant-picker').length).toBe(3);
   });
 });
 

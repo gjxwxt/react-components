@@ -1,13 +1,23 @@
 ﻿import React from 'react';
-import { Form, Input, InputNumber, Select, Switch, Tooltip } from 'antd';
+import { DatePicker, Form, Input, InputNumber, Select, Switch, TimePicker, Tooltip } from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
 import { useStyles } from './style';
 
-type ProFormFieldType = 'input' | 'textarea' | 'select' | 'number' | 'switch';
+type ProFormBuiltinFieldType =
+  | 'input'
+  | 'textarea'
+  | 'select'
+  | 'number'
+  | 'switch'
+  | 'date'
+  | 'time'
+  | 'dateRange';
+type ProFormFieldType = ProFormBuiltinFieldType | string;
 
 type HiddenResolver = boolean | ((values: Record<string, unknown>) => boolean);
 
@@ -38,9 +48,12 @@ export interface ProFormField {
   hidden?: HiddenResolver;
   placeholder?: string;
   options?: SelectProps['options'];
+  component?: React.ComponentType<any>;
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   componentProps?: Record<string, unknown>;
+  valuePropName?: string;
   render?: (context: ProFormFieldRenderContext) => React.ReactNode;
+  style?: React.CSSProperties;
 }
 
 export interface ProFormRef {
@@ -54,6 +67,10 @@ export interface ProFormRef {
 export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   fields: ProFormField[];
   dependencies?: ProFormDependency[];
+  componentRegistry?: ProComponentRegistry;
+  style?: React.CSSProperties;
+  formStyle?: React.CSSProperties;
+  formItemStyle?: React.CSSProperties;
   initialValues?: Record<string, unknown>;
   submitText?: string;
   cancelText?: string;
@@ -105,6 +122,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   {
     fields,
     dependencies = [],
+    componentRegistry,
+    style,
+    formStyle,
+    formItemStyle,
     initialValues,
     submitText = '确定',
     cancelText = '取消',
@@ -119,9 +140,17 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const scope = dataTestid ?? 'pro-form';
+  const mergedComponentRegistry = React.useMemo(
+    () => ({
+      ...(componentsConfig.componentRegistry ?? {}),
+      ...(componentRegistry ?? {}),
+    }),
+    [componentRegistry, componentsConfig.componentRegistry],
+  );
 
   const dependencyResult = React.useMemo(() => {
     const hiddenMap = new Map<string, boolean>();
@@ -188,20 +217,43 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     const componentProps = field.componentProps ?? {};
-    const inputLikeProps = { placeholder: field.placeholder, ...componentProps };
+    const dependencyOptions = dependencyResult.optionsMap.get(field.name);
+    const options = dependencyOptions ?? field.options;
+    const inputLikeProps = {
+      ...componentProps,
+      ...(field.placeholder ? { placeholder: field.placeholder } : {}),
+    };
+    const resolvedComponent = field.component ?? mergedComponentRegistry[field.type];
+
+    if (resolvedComponent) {
+      return React.createElement(resolvedComponent, {
+        ...inputLikeProps,
+        ...(options ? { options } : {}),
+      });
+    }
 
     if (field.type === 'textarea') {
       return <Input.TextArea rows={4} {...inputLikeProps} />;
     }
 
     if (field.type === 'select') {
-      const dependencyOptions = dependencyResult.optionsMap.get(field.name);
-      const options = dependencyOptions ?? field.options;
       return <Select options={options} allowClear {...inputLikeProps} />;
     }
 
     if (field.type === 'number') {
       return <InputNumber style={{ width: '100%' }} {...inputLikeProps} />;
+    }
+
+    if (field.type === 'date') {
+      return <DatePicker style={{ width: '100%' }} {...inputLikeProps} />;
+    }
+
+    if (field.type === 'time') {
+      return <TimePicker style={{ width: '100%' }} {...inputLikeProps} />;
+    }
+
+    if (field.type === 'dateRange') {
+      return <DatePicker.RangePicker style={{ width: '100%' }} {...componentProps} />;
     }
 
     if (field.type === 'switch') {
@@ -225,14 +277,14 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     : null;
 
   return (
-    <div className={styles.root} data-testid={createTestId(scope, 'container')}>
-      <Form form={form} initialValues={initialValues} layout={layout} {...formProps}>
+    <div className={styles.root} style={style} data-testid={createTestId(scope, 'container')}>
+      <Form form={form} initialValues={initialValues} layout={layout} style={formStyle ?? style} {...formProps}>
         {fields.map((field) => {
           const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
           const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
           if (hidden) return null;
 
-          const valuePropName = field.type === 'switch' ? 'checked' : 'value';
+          const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
           return (
             <Form.Item
               key={field.name}
@@ -240,6 +292,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
               label={renderLabel(field.label, field.tooltip)}
               valuePropName={valuePropName}
               className={cx(styles.item, field.formItemProps?.className)}
+              style={{
+                ...(formItemStyle ?? {}),
+                ...(field.formItemProps?.style ?? {}),
+                ...(field.style ?? {}),
+              }}
               {...field.formItemProps}
             >
               {renderControl(field)}

@@ -1,8 +1,11 @@
 ﻿import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Alert, Input, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
-import { ProForm, type ProFormRef } from '../src/pro-form';
+import { ProForm, type ProFormField, type ProFormRef } from '../src/pro-form';
+
+type Story = StoryObj<typeof meta>;
 
 const meta = {
   title: 'Components/ProForm',
@@ -14,31 +17,218 @@ const meta = {
 } satisfies Meta<typeof ProForm>;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+
+const RegistryInput: React.FC<{
+  value?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+}> = ({ value, onChange, placeholder }) => (
+  <input
+    style={{ width: '100%', height: 32, border: '1px solid #d9d9d9', borderRadius: 6, padding: '0 10px' }}
+    value={value ?? ''}
+    placeholder={placeholder}
+    onChange={(event) => onChange?.(event.target.value)}
+  />
+);
+
+const baseFields: ProFormField[] = [
+  { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
+  { name: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+  {
+    name: 'priority',
+    label: '优先级',
+    type: 'select',
+    options: [
+      { label: 'P0', value: 'P0' },
+      { label: 'P1', value: 'P1' },
+      { label: 'P2', value: 'P2' },
+    ],
+  },
+];
 
 export const Basic: Story = {
   args: {
-    initialValues: { name: '审批任务', status: 'ready' },
-    fields: [
-      { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
-      {
-        name: 'status',
-        label: '状态',
-        type: 'select',
-        options: [
-          { label: '待执行', value: 'ready' },
-          { label: '执行中', value: 'running' },
-          { label: '已完成', value: 'done' },
-        ],
-      },
-      { name: 'description', label: '说明', type: 'textarea', placeholder: '请输入任务说明' },
-    ],
+    initialValues: { name: '审批任务', owner: '陈舟', priority: 'P1' },
+    fields: baseFields,
   },
 };
 
-export const DependencyLinkage: Story = {
+export const Validation: Story = {
+  args: { fields: [] },
+  render: () => {
+    const [result, setResult] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <ProForm
+          initialValues={{ priority: 'P1' }}
+          fields={[
+            {
+              name: 'name',
+              label: '任务名称',
+              type: 'input',
+              placeholder: '必填，至少 3 个字符',
+              formItemProps: {
+                rules: [
+                  { required: true, message: '请输入任务名称' },
+                  { min: 3, message: '长度至少 3 个字符' },
+                ],
+              },
+            },
+            {
+              name: 'owner',
+              label: '负责人',
+              type: 'input',
+              placeholder: '必填',
+              formItemProps: { rules: [{ required: true, message: '请输入负责人' }] },
+            },
+            {
+              name: 'priority',
+              label: '优先级',
+              type: 'select',
+              options: [
+                { label: 'P0', value: 'P0' },
+                { label: 'P1', value: 'P1' },
+                { label: 'P2', value: 'P2' },
+              ],
+            },
+          ]}
+          onSubmit={(values) => setResult(`提交成功: ${JSON.stringify(values)}`)}
+        />
+        <Alert type="info" showIcon message={result} />
+      </div>
+    );
+  },
+};
+
+export const ReadonlyAndDisabled: Story = {
+  args: { fields: [] },
+  render: () => (
+    <Space direction="vertical" style={{ width: '100%' }} size={16}>
+      <ProForm
+        fields={[
+          {
+            name: 'readonlyName',
+            label: '只读字段',
+            type: 'input',
+            componentProps: { readOnly: true },
+            style: { width: 220 },
+          },
+          {
+            name: 'readonlyMode',
+            label: '只读选择',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+            componentProps: { disabled: true },
+            style: { width: 220 },
+          },
+        ]}
+        initialValues={{ readonlyName: '只读内容', readonlyMode: 'simple' }}
+      />
+      <ProForm
+        disabled
+        fields={baseFields}
+        initialValues={{ name: '全表单禁用', owner: '系统', priority: 'P2' }}
+      />
+    </Space>
+  ),
+};
+
+export const InlineForm: Story = {
+  args: { fields: [] },
+  render: () => (
+    <ProForm
+      layout="inline"
+      fields={[
+        { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务名称 / 编号' },
+        {
+          name: 'status',
+          label: '状态',
+          type: 'select',
+          options: [
+            { label: '全部', value: 'all' },
+            { label: '待执行', value: 'todo' },
+            { label: '已完成', value: 'done' },
+          ],
+          style: { width: 220 },
+        },
+        {
+          name: 'level',
+          label: '级别',
+          type: 'select',
+          options: [
+            { label: '高', value: 'high' },
+            { label: '中', value: 'mid' },
+            { label: '低', value: 'low' },
+          ],
+
+          style: { width: 220 },
+        },
+      ]}
+      operation={
+        <Space>
+          <ProButton type="primary">查询</ProButton>
+          <ProButton>重置</ProButton>
+        </Space>
+      }
+    />
+  ),
+};
+
+export const SizeAndLabelLayout: Story = {
+  args: { fields: [] },
+  render: () => {
+    const [layout, setLayout] = React.useState<'horizontal' | 'vertical'>('vertical');
+    const [size, setSize] = React.useState<'small' | 'middle' | 'large'>('middle');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Space>
+          <ProButton onClick={() => setLayout(layout === 'vertical' ? 'horizontal' : 'vertical')}>切换布局: {layout}</ProButton>
+          <ProButton onClick={() => setSize(size === 'small' ? 'middle' : size === 'middle' ? 'large' : 'small')}>切换尺寸: {size}</ProButton>
+        </Space>
+        <ProForm
+          layout={layout}
+          size={size}
+          labelCol={layout === 'horizontal' ? { span: 4 } : undefined}
+          wrapperCol={layout === 'horizontal' ? { span: 14 } : undefined}
+          fields={baseFields}
+        />
+      </div>
+    );
+  },
+};
+
+export const CustomOperation: Story = {
+  args: { fields: [] },
+  render: () => {
+    const [message, setMessage] = React.useState('尚未触发');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <ProForm
+          fields={baseFields}
+          operation={
+            <Space>
+              <ProButton onClick={() => setMessage('已保存草稿')}>保存草稿</ProButton>
+              <ProButton type="primary" onClick={() => setMessage('已提交审批')}>
+                提交审批
+              </ProButton>
+            </Space>
+          }
+        />
+        <Alert type="success" showIcon message={message} />
+      </div>
+    );
+  },
+};
+
+export const Dependencies: Story = {
   args: {
-    initialValues: { mode: 'simple' },
+    initialValues: { mode: 'simple', template: 'basic' },
     dependencies: [
       {
         source: 'mode',
@@ -73,32 +263,194 @@ export const DependencyLinkage: Story = {
           { label: '高级模式', value: 'advanced' },
         ],
       },
-      { name: 'template', label: '模板', type: 'select', placeholder: '请选择模板' },
-      {
-        name: 'advancedConfig',
-        label: '高级配置',
-        type: 'input',
-        placeholder: '仅高级模式显示',
-      },
+      { name: 'template', label: '模板', type: 'select', placeholder: '请先选择模式' },
+      { name: 'advancedConfig', label: '高级配置', type: 'input', placeholder: '仅高级模式显示' },
     ],
   },
 };
 
-export const CustomRenderField: Story = {
+export const CustomFieldSuffix: Story = {
+  args: { fields: [] },
+  render: () => (
+    <ProForm
+      fields={[
+        {
+          name: 'keyword',
+          label: '关键词',
+          type: 'input',
+          render: () => (
+            <Space>
+              <Input
+                placeholder="请输入关键词"
+              />
+              <Tag color="blue">后缀标签</Tag>
+              <ProButton size="small">校验</ProButton>
+            </Space>
+          ),
+          formItemProps: {
+            rules: [{ required: true, message: '请输入关键词' }],
+          },
+        },
+      ]}
+    />
+  ),
+};
+
+export const CustomWholeItem: Story = {
+  args: { fields: [] },
+  render: () => {
+    type StrategyValue = {
+      level: 'strict' | 'normal' | 'flexible';
+      timeoutMinutes: number;
+      autoEscalate: boolean;
+    };
+
+    const defaultStrategy: StrategyValue = {
+      level: 'normal',
+      timeoutMinutes: 30,
+      autoEscalate: true,
+    };
+
+    return (
+      <ProForm
+        initialValues={{ name: '审批流程重构', strategy: defaultStrategy }}
+        fields={[
+          {
+            name: 'name',
+            label: '任务名称',
+            type: 'input',
+            placeholder: '普通字段',
+            formItemProps: { rules: [{ required: true, message: '请输入任务名称' }] },
+          },
+          {
+            name: 'strategy',
+            label: '审批策略（整体自定义）',
+            type: 'input',
+            formItemProps: {
+              rules: [{ required: true, message: '请配置审批策略' }],
+            },
+            render: ({ values, form }) => {
+              const strategy = (values.strategy as StrategyValue | undefined) ?? defaultStrategy;
+
+              const updateStrategy = (patch: Partial<StrategyValue>) => {
+                form.setFieldValue('strategy', { ...strategy, ...patch });
+              };
+
+              return (
+                <div style={{ border: '1px solid #d9e6ff', borderRadius: 10, padding: 12, background: '#f7faff' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <div style={{ fontWeight: 600 }}>企业级审批策略面板</div>
+                    <Tag color={strategy.autoEscalate ? 'blue' : 'default'}>
+                      {strategy.autoEscalate ? '自动升级已开启' : '自动升级已关闭'}
+                    </Tag>
+                  </div>
+                  <Space direction="vertical" size={10} style={{ width: '100%' }}>
+                    <div>
+                      <div style={{ marginBottom: 4, color: '#666' }}>策略级别</div>
+                      <Space>
+                        <ProButton
+                          type={strategy.level === 'strict' ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ level: 'strict' })}
+                        >
+                          严格
+                        </ProButton>
+                        <ProButton
+                          type={strategy.level === 'normal' ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ level: 'normal' })}
+                        >
+                          标准
+                        </ProButton>
+                        <ProButton
+                          type={strategy.level === 'flexible' ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ level: 'flexible' })}
+                        >
+                          灵活
+                        </ProButton>
+                      </Space>
+                    </div>
+                    <div>
+                      <div style={{ marginBottom: 4, color: '#666' }}>超时分钟</div>
+                      <Space>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 15 })}>15 分钟</ProButton>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 30 })}>30 分钟</ProButton>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 60 })}>60 分钟</ProButton>
+                      </Space>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ color: '#666' }}>自动升级到上级审批人</span>
+                      <ProButton
+                        type={strategy.autoEscalate ? 'primary' : 'default'}
+                        onClick={() => updateStrategy({ autoEscalate: !strategy.autoEscalate })}
+                      >
+                        {strategy.autoEscalate ? '关闭' : '开启'}
+                      </ProButton>
+                    </div>
+                    <Alert
+                      showIcon
+                      type={strategy.level === 'strict' ? 'warning' : 'info'}
+                      message={`当前策略: ${strategy.level} / ${strategy.timeoutMinutes}分钟 / ${
+                        strategy.autoEscalate ? '自动升级' : '不自动升级'
+                      }`}
+                    />
+                  </Space>
+                </div>
+              );
+            },
+          },
+        ]}
+        operation={
+          <Space>
+            <ProButton>保存草稿</ProButton>
+            <ProButton type="primary">提交审批</ProButton>
+          </Space>
+        }
+      />
+    );
+  },
+};
+
+export const HiddenAndMultiHidden: Story = {
   args: {
-    fields: [
-      { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
+    initialValues: { mode: 'personal' },
+    dependencies: [
       {
-        name: 'customAction',
-        label: '自定义区块',
-        type: 'input',
-        render: () => (
-          <div style={{ display: 'flex', gap: 8 }}>
-            <ProButton>校验草稿</ProButton>
-            <ProButton type="primary">触发流程预检</ProButton>
-          </div>
-        ),
+        source: 'mode',
+        target: 'companyName',
+        hidden: {
+          personal: true,
+          company: false,
+        },
       },
+      {
+        source: 'mode',
+        target: 'taxId',
+        hidden: {
+          personal: true,
+          company: false,
+        },
+      },
+      {
+        source: 'mode',
+        target: 'personalName',
+        hidden: {
+          personal: false,
+          company: true,
+        },
+      },
+    ],
+    fields: [
+      {
+        name: 'mode',
+        label: '业务类型',
+        type: 'select',
+        options: [
+          { label: '个人', value: 'personal' },
+          { label: '企业', value: 'company' },
+        ],
+      },
+      { name: 'companyName', label: '公司名称', type: 'input', placeholder: '企业类型显示' },
+      { name: 'taxId', label: '税号', type: 'input', placeholder: '企业类型显示' },
+      { name: 'personalName', label: '姓名', type: 'input', placeholder: '个人类型显示' },
     ],
   },
 };
@@ -110,19 +462,12 @@ export const RefControl: Story = {
 
     return (
       <div style={{ display: 'grid', gap: 12 }}>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <ProButton onClick={() => ref.current?.setValues({ name: '自动填充任务', owner: '系统用户' })}>填充示例</ProButton>
+        <Space>
+          <ProButton onClick={() => ref.current?.setValues({ name: '自动填充任务', owner: '系统用户', priority: 'P0' })}>填充示例</ProButton>
           <ProButton onClick={() => ref.current?.resetFields()}>重置</ProButton>
-        </div>
-        <ProForm
-          ref={ref}
-          fields={[
-            { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
-            { name: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
-          ]}
-        />
+        </Space>
+        <ProForm ref={ref} fields={baseFields} />
       </div>
     );
   },
 };
-
