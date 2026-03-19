@@ -62,6 +62,11 @@
 2. 架构主文档只维护在：`docs/architecture-analysis.md`
 3. 同类型内容优先更新上述现有文档，不新增平行“任务清单/架构说明”文档。
 
+## 包体积约定（新增）
+
+1. 重组件优先通过子路径引入，避免主入口体积膨胀。
+2. 图表组件请使用：`@cvicse/components/charts` 或 `@cvicse/components/pro-echarts`。
+
 ## 原子优先硬规则（新增）
 
 1. 复合组件禁止直接使用原生交互控件（`button/input/select/textarea`）。

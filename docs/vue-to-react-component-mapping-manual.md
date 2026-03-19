@@ -25,7 +25,7 @@
 | `SearchForm` | `SearchForm` | 已完成 | Batch-3 完成。 |
 | `ProECharts` | `ProECharts` | 已完成（MVP） | Batch-4 已启动，支持 option 与事件透传。 |
 | `BatchUpload` | `BatchUpload` | 已完成（MVP） | Batch-4 已启动，支持手动批量文件导入与列表清空。 |
-| `SideBar` | `SideBar` | 未开始 | Batch-4 计划。 |
+| `SideBar` | `SideBar` | 已完成（MVP） | Batch-4 已完成，支持折叠与菜单选中联动。 |
 | `ProTable` | `ProTable` | 未开始 | Batch-5 高风险组件。 |
 | `ProForm` | `ProForm` | 未开始 | Batch-5 高风险组件。 |
 | `DynamicForm` | `DynamicForm` | 未开始 | Batch-5 高风险组件。 |

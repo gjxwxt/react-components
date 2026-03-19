@@ -99,4 +99,55 @@ describe('ProTable', () => {
     fireEvent.click(screen.getByTitle('2'));
     expect(onPageChange).toHaveBeenCalledWith(2, 1);
   });
+
+  it('supports controlled visibleColumnKeys', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} visibleColumnKeys={['name']} />);
+    expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
+  });
+
+  it('emits next visible keys in controlled mode without mutating ui immediately', async () => {
+    const onVisibleColumnKeysChange = vi.fn();
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        visibleColumnKeys={['name', 'status']}
+        onVisibleColumnKeysChange={onVisibleColumnKeysChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(onVisibleColumnKeysChange).toHaveBeenCalledWith(['name']);
+      expect(screen.getByRole('columnheader', { name: '状态' })).toBeInTheDocument();
+    });
+  });
+
+  it('clamps current page when total shrinks after rerender', async () => {
+    const { rerender, container } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        pagination={{ current: 2, pageSize: 1, total: 2 }}
+      />,
+    );
+
+    rerender(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource.slice(0, 1)}
+        pagination={{ current: 2, pageSize: 1, total: 1 }}
+      />,
+    );
+
+    await waitFor(() => {
+      const active = container.querySelector('.ant-pagination-item-active');
+      expect(active).not.toBeNull();
+      expect(active?.textContent?.trim()).toBe('1');
+    });
+  });
 });

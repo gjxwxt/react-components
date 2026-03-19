@@ -71,7 +71,7 @@
 - [x] 6.2 Batch-1 完成
 - [x] 6.3 Batch-2 完成
 - [x] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm / TreeFilter / Grid 已完成）
-- [ ] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（ProECharts / BatchUpload 已完成 MVP，SideBar 待推进）
+- [x] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（均已完成 MVP）
 - [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm（ProTable 预研原型已完成）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [ ] 6.8 每批输出“二开能力保留清单”
@@ -93,7 +93,7 @@
 - [ ] 8.3 周级看板与里程碑节奏
 - [ ] 8.4 风险预警机制
 - [ ] 8.5 API 兼容性自动检查
-- [ ] 8.6 非功能观测（bundle/性能/a11y）
+- [ ] 8.6 非功能观测（bundle/性能/a11y，已完成图表链路 chunk 拆分基线）
 - [x] 8.7 原子优先规则落地（文档 + 首轮代码迁移）
 
 ## 9. 交付物

@@ -17,14 +17,25 @@ export function withWorkspaceAliasesForVite(
   options: WorkspaceAliasOptions,
   baseConfig: Record<string, unknown> = {},
 ): Record<string, unknown> {
+  const workspaceAliases = createWorkspaceAliases(options);
+  const baseResolve = (baseConfig.resolve as Record<string, unknown>) ?? {};
+  const baseAlias = (baseResolve.alias ?? null) as unknown;
+
+  const mergedAlias = Array.isArray(baseAlias)
+    ? [
+        ...baseAlias,
+        ...Object.entries(workspaceAliases).map(([find, replacement]) => ({ find, replacement })),
+      ]
+    : {
+        ...(typeof baseAlias === 'object' && baseAlias !== null ? (baseAlias as Record<string, string>) : {}),
+        ...workspaceAliases,
+      };
+
   return {
     ...baseConfig,
     resolve: {
-      ...(baseConfig.resolve as Record<string, unknown>),
-      alias: {
-        ...((baseConfig.resolve as { alias?: Record<string, string> })?.alias ?? {}),
-        ...createWorkspaceAliases(options),
-      },
+      ...baseResolve,
+      alias: mergedAlias,
     },
   };
 }

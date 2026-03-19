@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { ProTable } from '../src/pro-table';
@@ -17,8 +17,8 @@ const columns = [
 ];
 
 const dataSource: Row[] = [
-  { id: '1', name: '审批流程引擎改造', owner: '陈舟', status: '运行中' },
-  { id: '2', name: '指标看板升级', owner: '李楠', status: '待验收' },
+  { id: '1', name: '审批流程引擎改造', owner: '陈舟', status: '进行中' },
+  { id: '2', name: '指标看板升级', owner: '李青', status: '待验收' },
   { id: '3', name: '资源同步任务', owner: '王宁', status: '已完成' },
 ];
 
@@ -43,7 +43,7 @@ export const Basic: Story = {
   },
 };
 
-export const Controlled: Story = {
+export const ControlledPagination: Story = {
   args: {
     columns,
     dataSource,
@@ -51,6 +51,7 @@ export const Controlled: Story = {
   render: () => {
     const [current, setCurrent] = React.useState(1);
     const [pageSize, setPageSize] = React.useState(2);
+
     return (
       <ProTable<Row>
         columns={columns}
@@ -65,6 +66,27 @@ export const Controlled: Story = {
           setCurrent(page);
           setPageSize(size);
         }}
+      />
+    );
+  },
+};
+
+export const ControlledVisibleColumns: Story = {
+  args: {
+    columns,
+    dataSource,
+  },
+  render: () => {
+    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>(['name', 'owner', 'status']);
+
+    return (
+      <ProTable<Row>
+        columns={columns}
+        dataSource={dataSource}
+        headerExtra={<strong>Controlled Visible Columns: {visibleColumnKeys.join(', ')}</strong>}
+        showColumnSetting
+        visibleColumnKeys={visibleColumnKeys}
+        onVisibleColumnKeysChange={setVisibleColumnKeys}
       />
     );
   },

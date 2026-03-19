@@ -1,0 +1,55 @@
+﻿import React from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+
+import { EnterpriseHeader } from './enterprise-header';
+import { EnterpriseSidebar } from './enterprise-sidebar';
+
+const PAGE_META: Record<string, { title: string; subTitle: string }> = {
+  '/components': {
+    title: '组件工位总览',
+    subTitle: '左侧导航 + 右侧业务内容，模拟企业后台主框架。',
+  },
+  '/icons': {
+    title: '图标资产验证',
+    subTitle: '用于快速校验图标渲染、命名与样式表现。',
+  },
+};
+
+export const EnterpriseLayout: React.FC = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = React.useState(false);
+
+  const matchedPath = location.pathname === '/' ? '/components' : location.pathname;
+  const pageMeta = PAGE_META[matchedPath] ?? PAGE_META['/components'];
+
+  return (
+    <div className="enterprise-shell">
+      <aside className="enterprise-shell__sidebar">
+        <EnterpriseSidebar
+          selectedKey={matchedPath}
+          onSelect={(path) => {
+            if (path.startsWith('/')) {
+              navigate(path);
+            }
+          }}
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+        />
+      </aside>
+
+      <section className="enterprise-shell__main">
+        <EnterpriseHeader
+          title={pageMeta.title}
+          subTitle={pageMeta.subTitle}
+          onRefresh={() => {
+            window.location.reload();
+          }}
+        />
+        <div className="enterprise-shell__content">
+          <Outlet />
+        </div>
+      </section>
+    </div>
+  );
+};

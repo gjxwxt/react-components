@@ -1,0 +1,69 @@
+import type { Meta, StoryObj } from '@storybook/react';
+import React from 'react';
+import { DashboardOutlined, DeploymentUnitOutlined, SettingOutlined } from '@ant-design/icons';
+
+import { SideBar } from '../src/side-bar';
+
+const items = [
+  { key: 'dashboard', icon: <DashboardOutlined />, label: '总览工作台' },
+  { key: 'workflow', icon: <DeploymentUnitOutlined />, label: '流程引擎' },
+  { key: 'security', icon: <SettingOutlined />, label: '安全策略' },
+];
+
+const meta = {
+  title: 'Components/SideBar/basic',
+  component: SideBar,
+  parameters: {
+    layout: 'padded',
+  },
+  tags: ['autodocs'],
+} satisfies Meta<typeof SideBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Basic: Story = {
+  args: {
+    title: '场景导航',
+    icon: <DashboardOutlined />,
+    items,
+  },
+};
+
+export const Controlled: Story = {
+  args: {
+    items,
+    title: '受控侧栏',
+  },
+  render: (args) => {
+    const [selectedKey, setSelectedKey] = React.useState('dashboard');
+    const [collapsed, setCollapsed] = React.useState(false);
+    return (
+      <SideBar
+        {...args}
+        selectedKey={selectedKey}
+        collapsed={collapsed}
+        onSelect={setSelectedKey}
+        onCollapsedChange={setCollapsed}
+      />
+    );
+  },
+};
+
+export const EnterpriseLayout: Story = {
+  args: {
+    items,
+    title: '企业导航',
+    icon: <DeploymentUnitOutlined />,
+  },
+  render: (args) => (
+    <SideBar
+      {...args}
+      footerRender={({ collapsed, toggle }) => (
+        <button type="button" onClick={toggle} style={{ width: '100%', height: 28 }}>
+          {collapsed ? '展开' : '收起'}
+        </button>
+      )}
+    />
+  ),
+};

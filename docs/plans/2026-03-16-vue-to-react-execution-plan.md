@@ -57,7 +57,7 @@
 
 计划范围：
 1. Batch-3：`TreeFilter / Grid`（已完成）
-2. Batch-4：`ProECharts / BatchUpload / SideBar`（`ProECharts / BatchUpload` 已完成 MVP）
+2. Batch-4：`ProECharts / BatchUpload / SideBar`（已完成 MVP）
 
 ### Phase 4：复杂组件攻坚
 
@@ -72,9 +72,9 @@
 
 ## 3. 当前重点（下一步）
 
-1. 推进 Batch-4 剩余组件（`SideBar`）
-2. 启动 Batch-5 高风险组件专项（`ProTable` 从预研进入增强阶段）
-3. 持续执行批次门禁并补齐场景级回归用例（6.9）
+1. 启动 Batch-5 高风险组件专项（`ProTable` 从预研进入增强阶段）
+2. 持续执行批次门禁并补齐场景级回归用例（6.9）
+3. 补充 L3 对照矩阵中 Batch-4 组件的标杆项记录
 
 ## 4. 执行状态快照
 

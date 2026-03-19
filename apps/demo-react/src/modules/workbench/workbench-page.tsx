@@ -52,7 +52,7 @@ import {
 import type { UploadFile } from 'antd/es/upload/interface';
 
 const LazyProECharts = React.lazy(async () => {
-  const module = await import('@cvicse/components');
+  const module = await import('@cvicse/components/charts');
   return { default: module.ProECharts };
 });
 
@@ -67,6 +67,15 @@ const WorkbenchPage: React.FC = () => {
   const [priorityFilter, setPriorityFilter] = useState<'all' | TaskPriority>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tablePageable, setTablePageable] = useState({ current: 1, pageSize: 3 });
+  const [visibleTaskColumnKeys, setVisibleTaskColumnKeys] = useState<string[]>([
+    'title',
+    'owner',
+    'module',
+    'status',
+    'priority',
+    'updatedAt',
+    'operation',
+  ]);
   const [drawerTaskId, setDrawerTaskId] = useState<string | null>(null);
   const [innerDrawerOpen, setInnerDrawerOpen] = useState(false);
   const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>({
@@ -505,6 +514,7 @@ const WorkbenchPage: React.FC = () => {
             headerExtra={<strong>任务作战看板（ProTable）</strong>}
             columns={taskTableColumns}
             dataSource={currentPageTasks}
+            visibleColumnKeys={visibleTaskColumnKeys}
             rowKey="id"
             rowSelection={{
               selectedRowKeys: selectedIds,
@@ -523,7 +533,8 @@ const WorkbenchPage: React.FC = () => {
             }}
             onPageChange={(current, pageSize) => setTablePageable({ current, pageSize })}
             onPageSizeChange={(current, pageSize) => setTablePageable({ current, pageSize })}
-            onColumnVisibilityChange={(visibleKeys) => {
+            onVisibleColumnKeysChange={(visibleKeys) => {
+              setVisibleTaskColumnKeys(visibleKeys);
               setAuditTrail((prev) => [
                 `[${new Date().toLocaleTimeString()}] ProTable 列可见性变更：${visibleKeys.join(', ')}`,
                 ...prev,

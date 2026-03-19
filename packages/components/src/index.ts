@@ -16,7 +16,7 @@ export * from './pro-select';
 export * from './search-form';
 export * from './tree-filter';
 export * from './grid';
-export * from './pro-echarts';
 export * from './batch-upload';
+export * from './side-bar';
 export * from './pro-config-provider';
 export * from './pro-table';

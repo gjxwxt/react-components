@@ -30,6 +30,9 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
   extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination'> {
   columns: ProTableColumn<T>[];
   dataSource: T[];
+  visibleColumnKeys?: string[];
+  defaultVisibleColumnKeys?: string[];
+  onVisibleColumnKeysChange?: (visibleKeys: string[]) => void;
   pagination?: false | ProTablePagination;
   headerExtra?: React.ReactNode;
   showRefresh?: boolean;
@@ -45,6 +48,9 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
 export const ProTable = <T extends object = Record<string, unknown>>({
   columns,
   dataSource,
+  visibleColumnKeys,
+  defaultVisibleColumnKeys,
+  onVisibleColumnKeysChange,
   pagination = false,
   headerExtra,
   showRefresh = true,
@@ -64,19 +70,37 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-table', 'table');
   const [current, setCurrent] = React.useState(pagination && pagination.current ? pagination.current : 1);
   const [pageSize, setPageSize] = React.useState(pagination && pagination.pageSize ? pagination.pageSize : 10);
-  const defaultVisibleKeys = React.useMemo(() => columns.filter((col) => !col.hidden).map((col) => col.key), [columns]);
   const allColumnKeys = React.useMemo(() => columns.map((col) => col.key), [columns]);
-  const [visibleKeys, setVisibleKeys] = React.useState<string[]>(defaultVisibleKeys);
+  const allColumnKeysSet = React.useMemo(() => new Set(allColumnKeys), [allColumnKeys]);
+  const computedDefaultVisibleKeys = React.useMemo(
+    () => columns.filter((col) => !col.hidden).map((col) => col.key),
+    [columns],
+  );
+  const normalizedDefaultVisibleKeys = React.useMemo(() => {
+    const source = defaultVisibleColumnKeys ?? computedDefaultVisibleKeys;
+    return source.filter((key) => allColumnKeysSet.has(key));
+  }, [allColumnKeysSet, computedDefaultVisibleKeys, defaultVisibleColumnKeys]);
+  const isVisibleKeysControlled = visibleColumnKeys !== undefined;
+  const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(normalizedDefaultVisibleKeys);
   const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
+  const mergedVisibleKeys = React.useMemo(() => {
+    const sourceKeys = isVisibleKeysControlled ? visibleColumnKeys ?? [] : innerVisibleKeys;
+    return sourceKeys.filter((key) => allColumnKeysSet.has(key));
+  }, [allColumnKeysSet, innerVisibleKeys, isVisibleKeysControlled, visibleColumnKeys]);
 
   React.useEffect(() => {
-    setVisibleKeys((prevKeys) => {
+    if (isVisibleKeysControlled) {
+      previousAllColumnKeysRef.current = allColumnKeys;
+      return;
+    }
+
+    setInnerVisibleKeys((prevKeys) => {
       const allKeysSet = new Set(allColumnKeys);
       const previousAllKeysSet = new Set(previousAllColumnKeysRef.current);
       const nextKeys = prevKeys.filter((key) => allKeysSet.has(key));
       const nextKeysSet = new Set(nextKeys);
 
-      defaultVisibleKeys.forEach((key) => {
+      normalizedDefaultVisibleKeys.forEach((key) => {
         const isNewColumn = !previousAllKeysSet.has(key);
         if (isNewColumn && !nextKeysSet.has(key)) {
           nextKeys.push(key);
@@ -90,7 +114,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       return nextKeys;
     });
     previousAllColumnKeysRef.current = allColumnKeys;
-  }, [allColumnKeys, defaultVisibleKeys]);
+  }, [allColumnKeys, isVisibleKeysControlled, normalizedDefaultVisibleKeys]);
 
   React.useEffect(() => {
     if (!pagination) return;
@@ -101,7 +125,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const visibleColumns = React.useMemo<TableColumnsType<T>>(
     () =>
       columns
-        .filter((item) => visibleKeys.includes(item.key))
+        .filter((item) => mergedVisibleKeys.includes(item.key))
         .map((item) => ({
           key: item.key,
           title: item.title,
@@ -111,12 +135,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           ellipsis: item.ellipsis,
           render: item.render as TableColumnsType<T>[number]['render'],
         })),
-    [columns, visibleKeys],
+    [columns, mergedVisibleKeys],
   );
 
   const handleToggleColumn = (key: string, checked: boolean) => {
-    const nextKeys = checked ? [...visibleKeys, key] : visibleKeys.filter((item) => item !== key);
-    setVisibleKeys(nextKeys);
+    const nextKeys = checked ? [...mergedVisibleKeys, key] : mergedVisibleKeys.filter((item) => item !== key);
+    if (!isVisibleKeysControlled) {
+      setInnerVisibleKeys(nextKeys);
+    }
+    onVisibleColumnKeysChange?.(nextKeys);
     onColumnVisibilityChange?.(nextKeys);
   };
 
@@ -126,7 +153,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         <label key={column.key} className={styles.settingItem}>
           <span>{column.title}</span>
           <Checkbox
-            checked={visibleKeys.includes(column.key)}
+            checked={mergedVisibleKeys.includes(column.key)}
             onChange={(event) => handleToggleColumn(column.key, event.target.checked)}
           />
         </label>

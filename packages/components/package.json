@@ -3,9 +3,24 @@
     "version": "0.1.0",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        },
+        "./charts": {
+            "types": "./dist/charts/index.d.ts",
+            "import": "./dist/charts/index.js"
+        },
+        "./pro-echarts": {
+            "types": "./dist/pro-echarts/index.d.ts",
+            "import": "./dist/pro-echarts/index.js"
+        }
+    },
     "files": [
         "dist"
     ],
+    "sideEffects": false,
     "scripts": {
         "build": "pnpm --filter @cvicse/utils build && tsc -p tsconfig.build.json",
         "build-storybook": "storybook build",
