@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { DashboardOutlined, DeploymentUnitOutlined, PictureOutlined, SettingOutlined } from '@ant-design/icons';
+import { DashboardOutlined, DeploymentUnitOutlined, ExperimentOutlined, FormOutlined, PictureOutlined, SettingOutlined } from '@ant-design/icons';
 import { SideBar } from '@cvicse/components';
 import type { MenuProps } from 'antd';
 
@@ -20,6 +20,16 @@ const sidebarItems: NonNullable<MenuProps['items']> = [
     key: '/icons',
     icon: <PictureOutlined />,
     label: '图标验证',
+  },
+  {
+    key: '/regression',
+    icon: <ExperimentOutlined />,
+    label: '回归场景',
+  },
+  {
+    key: '/pro-form-lab',
+    icon: <FormOutlined />,
+    label: 'ProForm 演示',
   },
   {
     type: 'divider',

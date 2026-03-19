@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react';
+﻿import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import { DashboardOutlined, DeploymentUnitOutlined, SettingOutlined } from '@ant-design/icons';
 
@@ -11,7 +11,7 @@ const items = [
 ];
 
 const meta = {
-  title: 'Components/SideBar/basic',
+  title: 'Components/SideBar',
   component: SideBar,
   parameters: {
     layout: 'padded',
@@ -38,6 +38,7 @@ export const Controlled: Story = {
   render: (args) => {
     const [selectedKey, setSelectedKey] = React.useState('dashboard');
     const [collapsed, setCollapsed] = React.useState(false);
+
     return (
       <SideBar
         {...args}
@@ -50,20 +51,29 @@ export const Controlled: Story = {
   },
 };
 
-export const EnterpriseLayout: Story = {
+export const InteractionRegression: Story = {
   args: {
     items,
     title: '企业导航',
     icon: <DeploymentUnitOutlined />,
   },
-  render: (args) => (
-    <SideBar
-      {...args}
-      footerRender={({ collapsed, toggle }) => (
-        <button type="button" onClick={toggle} style={{ width: '100%', height: 28 }}>
-          {collapsed ? '展开' : '收起'}
-        </button>
-      )}
-    />
-  ),
+  render: (args) => {
+    const [selectedKey, setSelectedKey] = React.useState('dashboard');
+    const [collapsed, setCollapsed] = React.useState(false);
+
+    return (
+      <SideBar
+        {...args}
+        selectedKey={selectedKey}
+        collapsed={collapsed}
+        onSelect={setSelectedKey}
+        onCollapsedChange={setCollapsed}
+        footerRender={({ collapsed: isCollapsed, toggle }) => (
+          <button type="button" onClick={toggle} style={{ width: '100%', height: 28 }}>
+            {isCollapsed ? '展开导航' : '收起导航'}
+          </button>
+        )}
+      />
+    );
+  },
 };

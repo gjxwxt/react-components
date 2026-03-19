@@ -5,6 +5,9 @@ import type { ModalProps } from 'antd';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
+const DEFAULT_DIALOG_MAX_WIDTH = 720;
+const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';
+
 export interface ProDialogProps
   extends Omit<ModalProps, 'visible' | 'title' | 'width' | 'onCancel' | 'footer'> {
   dialogVisible?: boolean;
@@ -37,7 +40,7 @@ function resolveMaxHeight(maxHeight: ProDialogProps['maxHeight']): string {
 export const ProDialog: React.FC<ProDialogProps> = ({
   dialogVisible = false,
   title = 'title',
-  width = '',
+  width,
   showFootButton = true,
   maxHeight = 300,
   appendToBody = true,
@@ -47,11 +50,18 @@ export const ProDialog: React.FC<ProDialogProps> = ({
   onSubmit,
   onCancel,
   children,
+  style,
   ...rest
 }) => {
   const { styles } = useStyles();
   const scope = dataTestid ?? 'pro-dialog';
   const bodyMaxHeight = resolveMaxHeight(maxHeight);
+
+  const resolvedWidth = width ?? DEFAULT_DIALOG_WIDTH;
+  const resolvedStyle =
+    width === undefined
+      ? { ...(style ?? {}), maxWidth: `${DEFAULT_DIALOG_MAX_WIDTH}px` }
+      : style;
 
   const footer = showFootButton
     ? operation ?? (
@@ -71,7 +81,8 @@ export const ProDialog: React.FC<ProDialogProps> = ({
       <Modal
         open={dialogVisible}
         title={title}
-        width={width}
+        width={resolvedWidth}
+        style={resolvedStyle}
         footer={footer}
         onCancel={onClose}
         getContainer={appendToBody ? () => document.body : false}

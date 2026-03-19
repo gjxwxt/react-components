@@ -13,6 +13,14 @@ const PAGE_META: Record<string, { title: string; subTitle: string }> = {
     title: '图标资产验证',
     subTitle: '用于快速校验图标渲染、命名与样式表现。',
   },
+  '/regression': {
+    title: '组件回归场景',
+    subTitle: '聚焦组件联动与关键交互路径的稳定性验收。',
+  },
+  '/pro-form-lab': {
+    title: 'ProForm 二开演示',
+    subTitle: '展示配置驱动、条件联动和统一操作区的表单能力。',
+  },
 };
 
 export const EnterpriseLayout: React.FC = () => {

@@ -35,7 +35,7 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   headerInnerCollapsed: css`
     justify-content: center;
-    gap: ${token.marginXS}px;
+    gap: 0;
   `,
   headerIcon: css`
     display: inline-flex;

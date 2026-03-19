@@ -69,5 +69,17 @@ describe('ProDialog', () => {
     expect(screen.getByTestId('user-dialog--dialog')).toBeInTheDocument();
     expect(screen.getByTestId('user-dialog--body')).toBeInTheDocument();
   });
+
+  it('applies default responsive width with max width when width is not provided', () => {
+    const { container } = render(
+      <ProDialog dialogVisible appendToBody={false} title="Width Guard">
+        Body
+      </ProDialog>,
+    );
+
+    const modal = container.querySelector('.ant-modal');
+    expect(modal).not.toBeNull();
+    expect(modal).toHaveStyle({ maxWidth: '720px' });
+  });
 });
 
