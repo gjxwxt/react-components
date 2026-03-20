@@ -1,6 +1,6 @@
 ﻿## Vue 组件库迁移 React 组件库任务清单（校准版）
 
-更新时间：2026-03-18
+更新时间：2026-03-20
 
 目标：基于现有 Vue + Element Plus 经验，建设 React + Antd5 组件库，兼顾快速落地与产品化质量提升。
 
@@ -75,7 +75,7 @@
 - [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm（ProTable 预研原型已完成）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [ ] 6.8 每批输出“二开能力保留清单”
-- [ ] 6.9 高风险组件补齐场景级回归用例
+- [x] 6.9 高风险组件补齐场景级回归用例（首轮：`src/__tests__/high-risk-regression.test.tsx`）
 - [x] 6.10 关键交互增强项首轮收口（ProDrawer 嵌套、ProEllipsis、ProButton 开箱可用）
 
 ## 7. 兼容与切换
