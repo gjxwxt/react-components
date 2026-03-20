@@ -227,9 +227,52 @@ describe('ProTable', () => {
     expect(onBatchClick).toHaveBeenCalledWith(
       expect.objectContaining({
         selectedRowKeys: ['1'],
-        selectedRows: [],
+        selectedRows: [expect.objectContaining({ id: '1', name: '任务A' })],
       }),
     );
+  });
+
+  it('provides standardized batch context in controlled mode', () => {
+    const onBatchClick = vi.fn();
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        batchActions={[{ key: 'sync', label: '批量同步', onClick: onBatchClick }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-sync--button'));
+    expect(onBatchClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selectedRowKeys: ['1'],
+        selectedCount: 1,
+        hasSelection: true,
+        selectedRows: [expect.objectContaining({ id: '1', name: '任务A' })],
+        clearSelection: expect.any(Function),
+      }),
+    );
+  });
+
+  it('exposes toolbar and column-setting accessibility semantics', async () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} showColumnSetting />);
+
+    expect(screen.getByRole('group', { name: '表格工具栏' })).toBeInTheDocument();
+    const trigger = screen.getByTestId('pro-table-column-setting-trigger--button');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(trigger);
+
+    await waitFor(() => {
+      expect(screen.getByRole('group', { name: '列设置面板' })).toBeInTheDocument();
+      expect(screen.getByTestId('pro-table-column-setting-trigger--button')).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
   });
 
   it('clamps current page when total shrinks after rerender', async () => {

@@ -30,6 +30,9 @@ export interface ProTablePagination {
 export interface ProTableBatchActionContext<T extends object = Record<string, unknown>> {
   selectedRowKeys: React.Key[];
   selectedRows: T[];
+  selectedCount: number;
+  hasSelection: boolean;
+  clearSelection: () => void;
   refresh: () => void;
 }
 
@@ -140,6 +143,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(initialVisibleKeys);
   const [innerSelectedRowKeys, setInnerSelectedRowKeys] = React.useState<React.Key[]>([]);
   const [innerSelectedRows, setInnerSelectedRows] = React.useState<T[]>([]);
+  const [columnSettingOpen, setColumnSettingOpen] = React.useState(false);
   const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
 
   const mergedVisibleKeys = React.useMemo(() => {
@@ -217,6 +221,16 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     [columns, mergedVisibleKeys],
   );
 
+  const getRecordKey = React.useCallback(
+    (record: T, index: number): React.Key => {
+      if (typeof rowKey === 'function') {
+        return rowKey(record);
+      }
+      return (record as Record<string, unknown>)[rowKey as string] as React.Key;
+    },
+    [rowKey],
+  );
+
   const handleToggleColumn = (key: string, checked: boolean) => {
     const nextKeys = checked ? [...mergedVisibleKeys, key] : mergedVisibleKeys.filter((item) => item !== key);
     if (!isVisibleKeysControlled) {
@@ -226,8 +240,16 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     onColumnVisibilityChange?.(nextKeys);
   };
 
+  const settingPanelId = createTestId(scope, 'column-setting-panel');
+
   const settingOverlay = (
-    <div className={styles.settingPanel} data-testid={createTestId(scope, 'column-setting')}>
+    <div
+      id={settingPanelId}
+      role="group"
+      aria-label="列设置面板"
+      className={styles.settingPanel}
+      data-testid={createTestId(scope, 'column-setting')}
+    >
       {columns.map((column) => (
         <Checkbox
           key={column.key}
@@ -245,13 +267,36 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     onRefresh?.();
   }, [onRefresh]);
 
+  const selectedRowsInControlledMode = React.useMemo(() => {
+    if (!mergedSelectedRowKeys.length) return [] as T[];
+    const recordMap = new Map<React.Key, T>();
+    dataSource.forEach((record, index) => {
+      recordMap.set(getRecordKey(record, index), record);
+    });
+    return mergedSelectedRowKeys
+      .map((key) => recordMap.get(key))
+      .filter((record): record is T => record !== undefined);
+  }, [dataSource, getRecordKey, mergedSelectedRowKeys]);
+
+  const selectedRowsForContext =
+    rowSelection?.selectedRowKeys !== undefined ? selectedRowsInControlledMode : innerSelectedRows;
+
+  const clearSelection = React.useCallback(() => {
+    setInnerSelectedRowKeys([]);
+    setInnerSelectedRows([]);
+    rowSelection?.onChange?.([], [], { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2]);
+  }, [rowSelection]);
+
   const batchActionContext = React.useMemo<ProTableBatchActionContext<T>>(
     () => ({
       selectedRowKeys: mergedSelectedRowKeys,
-      selectedRows: innerSelectedRows,
+      selectedRows: selectedRowsForContext,
+      selectedCount: mergedSelectedRowKeys.length,
+      hasSelection: mergedSelectedRowKeys.length > 0,
+      clearSelection,
       refresh: handleRefresh,
     }),
-    [handleRefresh, innerSelectedRows, mergedSelectedRowKeys],
+    [clearSelection, handleRefresh, mergedSelectedRowKeys, selectedRowsForContext],
   );
 
   const mergedRowSelection = React.useMemo<TableRowSelection<T> | undefined>(() => {
@@ -293,7 +338,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
 
       <header className={styles.header}>
         <div>{headerExtra}</div>
-        <div className={styles.tools}>
+        <div className={styles.tools} role="group" aria-label="表格工具栏">
           {batchActions?.map((action) => {
             const disabled =
               typeof action.disabled === 'function'
@@ -317,6 +362,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           {showRefresh ? (
             <ProButton
               icon={<ReloadOutlined />}
+              aria-label={typeof refreshText === 'string' ? refreshText : '刷新'}
               onClick={handleRefresh}
               dataTestid={createTestId(scope, 'refresh')}
             >
@@ -324,9 +370,13 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             </ProButton>
           ) : null}
           {showColumnSetting ? (
-            <Dropdown trigger={['click']} popupRender={() => settingOverlay}>
+            <Dropdown open={columnSettingOpen} onOpenChange={setColumnSettingOpen} trigger={['click']} popupRender={() => settingOverlay}>
               <ProButton
                 icon={<SettingOutlined />}
+                aria-haspopup="dialog"
+                aria-controls={settingPanelId}
+                aria-expanded={columnSettingOpen}
+                aria-label={typeof columnSettingText === 'string' ? columnSettingText : '列设置'}
                 dataTestid={createTestId(scope, 'column-setting-trigger')}
               >
                 {columnSettingText}

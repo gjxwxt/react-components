@@ -19,7 +19,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ProForm | 达标 | 达标 | 达标 | 持续增强 | 达标 | 达标 | L3 |
 | DynamicForm | 达标 | 达标 | 达标（demo + QA） | 持续增强 | 达标 | 达标 | L3 |
-| ProTable | 达标（增强） | 达标（增强） | 达标（demo 联动） | 待增强 | 达标 | 达标 | L2.8 |
+| ProTable | 达标（增强） | 达标（增强） | 达标（demo 联动） | 达标（基础） | 达标 | 达标 | L3- |
 | SearchForm | 达标 | 达标 | 达标 | 持续增强 | 达标 | 达标 | L2.5 |
 | ProDrawer | 达标 | 达标 | 达标 | 持续增强 | 达标 | 达标 | L2.5 |
 | ProSelect | 达标 | 达标 | 达标 | 持续增强 | 达标 | 达标 | L2.5 |
@@ -28,7 +28,7 @@
 
 | 组件 | 已保留能力（restored） | 替代实现（replaced） | 暂未保留（not-restored） |
 | --- | --- | --- | --- |
-| ProTable | 列显隐、分页、刷新、受控列配置、基础工具栏 | 搜索联动改为 `ProForm + ProTable` 组合协议 | 列配置持久化、树表、多级表头、批量 DSL |
+| ProTable | 列显隐、分页、刷新、受控列配置、基础工具栏、列配置持久化、批量动作上下文 | 搜索联动改为 `ProForm + ProTable` 组合协议 | 树表、多级表头、批量 DSL |
 | ProForm | 依赖联动、动态显隐、内置字段类型、`render` 扩展、`readonly`、轻量 Grid | Vue slot 机制替代为 React `render/componentRegistry` | 字段级异步 options 原生协议（先由组合层承接） |
 | DynamicForm | 动态增删行、受控/非受控、校验提交、行级联动、readonly、registry、columns/colSpan、ref API | Vue 动态 slot 替代为 schema + registry | 行级拖拽排序、复杂分组布局 |
 

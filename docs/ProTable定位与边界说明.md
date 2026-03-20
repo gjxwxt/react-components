@@ -16,8 +16,9 @@
 2. 列设置：显隐切换、受控/非受控列可见性。
 3. 列持久化：`columnPersistenceKey`（localStorage）。
 4. 顶部结构：`search`、`headerExtra`、`toolbar` 插槽。
-5. 批量动作协议：`batchActions` + 上下文（`selectedRowKeys` / `selectedRows` / `refresh`）。
-6. 操作入口定制：刷新按钮文案、列设置文案可配置。
+5. 批量动作协议：`batchActions` + 上下文（`selectedRowKeys` / `selectedRows` / `selectedCount` / `hasSelection` / `clearSelection` / `refresh`）。
+6. a11y 基线：工具栏与列设置面板提供必要 aria 语义，支持基础读屏识别。
+7. 操作入口定制：刷新按钮文案、列设置文案可配置。
 
 ## 3. 边界与取舍
 

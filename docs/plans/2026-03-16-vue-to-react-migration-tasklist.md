@@ -121,4 +121,4 @@
 - [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
 - [x] N8 DynamicForm 完成 L3 首轮闭环并转维护态
 - [x] N9 ProTable 进入产品化实现主线（查询联动 + 工具栏扩展 + 列能力）
-- [ ] N10 ProTable 第二阶段：批量协议标准化与 a11y 回归增强
+- [x] N10 ProTable 第二阶段：批量协议标准化与 a11y 回归增强（批量上下文标准字段 + 工具栏/列设置 aria 语义 + 回归测试）
