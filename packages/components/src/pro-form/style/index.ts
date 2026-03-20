@@ -7,6 +7,13 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   item: css``,
+  readonlyValue: css`
+    color: ${token.colorText};
+    line-height: ${token.lineHeight}px;
+    word-break: break-word;
+    display: inline-block;
+    min-height: 22px;
+  `,
   operation: css`
     margin-bottom: 0;
   `,
@@ -15,4 +22,3 @@ export const useStyles = createStyles(({ css, token }) => ({
     gap: ${token.marginSM}px;
   `,
 }));
-

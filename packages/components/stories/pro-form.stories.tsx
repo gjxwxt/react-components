@@ -24,7 +24,13 @@ const RegistryInput: React.FC<{
   placeholder?: string;
 }> = ({ value, onChange, placeholder }) => (
   <input
-    style={{ width: '100%', height: 32, border: '1px solid #d9d9d9', borderRadius: 6, padding: '0 10px' }}
+    style={{
+      width: '100%',
+      height: 32,
+      border: '1px solid #d9d9d9',
+      borderRadius: 6,
+      padding: '0 10px',
+    }}
     value={value ?? ''}
     placeholder={placeholder}
     onChange={(event) => onChange?.(event.target.value)}
@@ -106,12 +112,12 @@ export const ReadonlyAndDisabled: Story = {
   render: () => (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <ProForm
+        readonly
         fields={[
           {
             name: 'readonlyName',
             label: '只读字段',
             type: 'input',
-            componentProps: { readOnly: true },
             style: { width: 220 },
           },
           {
@@ -122,7 +128,6 @@ export const ReadonlyAndDisabled: Story = {
               { label: '简单模式', value: 'simple' },
               { label: '高级模式', value: 'advanced' },
             ],
-            componentProps: { disabled: true },
             style: { width: 220 },
           },
         ]}
@@ -132,6 +137,13 @@ export const ReadonlyAndDisabled: Story = {
         disabled
         fields={baseFields}
         initialValues={{ name: '全表单禁用', owner: '系统', priority: 'P2' }}
+      />
+      <ProForm
+        fields={[
+          { name: 'mixReadonly', label: '字段级只读', type: 'input', readonly: true },
+          { name: 'mixEditable', label: '字段级可编辑', type: 'input' },
+        ]}
+        initialValues={{ mixReadonly: '字段只读值', mixEditable: '字段可编辑值' }}
       />
     </Space>
   ),
@@ -187,8 +199,16 @@ export const SizeAndLabelLayout: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <Space>
-          <ProButton onClick={() => setLayout(layout === 'vertical' ? 'horizontal' : 'vertical')}>切换布局: {layout}</ProButton>
-          <ProButton onClick={() => setSize(size === 'small' ? 'middle' : size === 'middle' ? 'large' : 'small')}>切换尺寸: {size}</ProButton>
+          <ProButton onClick={() => setLayout(layout === 'vertical' ? 'horizontal' : 'vertical')}>
+            切换布局: {layout}
+          </ProButton>
+          <ProButton
+            onClick={() =>
+              setSize(size === 'small' ? 'middle' : size === 'middle' ? 'large' : 'small')
+            }
+          >
+            切换尺寸: {size}
+          </ProButton>
         </Space>
         <ProForm
           layout={layout}
@@ -280,9 +300,7 @@ export const CustomFieldSuffix: Story = {
           type: 'input',
           render: () => (
             <Space>
-              <Input
-                placeholder="请输入关键词"
-              />
+              <Input placeholder="请输入关键词" />
               <Tag color="blue">后缀标签</Tag>
               <ProButton size="small">校验</ProButton>
             </Space>
@@ -337,8 +355,22 @@ export const CustomWholeItem: Story = {
               };
 
               return (
-                <div style={{ border: '1px solid #d9e6ff', borderRadius: 10, padding: 12, background: '#f7faff' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <div
+                  style={{
+                    border: '1px solid #d9e6ff',
+                    borderRadius: 10,
+                    padding: 12,
+                    background: '#f7faff',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      marginBottom: 8,
+                    }}
+                  >
                     <div style={{ fontWeight: 600 }}>企业级审批策略面板</div>
                     <Tag color={strategy.autoEscalate ? 'blue' : 'default'}>
                       {strategy.autoEscalate ? '自动升级已开启' : '自动升级已关闭'}
@@ -371,12 +403,24 @@ export const CustomWholeItem: Story = {
                     <div>
                       <div style={{ marginBottom: 4, color: '#666' }}>超时分钟</div>
                       <Space>
-                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 15 })}>15 分钟</ProButton>
-                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 30 })}>30 分钟</ProButton>
-                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 60 })}>60 分钟</ProButton>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 15 })}>
+                          15 分钟
+                        </ProButton>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 30 })}>
+                          30 分钟
+                        </ProButton>
+                        <ProButton onClick={() => updateStrategy({ timeoutMinutes: 60 })}>
+                          60 分钟
+                        </ProButton>
                       </Space>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
                       <span style={{ color: '#666' }}>自动升级到上级审批人</span>
                       <ProButton
                         type={strategy.autoEscalate ? 'primary' : 'default'}
@@ -463,7 +507,13 @@ export const RefControl: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <Space>
-          <ProButton onClick={() => ref.current?.setValues({ name: '自动填充任务', owner: '系统用户', priority: 'P0' })}>填充示例</ProButton>
+          <ProButton
+            onClick={() =>
+              ref.current?.setValues({ name: '自动填充任务', owner: '系统用户', priority: 'P0' })
+            }
+          >
+            填充示例
+          </ProButton>
           <ProButton onClick={() => ref.current?.resetFields()}>重置</ProButton>
         </Space>
         <ProForm ref={ref} fields={baseFields} />

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { DatePicker, Form, Input, InputNumber, Select, Switch, TimePicker, Tooltip } from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
@@ -8,6 +8,7 @@ import { ProButton } from '../pro-button';
 import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
 import { useStyles } from './style';
 
+/** 内置表单字段类型 */
 type ProFormBuiltinFieldType =
   | 'input'
   | 'textarea'
@@ -17,67 +18,132 @@ type ProFormBuiltinFieldType =
   | 'date'
   | 'time'
   | 'dateRange';
+
+/** 表单字段类型，支持内置类型或通过组件注册表扩展的自定义类型 */
 type ProFormFieldType = ProFormBuiltinFieldType | string;
 
+/** 字段隐藏解析器，支持静态布尔值或根据表单当前值动态计算 */
 type HiddenResolver = boolean | ((values: Record<string, unknown>) => boolean);
 
+/** 依赖项隐藏解析器，支持静态布尔值、值映射表或自定义计算函数 */
 type DependencyHiddenResolver =
   | boolean
   | Record<string, boolean>
   | ((sourceValue: unknown, values: Record<string, unknown>) => boolean);
 
+/**
+ * 表单联动依赖配置
+ * 用于在一个字段（源）的值发生变化时，自动控制另一个字段（目标）的属性（如隐藏状态、选项列表）
+ */
 export interface ProFormDependency {
+  /** 触发联动的源字段 name */
   source: string;
+  /** 被联动控制的目标字段 name */
   target: string;
+  /** 当源字段值变化时，目标字段对应的 options 字典映射表 */
   optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
+  /** 当源字段值变化时，控制目标字段是否隐藏的解析规则 */
   hidden?: DependencyHiddenResolver;
+  /** 当源字段值变化时，是否自动清空目标字段的值，默认为 false */
   resetOnSourceChange?: boolean;
 }
 
+/** 字段自定义渲染的上下文对象 */
 export interface ProFormFieldRenderContext {
+  /** 当前正在渲染的字段配置对象 */
   field: ProFormField;
+  /** 表单当前所有的内部值快照 */
   values: Record<string, unknown>;
+  /** 当前的表单实例（Ant Design FormInstance） */
   form: FormInstance;
+  /** 当前字段是否处于只读状态（综合了表单级和字段级的 readonly 计算结果） */
+  readonly: boolean;
 }
 
+/**
+ * ProForm 表单字段定义
+ * 描述如何渲染以及验证单个表单数据项
+ */
 export interface ProFormField {
+  /** 字段唯一标识，对应表单数据结构中的 key */
   name: string;
+  /** 字段的显示标签 */
   label: React.ReactNode;
+  /** 字段类型标识，可选用内置类型或 componentRegistry 中注册的自定义类型名称 */
   type: ProFormFieldType;
+  /** 是否强制当前字段为只读状态。优先级高于表单级的 readonly */
+  readonly?: boolean;
+  /** 标签旁边的提示信息（会自动生成一个 Info 图标） */
   tooltip?: React.ReactNode;
+  /** 控制字段是否隐藏（不占据 DOM，值仍保留） */
   hidden?: HiddenResolver;
+  /** 输入提示信息（占位符） */
   placeholder?: string;
+  /** 当类型为 select 或类似提供多选项组件时的可选项数组 */
   options?: SelectProps['options'];
+  /** 针对当前字段覆盖挂载的自定义组件类 */
   component?: React.ComponentType<any>;
+  /** 传递给 Antd Form.Item 的额外属性（排除了 name 与 label） */
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
+  /** 传递给实际控件组件（如 Input / Select）内部的额外属性集合 */
   componentProps?: Record<string, unknown>;
+  /** 控件收集值的 prop 名称，例如 Switch 默认为 'checked'，一般组件为 'value' */
   valuePropName?: string;
+  /** 针对当前字段的全权自定义渲染函数 */
   render?: (context: ProFormFieldRenderContext) => React.ReactNode;
+  /** 当前字段根容器的内联样式 */
   style?: React.CSSProperties;
 }
 
+/**
+ * ProForm 暴露给外部的 Ref 引用方法集合
+ */
 export interface ProFormRef {
+  /** 暴露原始底层的 Ant Design Form 实例 */
   form: FormInstance;
+  /** 获取当前表单所有有效的值集合 */
   getValues: () => Record<string, unknown>;
+  /** 手动为表单多个字段赋值 */
   setValues: (values: Record<string, unknown>) => void;
+  /** 重置所有字段到 initialValues 状态 */
   resetFields: () => void;
+  /** 触发全表单的校验，验证通过后返回表单数据对象 Promise */
   validate: () => Promise<Record<string, unknown>>;
 }
 
+/**
+ * ProForm 表单组件属性
+ */
 export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
+  /** 结构化的字段定义数组，将依此顺序自动渲染表单项 */
   fields: ProFormField[];
+  /** 复杂的源、目标字段之间的联动规则配置数组 */
   dependencies?: ProFormDependency[];
+  /** 扩展或覆盖局部的自定义组件注册表，通过 type 指定后自动映射渲染 */
   componentRegistry?: ProComponentRegistry;
+  /** 将整个表单设置为全局只读模式 */
+  readonly?: boolean;
+  /** ProForm 根容器的样式 */
   style?: React.CSSProperties;
+  /** 透传给内部底层 Form 组件的内联样式 */
   formStyle?: React.CSSProperties;
+  /** 统一下发应用到所有 fields (Form.Item) 上的全局样式 */
   formItemStyle?: React.CSSProperties;
+  /** 整个表单的初始默认值字典 */
   initialValues?: Record<string, unknown>;
+  /** 提交按钮展示的文字，默认为 '确定' */
   submitText?: string;
+  /** 取消按钮展示的文字，默认为 '取消' */
   cancelText?: string;
+  /** 自定义的底部操作区内容，若配置则覆盖默认的 submit / cancel 按钮组合 */
   operation?: React.ReactNode;
+  /** 是否显式展示底部的提交按钮区。不传时，编辑模式默认展示，readonly 模式默认隐藏 */
   showFootButton?: boolean;
+  /** 数据测试 ID (挂载于外容器的 data-testid 标识前缀) */
   dataTestid?: string;
+  /** 单击提交按钮并通过了所有字段校验后触发的回调，参数注入最新校验后的安全值对象 */
   onSubmit?: (values: Record<string, unknown>, form: FormInstance) => void;
+  /** 单击取消按钮触发的回调，内部已自动调用 resetFields */
   onCancel?: (values: Record<string, unknown>, form: FormInstance) => void;
 }
 
@@ -118,11 +184,87 @@ const resolveDependencyHidden = (
   return Boolean(hidden);
 };
 
+const isDateLike = (value: unknown): value is { format: (format: string) => string } =>
+  Boolean(
+    value &&
+    typeof value === 'object' &&
+    typeof (value as { format?: unknown }).format === 'function',
+  );
+
+const findOptionLabel = (
+  options: SelectProps['options'],
+  value: unknown,
+): React.ReactNode | undefined => {
+  if (!options || options.length === 0) return undefined;
+
+  for (const option of options) {
+    if (!option) continue;
+
+    if ('options' in option && Array.isArray(option.options)) {
+      const nested = findOptionLabel(option.options, value);
+      if (nested !== undefined) return nested;
+      continue;
+    }
+
+    if ('value' in option && option.value === value) {
+      return option.label ?? option.value;
+    }
+  }
+
+  return undefined;
+};
+
+const formatReadonlyValue = (
+  field: ProFormField,
+  value: unknown,
+  options: SelectProps['options'],
+): React.ReactNode => {
+  if (value === null || value === undefined || value === '') return '-';
+
+  if (field.type === 'switch') {
+    return value ? '是' : '否';
+  }
+
+  if (field.type === 'date' && isDateLike(value)) {
+    return value.format('YYYY-MM-DD');
+  }
+
+  if (field.type === 'time' && isDateLike(value)) {
+    return value.format('HH:mm:ss');
+  }
+
+  if (field.type === 'dateRange' && Array.isArray(value)) {
+    const [start, end] = value;
+    if (!isDateLike(start) || !isDateLike(end)) return '-';
+    return `${start.format('YYYY-MM-DD')} ~ ${end.format('YYYY-MM-DD')}`;
+  }
+
+  if (field.type === 'select') {
+    const optionLabel = findOptionLabel(options, value);
+    return optionLabel ?? String(value);
+  }
+
+  if (React.isValidElement(value)) {
+    return value;
+  }
+
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+
+  return String(value);
+};
+
 const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   {
     fields,
     dependencies = [],
     componentRegistry,
+    readonly = false,
     style,
     formStyle,
     formItemStyle,
@@ -130,7 +272,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     submitText = '确定',
     cancelText = '取消',
     operation,
-    showFootButton = true,
+    showFootButton,
     dataTestid,
     onSubmit,
     onCancel,
@@ -211,14 +353,26 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     onCancel?.(form.getFieldsValue(true), form);
   };
 
-  const renderControl = (field: ProFormField) => {
-    if (field.render) {
-      return field.render({ field, values, form });
-    }
+  const mergedShowFootButton = showFootButton ?? !readonly;
 
+  const renderControl = (field: ProFormField, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
     const dependencyOptions = dependencyResult.optionsMap.get(field.name);
     const options = dependencyOptions ?? field.options;
+
+    if (field.render) {
+      return field.render({ field, values, form, readonly: fieldReadonly });
+    }
+
+    if (fieldReadonly) {
+      const currentValue = values[field.name];
+      return (
+        <span className={styles.readonlyValue}>
+          {formatReadonlyValue(field, currentValue, options)}
+        </span>
+      );
+    }
+
     const inputLikeProps = {
       ...componentProps,
       ...(field.placeholder ? { placeholder: field.placeholder } : {}),
@@ -229,6 +383,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       return React.createElement(resolvedComponent, {
         ...inputLikeProps,
         ...(options ? { options } : {}),
+        ...(fieldReadonly ? { disabled: true, readOnly: true } : {}),
       });
     }
 
@@ -263,28 +418,40 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     return <Input {...inputLikeProps} />;
   };
 
-  const footer = showFootButton
-    ? operation ?? (
+  const footer = mergedShowFootButton
+    ? (operation ?? (
         <div className={styles.footerButtons}>
-          <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
+          <ProButton
+            type="primary"
+            onClick={handleSubmit}
+            dataTestid={createTestId(scope, 'submit-button')}
+          >
             {submitText}
           </ProButton>
           <ProButton onClick={handleCancel} dataTestid={createTestId(scope, 'cancel-button')}>
             {cancelText}
           </ProButton>
         </div>
-      )
+      ))
     : null;
 
   return (
     <div className={styles.root} style={style} data-testid={createTestId(scope, 'container')}>
-      <Form form={form} initialValues={initialValues} layout={layout} style={formStyle ?? style} {...formProps}>
+      <Form
+        form={form}
+        initialValues={initialValues}
+        layout={layout}
+        style={formStyle ?? style}
+        {...formProps}
+      >
         {fields.map((field) => {
           const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
           const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
           if (hidden) return null;
 
-          const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
+          const fieldReadonly = readonly || Boolean(field.readonly);
+          const valuePropName =
+            field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
           return (
             <Form.Item
               key={field.name}
@@ -299,7 +466,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
               }}
               {...field.formItemProps}
             >
-              {renderControl(field)}
+              {renderControl(field, fieldReadonly)}
             </Form.Item>
           );
         })}

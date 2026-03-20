@@ -30,8 +30,19 @@ describe('ProForm', () => {
     render(
       <ProForm
         fields={[
-          { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称', tooltip: '用于展示任务主标题' },
-          { name: 'status', label: '状态', type: 'select', options: [{ label: '待执行', value: 'ready' }] },
+          {
+            name: 'name',
+            label: '任务名称',
+            type: 'input',
+            placeholder: '请输入任务名称',
+            tooltip: '用于展示任务主标题',
+          },
+          {
+            name: 'status',
+            label: '状态',
+            type: 'select',
+            options: [{ label: '待执行', value: 'ready' }],
+          },
         ]}
       />,
     );
@@ -83,7 +94,12 @@ describe('ProForm', () => {
             ],
           },
           { name: 'template', label: '模板', type: 'select', placeholder: '请选择模板' },
-          { name: 'advancedConfig', label: '高级配置', type: 'input', placeholder: '仅高级模式显示' },
+          {
+            name: 'advancedConfig',
+            label: '高级配置',
+            type: 'input',
+            placeholder: '仅高级模式显示',
+          },
         ]}
       />,
     );
@@ -143,7 +159,9 @@ describe('ProForm', () => {
     ref.current?.setValues({ name: '流程重构' });
     expect(ref.current?.getValues().name).toBe('流程重构');
 
-    await expect(ref.current?.validate()).resolves.toEqual(expect.objectContaining({ name: '流程重构' }));
+    await expect(ref.current?.validate()).resolves.toEqual(
+      expect.objectContaining({ name: '流程重构' }),
+    );
 
     ref.current?.resetFields();
     await waitFor(() => {
@@ -260,5 +278,64 @@ describe('ProForm', () => {
 
     expect(container.querySelectorAll('.ant-picker').length).toBe(3);
   });
-});
 
+  it('supports readonly mode at form level', () => {
+    const { container } = render(
+      <ProForm
+        readonly
+        initialValues={{ name: '只读任务', status: 'ready' }}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input' },
+          {
+            name: 'status',
+            label: '状态',
+            type: 'select',
+            options: [
+              { label: '待执行', value: 'ready' },
+              { label: '已完成', value: 'done' },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('只读任务')).toBeInTheDocument();
+    expect(screen.getByText('待执行')).toBeInTheDocument();
+    expect(container.querySelectorAll('input').length).toBe(0);
+    expect(container.querySelectorAll('.ant-select').length).toBe(0);
+  });
+
+  it('supports readonly override at field level', () => {
+    const { container } = render(
+      <ProForm
+        initialValues={{ name: '任务A', owner: '陈舟' }}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input', readonly: true },
+          { name: 'owner', label: '负责人', type: 'input' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('任务A')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('陈舟')).toBeInTheDocument();
+    expect(container.querySelectorAll('input').length).toBe(1);
+  });
+
+  it('passes readonly state to custom render context', () => {
+    render(
+      <ProForm
+        readonly
+        fields={[
+          {
+            name: 'custom',
+            label: '自定义',
+            type: 'input',
+            render: ({ readonly }) => <span>{readonly ? '只读上下文' : '可编辑上下文'}</span>,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('只读上下文')).toBeInTheDocument();
+  });
+});
