@@ -1,33 +1,66 @@
 import React from 'react';
 import { DatePicker, Form, Input, InputNumber, Select, Space, Switch, TimePicker } from 'antd';
-import type { FormInstance, FormProps, SelectProps } from 'antd';
+import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
-import type { ProFormField } from '../pro-form';
+import {
+  ProComponentsConfigContext,
+  type ProComponentRegistry,
+} from '../pro-config-provider';
+import type { ProFormDependency, ProFormField } from '../pro-form';
 import { useStyles } from './style';
+
+type RowValues = Record<string, unknown>;
+type HiddenResolver = boolean | ((values: RowValues) => boolean);
+type DependencyHiddenResolver =
+  | boolean
+  | Record<string, boolean>
+  | ((sourceValue: unknown, values: RowValues) => boolean);
+
+export interface DynamicFormRef {
+  form: FormInstance;
+  getValues: () => RowValues[];
+  setValues: (rows: RowValues[]) => void;
+  resetFields: () => void;
+  validate: () => Promise<RowValues[]>;
+  addRow: (initialRow?: RowValues) => void;
+  removeRow: (index: number) => void;
+}
 
 export interface DynamicFormProps
   extends Omit<
     FormProps,
-    'form' | 'onFinish' | 'onValuesChange' | 'value' | 'defaultValue' | 'initialValues' | 'onChange'
+    | 'form'
+    | 'onFinish'
+    | 'onValuesChange'
+    | 'value'
+    | 'defaultValue'
+    | 'initialValues'
+    | 'onChange'
+    | 'readonly'
   > {
   fields: ProFormField[];
-  value?: Record<string, unknown>[];
-  defaultValue?: Record<string, unknown>[];
+  dependencies?: ProFormDependency[];
+  componentRegistry?: ProComponentRegistry;
+  value?: RowValues[];
+  defaultValue?: RowValues[];
+  readonly?: boolean;
+  columns?: number;
   minRows?: number;
   maxRows?: number;
+  showActionBar?: boolean;
   addText?: React.ReactNode;
   removeText?: React.ReactNode;
   submitText?: React.ReactNode;
   dataTestid?: string;
-  onChange?: (rows: Record<string, unknown>[], form: FormInstance) => void;
-  onSubmit?: (rows: Record<string, unknown>[], form: FormInstance) => void;
+  onChange?: (rows: RowValues[], form: FormInstance) => void;
+  onSubmit?: (rows: RowValues[], form: FormInstance) => void;
 }
 
 const getInitialRows = (
-  value: Record<string, unknown>[] | undefined,
-  defaultValue: Record<string, unknown>[] | undefined,
+  value: RowValues[] | undefined,
+  defaultValue: RowValues[] | undefined,
   minRows: number,
 ) => {
   const source = value ?? defaultValue;
@@ -35,68 +68,118 @@ const getInitialRows = (
   return Array.from({ length: minRows }, () => ({}));
 };
 
-const renderControl = (field: ProFormField) => {
-  const componentProps = field.componentProps ?? {};
-  const inputLikeProps = {
-    ...componentProps,
-    ...(field.placeholder ? { placeholder: field.placeholder } : {}),
-  };
-
-  if (field.component) {
-    return React.createElement(field.component, inputLikeProps);
-  }
-
-  if (field.type === 'textarea') {
-    return <Input.TextArea rows={3} {...inputLikeProps} />;
-  }
-
-  if (field.type === 'select') {
-    return <Select options={field.options as SelectProps['options']} allowClear {...inputLikeProps} />;
-  }
-
-  if (field.type === 'number') {
-    return <InputNumber style={{ width: '100%' }} {...inputLikeProps} />;
-  }
-
-  if (field.type === 'switch') {
-    return <Switch {...componentProps} />;
-  }
-
-  if (field.type === 'date') {
-    return <DatePicker style={{ width: '100%' }} {...inputLikeProps} />;
-  }
-
-  if (field.type === 'time') {
-    return <TimePicker style={{ width: '100%' }} {...inputLikeProps} />;
-  }
-
-  if (field.type === 'dateRange') {
-    return <DatePicker.RangePicker style={{ width: '100%' }} {...componentProps} />;
-  }
-
-  return <Input {...inputLikeProps} />;
+const resolveHidden = (hidden: HiddenResolver | undefined, values: RowValues) => {
+  if (typeof hidden === 'function') return hidden(values);
+  return Boolean(hidden);
 };
 
-export const DynamicForm: React.FC<DynamicFormProps> = ({
-  fields,
-  value,
-  defaultValue,
-  minRows = 1,
-  maxRows = Number.POSITIVE_INFINITY,
-  addText = '新增一行',
-  removeText = '删除',
-  submitText = '提交',
-  dataTestid,
-  onChange,
-  onSubmit,
-  ...formProps
-}) => {
+const resolveDependencyHidden = (
+  hidden: DependencyHiddenResolver | undefined,
+  sourceValue: unknown,
+  values: RowValues,
+): boolean | undefined => {
+  if (hidden === undefined) return undefined;
+  if (typeof hidden === 'function') return hidden(sourceValue, values);
+  if (typeof hidden === 'object' && hidden !== null) {
+    return hidden[String(sourceValue)] ?? false;
+  }
+  return Boolean(hidden);
+};
+
+const isDateLike = (value: unknown): value is { format: (format: string) => string } =>
+  Boolean(value && typeof value === 'object' && typeof (value as { format?: unknown }).format === 'function');
+
+const findOptionLabel = (options: SelectProps['options'], value: unknown): React.ReactNode | undefined => {
+  if (!options || options.length === 0) return undefined;
+
+  for (const option of options) {
+    if (!option) continue;
+    if ('options' in option && Array.isArray(option.options)) {
+      const nested = findOptionLabel(option.options, value);
+      if (nested !== undefined) return nested;
+      continue;
+    }
+    if ('value' in option && option.value === value) {
+      return option.label ?? option.value;
+    }
+  }
+
+  return undefined;
+};
+
+const formatReadonlyValue = (
+  field: ProFormField,
+  value: unknown,
+  options: SelectProps['options'],
+): React.ReactNode => {
+  if (value === null || value === undefined || value === '') return '-';
+
+  if (field.type === 'switch') return value ? '是' : '否';
+  if (field.type === 'date' && isDateLike(value)) return value.format('YYYY-MM-DD');
+  if (field.type === 'time' && isDateLike(value)) return value.format('HH:mm:ss');
+  if (field.type === 'dateRange' && Array.isArray(value)) {
+    const [start, end] = value;
+    if (!isDateLike(start) || !isDateLike(end)) return '-';
+    return `${start.format('YYYY-MM-DD')} ~ ${end.format('YYYY-MM-DD')}`;
+  }
+  if (field.type === 'select') {
+    const label = findOptionLabel(options, value);
+    return label ?? String(value);
+  }
+
+  if (React.isValidElement(value)) return value;
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+
+  return String(value);
+};
+
+const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFormProps> = (
+  {
+    fields,
+    dependencies = [],
+    componentRegistry,
+    value,
+    defaultValue,
+    readonly = false,
+    columns = 2,
+    minRows = 1,
+    maxRows = Number.POSITIVE_INFINITY,
+    showActionBar,
+    addText = '新增一行',
+    removeText = '删除',
+    submitText = '提交',
+    dataTestid,
+    onChange,
+    onSubmit,
+    layout = 'vertical',
+    ...formProps
+  },
+  ref,
+) => {
   const { styles } = useStyles();
+  const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const scope = dataTestid ?? 'dynamic-form';
   const isControlled = value !== undefined;
   const safeMinRows = Math.max(0, Math.floor(minRows));
   const safeMaxRows = Math.max(safeMinRows, Math.floor(maxRows));
+  const mergedShowActionBar = showActionBar ?? !readonly;
+  const normalizedColumns = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 1;
+  const rows = (Form.useWatch('rows', form) ?? []) as RowValues[];
+
+  const mergedComponentRegistry = React.useMemo(
+    () => ({
+      ...(componentsConfig.componentRegistry ?? {}),
+      ...(componentRegistry ?? {}),
+    }),
+    [componentRegistry, componentsConfig.componentRegistry],
+  );
 
   React.useEffect(() => {
     if (!isControlled) return;
@@ -109,71 +192,222 @@ export const DynamicForm: React.FC<DynamicFormProps> = ({
   );
 
   const handleValuesChange = () => {
-    const rows = (form.getFieldValue('rows') ?? []) as Record<string, unknown>[];
-    onChange?.(rows, form);
+    const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+    onChange?.(currentRows, form);
   };
+
+  const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
+  React.useEffect(() => {
+    rows.forEach((rowValues, rowIndex) => {
+      dependencies.forEach((dependency) => {
+        if (!dependency.optionsMap || dependency.resetOnSourceChange === false) return;
+        const sourceKey = `${rowIndex}:${dependency.source}->${dependency.target}`;
+        const previousValue = previousSourceValuesRef.current[sourceKey];
+        const currentValue = rowValues?.[dependency.source];
+        if (previousValue !== undefined && previousValue !== currentValue) {
+          form.setFieldValue(['rows', rowIndex, dependency.target], undefined);
+        }
+        previousSourceValuesRef.current[sourceKey] = currentValue;
+      });
+    });
+  }, [dependencies, form, rows]);
+
+  const addRow = React.useCallback(
+    (initialRow?: RowValues) => {
+      const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+      if (currentRows.length >= safeMaxRows) return;
+      form.setFieldValue('rows', [...currentRows, initialRow ?? {}]);
+      onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
+    },
+    [form, onChange, safeMaxRows],
+  );
+
+  const removeRow = React.useCallback(
+    (index: number) => {
+      const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+      if (currentRows.length <= safeMinRows) return;
+      form.setFieldValue(
+        'rows',
+        currentRows.filter((_, rowIndex) => rowIndex !== index),
+      );
+      onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
+    },
+    [form, onChange, safeMinRows],
+  );
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      form,
+      getValues: () => (form.getFieldValue('rows') ?? []) as RowValues[],
+      setValues: (nextRows) => form.setFieldValue('rows', nextRows),
+      resetFields: () => form.resetFields(),
+      validate: async () => {
+        const values = (await form.validateFields()) as { rows?: RowValues[] };
+        return values.rows ?? [];
+      },
+      addRow,
+      removeRow,
+    }),
+    [addRow, form, removeRow],
+  );
 
   const handleSubmit = async () => {
     try {
-      const values = (await form.validateFields()) as { rows?: Record<string, unknown>[] };
+      const values = (await form.validateFields()) as { rows?: RowValues[] };
       onSubmit?.(values.rows ?? [], form);
     } catch {
-      // validation errors are rendered by Form.Item; swallow promise rejection to keep event handler safe
+      // validation errors are rendered by Form.Item
     }
+  };
+
+  const renderControl = (
+    field: ProFormField,
+    rowIndex: number,
+    rowValues: RowValues,
+    fieldReadonly: boolean,
+    options: SelectProps['options'],
+  ) => {
+    if (field.render) {
+      return field.render({
+        field,
+        values: rowValues,
+        form,
+        readonly: fieldReadonly,
+        rowIndex,
+      });
+    }
+
+    if (fieldReadonly) {
+      return <span className={styles.readonlyValue}>{formatReadonlyValue(field, rowValues[field.name], options)}</span>;
+    }
+
+    const componentProps = field.componentProps ?? {};
+    const inputLikeProps = {
+      ...componentProps,
+      ...(field.placeholder ? { placeholder: field.placeholder } : {}),
+    };
+
+    const resolvedComponent = field.component ?? mergedComponentRegistry[field.type];
+    if (resolvedComponent) {
+      return React.createElement(resolvedComponent, {
+        ...inputLikeProps,
+        ...(options ? { options } : {}),
+      });
+    }
+
+    if (field.type === 'textarea') return <Input.TextArea rows={3} {...inputLikeProps} />;
+    if (field.type === 'select') return <Select options={options} allowClear {...inputLikeProps} />;
+    if (field.type === 'number') return <InputNumber style={{ width: '100%' }} {...inputLikeProps} />;
+    if (field.type === 'switch') return <Switch {...componentProps} />;
+    if (field.type === 'date') return <DatePicker style={{ width: '100%' }} {...inputLikeProps} />;
+    if (field.type === 'time') return <TimePicker style={{ width: '100%' }} {...inputLikeProps} />;
+    if (field.type === 'dateRange') return <DatePicker.RangePicker style={{ width: '100%' }} {...componentProps} />;
+    return <Input {...inputLikeProps} />;
+  };
+
+  const getRowDependencyResult = (rowValues: RowValues) => {
+    const hiddenMap = new Map<string, boolean>();
+    const optionsMap = new Map<string, NonNullable<SelectProps['options']>>();
+
+    dependencies.forEach((dependency) => {
+      const sourceValue = rowValues?.[dependency.source];
+      if (dependency.optionsMap) {
+        optionsMap.set(dependency.target, dependency.optionsMap[String(sourceValue)] ?? []);
+      }
+      const hidden = resolveDependencyHidden(
+        dependency.hidden as DependencyHiddenResolver | undefined,
+        sourceValue,
+        rowValues,
+      );
+      if (hidden !== undefined) hiddenMap.set(dependency.target, hidden);
+    });
+
+    return { hiddenMap, optionsMap };
+  };
+
+  const buildItemStyle = (field: ProFormField): React.CSSProperties => {
+    const formItemStyle = (field.formItemProps?.style as React.CSSProperties | undefined) ?? {};
+    const colSpan = Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns);
+    return {
+      ...formItemStyle,
+      ...(field.style ?? {}),
+      ...(normalizedColumns > 1 ? { gridColumn: `span ${colSpan}` } : {}),
+    };
   };
 
   return (
     <div className={styles.root} data-testid={createTestId(scope, 'container')}>
       <Form
         form={form}
-        layout="vertical"
+        layout={layout}
         initialValues={{ rows: initialRows }}
         onValuesChange={handleValuesChange}
         {...formProps}
       >
         <Form.List name="rows">
-          {(listFields, { add, remove }) => (
+          {(listFields) => (
             <>
-              {listFields.map((listField, rowIndex) => (
-                <div key={listField.key} className={styles.row} data-testid={createTestId(scope, `row-${rowIndex}`)}>
-                  <div className={styles.rowFields}>
-                    {fields.map((field) => (
-                      <Form.Item
-                        key={`${listField.key}-${field.name}`}
-                        name={[listField.name, field.name]}
-                        label={field.label}
-                        valuePropName={field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value')}
-                        rules={field.formItemProps?.rules}
-                        style={field.style}
-                      >
-                        {renderControl(field)}
-                      </Form.Item>
-                    ))}
-                  </div>
-                  <ProButton
-                    danger
-                    disabled={listFields.length <= safeMinRows}
-                    onClick={() => remove(listField.name)}
-                    dataTestid={createTestId(scope, `remove-row-${rowIndex}-button`)}
-                  >
-                    {removeText}
-                  </ProButton>
-                </div>
-              ))}
+              {listFields.map((listField, rowIndex) => {
+                const rowValues = rows[rowIndex] ?? {};
+                const dependencyResult = getRowDependencyResult(rowValues);
+                return (
+                  <div key={listField.key} className={styles.row} data-testid={createTestId(scope, `row-${rowIndex}`)}>
+                    <div className={styles.rowFields} style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}>
+                      {fields.map((field) => {
+                        const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
+                        const fieldHiddenBySelf = resolveHidden(field.hidden as HiddenResolver | undefined, rowValues);
+                        const hidden = fieldHiddenByDependency ?? fieldHiddenBySelf;
+                        if (hidden) return null;
 
-              <Space>
-                <ProButton
-                  type="dashed"
-                  disabled={listFields.length >= safeMaxRows}
-                  onClick={() => add({})}
-                  dataTestid={createTestId(scope, 'add-row-button')}
-                >
-                  {addText}
-                </ProButton>
-                <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
-                  {submitText}
-                </ProButton>
-              </Space>
+                        const fieldReadonly = readonly || Boolean(field.readonly);
+                        const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
+                        const options = dependencyResult.optionsMap.get(field.name) ?? field.options;
+
+                        return (
+                          <Form.Item
+                            key={`${listField.key}-${field.name}`}
+                            name={[listField.name, field.name]}
+                            label={field.label}
+                            valuePropName={valuePropName}
+                            rules={(field.formItemProps as Omit<FormItemProps, 'name' | 'label'> | undefined)?.rules}
+                            style={buildItemStyle(field)}
+                            className={field.formItemProps?.className}
+                          >
+                            {renderControl(field, rowIndex, rowValues, fieldReadonly, options)}
+                          </Form.Item>
+                        );
+                      })}
+                    </div>
+                    {mergedShowActionBar ? (
+                      <ProButton
+                        danger
+                        disabled={listFields.length <= safeMinRows}
+                        onClick={() => removeRow(rowIndex)}
+                        dataTestid={createTestId(scope, `remove-row-${rowIndex}-button`)}
+                      >
+                        {removeText}
+                      </ProButton>
+                    ) : null}
+                  </div>
+                );
+              })}
+
+              {mergedShowActionBar ? (
+                <Space>
+                  <ProButton
+                    type="dashed"
+                    disabled={listFields.length >= safeMaxRows}
+                    onClick={() => addRow({})}
+                    dataTestid={createTestId(scope, 'add-row-button')}
+                  >
+                    {addText}
+                  </ProButton>
+                  <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
+                    {submitText}
+                  </ProButton>
+                </Space>
+              ) : null}
             </>
           )}
         </Form.List>
@@ -181,3 +415,7 @@ export const DynamicForm: React.FC<DynamicFormProps> = ({
     </div>
   );
 };
+
+export const DynamicForm = React.forwardRef<DynamicFormRef, DynamicFormProps>(DynamicFormInner);
+
+DynamicForm.displayName = 'DynamicForm';

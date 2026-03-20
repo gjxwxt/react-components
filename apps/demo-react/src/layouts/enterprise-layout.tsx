@@ -21,6 +21,10 @@ const PAGE_META: Record<string, { title: string; subTitle: string }> = {
     title: 'ProForm 二开演示',
     subTitle: '展示配置驱动、条件联动和统一操作区的表单能力。',
   },
+  '/dynamic-form-lab': {
+    title: 'DynamicForm 二开演示',
+    subTitle: '展示动态行编排、行级联动、只读回放与 ref 编排能力。',
+  },
 };
 
 export const EnterpriseLayout: React.FC = () => {

@@ -4,3 +4,6 @@ coverage
 storybook-static
 *.log
 packages/components/temp
+.gstack/
+test-results/
+apps/demo-react/test-results/

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { EnterpriseLayout } from './layouts/enterprise-layout';
 import WorkbenchPage from './modules/workbench/workbench-page';
+import DynamicFormLabPage from './pages/dynamic-form-lab-page';
 import IconsPage from './pages/icons-page';
 import ProFormLabPage from './pages/pro-form-lab-page';
 import RegressionPage from './pages/regression-page';
@@ -18,6 +19,7 @@ const App: React.FC = () => (
       <Route path="/home" element={<Navigate to="/components" replace />} />
       <Route path="/components" element={<WorkbenchPage />} />
       <Route path="/pro-form-lab" element={<ProFormLabPage />} />
+      <Route path="/dynamic-form-lab" element={<DynamicFormLabPage />} />
       <Route path="/regression" element={<RegressionPage />} />
       <Route path="/icons" element={<IconsPage />} />
       <Route path="*" element={<Navigate to="/components" replace />} />

@@ -38,6 +38,11 @@ const sidebarItems: NonNullable<MenuProps['items']> = [
         icon: <FormOutlined />,
         label: 'ProForm 演示',
       },
+      {
+        key: '/dynamic-form-lab',
+        icon: <FormOutlined />,
+        label: 'DynamicForm 演示',
+      },
     ],
   },
   {
@@ -67,7 +72,12 @@ const sidebarItems: NonNullable<MenuProps['items']> = [
 ];
 
 const getGroupKeyByPath = (path: string) => {
-  if (path === '/components' || path === '/regression' || path === '/pro-form-lab') {
+  if (
+    path === '/components' ||
+    path === '/regression' ||
+    path === '/pro-form-lab' ||
+    path === '/dynamic-form-lab'
+  ) {
     return 'group-workbench';
   }
   if (path === '/icons' || path === '/workflow' || path === '/settings') {

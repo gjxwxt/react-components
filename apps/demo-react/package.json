@@ -9,7 +9,8 @@
     "preview": "vite preview --host 0.0.0.0 --port 5174",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\"",
-    "test": "node -e \"console.log('demo has no test step')\""
+    "test": "node -e \"console.log('demo has no test step')\"",
+    "qa:dynamic-form": "pnpm dlx @playwright/test test --config=qa/playwright.config.cjs"
   },
   "dependencies": {
     "@cvicse/components": "workspace:*",

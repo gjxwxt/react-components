@@ -58,6 +58,8 @@ export interface ProFormFieldRenderContext {
   form: FormInstance;
   /** 当前字段是否处于只读状态（综合了表单级和字段级的 readonly 计算结果） */
   readonly: boolean;
+  /** 可选的行索引（用于 DynamicForm 等行级渲染场景） */
+  rowIndex?: number;
 }
 
 /**

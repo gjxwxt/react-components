@@ -15,11 +15,17 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   rowFields: css`
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: ${token.marginXS}px ${token.marginMD}px;
 
     @media (max-width: 960px) {
       grid-template-columns: 1fr;
     }
+  `,
+  readonlyValue: css`
+    color: ${token.colorText};
+    line-height: ${token.lineHeight}px;
+    word-break: break-word;
+    display: inline-block;
+    min-height: 22px;
   `,
 }));
