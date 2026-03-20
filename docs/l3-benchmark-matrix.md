@@ -1,6 +1,6 @@
 # L3 标杆组件对照矩阵（首轮）
 
-更新时间：2026-03-18
+更新时间：2026-03-20
 
 说明：本矩阵用于跟踪“可迁移”之外的产品化能力，首轮聚焦 `SearchForm`、`ProDrawer`、`ProSelect`。
 
@@ -45,3 +45,15 @@
 1. 已完成 `ProTable` 首版预研原型（分页/刷新/列设置）。
 2. 已完成 `ProTable` stories 与单测基线。
 3. 预研文档：`docs/pro-table-pre-research.md`。
+
+## 5. Batch-5 二开能力保留清单（6.8）
+
+| 组件 | 保留能力（restored） | 替代实现（replaced） | 暂未保留（not-restored） |
+| --- | --- | --- | --- |
+| ProTable | 列显隐、分页、刷新、受控列配置、基础工具区 | 搜索联动改为 `ProForm + ProTable` 组合协议 | 列配置持久化、树表/多级表头、批量操作 DSL |
+| ProForm | 依赖联动、动态隐藏、内置字段类型、render 扩展、readonly、轻量 Grid | Vue slot 机制替代为 React `render/componentRegistry` | 异步 options 原生协议（先由组件组合层承接） |
+| DynamicForm | 动态增删行、受控/非受控、校验提交、基础样式隔离 | Vue 动态 slot 替代为字段 schema + 组件扩展 | 行级拖拽排序、复杂分组布局 |
+
+说明：
+1. `replaced` 项已在 React 架构中给出明确替代路径，可用于业务接入。
+2. `not-restored` 项进入后续迭代池，优先依据业务反馈排序。

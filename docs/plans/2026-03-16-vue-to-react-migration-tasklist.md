@@ -36,7 +36,7 @@
 - [x] 2.3 API 映射（props/events/slots）
 - [x] 2.4 Vue -> React 机制映射
 - [x] 2.5 样式 token 映射
-- [ ] 2.6 高风险组件迁移策略（Table/Form/Upload/Chart）
+- [x] 2.6 高风险组件迁移策略（Table/Form/Upload/Chart，见 `docs/migration-rules.md` Rule 8）
 
 ## 3. React 库基建
 
@@ -74,7 +74,7 @@
 - [x] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（均已完成 MVP）
 - [x] 6.6 Batch-5：ProTable / ProForm / DynamicForm（生产基线收口，含场景回归）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
-- [ ] 6.8 每批输出“二开能力保留清单”
+- [x] 6.8 每批输出“二开能力保留清单”（Batch-5 见 `docs/l3-benchmark-matrix.md` 第 5 节）
 - [x] 6.9 高风险组件补齐场景级回归用例（首轮：`src/__tests__/high-risk-regression.test.tsx`）
 - [x] 6.10 关键交互增强项首轮收口（ProDrawer 嵌套、ProEllipsis、ProButton 开箱可用）
 

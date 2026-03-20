@@ -48,3 +48,32 @@ Delivery requirement per component:
 
 1. Add a short parity note: `restored / replaced / not-restored`.
 2. If not restored, record fallback plan and impact before merge.
+
+## Rule 8: High-Risk Migration Strategy (Table / Form / Upload / Chart)
+
+For high-risk components, migration must follow a staged rollout with rollback guardrails:
+
+1. Scope split:
+- Table: pagination, column setting, query linkage, selection/batch actions.
+- Form: validation, dependency linkage, readonly/edit mode switch.
+- Upload: controlled/uncontrolled file list, clear/remove workflow, error handling.
+- Chart: option rendering stability, event callbacks, empty/zero-data fallback.
+
+2. Scenario-based regression baseline (must-have):
+- At least 1 cross-component scenario per high-risk domain.
+- Regression must include "initial load -> interaction -> state change -> assertion" full chain.
+
+3. Rollback triggers:
+- Critical business workflow blocked.
+- Repeated regression failure in same domain across two runs.
+- API compatibility gate fails with unresolved breaking change.
+
+4. Rollback execution steps:
+- Keep previous stable version/tag available for immediate fallback.
+- Revert only affected component release changes, avoid broad rollback.
+- Record incident with impact scope, workaround, and owner.
+
+5. Release gate:
+- Component-level tests pass.
+- High-risk scenario tests pass.
+- Typecheck and API compatibility checks pass.
