@@ -72,7 +72,7 @@
 - [x] 6.3 Batch-2 完成
 - [x] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm / TreeFilter / Grid 已完成）
 - [x] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（均已完成 MVP）
-- [ ] 6.6 Batch-5：ProTable / ProForm / DynamicForm（ProTable 预研原型已完成）
+- [x] 6.6 Batch-5：ProTable / ProForm / DynamicForm（生产基线收口，含场景回归）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [ ] 6.8 每批输出“二开能力保留清单”
 - [x] 6.9 高风险组件补齐场景级回归用例（首轮：`src/__tests__/high-risk-regression.test.tsx`）
