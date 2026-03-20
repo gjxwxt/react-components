@@ -4,6 +4,7 @@ import type { FormInstance, FormProps, SelectProps } from 'antd';
 import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 
 import { ProButton } from '../pro-button';
+import { ProComponentsConfigContext } from '../pro-config-provider';
 import { ProSelect } from '../pro-select';
 import { useStyles } from './style';
 
@@ -94,9 +95,17 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const [collapsed, setCollapsed] = React.useState(Boolean(collapsible && defaultCollapsed));
+  const mergedRegistry = React.useMemo(
+    () => ({
+      ...(componentsConfig.componentRegistry ?? {}),
+      ...(componentRegistry ?? {}),
+    }),
+    [componentRegistry, componentsConfig.componentRegistry],
+  );
 
   const normalizeResult = React.useCallback(
     (nextValues: Record<string, unknown>) => {
@@ -157,7 +166,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
     if (render) return render({ field, values, form });
 
-    const resolvedComponent = component ?? componentRegistry?.[type];
+    const resolvedComponent = component ?? mergedRegistry[type];
     if (resolvedComponent) {
       return React.createElement(resolvedComponent, { ...restConfig, ...componentProps, options });
     }
