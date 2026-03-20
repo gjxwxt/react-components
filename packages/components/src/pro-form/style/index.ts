@@ -7,6 +7,11 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   item: css``,
+  grid: css`
+    display: grid;
+    gap: ${token.marginSM}px ${token.margin}px;
+    align-items: start;
+  `,
   readonlyValue: css`
     color: ${token.colorText};
     line-height: ${token.lineHeight}px;

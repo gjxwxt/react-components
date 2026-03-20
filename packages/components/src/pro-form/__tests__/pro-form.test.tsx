@@ -338,4 +338,41 @@ describe('ProForm', () => {
 
     expect(screen.getByText('只读上下文')).toBeInTheDocument();
   });
+
+  it('supports lightweight grid layout with columns and colSpan', () => {
+    render(
+      <ProForm
+        columns={3}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input', colSpan: 2 },
+          { name: 'owner', label: '负责人', type: 'input' },
+          { name: 'status', label: '状态', type: 'input' },
+        ]}
+      />,
+    );
+
+    const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
+    const ownerItem = screen.getByText('负责人').closest('.ant-form-item');
+    const operationItem = screen.getByTestId('pro-form-submit-button--button').closest('.ant-form-item');
+
+    expect(nameItem).toHaveStyle({ gridColumn: 'span 2' });
+    expect(ownerItem).toHaveStyle({ gridColumn: 'span 1' });
+    expect(operationItem).toHaveStyle({ gridColumn: '1 / -1' });
+  });
+
+  it('ignores grid columns in inline layout', () => {
+    render(
+      <ProForm
+        layout="inline"
+        columns={3}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input', colSpan: 2 },
+          { name: 'owner', label: '负责人', type: 'input' },
+        ]}
+      />,
+    );
+
+    const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
+    expect(nameItem).not.toHaveStyle({ gridColumn: 'span 2' });
+  });
 });

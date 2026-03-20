@@ -73,6 +73,8 @@ export interface ProFormField {
   type: ProFormFieldType;
   /** 是否强制当前字段为只读状态。优先级高于表单级的 readonly */
   readonly?: boolean;
+  /** 当前字段在轻量网格布局下跨越的列数，默认 1 */
+  colSpan?: number;
   /** 标签旁边的提示信息（会自动生成一个 Info 图标） */
   tooltip?: React.ReactNode;
   /** 控制字段是否隐藏（不占据 DOM，值仍保留） */
@@ -123,6 +125,8 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   componentRegistry?: ProComponentRegistry;
   /** 将整个表单设置为全局只读模式 */
   readonly?: boolean;
+  /** 轻量网格布局列数，仅在非 inline 布局生效。默认 1（关闭网格） */
+  columns?: number;
   /** ProForm 根容器的样式 */
   style?: React.CSSProperties;
   /** 透传给内部底层 Form 组件的内联样式 */
@@ -265,6 +269,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     dependencies = [],
     componentRegistry,
     readonly = false,
+    columns = 1,
     style,
     formStyle,
     formItemStyle,
@@ -354,6 +359,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   };
 
   const mergedShowFootButton = showFootButton ?? !readonly;
+  const normalizedColumns = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 1;
+  const useGridLayout = layout !== 'inline' && normalizedColumns > 1;
 
   const renderControl = (field: ProFormField, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
@@ -435,6 +442,35 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       ))
     : null;
 
+  const renderedFields = fields.map((field) => {
+    const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
+    const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
+    if (hidden) return null;
+
+    const fieldReadonly = readonly || Boolean(field.readonly);
+    const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
+    const clampedColSpan = useGridLayout ? Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns) : 1;
+
+    return (
+      <Form.Item
+        key={field.name}
+        name={field.name}
+        label={renderLabel(field.label, field.tooltip)}
+        valuePropName={valuePropName}
+        className={cx(styles.item, field.formItemProps?.className)}
+        {...field.formItemProps}
+        style={{
+          ...(formItemStyle ?? {}),
+          ...(field.formItemProps?.style ?? {}),
+          ...(field.style ?? {}),
+          ...(useGridLayout ? { gridColumn: `span ${clampedColSpan}` } : {}),
+        }}
+      >
+        {renderControl(field, fieldReadonly)}
+      </Form.Item>
+    );
+  });
+
   return (
     <div className={styles.root} style={style} data-testid={createTestId(scope, 'container')}>
       <Form
@@ -444,33 +480,21 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         style={formStyle ?? style}
         {...formProps}
       >
-        {fields.map((field) => {
-          const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
-          const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
-          if (hidden) return null;
-
-          const fieldReadonly = readonly || Boolean(field.readonly);
-          const valuePropName =
-            field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
-          return (
-            <Form.Item
-              key={field.name}
-              name={field.name}
-              label={renderLabel(field.label, field.tooltip)}
-              valuePropName={valuePropName}
-              className={cx(styles.item, field.formItemProps?.className)}
-              style={{
-                ...(formItemStyle ?? {}),
-                ...(field.formItemProps?.style ?? {}),
-                ...(field.style ?? {}),
-              }}
-              {...field.formItemProps}
-            >
-              {renderControl(field, fieldReadonly)}
-            </Form.Item>
-          );
-        })}
-        {footer ? <Form.Item className={styles.operation}>{footer}</Form.Item> : null}
+        {useGridLayout ? (
+          <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}>
+            {renderedFields}
+            {footer ? (
+              <Form.Item className={styles.operation} style={{ gridColumn: '1 / -1' }}>
+                {footer}
+              </Form.Item>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            {renderedFields}
+            {footer ? <Form.Item className={styles.operation}>{footer}</Form.Item> : null}
+          </>
+        )}
       </Form>
     </div>
   );

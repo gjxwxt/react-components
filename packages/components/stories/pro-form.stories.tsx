@@ -222,6 +222,32 @@ export const SizeAndLabelLayout: Story = {
   },
 };
 
+export const GridLayout: Story = {
+  args: { fields: [] },
+  render: () => (
+    <ProForm
+      columns={3}
+      initialValues={{ name: '审批流程改造', owner: '陈舟', priority: 'P1', startDate: undefined, endDate: undefined }}
+      fields={[
+        { name: 'name', label: '任务名称', type: 'input', colSpan: 2, placeholder: '占两列' },
+        { name: 'owner', label: '负责人', type: 'input', placeholder: '占一列' },
+        {
+          name: 'priority',
+          label: '优先级',
+          type: 'select',
+          options: [
+            { label: 'P0', value: 'P0' },
+            { label: 'P1', value: 'P1' },
+            { label: 'P2', value: 'P2' },
+          ],
+        },
+        { name: 'startDate', label: '开始时间', type: 'date' },
+        { name: 'endDate', label: '结束时间', type: 'date' },
+      ]}
+    />
+  ),
+};
+
 export const CustomOperation: Story = {
   args: { fields: [] },
   render: () => {
