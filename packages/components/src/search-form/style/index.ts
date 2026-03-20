@@ -22,6 +22,9 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   actionItem: css`
   `,
+  actionItemRight: css`
+    margin-left: auto;
+  `,
   actionSpace: css`
     gap: ${token.marginSM}px !important;
   `,
