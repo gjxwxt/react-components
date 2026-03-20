@@ -171,7 +171,7 @@ const ProTableLabPage: React.FC = () => {
         <ProForm
           ref={formRef}
           columns={4}
-          showFootButton={false}
+          showFootButton
           initialValues={{ keyword: '', status: 'all', priority: 'all', owner: '' }}
           fields={[
             { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务编号 / 名称 / 负责人' },
