@@ -1,6 +1,9 @@
 ﻿import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Space, Tag } from 'antd';
 
+import { ProButton } from '../src/pro-button';
+import { ProForm } from '../src/pro-form';
 import { ProTable } from '../src/pro-table';
 
 type Row = {
@@ -77,17 +80,91 @@ export const ControlledVisibleColumns: Story = {
     dataSource,
   },
   render: () => {
-    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>(['name', 'owner', 'status']);
+    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
+      'name',
+      'owner',
+      'status',
+    ]);
 
     return (
       <ProTable<Row>
         columns={columns}
         dataSource={dataSource}
-        headerExtra={<strong>Controlled Visible Columns: {visibleColumnKeys.join(', ')}</strong>}
+        headerExtra={
+          <strong>Controlled Visible Columns: {visibleColumnKeys.join(', ')}</strong>
+        }
         showColumnSetting
         visibleColumnKeys={visibleColumnKeys}
         onVisibleColumnKeysChange={setVisibleColumnKeys}
       />
+    );
+  },
+};
+
+export const SearchToolbarAndPersistence: Story = {
+  args: {
+    columns,
+    dataSource,
+  },
+  render: () => {
+    const [keyword, setKeyword] = React.useState('');
+    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
+      'name',
+      'owner',
+      'status',
+    ]);
+
+    const filteredRows = dataSource.filter((item) => {
+      const q = keyword.trim().toLowerCase();
+      if (!q) return true;
+      return (
+        item.id.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q) ||
+        item.owner.toLowerCase().includes(q)
+      );
+    });
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <ProForm
+          showFootButton={false}
+          initialValues={{ keyword: '' }}
+          fields={[
+            {
+              name: 'keyword',
+              label: '关键词',
+              type: 'input',
+              placeholder: '任务编号 / 名称 / 负责人',
+              style: { width: 360 },
+            },
+          ]}
+          operation={
+            <Space>
+              <ProButton type="primary">查询</ProButton>
+            </Space>
+          }
+          onValuesChange={(values) => {
+            setKeyword(String(values.keyword ?? ''));
+          }}
+        />
+
+        <ProTable<Row>
+          columns={columns}
+          dataSource={filteredRows}
+          headerExtra={<strong>Search + Toolbar + Persistence</strong>}
+          search={<Tag color="blue">当前关键词：{keyword || '无'}</Tag>}
+          toolbar={
+            <Space>
+              <ProButton dashed>批量操作</ProButton>
+              <ProButton>导出</ProButton>
+            </Space>
+          }
+          columnPersistenceKey="storybook-pro-table-columns"
+          visibleColumnKeys={visibleColumnKeys}
+          onVisibleColumnKeysChange={setVisibleColumnKeys}
+          pagination={{ current: 1, pageSize: 5, total: filteredRows.length }}
+        />
+      </div>
     );
   },
 };
