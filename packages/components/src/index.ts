@@ -21,3 +21,4 @@ export * from './batch-upload';
 export * from './side-bar';
 export * from './pro-config-provider';
 export * from './pro-table';
+export * from './dynamic-form';
