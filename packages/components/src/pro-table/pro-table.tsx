@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import { Checkbox, Dropdown, Pagination, Table } from 'antd';
 import type { PaginationProps, TableColumnsType, TableProps } from 'antd';
+import type { TableRowSelection } from 'antd/es/table/interface';
 import { ReloadOutlined, SettingOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
@@ -26,10 +27,27 @@ export interface ProTablePagination {
   showSizeChanger?: boolean;
 }
 
+export interface ProTableBatchActionContext<T extends object = Record<string, unknown>> {
+  selectedRowKeys: React.Key[];
+  selectedRows: T[];
+  refresh: () => void;
+}
+
+export interface ProTableBatchAction<T extends object = Record<string, unknown>> {
+  key: string;
+  label: React.ReactNode;
+  type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
+  danger?: boolean;
+  loading?: boolean;
+  disabled?: boolean | ((context: ProTableBatchActionContext<T>) => boolean);
+  onClick: (context: ProTableBatchActionContext<T>) => void;
+}
+
 export interface ProTableProps<T extends object = Record<string, unknown>>
   extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination'> {
   columns: ProTableColumn<T>[];
   dataSource: T[];
+  batchActions?: ProTableBatchAction<T>[];
   visibleColumnKeys?: string[];
   defaultVisibleColumnKeys?: string[];
   onVisibleColumnKeysChange?: (visibleKeys: string[]) => void;
@@ -53,6 +71,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
 export const ProTable = <T extends object = Record<string, unknown>>({
   columns,
   dataSource,
+  batchActions,
   visibleColumnKeys,
   defaultVisibleColumnKeys,
   onVisibleColumnKeysChange,
@@ -74,6 +93,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   dataTestid,
   'data-testid': explicitTestId,
   className,
+  rowSelection,
   ...rest
 }: ProTableProps<T>) => {
   const { styles, cx } = useStyles();
@@ -105,8 +125,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return undefined;
       return parsed.filter(
-        (key): key is string =>
-          typeof key === 'string' && allColumnKeysSet.has(key),
+        (key): key is string => typeof key === 'string' && allColumnKeysSet.has(key),
       );
     } catch {
       return undefined;
@@ -118,17 +137,22 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     }
     return normalizedDefaultVisibleKeys;
   }, [normalizedDefaultVisibleKeys, persistedVisibleKeys]);
-  const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(
-    initialVisibleKeys,
-  );
+  const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(initialVisibleKeys);
+  const [innerSelectedRowKeys, setInnerSelectedRowKeys] = React.useState<React.Key[]>([]);
+  const [innerSelectedRows, setInnerSelectedRows] = React.useState<T[]>([]);
   const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
 
   const mergedVisibleKeys = React.useMemo(() => {
-    const sourceKeys = isVisibleKeysControlled
-      ? visibleColumnKeys ?? []
-      : innerVisibleKeys;
+    const sourceKeys = isVisibleKeysControlled ? visibleColumnKeys ?? [] : innerVisibleKeys;
     return sourceKeys.filter((key) => allColumnKeysSet.has(key));
   }, [allColumnKeysSet, innerVisibleKeys, isVisibleKeysControlled, visibleColumnKeys]);
+  const mergedSelectedRowKeys = React.useMemo(
+    () =>
+      rowSelection?.selectedRowKeys !== undefined
+        ? (rowSelection.selectedRowKeys as React.Key[])
+        : innerSelectedRowKeys,
+    [innerSelectedRowKeys, rowSelection?.selectedRowKeys],
+  );
 
   React.useEffect(() => {
     if (isVisibleKeysControlled) {
@@ -171,10 +195,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   React.useEffect(() => {
     if (!columnPersistenceKey || typeof window === 'undefined') return;
     try {
-      window.localStorage.setItem(
-        columnPersistenceKey,
-        JSON.stringify(mergedVisibleKeys),
-      );
+      window.localStorage.setItem(columnPersistenceKey, JSON.stringify(mergedVisibleKeys));
     } catch {
       // ignore storage errors
     }
@@ -197,9 +218,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   );
 
   const handleToggleColumn = (key: string, checked: boolean) => {
-    const nextKeys = checked
-      ? [...mergedVisibleKeys, key]
-      : mergedVisibleKeys.filter((item) => item !== key);
+    const nextKeys = checked ? [...mergedVisibleKeys, key] : mergedVisibleKeys.filter((item) => item !== key);
     if (!isVisibleKeysControlled) {
       setInnerVisibleKeys(nextKeys);
     }
@@ -210,18 +229,48 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const settingOverlay = (
     <div className={styles.settingPanel} data-testid={createTestId(scope, 'column-setting')}>
       {columns.map((column) => (
-        <label key={column.key} className={styles.settingItem}>
-          <span>{column.title}</span>
-          <Checkbox
-            checked={mergedVisibleKeys.includes(column.key)}
-            onChange={(event) =>
-              handleToggleColumn(column.key, event.target.checked)
-            }
-          />
-        </label>
+        <Checkbox
+          key={column.key}
+          className={styles.settingItem}
+          checked={mergedVisibleKeys.includes(column.key)}
+          onChange={(event) => handleToggleColumn(column.key, event.target.checked)}
+        >
+          {column.title}
+        </Checkbox>
       ))}
     </div>
   );
+
+  const handleRefresh = React.useCallback(() => {
+    onRefresh?.();
+  }, [onRefresh]);
+
+  const batchActionContext = React.useMemo<ProTableBatchActionContext<T>>(
+    () => ({
+      selectedRowKeys: mergedSelectedRowKeys,
+      selectedRows: innerSelectedRows,
+      refresh: handleRefresh,
+    }),
+    [handleRefresh, innerSelectedRows, mergedSelectedRowKeys],
+  );
+
+  const mergedRowSelection = React.useMemo<TableRowSelection<T> | undefined>(() => {
+    if (!rowSelection) return undefined;
+    const originalOnChange = rowSelection.onChange;
+    return {
+      ...rowSelection,
+      selectedRowKeys: mergedSelectedRowKeys,
+      onChange: (
+        selectedRowKeys: React.Key[],
+        selectedRows: T[],
+        info: Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2],
+      ) => {
+        setInnerSelectedRowKeys(selectedRowKeys as React.Key[]);
+        setInnerSelectedRows(selectedRows as T[]);
+        originalOnChange?.(selectedRowKeys, selectedRows, info);
+      },
+    };
+  }, [mergedSelectedRowKeys, rowSelection]);
 
   const handlePaginationChange: PaginationProps['onChange'] = (page, size) => {
     setCurrent(page);
@@ -245,11 +294,30 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       <header className={styles.header}>
         <div>{headerExtra}</div>
         <div className={styles.tools}>
+          {batchActions?.map((action) => {
+            const disabled =
+              typeof action.disabled === 'function'
+                ? action.disabled(batchActionContext)
+                : Boolean(action.disabled);
+            return (
+              <ProButton
+                key={action.key}
+                type={action.type}
+                danger={action.danger}
+                loading={action.loading}
+                disabled={disabled}
+                onClick={() => action.onClick(batchActionContext)}
+                dataTestid={createTestId(scope, `batch-action-${action.key}`)}
+              >
+                {action.label}
+              </ProButton>
+            );
+          })}
           {toolbar}
           {showRefresh ? (
             <ProButton
               icon={<ReloadOutlined />}
-              onClick={() => onRefresh?.()}
+              onClick={handleRefresh}
               dataTestid={createTestId(scope, 'refresh')}
             >
               {refreshText}
@@ -274,6 +342,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         loading={loading}
         columns={visibleColumns}
         dataSource={dataSource}
+        rowSelection={mergedRowSelection}
         pagination={false}
       />
 
@@ -293,3 +362,4 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     </section>
   );
 };
+

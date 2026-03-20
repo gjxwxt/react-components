@@ -11,6 +11,7 @@ import {
   ProTable,
   type ProDescriptionSchemaItem,
   type ProFormRef,
+  type ProTableBatchAction,
   type ProTableColumn,
 } from '@cvicse/components';
 
@@ -130,6 +131,25 @@ const ProTableLabPage: React.FC = () => {
     }),
     [filteredRows, selectedKeys.length],
   );
+  const batchActions = React.useMemo<ProTableBatchAction<TableRow>[]>(
+    () => [
+      {
+        key: 'upgrade',
+        label: '批量升级',
+        type: 'dashed',
+        disabled: (context) => context.selectedRowKeys.length === 0 || batchSubmitting,
+        loading: batchSubmitting,
+        onClick: () => setBatchDialogVisible(true),
+      },
+      {
+        key: 'clear',
+        label: '清空选择',
+        disabled: (context) => context.selectedRowKeys.length === 0 || batchSubmitting,
+        onClick: () => setSelectedKeys([]),
+      },
+    ],
+    [batchSubmitting],
+  );
 
   const summarySchema: ProDescriptionSchemaItem[] = [
     { label: '筛选后总数', prop: 'total' },
@@ -226,16 +246,10 @@ const ProTableLabPage: React.FC = () => {
           headerExtra={<strong>任务作战列表</strong>}
           toolbar={
             <Space>
-              <ProButton
-                dashed
-                disabled={!selectedKeys.length || batchSubmitting}
-                onClick={() => setBatchDialogVisible(true)}
-              >
-                批量升级
-              </ProButton>
-              <ProButton onClick={() => setSelectedKeys([])}>清空选择</ProButton>
+              <Tag color="processing">已选：{selectedKeys.length}</Tag>
             </Space>
           }
+          batchActions={batchActions}
           visibleColumnKeys={visibleColumnKeys}
           columnPersistenceKey="demo-pro-table-lab-visible-columns"
           onVisibleColumnKeysChange={(keys) => {

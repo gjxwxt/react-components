@@ -160,6 +160,16 @@ export const SearchToolbarAndPersistence: Story = {
             </Space>
           }
           columnPersistenceKey="storybook-pro-table-columns"
+          rowSelection={{}}
+          batchActions={[
+            {
+              key: 'batch-upgrade',
+              label: '批量升级',
+              type: 'dashed',
+              disabled: (context) => context.selectedRowKeys.length === 0,
+              onClick: () => undefined,
+            },
+          ]}
           visibleColumnKeys={visibleColumnKeys}
           onVisibleColumnKeysChange={setVisibleColumnKeys}
           pagination={{ current: 1, pageSize: 5, total: filteredRows.length }}

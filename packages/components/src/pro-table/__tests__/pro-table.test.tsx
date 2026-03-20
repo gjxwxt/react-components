@@ -50,6 +50,27 @@ describe('ProTable', () => {
     expect(screen.getByText('Batch Action')).toBeInTheDocument();
   });
 
+  it('supports batch actions and resolves disabled state from context', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowSelection={{}}
+        batchActions={[
+          {
+            key: 'upgrade',
+            label: '批量升级',
+            disabled: (context) => context.selectedRowKeys.length === 0,
+            onClick: () => undefined,
+          },
+        ]}
+      />,
+    );
+
+    const button = screen.getByTestId('pro-table-batch-action-upgrade--button');
+    expect(button).toBeDisabled();
+  });
+
   it('supports refresh callback', () => {
     const onRefresh = vi.fn();
     render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} onRefresh={onRefresh} />);
@@ -189,6 +210,26 @@ describe('ProTable', () => {
     await waitFor(() => {
       expect(window.localStorage.getItem('pro-table-columns')).toBe(JSON.stringify(['name']));
     });
+  });
+
+  it('passes selected rows to batch action callback', () => {
+    const onBatchClick = vi.fn();
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        batchActions={[{ key: 'upgrade', label: '批量升级', onClick: onBatchClick }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-upgrade--button'));
+    expect(onBatchClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selectedRowKeys: ['1'],
+        selectedRows: [],
+      }),
+    );
   });
 
   it('clamps current page when total shrinks after rerender', async () => {

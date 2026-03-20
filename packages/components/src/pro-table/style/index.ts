@@ -31,11 +31,9 @@ export const useStyles = createStyles(({ css, token }) => ({
     background: ${token.colorBgElevated};
   `,
   settingItem: css`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 4px 8px;
+    display: block;
+    width: 100%;
+    padding: 6px 8px;
   `,
   pagination: css`
     display: flex;
