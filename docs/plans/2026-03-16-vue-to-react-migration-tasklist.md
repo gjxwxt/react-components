@@ -95,7 +95,7 @@
 - [x] 8.3 周级看板与里程碑节奏（见 `docs/parallel-evolution-collaboration-strategy.md` 7.4）
 - [x] 8.4 风险预警机制（见 `docs/parallel-evolution-collaboration-strategy.md` 7.5）
 - [x] 8.5 API 兼容性自动检查（`api-extractor` 基线 + CI 门禁已接入）
-- [ ] 8.6 非功能观测（bundle/性能/a11y，已完成图表链路 chunk 拆分基线）
+- [x] 8.6 非功能观测（bundle/性能/a11y，基线命令：`pnpm observe:nonfunctional`，报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`）
 - [x] 8.7 原子优先规则落地（文档 + 首轮代码迁移）
 
 ## 9. 交付物

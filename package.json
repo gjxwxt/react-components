@@ -25,7 +25,8 @@
     "release": "pnpm check && pnpm build && pnpm changeset:publish",
     "ci": "pnpm gate:static && pnpm build",
     "api:check": "pnpm --filter @cvicse/components api:check",
-    "api:baseline": "pnpm --filter @cvicse/components api:baseline"
+    "api:baseline": "pnpm --filter @cvicse/components api:baseline",
+    "observe:nonfunctional": "node ./scripts/observe-nonfunctional.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.5",
