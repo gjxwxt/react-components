@@ -222,7 +222,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   );
 
   const getRecordKey = React.useCallback(
-    (record: T, index: number): React.Key => {
+    (record: T): React.Key => {
       if (typeof rowKey === 'function') {
         return rowKey(record);
       }
@@ -270,8 +270,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const selectedRowsInControlledMode = React.useMemo(() => {
     if (!mergedSelectedRowKeys.length) return [] as T[];
     const recordMap = new Map<React.Key, T>();
-    dataSource.forEach((record, index) => {
-      recordMap.set(getRecordKey(record, index), record);
+    dataSource.forEach((record) => {
+      recordMap.set(getRecordKey(record), record);
     });
     return mergedSelectedRowKeys
       .map((key) => recordMap.get(key))

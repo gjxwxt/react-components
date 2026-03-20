@@ -14,7 +14,7 @@ function createKey(key: string, namespace?: string): string {
   return namespace ? `${namespace}:${key}` : key;
 }
 
-export function setLocalStorageItem(key: string, value: any, namespace?: string): boolean {
+export function setLocalStorageItem<T = unknown>(key: string, value: T, namespace?: string): boolean {
   if (!isLocalStorageSupported()) {
     return false;
   }
@@ -29,7 +29,7 @@ export function setLocalStorageItem(key: string, value: any, namespace?: string)
   }
 }
 
-export function getLocalStorageItem(key: string, namespace?: string): any {
+export function getLocalStorageItem<T = unknown>(key: string, namespace?: string): T | null {
   if (!isLocalStorageSupported()) {
     return null;
   }
@@ -72,7 +72,7 @@ export function clearLocalStorage(): boolean {
   }
 }
 
-export function setLocalStorageItems(items: Record<string, any>, namespace?: string): boolean {
+export function setLocalStorageItems(items: Record<string, unknown>, namespace?: string): boolean {
   if (!isLocalStorageSupported()) {
     return false;
   }
@@ -88,13 +88,13 @@ export function setLocalStorageItems(items: Record<string, any>, namespace?: str
   }
 }
 
-export function getAllLocalStorageItems(namespace?: string): Record<string, any> {
+export function getAllLocalStorageItems(namespace?: string): Record<string, unknown> {
   if (!isLocalStorageSupported()) {
     return {};
   }
 
   try {
-    const items: Record<string, any> = {};
+    const items: Record<string, unknown> = {};
     const prefix = namespace ? `${namespace}:` : '';
 
     for (let i = 0; i < localStorage.length; i++) {

@@ -20,9 +20,10 @@
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "gate:static": "pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm gate:static",
     "release": "pnpm check && pnpm build && pnpm changeset:publish",
-    "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "ci": "pnpm gate:static && pnpm build",
     "api:check": "pnpm --filter @cvicse/components api:check",
     "api:baseline": "pnpm --filter @cvicse/components api:baseline"
   },

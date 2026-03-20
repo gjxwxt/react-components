@@ -86,7 +86,7 @@ export interface ProFormField {
   /** 当类型为 select 或类似提供多选项组件时的可选项数组 */
   options?: SelectProps['options'];
   /** 针对当前字段覆盖挂载的自定义组件类 */
-  component?: React.ComponentType<any>;
+  component?: React.ComponentType<Record<string, unknown>>;
   /** 传递给 Antd Form.Item 的额外属性（排除了 name 与 label） */
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   /** 传递给实际控件组件（如 Input / Select）内部的额外属性集合 */

@@ -49,7 +49,6 @@ export const WithEvents: Story = {
       option={baseOption}
       onEvents={{
         click: () => {
-          // eslint-disable-next-line no-alert
           window.alert('Chart clicked');
         },
       }}

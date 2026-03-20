@@ -23,13 +23,13 @@ export type SearchFormField = {
   type: SearchFormFieldType;
   placeholder?: string;
   options?: SelectProps['options'];
-  component?: React.ComponentType<any>;
+  component?: React.ComponentType<Record<string, unknown>>;
   componentProps?: Record<string, unknown>;
   render?: (context: SearchFormFieldRenderContext) => React.ReactNode;
   [key: string]: unknown;
 };
 
-export type SearchFormComponentRegistry = Record<string, React.ComponentType<any>>;
+export type SearchFormComponentRegistry = Record<string, React.ComponentType<Record<string, unknown>>>;
 
 export interface SearchFormActionMeta {
   resetPage: boolean;
@@ -155,7 +155,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     const {
       type,
       name,
-      label: _label,
+      label,
       render,
       component,
       componentProps,
@@ -178,13 +178,22 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           {...componentProps}
           placeholder={placeholder}
           options={options}
+          aria-label={label}
           dataTestid={`search-form-${name}-select`}
         />
       );
     }
 
     if (type === 'date') {
-      return <DatePicker style={{ width: '100%' }} placeholder={placeholder} {...restConfig} {...componentProps} />;
+      return (
+        <DatePicker
+          style={{ width: '100%' }}
+          placeholder={placeholder}
+          aria-label={label}
+          {...restConfig}
+          {...componentProps}
+        />
+      );
     }
 
     if (type === 'dateRange') {
@@ -199,13 +208,22 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         <DatePicker.RangePicker
           style={{ width: '100%' }}
           placeholder={rangePlaceholder}
+          aria-label={label}
           {...restConfig}
           {...componentProps}
         />
       );
     }
 
-    return <Input placeholder={placeholder} {...restConfig} {...componentProps} data-testid={`search-form-${name}-input`} />;
+    return (
+      <Input
+        placeholder={placeholder}
+        aria-label={label}
+        {...restConfig}
+        {...componentProps}
+        data-testid={`search-form-${name}-input`}
+      />
+    );
   };
 
   const testId = explicitTestId ?? dataTestid ?? 'search-form';

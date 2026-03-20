@@ -33,25 +33,6 @@ const meta = {
 
 export default meta;
 
-const RegistryInput: React.FC<{
-  value?: string;
-  onChange?: (value: string) => void;
-  placeholder?: string;
-}> = ({ value, onChange, placeholder }) => (
-  <input
-    style={{
-      width: '100%',
-      height: 32,
-      border: '1px solid #d9d9d9',
-      borderRadius: 6,
-      padding: '0 10px',
-    }}
-    value={value ?? ''}
-    placeholder={placeholder}
-    onChange={(event) => onChange?.(event.target.value)}
-  />
-);
-
 const baseFields: ProFormField[] = [
   { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
   { name: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },

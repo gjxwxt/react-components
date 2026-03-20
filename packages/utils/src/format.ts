@@ -1,4 +1,4 @@
-export function safeParseJson<T = any>(data: string, defaultValue: T = null as unknown as T): T {
+export function safeParseJson<T = unknown>(data: string, defaultValue: T = null as unknown as T): T {
   try {
     return JSON.parse(data);
   } catch (error) {
