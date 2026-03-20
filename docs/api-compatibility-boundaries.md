@@ -1,6 +1,6 @@
 # API 兼容边界与例外说明（Vue -> React）
 
-更新时间：2026-03-18
+更新时间：2026-03-20
 
 ## 1. 目标与范围
 
@@ -89,3 +89,31 @@
 2. `docs/business-replacement-guide.md`
 3. `docs/quality-gates.md`
 4. `docs/development-guidelines.md`
+
+## 9. API 自动兼容检查（新增）
+
+### 9.1 契约边界（纳入门禁）
+
+1. 对外导出契约：`packages/components/src/index.ts` 与子路径导出项。
+2. 类型契约：组件 `Props` 与回调签名（参数/返回类型）变更。
+3. 文档例外契约：已登记的兼容例外项。
+
+说明：默认值语义、CSS Token 与样式语义变更目前仍以评审与回归为主，后续逐步纳入自动化规则。
+
+### 9.2 实现方式
+
+1. 使用 `@microsoft/api-extractor` 生成并比对 API 报告基线。
+2. 基线文件位置：`packages/components/etc/api/components.api.md`（纳入 Git）。
+3. 白名单治理文件：`packages/components/etc/api-compat-whitelist.json`。
+
+### 9.3 命令与 CI
+
+1. 生成/更新基线：`pnpm api:baseline`
+2. 兼容检查：`pnpm api:check`
+3. CI 门禁：`.github/workflows/ci.yml` 已接入 `API Compatibility Check` 步骤。
+
+### 9.4 白名单治理约束
+
+1. 每条白名单必须包含：`id / reason / owner / pr / milestone / expiresAt`。
+2. 白名单过期（`expiresAt` 早于当前时间）时校验失败。
+3. 仅允许临时过渡使用，进入下一 major 前必须清理或转正式兼容策略。

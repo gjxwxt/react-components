@@ -1,6 +1,6 @@
 # 迁移批次质量门禁（DoD + Code Review）
 
-更新时间：2026-03-18
+更新时间：2026-03-20
 
 ## 1. 使用范围
 
@@ -33,6 +33,7 @@
 - 通过 `pnpm --filter @cvicse/components lint`
 - 通过 `pnpm --filter @cvicse/components typecheck`
 - 通过 `pnpm --filter @cvicse/components test`
+- 通过 `pnpm api:check`（API 兼容性自动检查）
 
 6. 文档同步
 - 任务清单状态更新（完成项/阻塞项/下一步）

@@ -33,6 +33,7 @@
 - 已完成：并行演进协作策略（非替代）与产品化路线文档化。
 - 已完成：L3 标杆首轮建设（SearchForm / ProDrawer / ProSelect）与对照矩阵。
 - 已完成：ProTable 预研原型（第二轮 L3 启动项）。
+- 已完成：API 兼容性自动检查（api-extractor 基线 + CI 门禁）。
 - 下一步重点：推进 Batch-5（ProTable / ProForm / DynamicForm）与高风险组件场景级回归用例。
 
 执行计划参考：
