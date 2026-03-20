@@ -57,6 +57,17 @@ const ProTableLabPage: React.FC = () => {
   const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>(['id', 'name', 'owner', 'priority', 'status', 'module', 'updatedAt']);
   const [filters, setFilters] = React.useState({ keyword: '', status: 'all', priority: 'all', owner: '' });
   const [auditLog, setAuditLog] = React.useState<string[]>(['[09:20] ProTable Lab 初始化完成。']);
+
+  const handleQuerySubmit = React.useCallback((values: Record<string, unknown>) => {
+    setFilters({
+      keyword: String(values.keyword ?? ''),
+      status: String(values.status ?? 'all'),
+      priority: String(values.priority ?? 'all'),
+      owner: String(values.owner ?? ''),
+    });
+    setTablePage((prev) => ({ ...prev, current: 1 }));
+    setAuditLog((prev) => [`[${new Date().toLocaleTimeString()}] 执行查询`, ...prev]);
+  }, []);
   const [batchDialogVisible, setBatchDialogVisible] = React.useState(false);
   const [batchSubmitting, setBatchSubmitting] = React.useState(false);
 
@@ -172,6 +183,9 @@ const ProTableLabPage: React.FC = () => {
           ref={formRef}
           columns={4}
           showFootButton
+          submitOnEnter
+          footerAlign="right"
+          onSubmit={handleQuerySubmit}
           initialValues={{ keyword: '', status: 'all', priority: 'all', owner: '' }}
           fields={[
             { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务编号 / 名称 / 负责人' },
@@ -201,20 +215,7 @@ const ProTableLabPage: React.FC = () => {
           ]}
           operation={
             <Space>
-              <ProButton
-                type="primary"
-                onClick={async () => {
-                  const values = await formRef.current?.validate();
-                  setFilters({
-                    keyword: String(values?.keyword ?? ''),
-                    status: String(values?.status ?? 'all'),
-                    priority: String(values?.priority ?? 'all'),
-                    owner: String(values?.owner ?? ''),
-                  });
-                  setTablePage((prev) => ({ ...prev, current: 1 }));
-                  setAuditLog((prev) => [`[${new Date().toLocaleTimeString()}] 执行查询`, ...prev]);
-                }}
-              >
+              <ProButton type="primary" htmlType="submit">
                 查询
               </ProButton>
               <ProButton
@@ -306,10 +307,10 @@ const ProTableLabPage: React.FC = () => {
                     prev.map((item) =>
                       selectedKeys.includes(item.id)
                         ? {
-                            ...item,
-                            priority: item.priority === 'P2' ? 'P1' : 'P0',
-                            updatedAt: toNow(),
-                          }
+                          ...item,
+                          priority: item.priority === 'P2' ? 'P1' : 'P0',
+                          updatedAt: toNow(),
+                        }
                         : item,
                     ),
                   );

@@ -143,8 +143,11 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   cancelText?: string;
   /** 自定义的底部操作区内容，若配置则覆盖默认的 submit / cancel 按钮组合 */
   operation?: React.ReactNode;
+  footerAlign?: 'left' | 'center' | 'right';
+  footerStyle?: React.CSSProperties;
   /** 是否显式展示底部的提交按钮区。不传时，编辑模式默认展示，readonly 模式默认隐藏 */
   showFootButton?: boolean;
+  submitOnEnter?: boolean;
   /** 数据测试 ID (挂载于外容器的 data-testid 标识前缀) */
   dataTestid?: string;
   /** 单击提交按钮并通过了所有字段校验后触发的回调，参数注入最新校验后的安全值对象 */
@@ -279,7 +282,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     submitText = '确定',
     cancelText = '取消',
     operation,
+    footerAlign = 'left',
+    footerStyle,
     showFootButton,
+    submitOnEnter = true,
     dataTestid,
     onSubmit,
     onCancel,
@@ -355,9 +361,31 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     onSubmit?.(nextValues, form);
   };
 
+  const handleFinish = (nextValues: Record<string, unknown>) => {
+    onSubmit?.(nextValues, form);
+  };
+
   const handleCancel = () => {
     form.resetFields();
     onCancel?.(form.getFieldsValue(true), form);
+  };
+
+  const handleFormKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
+    if (
+      !submitOnEnter ||
+      event.key !== 'Enter' ||
+      event.shiftKey ||
+      Boolean((event.nativeEvent as KeyboardEvent).isComposing)
+    ) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    const tagName = target?.tagName?.toLowerCase();
+    if (tagName === 'textarea') return;
+
+    event.preventDefault();
+    form.submit();
   };
 
   const mergedShowFootButton = showFootButton ?? !readonly;
@@ -427,21 +455,33 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     return <Input {...inputLikeProps} />;
   };
 
+  const footerClassName = cx(
+    styles.footer,
+    footerAlign === 'center' && styles.footerCenter,
+    footerAlign === 'right' && styles.footerRight,
+  );
+
+  const footerContent = operation ?? (
+    <div className={styles.footerButtons}>
+      <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
+        {submitText}
+      </ProButton>
+      <ProButton onClick={handleCancel} dataTestid={createTestId(scope, 'cancel-button')}>
+        {cancelText}
+      </ProButton>
+    </div>
+  );
+
   const footer = mergedShowFootButton
-    ? (operation ?? (
-        <div className={styles.footerButtons}>
-          <ProButton
-            type="primary"
-            onClick={handleSubmit}
-            dataTestid={createTestId(scope, 'submit-button')}
-          >
-            {submitText}
-          </ProButton>
-          <ProButton onClick={handleCancel} dataTestid={createTestId(scope, 'cancel-button')}>
-            {cancelText}
-          </ProButton>
+    ? (
+        <div
+          className={footerClassName}
+          style={footerStyle}
+          data-testid={createTestId(scope, 'footer')}
+        >
+          {footerContent}
         </div>
-      ))
+      )
     : null;
 
   const renderedFields = fields.map((field) => {
@@ -480,6 +520,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         initialValues={initialValues}
         layout={layout}
         style={formStyle ?? style}
+        onFinish={handleFinish}
+        onKeyDown={handleFormKeyDown}
         {...formProps}
       >
         {useGridLayout ? (

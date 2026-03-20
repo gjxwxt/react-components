@@ -375,4 +375,74 @@ describe('ProForm', () => {
     const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
     expect(nameItem).not.toHaveStyle({ gridColumn: 'span 2' });
   });
+
+  it('uses left aligned footer by default', () => {
+    render(
+      <ProForm
+        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ justifyContent: 'flex-start' });
+  });
+
+  it('supports right aligned footer', () => {
+    render(
+      <ProForm
+        footerAlign="right"
+        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ justifyContent: 'flex-end' });
+  });
+
+  it('applies footer alignment with custom operation', () => {
+    render(
+      <ProForm
+        footerAlign="right"
+        operation={<button type="button">自定义操作</button>}
+        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByText('自定义操作')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ justifyContent: 'flex-end' });
+  });
+
+  it('supports footer style override', () => {
+    render(
+      <ProForm
+        footerAlign="right"
+        footerStyle={{ paddingTop: 12 }}
+        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({
+      justifyContent: 'flex-end',
+      paddingTop: '12px',
+    });
+  });
+
+  it('submits on Enter by default', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        onSubmit={onSubmit}
+        fields={[{ name: 'keyword', label: '关键词', type: 'input', placeholder: '请输入关键词' }]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('请输入关键词'), { target: { value: '流程任务' } });
+    fireEvent.keyDown(screen.getByPlaceholderText('请输入关键词'), { key: 'Enter', code: 'Enter' });
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ keyword: '流程任务' }),
+        expect.any(Object),
+      );
+    });
+  });
 });

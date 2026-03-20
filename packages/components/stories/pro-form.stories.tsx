@@ -13,6 +13,21 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
+  argTypes: {
+    footerAlign: {
+      control: 'inline-radio',
+      options: ['left', 'center', 'right'],
+      description: '底部操作区对齐方式，默认 left',
+    },
+    footerStyle: {
+      control: 'object',
+      description: '底部操作区样式覆盖',
+    },
+    submitOnEnter: {
+      control: 'boolean',
+      description: '是否允许在单行输入组件按 Enter 提交，默认 true',
+    },
+  },
   tags: ['autodocs'],
 } satisfies Meta<typeof ProForm>;
 
@@ -267,6 +282,52 @@ export const CustomOperation: Story = {
           }
         />
         <Alert type="success" showIcon message={message} />
+      </div>
+    );
+  },
+};
+
+export const FooterAlignAndEnter: Story = {
+  args: { fields: [] },
+  render: () => {
+    const [result, setResult] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message={`Enter 行为说明：按 Enter 触发表单 submit（onSubmit），不是“点击任意 operation 按钮”。当前结果：${result}`}
+        />
+        <ProForm
+          footerAlign="right"
+          footerStyle={{ paddingTop: 8 }}
+          submitOnEnter
+          initialValues={{ keyword: '审批流程重构' }}
+          fields={[
+            {
+              name: 'keyword',
+              label: '关键词',
+              type: 'input',
+              placeholder: '输入后按 Enter 直接提交',
+            },
+            {
+              name: 'owner',
+              label: '负责人',
+              type: 'input',
+              placeholder: '支持 Enter 提交',
+            },
+          ]}
+          onSubmit={(values) => setResult(`已提交 ${JSON.stringify(values)}`)}
+          operation={
+            <Space>
+              <ProButton>重置</ProButton>
+              <ProButton type="primary" htmlType="submit">
+                查询
+              </ProButton>
+            </Space>
+          }
+        />
       </div>
     );
   },

@@ -22,6 +22,17 @@ export const useStyles = createStyles(({ css, token }) => ({
   operation: css`
     margin-bottom: 0;
   `,
+  footer: css`
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+  `,
+  footerCenter: css`
+    justify-content: center;
+  `,
+  footerRight: css`
+    justify-content: flex-end;
+  `,
   footerButtons: css`
     display: inline-flex;
     gap: ${token.marginSM}px;
