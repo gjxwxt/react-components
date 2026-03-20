@@ -55,4 +55,13 @@ describe('SideBar', () => {
 
     expect(screen.getByTestId('custom-footer')).toBeInTheDocument();
   });
+
+  it('supports built-in theme presets', () => {
+    render(<SideBar title="场景导航" items={items} theme="dark" data-testid="sidebar" />);
+
+    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-theme', 'dark');
+    expect(screen.getByTestId('sidebar')).toHaveStyle({
+      backgroundColor: 'rgb(23, 31, 45)',
+    });
+  });
 });

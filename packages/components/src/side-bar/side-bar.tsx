@@ -7,6 +7,114 @@ import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
+export type SideBarTheme = 'brand' | 'dark' | 'light' | 'solidBrand' | 'default';
+
+export interface SideBarThemeTokens {
+  sidebarBg: string;
+  sidebarBorderColor: string;
+  headerTextColor: string;
+  menuTextColor: string;
+  menuHoverBg: string;
+  menuHoverTextColor: string;
+  menuSelectedBg: string;
+  menuSelectedTextColor: string;
+  menuSelectedBarColor: string;
+  menuParentOpenBg: string;
+  menuParentOpenTextColor: string;
+  menuDisabledTextColor: string;
+  menuDisabledBgColor: string;
+  footerToggleTextColor: string;
+  footerToggleHoverBg: string;
+}
+
+export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = {
+  brand: {
+    sidebarBg: '#ffffff',
+    sidebarBorderColor: '#d9e6ff',
+    headerTextColor: '#1f2329',
+    menuTextColor: '#2f3a4a',
+    menuHoverBg: '#dce9ff',
+    menuHoverTextColor: '#1e5fe6',
+    menuSelectedBg: '#1f6feb',
+    menuSelectedTextColor: '#ffffff',
+    menuSelectedBarColor: '#8cc0ff',
+    menuParentOpenBg: 'rgba(31, 111, 235, 0.1)',
+    menuParentOpenTextColor: '#2e6bdd',
+    menuDisabledBgColor: '#eaf3ff',
+    menuDisabledTextColor: '#a9b3c7',
+    footerToggleTextColor: '#1e5fe6',
+    footerToggleHoverBg: '#e8f1ff',
+  },
+  dark: {
+    sidebarBg: '#171f2d',
+    sidebarBorderColor: '#2a3447',
+    headerTextColor: '#e7ebf3',
+    menuTextColor: '#abb4c4',
+    menuHoverBg: '#243347',
+    menuHoverTextColor: '#e6edf8',
+    menuSelectedBg: '#1f6feb',
+    menuSelectedTextColor: '#ffffff',
+    menuSelectedBarColor: '#7db8ff',
+    menuParentOpenBg: 'rgba(255, 255, 255, 0.08)',
+    menuParentOpenTextColor: '#cdd5e5',
+    menuDisabledBgColor: '#2a3447',
+    menuDisabledTextColor: '#6e7891',
+    footerToggleTextColor: '#d9e2f2',
+    footerToggleHoverBg: '#2a3447',
+  },
+  light: {
+    sidebarBg: '#ffffff',
+    sidebarBorderColor: '#e9ecef',
+    headerTextColor: '#1f2329',
+    menuTextColor: '#1f2329',
+    menuHoverBg: '#f1f4f8',
+    menuHoverTextColor: '#1f2329',
+    menuSelectedBg: '#e8f1ff',
+    menuSelectedTextColor: '#1f6feb',
+    menuSelectedBarColor: '#1f6feb',
+    menuParentOpenBg: '#f4f8ff',
+    menuParentOpenTextColor: '#42526e',
+    menuDisabledBgColor: '#f1f4f8',
+    menuDisabledTextColor: '#b7bdc9',
+    footerToggleTextColor: '#1f2329',
+    footerToggleHoverBg: '#f1f4f8',
+  },
+  solidBrand: {
+    sidebarBg: '#1171ff',
+    sidebarBorderColor: '#1171ff',
+    headerTextColor: '#ffffff',
+    menuTextColor: '#ffffff',
+    menuHoverBg: '#ffffff',
+    menuHoverTextColor: '#1171ff',
+    menuSelectedBg: '#ffffff',
+    menuSelectedTextColor: '#1171ff',
+    menuSelectedBarColor: '#1171ff',
+    menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
+    menuParentOpenTextColor: '#ffffff',
+    menuDisabledTextColor: '#c5c9cf',
+    menuDisabledBgColor: '#eaf3ff',
+    footerToggleTextColor: '#ffffff',
+    footerToggleHoverBg: '#1171ff',
+  },
+  default: {
+    sidebarBg: '#1171ff',
+    sidebarBorderColor: '#1171ff',
+    headerTextColor: '#ffffff',
+    menuTextColor: '#ffffff',
+    menuHoverBg: '#ffffff',
+    menuHoverTextColor: '#1171ff',
+    menuSelectedBg: '#ffffff',
+    menuSelectedTextColor: '#1171ff',
+    menuSelectedBarColor: '#1171ff',
+    menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
+    menuParentOpenTextColor: '#ffffff',
+    menuDisabledTextColor: '#c5c9cf',
+    menuDisabledBgColor: '#eaf3ff',
+    footerToggleTextColor: '#ffffff',
+    footerToggleHoverBg: '#1171ff',
+  },
+};
+
 export interface SideBarProps {
   title?: React.ReactNode;
   icon?: React.ReactNode;
@@ -22,6 +130,8 @@ export interface SideBarProps {
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React.ReactNode;
   width?: number;
   collapsedWidth?: number;
+  theme?: SideBarTheme;
+  themeTokens?: Partial<SideBarThemeTokens>;
   menuBackgroundColor?: string;
   dataTestid?: string;
   'data-testid'?: string;
@@ -43,7 +153,9 @@ export const SideBar: React.FC<SideBarProps> = ({
   footerRender,
   width = 220,
   collapsedWidth,
-  menuBackgroundColor = '#ffffff',
+  theme = 'brand',
+  themeTokens,
+  menuBackgroundColor,
   dataTestid,
   'data-testid': explicitTestId,
   className,
@@ -62,6 +174,13 @@ export const SideBar: React.FC<SideBarProps> = ({
   const menuTestId = createTestId(dataTestid ?? 'side-bar', 'menu');
   const footerTestId = createTestId(dataTestid ?? 'side-bar', 'footer');
   const mergedCollapsedWidth = collapsedWidth ?? 81.6;
+  const mergedTheme = React.useMemo(
+    () => ({
+      ...SIDE_BAR_THEME_PRESETS[theme],
+      ...themeTokens,
+    }),
+    [theme, themeTokens],
+  );
 
   const handleToggle = () => {
     const next = !mergedCollapsed;
@@ -83,8 +202,29 @@ export const SideBar: React.FC<SideBarProps> = ({
     <aside
       className={cx(styles.root, className, mergedCollapsed && 'is-collapsed')}
       data-testid={testId}
+      data-theme={theme}
       data-collapsed={mergedCollapsed ? 'true' : 'false'}
-      style={{ width: mergedCollapsed ? mergedCollapsedWidth : width, backgroundColor: menuBackgroundColor }}
+      style={
+        {
+          width: mergedCollapsed ? mergedCollapsedWidth : width,
+          backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg,
+          '--cvicse-sidebar-bg': menuBackgroundColor || mergedTheme.sidebarBg,
+          '--cvicse-sidebar-border-color': mergedTheme.sidebarBorderColor,
+          '--cvicse-sidebar-header-text': mergedTheme.headerTextColor,
+          '--cvicse-sidebar-menu-text': mergedTheme.menuTextColor,
+          '--cvicse-sidebar-menu-hover-bg': mergedTheme.menuHoverBg,
+          '--cvicse-sidebar-menu-hover-text': mergedTheme.menuHoverTextColor,
+          '--cvicse-sidebar-menu-disabled-bg': mergedTheme.menuDisabledBgColor,
+          '--cvicse-sidebar-menu-selected-bg': mergedTheme.menuSelectedBg,
+          '--cvicse-sidebar-menu-selected-text': mergedTheme.menuSelectedTextColor,
+          '--cvicse-sidebar-menu-selected-bar': mergedTheme.menuSelectedBarColor,
+          '--cvicse-sidebar-menu-parent-open-bg': mergedTheme.menuParentOpenBg,
+          '--cvicse-sidebar-menu-parent-open-text': mergedTheme.menuParentOpenTextColor,
+          '--cvicse-sidebar-menu-disabled-text': mergedTheme.menuDisabledTextColor,
+          '--cvicse-sidebar-footer-toggle-text': mergedTheme.footerToggleTextColor,
+          '--cvicse-sidebar-footer-toggle-hover-bg': mergedTheme.footerToggleHoverBg,
+        } as React.CSSProperties
+      }
     >
       <div className={cx(styles.header, mergedCollapsed && styles.headerCollapsed)} data-testid={headerTestId}>
         {headerRender ? (
@@ -107,10 +247,11 @@ export const SideBar: React.FC<SideBarProps> = ({
         <Menu
           mode="inline"
           inlineCollapsed={mergedCollapsed}
+          theme={theme === 'dark' ? 'dark' : 'light'}
           items={items}
           selectedKeys={mergedSelectedKeys}
           onSelect={handleMenuSelect}
-          style={{ backgroundColor: menuBackgroundColor, borderInlineEnd: 'none' }}
+          style={{ backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg, borderInlineEnd: 'none' }}
           {...menuProps}
         />
       </div>

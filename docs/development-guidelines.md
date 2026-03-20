@@ -105,3 +105,50 @@
 1. 组件内使用 `const { styles } = useStyles();`，直接通过属性访问样式键，避免字符串索引。
 2. 若样式键较多或存在复用，允许补充显式类型别名，但不是强制项。
 3. 评审重点是“键名可静态检查 + 不绕过 createStyles”，而非手写类型样板代码。
+
+## 12. 菜单设计原则（企业级）
+
+适用组件：`SideBar`（含父菜单/子菜单结构）。
+
+### 12.1 视觉职责划分
+
+1. 当前路径（active）只能由一个视觉元素承担，默认由“子菜单项”承担。
+2. 父菜单负责表达“分组容器 + 展开关系”，不承担当前页面主视觉。
+3. 父菜单视觉权重必须低于子菜单 active 权重。
+
+### 12.2 总体交互原则
+
+1. hover 永远轻于 active，禁止出现“hover 比 active 更重”的视觉。
+2. 子菜单 active 时，父菜单仅保留轻量可感知状态（展开或轻文字提亮），不叠加主色块/主色条。
+3. 子菜单 active + hover 时，仅允许对子菜单 active 背景做轻微微调，不改变 active 语义元素（如左侧主色条）。
+4. 父菜单在“子菜单 active 且父菜单关闭”场景下，可轻提亮文字/图标，但背景保持透明或极轻底色。
+
+### 12.3 父菜单状态规范
+
+1. 关闭态：仅收起子项，不等同禁用，不降为 disabled 灰。
+2. hover 态：轻量提亮背景与文字，不使用主色高亮。
+3. 展开态：显示分组已展开的轻状态（轻背景 + 轻提亮文字）。
+4. 子菜单选中态-关闭：保持轻文字提亮，不使用主色背景。
+5. 子菜单选中态-展开：沿用展开态，不追加主色强化。
+
+### 12.4 子菜单状态规范
+
+1. 非选中态：中性文字，背景透明。
+2. hover 态：轻量背景提亮，力度小于 active。
+3. 选中态：主色背景（或主色浅色块）+ 左侧 2-3px 主色条 + 文本增强（可加粗）。
+4. 选中态-hover：仅做轻微背景微调，不移除/替换主色条。
+
+### 12.5 SideBar 主题 Token 映射（当前实现）
+
+1. 父菜单默认文本：`menuTextColor`
+2. 父菜单 hover：`menuHoverBg` + `menuHoverTextColor`
+3. 父菜单展开：`menuParentOpenBg` + `menuParentOpenTextColor`
+4. 子菜单选中：`menuSelectedBg` + `menuSelectedTextColor` + `menuSelectedBarColor`
+5. 禁用项：`menuDisabledBgColor` + `menuDisabledTextColor`
+6. 容器与边界：`sidebarBg` + `sidebarBorderColor`
+
+### 12.6 评审红线
+
+1. 禁止“父菜单与子菜单同时重高亮”，造成“双 active”错觉。
+2. 禁止 hover 覆盖 active 主视觉语义。
+3. 禁止在 dark 主题使用高饱和 hover 背景压过 active。

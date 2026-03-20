@@ -84,14 +84,14 @@
 - [x] 7.2 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 - [x] 7.3 业务替换指南
 - [x] 7.4 并行演进协作策略（非替代，`docs/parallel-evolution-collaboration-strategy.md`）
-- [ ] 7.5 跨库协作治理与版本对齐机制
+- [x] 7.5 跨库协作治理与版本对齐机制（见 `docs/parallel-evolution-collaboration-strategy.md` 7.x）
 
 ## 8. 质量与治理
 
 - [x] 8.1 Definition of Done 固化（`docs/quality-gates.md`）
 - [x] 8.2 Code Review 清单固化（兼容/a11y/性能，见 `docs/quality-gates.md`）
-- [ ] 8.3 周级看板与里程碑节奏
-- [ ] 8.4 风险预警机制
+- [x] 8.3 周级看板与里程碑节奏（见 `docs/parallel-evolution-collaboration-strategy.md` 7.4）
+- [x] 8.4 风险预警机制（见 `docs/parallel-evolution-collaboration-strategy.md` 7.5）
 - [ ] 8.5 API 兼容性自动检查
 - [ ] 8.6 非功能观测（bundle/性能/a11y，已完成图表链路 chunk 拆分基线）
 - [x] 8.7 原子优先规则落地（文档 + 首轮代码迁移）

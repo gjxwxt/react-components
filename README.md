@@ -17,7 +17,7 @@
 4. 在迁移过程中同步沉淀架构与开发规范，确保团队协同一致。
 5. 采用“原子优先”策略：先建设原子组件，再由复合组件统一复用原子层。
 
-## 当前进度（2026-03-18）
+## 当前进度（2026-03-20）
 
 - 已完成：Monorepo 基线、CI、Storybook、测试框架、发布流程。
 - 已完成：Pilot（ProButton / ProCard / ProDialog）。
@@ -33,7 +33,7 @@
 - 已完成：并行演进协作策略（非替代）与产品化路线文档化。
 - 已完成：L3 标杆首轮建设（SearchForm / ProDrawer / ProSelect）与对照矩阵。
 - 已完成：ProTable 预研原型（第二轮 L3 启动项）。
-- 下一步重点：推进 Batch-3 剩余项（TreeFilter / Grid）并启动 ProTable 增强阶段。
+- 下一步重点：推进 Batch-5（ProTable / ProForm / DynamicForm）与高风险组件场景级回归用例。
 
 执行计划参考：
 

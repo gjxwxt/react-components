@@ -1,5 +1,12 @@
 ﻿import React from 'react';
-import { DashboardOutlined, DeploymentUnitOutlined, ExperimentOutlined, FormOutlined, PictureOutlined, SettingOutlined } from '@ant-design/icons';
+import {
+  DashboardOutlined,
+  DeploymentUnitOutlined,
+  ExperimentOutlined,
+  FormOutlined,
+  PictureOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 import { SideBar } from '@cvicse/components';
 import type { MenuProps } from 'antd';
 
@@ -12,58 +19,91 @@ interface EnterpriseSidebarProps {
 
 const sidebarItems: NonNullable<MenuProps['items']> = [
   {
-    key: '/components',
+    key: 'group-workbench',
     icon: <DashboardOutlined />,
-    label: '混合演练工位',
+    label: '组件工作台',
+    children: [
+      {
+        key: '/components',
+        icon: <DashboardOutlined />,
+        label: '混合演练工位',
+      },
+      {
+        key: '/regression',
+        icon: <ExperimentOutlined />,
+        label: '回归场景',
+      },
+      {
+        key: '/pro-form-lab',
+        icon: <FormOutlined />,
+        label: 'ProForm 演示',
+      },
+    ],
   },
   {
-    key: '/icons',
+    key: 'group-assets',
     icon: <PictureOutlined />,
-    label: '图标验证',
-  },
-  {
-    key: '/regression',
-    icon: <ExperimentOutlined />,
-    label: '回归场景',
-  },
-  {
-    key: '/pro-form-lab',
-    icon: <FormOutlined />,
-    label: 'ProForm 演示',
-  },
-  {
-    type: 'divider',
-  },
-  {
-    key: '/workflow',
-    icon: <DeploymentUnitOutlined />,
-    label: '流程引擎（预留）',
-    disabled: true,
-  },
-  {
-    key: '/settings',
-    icon: <SettingOutlined />,
-    label: '系统设置（预留）',
-    disabled: true,
+    label: '资产与工具',
+    children: [
+      {
+        key: '/icons',
+        icon: <PictureOutlined />,
+        label: '图标验证',
+      },
+      {
+        key: '/workflow',
+        icon: <DeploymentUnitOutlined />,
+        label: '流程引擎（预留）',
+        disabled: true,
+      },
+      {
+        key: '/settings',
+        icon: <SettingOutlined />,
+        label: '系统设置（预留）',
+        disabled: true,
+      },
+    ],
   },
 ];
+
+const getGroupKeyByPath = (path: string) => {
+  if (path === '/components' || path === '/regression' || path === '/pro-form-lab') {
+    return 'group-workbench';
+  }
+  if (path === '/icons' || path === '/workflow' || path === '/settings') {
+    return 'group-assets';
+  }
+  return 'group-workbench';
+};
 
 export const EnterpriseSidebar: React.FC<EnterpriseSidebarProps> = ({
   selectedKey,
   onSelect,
   collapsed,
   onCollapsedChange,
-}) => (
-  <SideBar
-    title="CVICSE Console"
-    icon={<DeploymentUnitOutlined />}
-    items={sidebarItems}
-    selectedKey={selectedKey}
-    onSelect={onSelect}
-    collapsed={collapsed}
-    onCollapsedChange={onCollapsedChange}
-    width={236}
-    menuBackgroundColor="#f5f7fb"
-    dataTestid="enterprise-sidebar"
-  />
-);
+}) => {
+  const [openKeys, setOpenKeys] = React.useState<string[]>([getGroupKeyByPath(selectedKey)]);
+
+  React.useEffect(() => {
+    setOpenKeys([getGroupKeyByPath(selectedKey)]);
+  }, [selectedKey]);
+
+  return (
+    <SideBar
+      title="CVICSE Console"
+      icon={<DeploymentUnitOutlined />}
+      items={sidebarItems}
+      theme="default"
+      selectedKey={selectedKey}
+      onSelect={onSelect}
+      collapsed={collapsed}
+      onCollapsedChange={onCollapsedChange}
+      menuProps={{
+        openKeys,
+        onOpenChange: (keys) => setOpenKeys(keys as string[]),
+      }}
+      width={236}
+      dataTestid="enterprise-sidebar"
+    />
+  );
+};

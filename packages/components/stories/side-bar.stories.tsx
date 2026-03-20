@@ -77,3 +77,24 @@ export const InteractionRegression: Story = {
     );
   },
 };
+
+export const ThemePresets: Story = {
+  args: {
+    items,
+  },
+  render: (args) => {
+    const themedItems = [
+      { key: 'app', icon: <DashboardOutlined />, label: '应用管理' },
+      { key: 'flow', icon: <DeploymentUnitOutlined />, label: '流程引擎' },
+      { key: 'setting', icon: <SettingOutlined />, label: '策略配置', disabled: true },
+    ];
+
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))', gap: 16 }}>
+        <SideBar {...args} title="品牌蓝主题" icon={<DashboardOutlined />} items={themedItems} theme="brand" />
+        <SideBar {...args} title="深色主题" icon={<DashboardOutlined />} items={themedItems} theme="dark" />
+        <SideBar {...args} title="浅色主题" icon={<DashboardOutlined />} items={themedItems} theme="light" />
+      </div>
+    );
+  },
+};

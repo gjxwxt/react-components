@@ -2,11 +2,25 @@
 
 export const useStyles = createStyles(({ css, token }) => ({
   root: css`
+    --cvicse-sidebar-bg: ${token.colorBgContainer};
+    --cvicse-sidebar-border-color: ${token.colorBorderSecondary};
+    --cvicse-sidebar-header-text: ${token.colorText};
+    --cvicse-sidebar-menu-text: ${token.colorText};
+    --cvicse-sidebar-menu-hover-bg: ${token.colorFillTertiary};
+    --cvicse-sidebar-menu-hover-text: ${token.colorText};
+    --cvicse-sidebar-menu-selected-bg: ${token.colorPrimaryBg};
+    --cvicse-sidebar-menu-selected-text: ${token.colorPrimary};
+    --cvicse-sidebar-menu-selected-bar: ${token.colorPrimary};
+    --cvicse-sidebar-menu-parent-open-bg: ${token.colorFillTertiary};
+    --cvicse-sidebar-menu-parent-open-text: ${token.colorText};
+    --cvicse-sidebar-menu-disabled-text: ${token.colorTextQuaternary};
+    --cvicse-sidebar-footer-toggle-text: ${token.colorText};
+    --cvicse-sidebar-footer-toggle-hover-bg: ${token.colorFillTertiary};
     display: flex;
     flex-direction: column;
-    border: 1px solid ${token.colorBorderSecondary};
+    border: 1px solid var(--cvicse-sidebar-border-color);
     border-radius: ${token.borderRadiusLG}px;
-    background: ${token.colorBgContainer};
+    background: var(--cvicse-sidebar-bg);
     transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 160ms ease;
     overflow: hidden;
     min-height: 260px;
@@ -14,9 +28,85 @@ export const useStyles = createStyles(({ css, token }) => ({
     &:hover {
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
     }
+
+    .ant-menu {
+      color: var(--cvicse-sidebar-menu-text);
+      background: var(--cvicse-sidebar-bg);
+    }
+
+    .ant-menu-inline,
+    .ant-menu-vertical {
+      border-inline-end: none !important;
+    }
+
+    .ant-menu-item,
+    .ant-menu-submenu-title {
+      color: var(--cvicse-sidebar-menu-text);
+      border-radius: ${token.borderRadiusSM}px;
+    }
+
+    .ant-menu-item:not(.ant-menu-item-selected):hover,
+    .ant-menu-submenu:not(.ant-menu-submenu-selected) > .ant-menu-submenu-title:hover {
+      background: var(--cvicse-sidebar-menu-hover-bg) !important;
+      color: var(--cvicse-sidebar-menu-hover-text) !important;
+    }
+
+    .ant-menu-submenu-selected > .ant-menu-submenu-title {
+      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
+    }
+
+    .ant-menu-submenu-selected:not(.ant-menu-submenu-open) > .ant-menu-submenu-title {
+      background: transparent !important;
+      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
+      font-weight: 500;
+    }
+
+    .ant-menu-submenu-selected.ant-menu-submenu-open > .ant-menu-submenu-title,
+    .ant-menu-submenu-open > .ant-menu-submenu-title {
+      background: var(--cvicse-sidebar-menu-parent-open-bg) !important;
+      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
+    }
+
+    .ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+      background: var(--cvicse-sidebar-menu-parent-open-bg) !important;
+      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
+    }
+
+    .ant-menu-item-selected {
+      background: var(--cvicse-sidebar-menu-selected-bg) !important;
+      color: var(--cvicse-sidebar-menu-selected-text) !important;
+      position: relative;
+      font-weight: 600;
+    }
+
+    .ant-menu-item-selected::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 0 2px 2px 0;
+      background: var(--cvicse-sidebar-menu-selected-bar);
+    }
+
+    .ant-menu-item-selected .ant-menu-title-content,
+    .ant-menu-item-selected .ant-menu-item-icon {
+      color: var(--cvicse-sidebar-menu-selected-text) !important;
+    }
+
+    .ant-menu-item-disabled,
+    .ant-menu-item-disabled .ant-menu-title-content,
+    .ant-menu-item-disabled .ant-menu-item-icon {
+      color: var(--cvicse-sidebar-menu-disabled-text) !important;
+    }
+
+    .ant-menu-item-disabled {
+      background: var(--cvicse-sidebar-menu-disabled-bg) !important;
+    }
   `,
   header: css`
-    border-bottom: 1px solid ${token.colorBorderSecondary};
+    border-bottom: 1px solid var(--cvicse-sidebar-border-color);
     min-height: 52px;
     padding: ${token.paddingSM}px ${token.paddingSM + 2}px;
     display: flex;
@@ -50,7 +140,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     margin: 0;
     font-size: ${token.fontSize}px;
     font-weight: 600;
-    color: ${token.colorText};
+    color: var(--cvicse-sidebar-header-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -77,7 +167,7 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   footer: css`
     min-height: 42px;
-    border-top: 1px solid ${token.colorBorderSecondary};
+    border-top: 1px solid var(--cvicse-sidebar-border-color);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -96,8 +186,10 @@ export const useStyles = createStyles(({ css, token }) => ({
     border-radius: ${token.borderRadiusSM}px;
     transition: background-color 150ms ease, transform 120ms ease;
 
+    color: var(--cvicse-sidebar-footer-toggle-text) !important;
+
     &:hover {
-      background: ${token.colorFillTertiary};
+      background: var(--cvicse-sidebar-footer-toggle-hover-bg) !important;
     }
 
     &:active {
