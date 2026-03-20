@@ -15,7 +15,7 @@
 - [x] 原子优先规范落地（README + 规范文档）
 - [x] 测试目录收敛到组件内 `src/**/__tests__`
 - [x] Storybook 补齐 ProConfigProvider
-- [ ] Batch-4 ~ Batch-5 待推进
+- [x] Batch-4 ~ Batch-5 首轮完成，进入产品化增强阶段
 
 ## 1. 决策与范围
 
@@ -72,11 +72,13 @@
 - [x] 6.3 Batch-2 完成
 - [x] 6.4 Batch-3：TreeFilter / Grid（ProSelect / SearchForm / TreeFilter / Grid 已完成）
 - [x] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（均已完成 MVP）
-- [x] 6.6 Batch-5：ProTable / ProForm / DynamicForm（生产基线收口，含场景回归）
+- [x] 6.6 Batch-5：ProTable / ProForm / DynamicForm（首轮可用）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
 - [x] 6.8 每批输出“二开能力保留清单”（Batch-5 见 `docs/l3-benchmark-matrix.md` 第 5 节）
 - [x] 6.9 高风险组件补齐场景级回归用例（首轮：`src/__tests__/high-risk-regression.test.tsx`）
 - [x] 6.10 关键交互增强项首轮收口（ProDrawer 嵌套、ProEllipsis、ProButton 开箱可用）
+- [x] 6.11 DynamicForm 进入维护态（L3 首轮达标）
+- [x] 6.12 ProTable 产品化增强第一阶段（查询联动/工具栏扩展/列设置持久化）
 
 ## 7. 兼容与切换
 
@@ -117,4 +119,6 @@
 - [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
 - [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
 - [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
-- [ ] N8 启动 TreeFilter / Grid 组件建设并纳入 L3 对照矩阵（TreeFilter / Grid 已完成 MVP，L3 对照矩阵待补齐）
+- [x] N8 DynamicForm 完成 L3 首轮闭环并转维护态
+- [x] N9 ProTable 进入产品化实现主线（查询联动 + 工具栏扩展 + 列能力）
+- [ ] N10 ProTable 第二阶段：批量协议标准化与 a11y 回归增强

@@ -1,9 +1,9 @@
-import React from 'react';
+﻿import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '../../__tests__/setup';
 
+import '../../__tests__/setup';
 import { ProTable } from '..';
 
 type DemoRow = {
@@ -23,7 +23,10 @@ const dataSource: DemoRow[] = [
 ];
 
 describe('ProTable', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    window.localStorage.clear();
+  });
 
   it('renders table rows and custom header extra', () => {
     render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} headerExtra={<span>Header Extra</span>} />);
@@ -33,12 +36,40 @@ describe('ProTable', () => {
     expect(screen.getByText('任务B')).toBeInTheDocument();
   });
 
+  it('supports search and toolbar slots', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        search={<div>Search Area</div>}
+        toolbar={<button type="button">Batch Action</button>}
+      />,
+    );
+
+    expect(screen.getByText('Search Area')).toBeInTheDocument();
+    expect(screen.getByText('Batch Action')).toBeInTheDocument();
+  });
+
   it('supports refresh callback', () => {
     const onRefresh = vi.fn();
     render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} onRefresh={onRefresh} />);
 
     fireEvent.click(screen.getByText('刷新'));
     expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports custom action text', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        refreshText="Reload"
+        columnSettingText="Columns"
+      />,
+    );
+
+    expect(screen.getByText('Reload')).toBeInTheDocument();
+    expect(screen.getByText('Columns')).toBeInTheDocument();
   });
 
   it('supports column visibility change from setting panel', async () => {
@@ -106,6 +137,21 @@ describe('ProTable', () => {
     expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
   });
 
+  it('restores visible columns from localStorage persistence', () => {
+    window.localStorage.setItem('pro-table-columns', JSON.stringify(['name']));
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        columnPersistenceKey="pro-table-columns"
+      />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+  });
+
   it('emits next visible keys in controlled mode without mutating ui immediately', async () => {
     const onVisibleColumnKeysChange = vi.fn();
     render(
@@ -124,6 +170,24 @@ describe('ProTable', () => {
     await waitFor(() => {
       expect(onVisibleColumnKeysChange).toHaveBeenCalledWith(['name']);
       expect(screen.getByRole('columnheader', { name: '状态' })).toBeInTheDocument();
+    });
+  });
+
+  it('persists column visibility to localStorage when toggled', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        columnPersistenceKey="pro-table-columns"
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(window.localStorage.getItem('pro-table-columns')).toBe(JSON.stringify(['name']));
     });
   });
 

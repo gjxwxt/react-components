@@ -25,6 +25,10 @@ const PAGE_META: Record<string, { title: string; subTitle: string }> = {
     title: 'DynamicForm 二开演示',
     subTitle: '展示动态行编排、行级联动、只读回放与 ref 编排能力。',
   },
+  '/pro-table-lab': {
+    title: 'ProTable 二开演示',
+    subTitle: '展示查询联动、工具栏能力、列配置与分页协同。',
+  },
 };
 
 export const EnterpriseLayout: React.FC = () => {

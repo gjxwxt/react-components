@@ -43,6 +43,11 @@ const sidebarItems: NonNullable<MenuProps['items']> = [
         icon: <FormOutlined />,
         label: 'DynamicForm 演示',
       },
+      {
+        key: '/pro-table-lab',
+        icon: <FormOutlined />,
+        label: 'ProTable 演示',
+      },
     ],
   },
   {
@@ -76,7 +81,8 @@ const getGroupKeyByPath = (path: string) => {
     path === '/components' ||
     path === '/regression' ||
     path === '/pro-form-lab' ||
-    path === '/dynamic-form-lab'
+    path === '/dynamic-form-lab' ||
+    path === '/pro-table-lab'
   ) {
     return 'group-workbench';
   }

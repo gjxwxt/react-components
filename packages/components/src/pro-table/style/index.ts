@@ -12,6 +12,10 @@ export const useStyles = createStyles(({ css, token }) => ({
     justify-content: space-between;
     gap: 12px;
   `,
+  search: css`
+    display: grid;
+    gap: 8px;
+  `,
   tools: css`
     display: flex;
     align-items: center;

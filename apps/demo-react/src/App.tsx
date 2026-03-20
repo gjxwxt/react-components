@@ -6,6 +6,7 @@ import WorkbenchPage from './modules/workbench/workbench-page';
 import DynamicFormLabPage from './pages/dynamic-form-lab-page';
 import IconsPage from './pages/icons-page';
 import ProFormLabPage from './pages/pro-form-lab-page';
+import ProTableLabPage from './pages/pro-table-lab-page';
 import RegressionPage from './pages/regression-page';
 
 const App: React.FC = () => (
@@ -20,6 +21,7 @@ const App: React.FC = () => (
       <Route path="/components" element={<WorkbenchPage />} />
       <Route path="/pro-form-lab" element={<ProFormLabPage />} />
       <Route path="/dynamic-form-lab" element={<DynamicFormLabPage />} />
+      <Route path="/pro-table-lab" element={<ProTableLabPage />} />
       <Route path="/regression" element={<RegressionPage />} />
       <Route path="/icons" element={<IconsPage />} />
       <Route path="*" element={<Navigate to="/components" replace />} />
