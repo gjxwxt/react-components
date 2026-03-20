@@ -176,13 +176,22 @@ export const ${componentName}: React.FC<${componentName}Props> = ({
 };
 
 /**
- * Migration TODO (required before production use):
- * 1. A11y: verify keyboard order and aria labels in real page context.
- * 2. Controlled/Uncontrolled: confirm business side uses one pattern consistently.
- * 3. Compatibility: map legacy Vue props/events and document unsupported items.
- * 4. Scroll Lock: if this component is used in modal/drawer, verify container scroll behavior.
- * 5. Style Scope: avoid global class dependencies; keep styles in local style/index.ts.
- * 6. Layering: this template is ${kind}; keep "atomic first" in composite scenarios.
+ * Migration TODO Rules (required before production use):
+ * Format:
+ * MIGRATION_TODO[<category>][<priority>][<disposition>]: <action>
+ * - category: slot | directive | side-effect | compatibility | a11y | style-scope | layering | scroll-lock | state-model
+ * - priority: P0 | P1 | P2
+ * - disposition: BLOCKER | WARN
+ *
+ * MIGRATION_TODO[compatibility][P0][BLOCKER]: Map legacy Vue props/events and document unsupported items.
+ * MIGRATION_TODO[slot][P1][WARN]: Convert Vue slots to React render props/children extension points.
+ * MIGRATION_TODO[directive][P1][WARN]: Replace Vue directives with React hooks/ref-based behavior.
+ * MIGRATION_TODO[side-effect][P0][BLOCKER]: Audit effects and cleanup to avoid stale subscriptions or leaks.
+ * MIGRATION_TODO[a11y][P1][WARN]: Verify keyboard order and aria labels in real page context.
+ * MIGRATION_TODO[state-model][P1][WARN]: Confirm controlled/uncontrolled usage follows one clear contract.
+ * MIGRATION_TODO[scroll-lock][P1][WARN]: If used in modal/drawer, verify container scroll behavior.
+ * MIGRATION_TODO[style-scope][P1][WARN]: Avoid global class dependencies; keep styles in local style/index.ts.
+ * MIGRATION_TODO[layering][P2][WARN]: This template is ${kind}; keep "atomic first" in composite scenarios.
  */
 `;
 

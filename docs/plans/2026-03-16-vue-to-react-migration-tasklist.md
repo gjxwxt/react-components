@@ -62,7 +62,7 @@
 
 - [x] 5.1 定义自动化边界（骨架生成 + TODO 注记）
 - [x] 5.2 迁移脚手架（component/test/story/style）
-- [ ] 5.3 TODO 注记规则（slot/指令/副作用）
+- [x] 5.3 TODO 注记规则（slot/指令/副作用，见 `docs/migration-scaffold-mvp.md` 第 7 节）
 - [ ] 5.4 静态门禁（lint/typecheck/test）
 
 ## 6. 批次迁移执行

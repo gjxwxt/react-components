@@ -23,6 +23,7 @@
     "sideEffects": false,
     "scripts": {
         "build": "pnpm --filter @cvicse/utils build && tsc -p tsconfig.build.json",
+        "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
         "api:extractor": "api-extractor run --config ./api-extractor.json",
         "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",
         "api:baseline": "pnpm build && api-extractor run --local --config ./api-extractor.json && node ./scripts/check-api-whitelist.mjs",
