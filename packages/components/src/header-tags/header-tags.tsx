@@ -38,7 +38,10 @@ export interface HeaderTagsProps {
   className?: string;
 }
 
-function getIconNode(icon: HeaderTagRoute['icon'], iconMap: HeaderTagsProps['iconMap']): React.ReactNode {
+function getIconNode(
+  icon: HeaderTagRoute['icon'],
+  iconMap: HeaderTagsProps['iconMap'],
+): React.ReactNode {
   if (!icon || !iconMap?.[icon]) {
     return null;
   }
@@ -56,146 +59,160 @@ function getIconNode(icon: HeaderTagRoute['icon'], iconMap: HeaderTagsProps['ico
   return null;
 }
 
-export const HeaderTags: React.FC<HeaderTagsProps> = ({
-  routes = [],
-  activePath,
-  iconMap,
-  dataTestid,
-  onTabClick,
-  onRoutesChange,
-  onCommand,
-  className,
-}) => {
-  const { styles, cx } = useStyles();
-  const scope = dataTestid ?? 'header-tags';
-  const [tabsData, setTabsData] = useState<HeaderTagRoute[]>(routes);
-  const [currentPath, setCurrentPath] = useState<string>(activePath ?? routes[0]?.path ?? '');
+export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
+  (
+    {
+      routes = [],
+      activePath,
+      iconMap,
+      dataTestid,
+      onTabClick,
+      onRoutesChange,
+      onCommand,
+      className,
+    },
+    ref,
+  ) => {
+    const { styles, cx } = useStyles();
+    const scope = dataTestid ?? 'header-tags';
+    const [tabsData, setTabsData] = useState<HeaderTagRoute[]>(routes);
+    const [currentPath, setCurrentPath] = useState<string>(activePath ?? routes[0]?.path ?? '');
 
-  useEffect(() => {
-    setTabsData(routes);
-  }, [routes]);
+    useEffect(() => {
+      setTabsData(routes);
+    }, [routes]);
 
-  useEffect(() => {
-    if (activePath) {
-      setCurrentPath(activePath);
-    } else if (!tabsData.find((item) => item.path === currentPath)) {
-      setCurrentPath(tabsData[0]?.path ?? '');
-    }
-  }, [activePath, currentPath, tabsData]);
+    useEffect(() => {
+      if (activePath) {
+        setCurrentPath(activePath);
+      } else if (!tabsData.find((item) => item.path === currentPath)) {
+        setCurrentPath(tabsData[0]?.path ?? '');
+      }
+    }, [activePath, currentPath, tabsData]);
 
-  const notifyRoutes = (nextRoutes: HeaderTagRoute[]) => {
-    setTabsData(nextRoutes);
-    onRoutesChange?.(nextRoutes);
-  };
+    const notifyRoutes = (nextRoutes: HeaderTagRoute[]) => {
+      setTabsData(nextRoutes);
+      onRoutesChange?.(nextRoutes);
+    };
 
-  const setNextPath = (nextRoutes: HeaderTagRoute[]) => {
-    const nextPath = nextRoutes[0]?.path ?? '';
-    setCurrentPath(nextPath);
-    if (nextPath) {
-      onTabClick?.(nextPath);
-    }
-  };
+    const setNextPath = (nextRoutes: HeaderTagRoute[]) => {
+      const nextPath = nextRoutes[0]?.path ?? '';
+      setCurrentPath(nextPath);
+      if (nextPath) {
+        onTabClick?.(nextPath);
+      }
+    };
 
-  const closeByCommand = (command: HeaderTagsCommand) => {
-    const currentIndex = tabsData.findIndex((item) => item.path === currentPath);
-    let nextRoutes = tabsData;
+    const closeByCommand = (command: HeaderTagsCommand) => {
+      const currentIndex = tabsData.findIndex((item) => item.path === currentPath);
+      let nextRoutes = tabsData;
 
-    if (command === 'closeOtherstabs') {
-      nextRoutes = tabsData.filter((item) => item.affix || item.path === currentPath);
-    }
-    if (command === 'closeLefttabs') {
-      nextRoutes = tabsData.filter((item, index) => item.affix || index >= currentIndex);
-    }
-    if (command === 'closeRighttabs') {
-      nextRoutes = tabsData.filter((item, index) => item.affix || index <= currentIndex);
-    }
-    if (command === 'closeAlltabs') {
-      nextRoutes = tabsData.filter((item) => item.affix);
-    }
+      if (command === 'closeOtherstabs') {
+        nextRoutes = tabsData.filter((item) => item.affix || item.path === currentPath);
+      }
+      if (command === 'closeLefttabs') {
+        nextRoutes = tabsData.filter((item, index) => item.affix || index >= currentIndex);
+      }
+      if (command === 'closeRighttabs') {
+        nextRoutes = tabsData.filter((item, index) => item.affix || index <= currentIndex);
+      }
+      if (command === 'closeAlltabs') {
+        nextRoutes = tabsData.filter((item) => item.affix);
+      }
 
-    notifyRoutes(nextRoutes);
-    onCommand?.(command, nextRoutes);
+      notifyRoutes(nextRoutes);
+      onCommand?.(command, nextRoutes);
 
-    if (!nextRoutes.find((item) => item.path === currentPath)) {
-      setNextPath(nextRoutes);
-    }
-  };
+      if (!nextRoutes.find((item) => item.path === currentPath)) {
+        setNextPath(nextRoutes);
+      }
+    };
 
-  const handleRemove: TabsProps['onEdit'] = (targetKey, action) => {
-    if (action !== 'remove') {
-      return;
-    }
-    const targetPath = String(targetKey);
-    const nextRoutes = tabsData.filter((item) => item.path !== targetPath || item.affix);
-    notifyRoutes(nextRoutes);
-    if (targetPath === currentPath) {
-      setNextPath(nextRoutes);
-    }
-  };
+    const handleRemove: TabsProps['onEdit'] = (targetKey, action) => {
+      if (action !== 'remove') {
+        return;
+      }
+      const targetPath = String(targetKey);
+      const nextRoutes = tabsData.filter((item) => item.path !== targetPath || item.affix);
+      notifyRoutes(nextRoutes);
+      if (targetPath === currentPath) {
+        setNextPath(nextRoutes);
+      }
+    };
 
-  const items = useMemo<TabsProps['items']>(
-    () =>
-      tabsData.map((item, index) => ({
-        key: item.path,
-        label: (
-          <span className={styles.tabLabel} data-testid={createTestId(scope, `tab-label-${index}`)}>
-            {getIconNode(item.icon, iconMap)}
-            <span className={cx(item.icon && styles.tabLabelWithIcon)}>{item.title}</span>
-          </span>
-        ),
-        closable: !item.affix,
-      })),
-    [cx, iconMap, scope, styles, tabsData],
-  );
+    const items = useMemo<TabsProps['items']>(
+      () =>
+        tabsData.map((item, index) => ({
+          key: item.path,
+          label: (
+            <span
+              className={styles.tabLabel}
+              data-testid={createTestId(scope, `tab-label-${index}`)}
+            >
+              {getIconNode(item.icon, iconMap)}
+              <span className={cx(item.icon && styles.tabLabelWithIcon)}>{item.title}</span>
+            </span>
+          ),
+          closable: !item.affix,
+        })),
+      [cx, iconMap, scope, styles, tabsData],
+    );
 
-  const menuItems = useMemo<MenuProps['items']>(
-    () => [
-      {
-        key: 'closeOtherstabs',
-        label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
-      },
-      {
-        key: 'closeLefttabs',
-        label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
-      },
-      {
-        key: 'closeRighttabs',
-        label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
-      },
-      {
-        key: 'closeAlltabs',
-        label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
-      },
-    ],
-    [scope],
-  );
+    const menuItems = useMemo<MenuProps['items']>(
+      () => [
+        {
+          key: 'closeOtherstabs',
+          label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
+        },
+        {
+          key: 'closeLefttabs',
+          label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
+        },
+        {
+          key: 'closeRighttabs',
+          label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
+        },
+        {
+          key: 'closeAlltabs',
+          label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
+        },
+      ],
+      [scope],
+    );
 
-  return (
-    <div className={cx(styles.root, className)} data-testid={createTestId(scope, 'container')}>
-      <Tabs
-        className={styles.tabs}
-        hideAdd
-        type="editable-card"
-        activeKey={currentPath}
-        onChange={(key) => {
-          setCurrentPath(key);
-          onTabClick?.(key);
-        }}
-        onEdit={handleRemove}
-        items={items}
-        data-testid={createTestId(scope, 'tabs')}
-      />
-      <Dropdown
-        trigger={['click']}
-        menu={{
-          items: menuItems,
-          onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
-        }}
+    return (
+      <div
+        ref={ref}
+        className={cx(styles.root, className)}
+        data-testid={createTestId(scope, 'container')}
       >
-        <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
-          更多操作
-        </ProButton>
-      </Dropdown>
-    </div>
-  );
-};
+        <Tabs
+          className={styles.tabs}
+          hideAdd
+          type="editable-card"
+          activeKey={currentPath}
+          onChange={(key) => {
+            setCurrentPath(key);
+            onTabClick?.(key);
+          }}
+          onEdit={handleRemove}
+          items={items}
+          data-testid={createTestId(scope, 'tabs')}
+        />
+        <Dropdown
+          trigger={['click']}
+          menu={{
+            items: menuItems,
+            onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
+          }}
+        >
+          <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
+            更多操作
+          </ProButton>
+        </Dropdown>
+      </div>
+    );
+  },
+);
+
+HeaderTags.displayName = 'HeaderTags';

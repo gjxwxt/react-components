@@ -184,6 +184,7 @@ const ProTableLabPage: React.FC = () => {
           columns={4}
           showFootButton
           submitOnEnter
+          layout="horizontal"
           footerAlign="right"
           onSubmit={handleQuerySubmit}
           initialValues={{ keyword: '', status: 'all', priority: 'all', owner: '' }}

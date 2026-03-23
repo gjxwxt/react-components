@@ -21,12 +21,12 @@ export interface ProBreadCrumbProps {
   dataTestid?: string;
 }
 
-export const ProBreadCrumb: React.FC<ProBreadCrumbProps> = ({
+export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps>(({
   separator = '/',
   separatorIcon,
   data = [],
   dataTestid,
-}) => {
+}, ref) => {
   const scope = dataTestid ?? 'pro-breadcrumb';
   const finalSeparator = separatorIcon ?? separator;
   const items = data.map((item, index) => ({
@@ -35,12 +35,16 @@ export const ProBreadCrumb: React.FC<ProBreadCrumbProps> = ({
   }));
 
   return (
-    <Breadcrumb
-      separator={finalSeparator}
-      items={items}
-      data-testid={createTestId(scope, 'breadcrumb')}
-    />
+    <div ref={ref}>
+      <Breadcrumb
+        separator={finalSeparator}
+        items={items}
+        data-testid={createTestId(scope, 'breadcrumb')}
+      />
+    </div>
   );
-};
+});
+
+ProBreadCrumb.displayName = 'ProBreadCrumb';
 
 

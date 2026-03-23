@@ -1,4 +1,4 @@
-﻿import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Tooltip } from 'antd';
 import type { TooltipProps } from 'antd';
 
@@ -19,14 +19,14 @@ function resolveTooltipTitle(title: React.ReactNode, children: React.ReactNode):
   return children;
 }
 
-export const ProEllipsis: React.FC<ProEllipsisProps> = ({
+export const ProEllipsis = React.forwardRef<HTMLDivElement, ProEllipsisProps>(({
   width = '100%',
   lineClamp = 1,
   title,
   dataTestid,
   children,
   ...tooltipProps
-}) => {
+}, ref) => {
   const scope = dataTestid ?? 'pro-ellipsis';
   const tooltipTitle = resolveTooltipTitle(title, children);
   const textRef = useRef<HTMLDivElement | null>(null);
@@ -47,7 +47,14 @@ export const ProEllipsis: React.FC<ProEllipsisProps> = ({
   return (
     <Tooltip {...tooltipProps} title={isEllipsis ? tooltipTitle : null}>
       <div
-        ref={textRef}
+        ref={(node) => {
+          textRef.current = node;
+          if (typeof ref === 'function') {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
         data-testid={createTestId(scope, 'text')}
         data-ellipsis={isEllipsis}
         title={typeof title === 'string' ? title : undefined}
@@ -67,5 +74,7 @@ export const ProEllipsis: React.FC<ProEllipsisProps> = ({
       </div>
     </Tooltip>
   );
-};
+});
+
+ProEllipsis.displayName = 'ProEllipsis';
 

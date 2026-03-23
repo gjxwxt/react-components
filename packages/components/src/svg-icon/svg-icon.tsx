@@ -14,15 +14,17 @@ export interface SvgIconProps {
   dataTestid?: string;
 }
 
-export const SvgIcon: React.FC<SvgIconProps> = ({
+export const SvgIcon = React.forwardRef<HTMLDivElement, SvgIconProps>(({
   name,
   prefix = 'icon',
   iconStyle = {},
   dataTestid,
-}) => {
+}, ref) => {
   const scope = dataTestid ?? 'svg-icon';
   const className = `${prefix} ${prefix}-${name}`;
 
-  return <div className={className} style={iconStyle} data-testid={createTestId(scope, 'icon')} />;
-};
+  return <div ref={ref} className={className} style={iconStyle} data-testid={createTestId(scope, 'icon')} />;
+});
+
+SvgIcon.displayName = 'SvgIcon';
 

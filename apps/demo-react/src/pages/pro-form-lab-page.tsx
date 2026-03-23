@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Alert, Space, Tag } from 'antd';
 import {
   ProAlert,
@@ -49,7 +49,7 @@ const ProFormLabPage: React.FC = () => {
     { label: '模板', prop: 'template' },
     { label: '执行日期', prop: 'executeDate' },
     { label: '执行时间', prop: 'executeTime' },
-    { label: '生效区间', prop: 'effectiveRange' },
+    { label: '生效区间', prop: 'effectiveRange', span: 2 },
     { label: '审批策略', prop: 'strategyText', span: 2 },
   ];
 

@@ -5,7 +5,9 @@ export interface ReadyBadgeProps {
   label?: string;
 }
 
-export const ReadyBadge: React.FC<ReadyBadgeProps> = ({ label = 'Components package ready' }) => {
-  return <span>{label}</span>;
-}
+export const ReadyBadge = React.forwardRef<HTMLSpanElement, ReadyBadgeProps>(({ label = 'Components package ready' }, ref) => {
+  return <span ref={ref}>{label}</span>;
+});
+
+ReadyBadge.displayName = 'ReadyBadge';
 

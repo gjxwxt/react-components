@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Alert } from 'antd';
 import type { AlertProps } from 'antd';
 
@@ -8,10 +8,16 @@ export interface ProAlertProps extends AlertProps {
   dataTestid?: string;
 }
 
-export const ProAlert: React.FC<ProAlertProps> = ({ dataTestid, ...rest }) => {
+export const ProAlert = React.forwardRef<HTMLDivElement, ProAlertProps>(({ dataTestid, ...rest }, ref) => {
   const scope = dataTestid ?? 'pro-alert';
 
-  return <Alert {...rest} data-testid={createTestId(scope, 'alert')} />;
-};
+  return (
+    <div ref={ref}>
+      <Alert {...rest} data-testid={createTestId(scope, 'alert')} />
+    </div>
+  );
+});
+
+ProAlert.displayName = 'ProAlert';
 
 

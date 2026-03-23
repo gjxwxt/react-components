@@ -26,7 +26,7 @@ function resolveTemplateColumns(columns: GridProps['columns'], minColumnWidth: n
   return `repeat(auto-fit, minmax(${minColumnWidth}px, 1fr))`;
 }
 
-export const Grid: React.FC<GridProps> = ({
+export const Grid = React.forwardRef<HTMLDivElement, GridProps>(({
   columns,
   gap = 12,
   minColumnWidth = 240,
@@ -35,12 +35,13 @@ export const Grid: React.FC<GridProps> = ({
   dataTestid,
   children,
   ...restProps
-}) => {
+}, ref) => {
   const { styles, cx } = useStyles();
   const testId = createTestId(dataTestid ?? 'grid', 'layout');
 
   return (
     <div
+      ref={ref}
       className={cx(styles.root, className)}
       data-testid={testId}
       style={{
@@ -54,4 +55,6 @@ export const Grid: React.FC<GridProps> = ({
       {children}
     </div>
   );
-};
+});
+
+Grid.displayName = 'Grid';

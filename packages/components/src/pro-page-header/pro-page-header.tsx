@@ -17,17 +17,18 @@ export interface ProPageHeaderProps {
   onBack?: () => void;
 }
 
-export const ProPageHeader: React.FC<ProPageHeaderProps> = ({
+export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>(({
   title,
   subTitle,
   extra,
   dataTestid,
   onBack,
-}) => {
+}, ref) => {
   const scope = dataTestid ?? 'pro-page-header';
 
   return (
     <div
+      ref={ref}
       style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}
       data-testid={createTestId(scope, 'page-header')}
     >
@@ -50,4 +51,6 @@ export const ProPageHeader: React.FC<ProPageHeaderProps> = ({
       {extra ? <div>{extra}</div> : null}
     </div>
   );
-};
+});
+
+ProPageHeader.displayName = 'ProPageHeader';

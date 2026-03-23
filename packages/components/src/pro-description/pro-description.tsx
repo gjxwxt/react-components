@@ -26,16 +26,17 @@ export interface ProDescriptionProps extends Omit<DescriptionsProps, 'children'>
   dataTestid?: string;
 }
 
-export const ProDescription: React.FC<ProDescriptionProps> = ({
+export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionProps>(({
   data,
   schema,
   dataTestid,
   ...rest
-}) => {
+}, ref) => {
   const scope = dataTestid ?? 'pro-description';
 
   return (
-    <Descriptions {...rest} data-testid={createTestId(scope, 'descriptions')}>
+    <div ref={ref}>
+      <Descriptions {...rest} data-testid={createTestId(scope, 'descriptions')}>
       {schema.map((item, index) => {
         const value = item.prop ? data[item.prop] : undefined;
         const content =
@@ -53,7 +54,10 @@ export const ProDescription: React.FC<ProDescriptionProps> = ({
           </Descriptions.Item>
         );
       })}
-    </Descriptions>
+      </Descriptions>
+    </div>
   );
-};
+});
+
+ProDescription.displayName = 'ProDescription';
 

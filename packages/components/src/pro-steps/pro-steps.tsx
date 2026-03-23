@@ -16,25 +16,29 @@ export interface ProStepsProps extends Omit<StepsProps, 'items'> {
   dataTestid?: string;
 }
 
-export const ProSteps: React.FC<ProStepsProps> = ({
+export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>(({
   steps = [],
   isHorizontal = false,
   dataTestid,
   className,
   responsive = false,
   ...rest
-}) => {
+}, ref) => {
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-steps';
   const mergedClassName = cx(className, isHorizontal && styles.horizontal);
 
   return (
-    <Steps
-      {...rest}
-      items={steps}
-      responsive={responsive}
-      className={mergedClassName || undefined}
-      data-testid={createTestId(scope, 'steps')}
-    />
+    <div ref={ref}>
+      <Steps
+        {...rest}
+        items={steps}
+        responsive={responsive}
+        className={mergedClassName || undefined}
+        data-testid={createTestId(scope, 'steps')}
+      />
+    </div>
   );
-};
+});
+
+ProSteps.displayName = 'ProSteps';

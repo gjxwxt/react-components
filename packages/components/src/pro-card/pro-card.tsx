@@ -41,7 +41,7 @@ function resolveCardStyle(shadow: ProCardProps['shadow'], style?: React.CSSPrope
   return style ?? {};
 }
 
-export const ProCard: React.FC<ProCardProps> = ({
+export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(({
   showActions = false,
   actions = [],
   header,
@@ -53,7 +53,7 @@ export const ProCard: React.FC<ProCardProps> = ({
   style,
   children,
   ...rest
-}) => {
+}, ref) => {
   const { styles: s } = useStyles();
   const scope = dataTestid ?? 'pro-card';
 
@@ -66,7 +66,7 @@ export const ProCard: React.FC<ProCardProps> = ({
   };
 
   return (
-    <div className={s.hoverCardWrapper}>
+    <div ref={ref} className={s.hoverCardWrapper}>
       {showActions ? (
         <div className={s.cardActions}>
           <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
@@ -91,4 +91,6 @@ export const ProCard: React.FC<ProCardProps> = ({
       </Card>
     </div>
   );
-};
+});
+
+ProCard.displayName = 'ProCard';
