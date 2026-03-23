@@ -85,8 +85,8 @@
 
 ## 8. 关联文档
 
-1. `docs/vue-to-react-component-mapping-manual.md`
-2. `docs/business-replacement-guide.md`
+1. `docs/history/vue-to-react-component-mapping-manual.md`
+2. `docs/history/business-replacement-guide.md`
 3. `docs/quality-gates.md`
 4. `docs/development-guidelines.md`
 

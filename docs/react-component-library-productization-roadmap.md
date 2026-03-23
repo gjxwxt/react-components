@@ -79,5 +79,5 @@
 
 1. `docs/quality-gates.md`
 2. `docs/api-compatibility-boundaries.md`
-3. `docs/migration-scaffold-mvp.md`
-4. `docs/parallel-evolution-collaboration-strategy.md`
+3. `docs/history/migration-scaffold-mvp.md`
+4. `docs/history/parallel-evolution-collaboration-strategy.md`

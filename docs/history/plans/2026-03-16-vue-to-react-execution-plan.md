@@ -84,8 +84,8 @@
 4. 已完成测试目录内聚（`src/**/__tests__`）与 Storybook 缺失项补齐
 5. 已完成 DoD + Code Review 门禁文档化（`docs/quality-gates.md`）
 6. 已完成 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
-7. 已完成自动化迁移脚手架 MVP（`docs/migration-scaffold-mvp.md`）
-8. 已完成并行演进协作策略（`docs/parallel-evolution-collaboration-strategy.md`）
+7. 已完成自动化迁移脚手架 MVP（`docs/history/migration-scaffold-mvp.md`）
+8. 已完成并行演进协作策略（`docs/history/parallel-evolution-collaboration-strategy.md`）
 9. 已完成 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
 10. 已完成 L3 标杆首轮（`SearchForm / ProDrawer / ProSelect`）与对照矩阵（`docs/l3-benchmark-matrix.md`）
 11. 已完成 `ProTable` 预研原型（`docs/pro-table-pre-research.md`）

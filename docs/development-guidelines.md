@@ -64,11 +64,11 @@
 以下变更必须同步更新文档：
 
 1. 架构边界变化：更新 `docs/architecture-analysis.md` 与 `docs/monorepo-shared-packages-guidelines.md`。
-2. 迁移策略变化：更新 `docs/migration-rules.md` 与 `docs/feature-parity-rules.md`。
+2. 历史迁移策略变化：更新 `docs/history/migration-rules.md` 与 `docs/history/feature-parity-rules.md`。
 3. 分层规则变化：更新本文件与 `README.md` 的“原子优先硬规则”。
 4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
 5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务替换指南。
-6. 跨库协作或产品化策略变化：更新 `docs/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-productization-roadmap.md`。
+6. 跨库协作或产品化策略变化：更新 `docs/history/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-productization-roadmap.md`。
 
 ## 9. 禁止事项
 
@@ -87,7 +87,7 @@
 1. 新组件优先通过脚手架生成：`pnpm gen:component <ComponentName>`。
 2. 脚手架默认生成 `component/style/test/story/index` 五件套并回写总导出。
 3. 生成后必须补齐真实业务逻辑，不允许保留模板 TODO 直接发布。
-4. 脚手架规则与使用说明见：`docs/migration-scaffold-mvp.md`。
+4. 脚手架规则与使用说明见：`docs/history/migration-scaffold-mvp.md`。
 
 ## 11. 样式架构决策（新增）
 

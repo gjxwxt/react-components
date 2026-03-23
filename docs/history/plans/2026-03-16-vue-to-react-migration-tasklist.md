@@ -36,7 +36,7 @@
 - [x] 2.3 API 映射（props/events/slots）
 - [x] 2.4 Vue -> React 机制映射
 - [x] 2.5 样式 token 映射
-- [x] 2.6 高风险组件迁移策略（Table/Form/Upload/Chart，见 `docs/migration-rules.md` Rule 8）
+- [x] 2.6 高风险组件迁移策略（Table/Form/Upload/Chart，见 `docs/history/migration-rules.md` Rule 8）
 
 ## 3. React 库基建
 
@@ -62,7 +62,7 @@
 
 - [x] 5.1 定义自动化边界（骨架生成 + TODO 注记）
 - [x] 5.2 迁移脚手架（component/test/story/style）
-- [x] 5.3 TODO 注记规则（slot/指令/副作用，见 `docs/migration-scaffold-mvp.md` 第 7 节）
+- [x] 5.3 TODO 注记规则（slot/指令/副作用，见 `docs/history/migration-scaffold-mvp.md` 第 7 节）
 - [x] 5.4 静态门禁（lint/typecheck/test，统一入口：`pnpm gate:static`，CI 已接入）
 
 ## 6. 批次迁移执行
@@ -85,15 +85,15 @@
 - [x] 7.1 Vue -> React 组件映射手册
 - [x] 7.2 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 - [x] 7.3 业务替换指南
-- [x] 7.4 并行演进协作策略（非替代，`docs/parallel-evolution-collaboration-strategy.md`）
-- [x] 7.5 跨库协作治理与版本对齐机制（见 `docs/parallel-evolution-collaboration-strategy.md` 7.x）
+- [x] 7.4 并行演进协作策略（非替代，`docs/history/parallel-evolution-collaboration-strategy.md`）
+- [x] 7.5 跨库协作治理与版本对齐机制（见 `docs/history/parallel-evolution-collaboration-strategy.md` 7.x）
 
 ## 8. 质量与治理
 
 - [x] 8.1 Definition of Done 固化（`docs/quality-gates.md`）
 - [x] 8.2 Code Review 清单固化（兼容/a11y/性能，见 `docs/quality-gates.md`）
-- [x] 8.3 周级看板与里程碑节奏（见 `docs/parallel-evolution-collaboration-strategy.md` 7.4）
-- [x] 8.4 风险预警机制（见 `docs/parallel-evolution-collaboration-strategy.md` 7.5）
+- [x] 8.3 周级看板与里程碑节奏（见 `docs/history/parallel-evolution-collaboration-strategy.md` 7.4）
+- [x] 8.4 风险预警机制（见 `docs/history/parallel-evolution-collaboration-strategy.md` 7.5）
 - [x] 8.5 API 兼容性自动检查（`api-extractor` 基线 + CI 门禁已接入）
 - [x] 8.6 非功能观测（bundle/性能/a11y，基线命令：`pnpm observe:nonfunctional`，报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`）
 - [x] 8.7 原子优先规则落地（文档 + 首轮代码迁移）
@@ -115,8 +115,8 @@
 - [x] N1 启动 Batch-3：先落 `ProSelect` + `SearchForm`（最高复用）
 - [x] N2 输出 DoD + Code Review 清单，作为批次门禁（`docs/quality-gates.md`）
 - [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
-- [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/migration-scaffold-mvp.md`）
-- [x] N5 明确并行演进协作策略（7.4，见 `docs/parallel-evolution-collaboration-strategy.md`）
+- [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/history/migration-scaffold-mvp.md`）
+- [x] N5 明确并行演进协作策略（7.4，见 `docs/history/parallel-evolution-collaboration-strategy.md`）
 - [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
 - [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
 - [x] N8 DynamicForm 完成 L3 首轮闭环并转维护态
