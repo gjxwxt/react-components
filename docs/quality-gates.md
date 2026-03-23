@@ -111,13 +111,14 @@ PR 评审按以下维度逐项核查：
 1. `pnpm gate:static`：lint、typecheck、test
 2. `pnpm api:check`：公共 API 兼容检查
 3. `pnpm observe:nonfunctional`：非功能基线采集
+4. `pnpm observe:nonfunctional:check`：非功能阈值检查（bundle + a11y warning）
 
 ### 5.2 当前未完全自动化的部分
 
 1. Demo 场景级联动回归
 2. Storybook 视觉回归
 3. CSS 语义与 token 级契约变化
-4. 第三方依赖 warning 的专项治理
+4. 第三方依赖 warning 的根因修复
 
 ### 5.3 自动化结论使用原则
 

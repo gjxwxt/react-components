@@ -137,6 +137,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   const handleReset = () => {
     form.resetFields();
+    // Defer callback to next microtask so consumers receive post-reset values.
     Promise.resolve().then(() => {
       onReset?.(normalizeResult(form.getFieldsValue(true)), {
         resetPage: resetPageOnReset,

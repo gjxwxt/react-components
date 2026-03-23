@@ -1,0 +1,11 @@
+{
+  "bundle": {
+    "maxTotalJsKB": 2500,
+    "maxEntryJsKB": 180,
+    "maxLargestAssetKB": 2400
+  },
+  "a11y": {
+    "maxWarningCount": 4
+  },
+  "note": "Thresholds are set from current baseline with a small safety margin. Tighten them gradually after each optimization cycle."
+}

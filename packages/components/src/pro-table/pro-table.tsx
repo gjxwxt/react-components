@@ -278,12 +278,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       .filter((record): record is T => record !== undefined);
   }, [dataSource, getRecordKey, mergedSelectedRowKeys]);
 
+  // In controlled mode, derive selectedRows from latest dataSource to keep
+  // batch action context aligned with external state ownership.
   const selectedRowsForContext =
     rowSelection?.selectedRowKeys !== undefined ? selectedRowsInControlledMode : innerSelectedRows;
 
   const clearSelection = React.useCallback(() => {
     setInnerSelectedRowKeys([]);
     setInnerSelectedRows([]);
+    // Fire rowSelection.onChange as a real clear event to keep controlled callers in sync.
     rowSelection?.onChange?.([], [], { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2]);
   }, [rowSelection]);
 

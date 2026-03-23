@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-03-23T01:35:31.841Z",
+  "source": {
+    "demoBuildCommand": "pnpm --filter @cvicse/demo-react build",
+    "componentTestCommand": "pnpm --filter @cvicse/components test"
+  },
+  "bundle": {
+    "totalJsBytes": 2464420,
+    "totalCssBytes": 6391,
+    "entryJsBytes": 127410,
+    "asyncJsBytes": 2337010,
+    "totalJsKB": 2406.66,
+    "totalCssKB": 6.24,
+    "entryJsKB": 124.42,
+    "asyncJsKB": 2282.24,
+    "largestAsset": {
+      "file": "charts-vendor-8953db47.js",
+      "type": "js",
+      "bytes": 2337010,
+      "kb": 2282.24,
+      "gzipBytes": 752094,
+      "gzipKB": 734.47
+    },
+    "assets": [
+      {
+        "file": "charts-vendor-8953db47.js",
+        "type": "js",
+        "isEntryJs": false,
+        "isAsyncJs": true,
+        "bytes": 2337010,
+        "gzipBytes": 752094
+      },
+      {
+        "file": "index-480b0d73.js",
+        "type": "js",
+        "isEntryJs": true,
+        "isAsyncJs": false,
+        "bytes": 73,
+        "gzipBytes": 85
+      },
+      {
+        "file": "index-56f32cde.css",
+        "type": "css",
+        "isEntryJs": false,
+        "isAsyncJs": false,
+        "bytes": 6391,
+        "gzipBytes": 2097
+      },
+      {
+        "file": "index-a90d04ca.js",
+        "type": "js",
+        "isEntryJs": true,
+        "isAsyncJs": false,
+        "bytes": 127337,
+        "gzipBytes": 40588
+      }
+    ]
+  },
+  "a11y": {
+    "warningToken": "Can't perform a React state update on an unmounted component",
+    "warningCount": 4,
+    "note": "warningCount is tracked as a baseline metric and is not a hard CI blocker by default."
+  }
+}

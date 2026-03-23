@@ -318,6 +318,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         optionsMap.set(dependency.target, dependency.optionsMap[String(sourceValue)] ?? []);
       }
 
+      // Dependencies are resolved against current form snapshot in a single pass,
+      // so target fields always use the same source state in this render.
       const hidden = resolveDependencyHidden(dependency.hidden, sourceValue, values);
       if (hidden !== undefined) {
         hiddenMap.set(dependency.target, hidden);
@@ -336,6 +338,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       const previousValue = previousSourceValuesRef.current[sourceKey];
       const currentValue = values[dependency.source];
 
+      // Reset target value only after source truly changes, avoiding initial mount wipe.
       if (previousValue !== undefined && previousValue !== currentValue) {
         form.setFieldValue(dependency.target, undefined);
       }
@@ -382,6 +385,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     const target = event.target as HTMLElement | null;
     const tagName = target?.tagName?.toLowerCase();
+    // Keep Enter behavior for multiline editing.
     if (tagName === 'textarea') return;
 
     event.preventDefault();

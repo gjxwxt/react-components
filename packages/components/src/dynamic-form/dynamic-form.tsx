@@ -201,6 +201,8 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     rows.forEach((rowValues, rowIndex) => {
       dependencies.forEach((dependency) => {
         if (!dependency.optionsMap || dependency.resetOnSourceChange === false) return;
+        // Scope dependency reset by row index, so one row's source change
+        // never clears another row's target value.
         const sourceKey = `${rowIndex}:${dependency.source}->${dependency.target}`;
         const previousValue = previousSourceValuesRef.current[sourceKey];
         const currentValue = rowValues?.[dependency.source];
@@ -328,6 +330,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
   const buildItemStyle = (field: ProFormField): React.CSSProperties => {
     const formItemStyle = (field.formItemProps?.style as React.CSSProperties | undefined) ?? {};
+    // Clamp colSpan to current grid columns to avoid broken layout in dynamic schemas.
     const colSpan = Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns);
     return {
       ...formItemStyle,

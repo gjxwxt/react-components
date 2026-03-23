@@ -32,7 +32,8 @@
 11. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
 12. ProTable 预研：`docs/pro-table-pre-research.md`
 13. Storybook 约定：`docs/storybook-rules.md`
-14. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
+14. 脚本命令说明：`docs/scripts-guide.md`
+15. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
 
 ## 文档维护约定
 

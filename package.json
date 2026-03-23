@@ -26,7 +26,8 @@
     "ci": "pnpm gate:static && pnpm build",
     "api:check": "pnpm --filter @cvicse/components api:check",
     "api:baseline": "pnpm --filter @cvicse/components api:baseline",
-    "observe:nonfunctional": "node ./scripts/observe-nonfunctional.mjs"
+    "observe:nonfunctional": "node ./scripts/observe-nonfunctional.mjs",
+    "observe:nonfunctional:check": "node ./scripts/check-nonfunctional.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.5",
