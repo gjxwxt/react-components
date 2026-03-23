@@ -37,7 +37,7 @@ describe('ProNavigation', () => {
       />,
     );
 
-    const alertButton = screen.getByTestId('pro-navigation--action-alert');
+    const alertButton = screen.getByTestId('pro-navigation-action-alert--button');
     expect(alertButton).toHaveClass('ant-btn');
     fireEvent.click(alertButton);
     expect(onAlert).toHaveBeenCalledTimes(1);

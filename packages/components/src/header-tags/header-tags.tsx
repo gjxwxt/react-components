@@ -180,7 +180,7 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
           onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
         }}
       >
-        <ProButton type="text" size="small" data-testid={createTestId(scope, 'more-trigger')}>
+        <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
           更多操作
         </ProButton>
       </Dropdown>

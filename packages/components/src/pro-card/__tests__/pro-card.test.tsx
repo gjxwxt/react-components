@@ -20,7 +20,7 @@ describe('ProCard', () => {
 
   it('hides actions when showActions is false', () => {
     render(<ProCard>Body</ProCard>);
-    expect(screen.queryByTestId('pro-card--dropdown-trigger')).toBeNull();
+    expect(screen.queryByTestId('pro-card-dropdown-trigger--button')).toBeNull();
   });
 
   it('shows actions and triggers command callback', () => {
@@ -37,7 +37,7 @@ describe('ProCard', () => {
       </ProCard>,
     );
 
-    const trigger = screen.getByTestId('asset-card--dropdown-trigger');
+    const trigger = screen.getByTestId('asset-card-dropdown-trigger--button');
     expect(trigger).toHaveClass('ant-btn');
     fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId('asset-card--dropdown-item-0'));

@@ -27,7 +27,7 @@ describe('HeaderTags', () => {
     const onRoutesChange = vi.fn();
     render(<HeaderTags routes={routes} activePath="/assets" onRoutesChange={onRoutesChange} />);
 
-    const moreTrigger = screen.getByTestId('header-tags--more-trigger');
+    const moreTrigger = screen.getByTestId('header-tags-more-trigger--button');
     expect(moreTrigger).toHaveClass('ant-btn');
     fireEvent.click(moreTrigger);
     fireEvent.click(screen.getByTestId('header-tags--close-others'));
@@ -41,7 +41,7 @@ describe('HeaderTags', () => {
     const onTabClick = vi.fn();
     render(<HeaderTags routes={routes} activePath="/assets" onTabClick={onTabClick} />);
 
-    fireEvent.click(screen.getByTestId('header-tags--more-trigger'));
+    fireEvent.click(screen.getByTestId('header-tags-more-trigger--button'));
     fireEvent.click(screen.getByTestId('header-tags--close-all'));
 
     expect(onTabClick).toHaveBeenCalledWith('/home');

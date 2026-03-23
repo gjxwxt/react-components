@@ -67,7 +67,7 @@ export const ProCard: React.FC<ProCardProps> = ({
               size="small"
               className={s.actionTrigger}
               icon={<MoreOutlined />}
-              data-testid={createTestId(scope, 'dropdown-trigger')}
+              dataTestid={createTestId(scope, 'dropdown-trigger')}
             />
           </Dropdown>
         </div>

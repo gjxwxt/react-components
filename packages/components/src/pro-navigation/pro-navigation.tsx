@@ -125,12 +125,12 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       </div>
       <div className={styles.actions} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
-          <ProButton type="text" size="small" onClick={onAlert} data-testid={createTestId(scope, 'action-alert')}>
+          <ProButton type="text" size="small" onClick={onAlert} dataTestid={createTestId(scope, 'action-alert')}>
             <AlertOutlined />
           </ProButton>
         )}
         {config.showHouseButton && (
-          <ProButton type="text" size="small" onClick={onHouse} data-testid={createTestId(scope, 'action-house')}>
+          <ProButton type="text" size="small" onClick={onHouse} dataTestid={createTestId(scope, 'action-house')}>
             <HomeOutlined />
           </ProButton>
         )}
@@ -139,13 +139,13 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             type="text"
             size="small"
             onClick={onSearch}
-            data-testid={createTestId(scope, 'action-search')}
+            dataTestid={createTestId(scope, 'action-search')}
           >
             <SearchOutlined />
           </ProButton>
         )}
         {config.showBellButton && (
-          <ProButton type="text" size="small" onClick={onBell} data-testid={createTestId(scope, 'action-bell')}>
+          <ProButton type="text" size="small" onClick={onBell} dataTestid={createTestId(scope, 'action-bell')}>
             <BellOutlined />
           </ProButton>
         )}
@@ -154,7 +154,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             type="text"
             size="small"
             onClick={onRefresh}
-            data-testid={createTestId(scope, 'action-refresh')}
+            dataTestid={createTestId(scope, 'action-refresh')}
           >
             <ReloadOutlined />
           </ProButton>
@@ -164,7 +164,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             type="text"
             size="small"
             onClick={toggleFullScreen}
-            data-testid={createTestId(scope, 'action-full-screen')}
+            dataTestid={createTestId(scope, 'action-full-screen')}
           >
             <FullscreenOutlined />
           </ProButton>
@@ -179,13 +179,13 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             type="text"
             size="small"
             onClick={onUserInfo}
-            data-testid={createTestId(scope, 'action-user-info')}
+            dataTestid={createTestId(scope, 'action-user-info')}
           >
             <UserOutlined /> <span className={styles.userName}>{userName}</span>
           </ProButton>
         )}
         {config.showSwitchButton && (
-          <ProButton type="text" size="small" onClick={onLogout} data-testid={createTestId(scope, 'action-logout')}>
+          <ProButton type="text" size="small" onClick={onLogout} dataTestid={createTestId(scope, 'action-logout')}>
             <LogoutOutlined />
           </ProButton>
         )}
