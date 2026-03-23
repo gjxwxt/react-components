@@ -1,10 +1,22 @@
 # ProECharts 接入说明
 
-## 依赖要求
+## 二开解决了什么问题
 
-- `echarts`：`>=5.x`（当前仓库使用 `^5.6.0`）
-- `echarts-for-react`：`^3.x`
-- `react` / `react-dom`：按组件库 peer 版本要求
+直接使用原生 ECharts 时，业务方通常需要自行处理以下三个问题：
+
+| 痛点 | ProECharts 的处理 |
+|------|-----------------|
+| **窗口 resize 不适配** | 内置防抖 resize 监听（200ms），窗口变化时自动调整图表尺寸，无需业务手动实现 |
+| **无数据时页面空白** | `option.series` 为空时自动渲染空态占位，可通过 `empty` prop 自定义内容 |
+| **需要命令式操作图表** | 通过 `ref` 暴露 `getInstance()` / `resize()`，业务可直接拿到 ECharts 实例或主动触发 resize |
+
+## 安装
+
+```bash
+pnpm add @cvicse/components
+```
+
+`echarts` 和 `echarts-for-react` 已内置为直接依赖，**无需单独安装**。
 
 ## 最小接入示例
 
@@ -14,20 +26,34 @@ import { ProECharts } from '@cvicse/components/pro-echarts';
 <ProECharts option={{ series: [{ type: 'line', data: [1, 2, 3] }] }} />;
 ```
 
-## 说明
+## 常用场景
 
-- 当前 `ProECharts` 直接依赖全量 `echarts` 包，默认场景可直接使用。
-- 当 `option.series` 为空时，组件会展示空态（可通过 `empty` 自定义）。
-- 默认开启 `watchResize`，窗口变化时会触发图表自适应；可通过 `watchResize={false}` 关闭。
+**空状态自定义**
+```tsx
+<ProECharts option={{ series: [] }} empty={<span>暂无趋势数据</span>} />
+```
 
-## Tree-shake 参考（Vite）
+**通过 ref 主动触发 resize**（如侧边栏收起时）
+```tsx
+const chartRef = React.useRef<ProEChartsRef>(null);
 
-如业务需要进一步控制包体积，可在业务侧通过 `manualChunks` 或按页面拆分来降低首包成本，例如：
+// 侧边栏收起后手动触发
+chartRef.current?.resize();
+
+<ProECharts ref={chartRef} option={option} />
+```
+
+**关闭自动 resize 监听**
+```tsx
+<ProECharts option={option} watchResize={false} />
+```
+
+## 控制包体积（可选）
+
+`ProECharts` 引用了全量 `echarts`，如需缩减首包体积，可在 `vite.config.ts` 中将 echarts 拆包：
 
 ```ts
 // vite.config.ts
-import { defineConfig } from 'vite';
-
 export default defineConfig({
   build: {
     rollupOptions: {
@@ -41,4 +67,4 @@ export default defineConfig({
 });
 ```
 
-该方式不会改变 `ProECharts` API，仅影响构建产物分包策略。
+该配置仅影响构建分包，不改变 `ProECharts` 的任何 API。
