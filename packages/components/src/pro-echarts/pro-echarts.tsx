@@ -63,6 +63,9 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
   React.useEffect(() => {
     if (!watchResize || isEmpty) return;
 
+    // 依赖 isEmpty 的目的是在“空态 -> 有数据”切换后自动接管窗口 resize。
+    // 该 effect 会随状态切换做一次解绑/重绑，属于预期行为：
+    // React 在同一轮更新中会先执行 cleanup，再执行新的 effect，避免重复监听残留。
     const handleResize = () => {
       if (resizeTimerRef.current !== null) {
         window.clearTimeout(resizeTimerRef.current);
