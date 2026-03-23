@@ -186,6 +186,10 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       placeholder,
       ...restConfig
     } = field;
+    const componentClassName =
+      typeof (componentProps as { className?: unknown } | undefined)?.className === 'string'
+        ? (componentProps as { className: string }).className
+        : undefined;
 
     if (render) return render({ field, values, form });
 
@@ -210,11 +214,11 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     if (type === 'date') {
       return (
         <DatePicker
-          style={{ width: '100%' }}
           placeholder={placeholder}
           aria-label={label}
           {...restConfig}
           {...componentProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
     }
@@ -229,11 +233,11 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
       return (
         <DatePicker.RangePicker
-          style={{ width: '100%' }}
           placeholder={rangePlaceholder}
           aria-label={label}
           {...restConfig}
           {...componentProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
     }
@@ -250,11 +254,11 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   };
 
   const testId = dataTestid ?? 'search-form';
-  const mergedClassName = cx(className, styles.root);
+  const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const visibleFields = collapsible && mergedCollapsed ? fields.slice(0, normalizedCollapseCount) : fields;
   const canToggleCollapse = collapsible && fields.length > normalizedCollapseCount;
-  const actionItemClassName = cx(styles.actionItem, actionsAlign === 'right' && styles.actionItemRight);
+  const actionItemClassName = cx('cvicse-search-form-actions', styles.actionItem, actionsAlign === 'right' && styles.actionItemRight);
 
   return (
     <div className={mergedClassName} data-testid={testId}>

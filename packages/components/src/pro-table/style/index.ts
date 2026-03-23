@@ -4,38 +4,38 @@ export const useStyles = createStyles(({ css, token }) => ({
   root: css`
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: ${token.marginSM}px;
   `,
   header: css`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: ${token.marginSM}px;
   `,
   search: css`
     display: grid;
-    gap: 8px;
+    gap: ${token.marginXS}px;
   `,
   tools: css`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: ${token.marginXS}px;
   `,
   settingPanel: css`
     min-width: 220px;
     max-height: 320px;
     overflow: auto;
-    padding: 4px;
+    padding: ${token.paddingXXS}px;
     border: 1px solid ${token.colorBorderSecondary};
-    border-radius: 8px;
+    border-radius: ${token.borderRadius}px;
     background: ${token.colorBgElevated};
   `,
   settingItem: css`
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: ${token.marginXS}px;
     width: 100%;
-    padding: 6px 8px;
+    padding: 6px ${token.paddingXS}px;
   `,
   pagination: css`
     display: flex;

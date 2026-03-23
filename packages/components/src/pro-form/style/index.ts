@@ -6,7 +6,15 @@ export const useStyles = createStyles(({ css, token }) => ({
       color: ${token.colorTextSecondary};
     }
   `,
+  labelWrap: css`
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  `,
   item: css``,
+  fullWidthControl: css`
+    width: 100%;
+  `,
   grid: css`
     display: grid;
     gap: ${token.marginSM}px ${token.margin}px;

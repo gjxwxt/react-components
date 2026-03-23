@@ -20,6 +20,9 @@ export const useStyles = createStyles(({ css, token }) => ({
       min-width: 120px;
     }
   `,
+  fullWidthControl: css`
+    width: 100%;
+  `,
   actionItem: css`
   `,
   actionItemRight: css`

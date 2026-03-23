@@ -230,7 +230,7 @@ export const SideBar: React.FC<SideBarProps> = ({
 
   return (
     <aside
-      className={cx(styles.root, className, mergedCollapsed && 'is-collapsed')}
+      className={cx('cvicse-side-bar', styles.root, className, mergedCollapsed && 'is-collapsed')}
       data-testid={testId}
       data-theme={theme}
       data-collapsed={mergedCollapsed ? 'true' : 'false'}
@@ -255,7 +255,7 @@ export const SideBar: React.FC<SideBarProps> = ({
         } as React.CSSProperties
       }
     >
-      <div className={cx(styles.header, mergedCollapsed && styles.headerCollapsed)} data-testid={headerTestId}>
+      <div className={cx('cvicse-side-bar-header', styles.header, mergedCollapsed && styles.headerCollapsed)} data-testid={headerTestId}>
         {headerRender ? (
           headerRender({ collapsed: mergedCollapsed })
         ) : (
@@ -272,7 +272,7 @@ export const SideBar: React.FC<SideBarProps> = ({
         )}
       </div>
 
-      <div className={cx(styles.menuWrap, mergedCollapsed && styles.menuWrapCollapsed)} data-testid={menuTestId}>
+      <div className={cx('cvicse-side-bar-menu', styles.menuWrap, mergedCollapsed && styles.menuWrapCollapsed)} data-testid={menuTestId}>
         <ConfigProvider theme={menuThemeConfig}>
           <Menu
             mode="inline"
@@ -290,7 +290,7 @@ export const SideBar: React.FC<SideBarProps> = ({
         </ConfigProvider>
       </div>
 
-      <div className={cx(styles.footer, mergedCollapsed && styles.footerCollapsed)} data-testid={footerTestId}>
+      <div className={cx('cvicse-side-bar-footer', styles.footer, mergedCollapsed && styles.footerCollapsed)} data-testid={footerTestId}>
         {footerRender ? (
           footerRender({ collapsed: mergedCollapsed, toggle: handleToggle })
         ) : (

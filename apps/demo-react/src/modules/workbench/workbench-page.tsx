@@ -323,7 +323,7 @@ const WorkbenchPage: React.FC = () => {
       <div className="workbench-nav">
         <ProNavigation
           userName="运维管理员"
-          defaultActive={activePath}
+          defaultActiveKey={activePath}
           data={[
             { title: '总览', url: '/dashboard', icon: <DashboardOutlined /> },
             {

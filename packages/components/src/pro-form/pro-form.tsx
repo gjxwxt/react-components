@@ -156,10 +156,10 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   onCancel?: (values: Record<string, unknown>, form: FormInstance) => void;
 }
 
-const renderLabel = (label: React.ReactNode, tooltip?: React.ReactNode) => {
+const renderLabel = (label: React.ReactNode, tooltip?: React.ReactNode, wrapperClassName?: string) => {
   if (!tooltip) return label;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+    <span className={wrapperClassName}>
       {label}
       <Tooltip title={tooltip}>
         <InfoCircleOutlined />
@@ -398,6 +398,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
   const renderControl = (field: ProFormField, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
+    const componentClassName =
+      typeof componentProps.className === 'string' ? componentProps.className : undefined;
     const dependencyOptions = dependencyResult.optionsMap.get(field.name);
     const options = dependencyOptions ?? field.options;
 
@@ -437,19 +439,19 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (field.type === 'number') {
-      return <InputNumber style={{ width: '100%' }} {...inputLikeProps} />;
+      return <InputNumber {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
     }
 
     if (field.type === 'date') {
-      return <DatePicker style={{ width: '100%' }} {...inputLikeProps} />;
+      return <DatePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
     }
 
     if (field.type === 'time') {
-      return <TimePicker style={{ width: '100%' }} {...inputLikeProps} />;
+      return <TimePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
     }
 
     if (field.type === 'dateRange') {
-      return <DatePicker.RangePicker style={{ width: '100%' }} {...componentProps} />;
+      return <DatePicker.RangePicker {...componentProps} className={cx(styles.fullWidthControl, componentClassName)} />;
     }
 
     if (field.type === 'switch') {
@@ -479,7 +481,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const footer = mergedShowFootButton
     ? (
         <div
-          className={footerClassName}
+          className={cx('cvicse-pro-form-footer', footerClassName)}
           style={footerStyle}
           data-testid={createTestId(scope, 'footer')}
         >
@@ -501,7 +503,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       <Form.Item
         key={field.name}
         name={field.name}
-        label={renderLabel(field.label, field.tooltip)}
+        label={renderLabel(field.label, field.tooltip, cx('cvicse-pro-form-label-wrap', styles.labelWrap))}
         valuePropName={valuePropName}
         className={cx(styles.item, field.formItemProps?.className)}
         {...field.formItemProps}
@@ -518,7 +520,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   });
 
   return (
-    <div className={styles.root} style={style} data-testid={createTestId(scope, 'container')}>
+    <div className={cx('cvicse-pro-form', styles.root)} style={style} data-testid={createTestId(scope, 'container')}>
       <Form
         form={form}
         initialValues={initialValues}

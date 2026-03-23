@@ -354,7 +354,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const pager = pagination === false ? undefined : pagination;
 
   return (
-    <section className={cx(styles.root, className)} data-testid={testId}>
+    <section className={cx('cvicse-pro-table', styles.root, className)} data-testid={testId}>
       {search ? <div className={styles.search}>{search}</div> : null}
 
       <header className={styles.header}>
@@ -418,7 +418,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       />
 
       {showPager ? (
-        <div className={styles.pagination}>
+        <div className={cx('cvicse-pro-table-pagination', styles.pagination)}>
           <Pagination
             current={current}
             pageSize={pageSize}

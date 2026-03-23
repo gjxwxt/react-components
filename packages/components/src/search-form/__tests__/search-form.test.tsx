@@ -81,7 +81,7 @@ describe('SearchForm', () => {
 
     const root = screen.getByTestId('search-form');
     expect(root.className).toContain('custom-search-form');
-    expect(root.className).not.toContain('cvicse-search-form');
+    expect(root.className).toContain('cvicse-search-form');
   });
 
   it('supports explicit data-testid', () => {
