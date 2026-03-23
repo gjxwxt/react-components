@@ -1,36 +1,77 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
-import { ProECharts } from '..';
+import { ProECharts, type ProEChartsRef } from '..';
+
+const resizeMock = vi.fn();
+const instanceMock = { resize: resizeMock };
 
 vi.mock('echarts-for-react', () => ({
-  default: (props: Record<string, unknown>) => (
-    <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
-      <button type="button" onClick={() => (props.onEvents as Record<string, (e: unknown) => void>)?.click?.({ type: 'click' })}>
-        trigger-click
-      </button>
-      <span>{JSON.stringify(props.option)}</span>
-    </div>
-  ),
+  default: React.forwardRef((props: Record<string, unknown>, ref: React.Ref<{ getEchartsInstance: () => unknown }>) => {
+    React.useImperativeHandle(ref, () => ({
+      getEchartsInstance: () => instanceMock,
+    }));
+    return (
+      <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
+        <button
+          type="button"
+          onClick={() =>
+            (props.onEvents as Record<string, (event: unknown) => void>)?.click?.({ type: 'click' })
+          }
+        >
+          trigger-click
+        </button>
+        <span>{JSON.stringify(props.option)}</span>
+      </div>
+    );
+  }),
 }));
 
 describe('ProECharts', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    resizeMock.mockClear();
+  });
 
-  it('renders with option', () => {
-    render(<ProECharts option={{ title: { text: '任务状态' } }} data-testid="chart" />);
+  it('renders chart when option contains series', () => {
+    render(
+      <ProECharts option={{ title: { text: '任务状态' }, series: [{ type: 'line', data: [1, 2] }] }} data-testid="chart" />,
+    );
     expect(screen.getByTestId('chart')).toBeInTheDocument();
     expect(screen.getByText(/任务状态/)).toBeInTheDocument();
   });
 
   it('supports onEvents callback', () => {
     const onClick = vi.fn();
-    render(<ProECharts option={{}} onEvents={{ click: onClick }} />);
+    render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} onEvents={{ click: onClick }} />);
     fireEvent.click(screen.getByRole('button', { name: 'trigger-click' }));
     expect(onClick).toHaveBeenCalled();
   });
-});
 
+  it('renders empty content when series is empty', () => {
+    render(<ProECharts option={{ series: [] }} empty={<span>空图占位</span>} />);
+    expect(screen.getByText('空图占位')).toBeInTheDocument();
+  });
+
+  it('renders default empty text when empty prop is not provided', () => {
+    render(<ProECharts option={{}} />);
+    expect(screen.getByText('暂无数据')).toBeInTheDocument();
+  });
+
+  it('exposes getInstance and resize by ref', () => {
+    const ref = React.createRef<ProEChartsRef>();
+    render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} ref={ref} />);
+    expect(ref.current?.getInstance()).toBe(instanceMock);
+    ref.current?.resize();
+    expect(resizeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('resizes chart on window resize when watchResize is true', async () => {
+    render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} watchResize />);
+    fireEvent(window, new Event('resize'));
+    await waitFor(() => expect(resizeMock).toHaveBeenCalled());
+  });
+});

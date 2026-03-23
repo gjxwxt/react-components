@@ -1,31 +1,102 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
-import type { EChartsOption } from 'echarts';
+import type EChartsReact from 'echarts-for-react';
+import type { EChartsOption, EChartsType } from 'echarts';
 
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
 type BaseProps = React.ComponentProps<typeof ReactECharts>;
 
+export interface ProEChartsRef {
+  getInstance: () => EChartsType | null;
+  resize: () => void;
+}
+
 export interface ProEChartsProps extends Omit<BaseProps, 'option'> {
   option: EChartsOption;
+  empty?: React.ReactNode;
+  watchResize?: boolean;
   dataTestid?: string;
   'data-testid'?: string;
 }
 
-export const ProECharts: React.FC<ProEChartsProps> = ({
-  option,
-  className,
-  style,
-  dataTestid,
-  'data-testid': explicitTestId,
-  ...restProps
-}) => {
+const hasSeriesData = (option: EChartsOption): boolean => {
+  const series = option?.series;
+  if (!series) return false;
+  if (Array.isArray(series)) return series.length > 0;
+  return true;
+};
+
+const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsProps> = (
+  {
+    option,
+    className,
+    style,
+    empty,
+    watchResize = true,
+    dataTestid,
+    'data-testid': explicitTestId,
+    ...restProps
+  },
+  ref,
+) => {
   const { styles, cx } = useStyles();
+  const echartsRef = React.useRef<EChartsReact | null>(null);
+  const resizeTimerRef = React.useRef<number | null>(null);
   const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-echarts', 'chart');
+  const isEmpty = !hasSeriesData(option);
+
+  const resize = React.useCallback(() => {
+    echartsRef.current?.getEchartsInstance()?.resize();
+  }, []);
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      getInstance: () => echartsRef.current?.getEchartsInstance() ?? null,
+      resize,
+    }),
+    [resize],
+  );
+
+  React.useEffect(() => {
+    if (!watchResize || isEmpty) return;
+
+    const handleResize = () => {
+      if (resizeTimerRef.current !== null) {
+        window.clearTimeout(resizeTimerRef.current);
+      }
+      resizeTimerRef.current = window.setTimeout(() => {
+        resize();
+        resizeTimerRef.current = null;
+      }, 200);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (resizeTimerRef.current !== null) {
+        window.clearTimeout(resizeTimerRef.current);
+      }
+    };
+  }, [isEmpty, resize, watchResize]);
+
+  if (isEmpty) {
+    return (
+      <div
+        className={cx(styles.root, styles.emptyWrap, className)}
+        data-testid={testId}
+        style={{ height: 240, width: '100%', ...style }}
+      >
+        {empty ?? <span className={styles.emptyText}>暂无数据</span>}
+      </div>
+    );
+  }
 
   return (
     <ReactECharts
+      ref={echartsRef}
       className={cx(styles.root, className)}
       data-testid={testId}
       option={option}
@@ -35,3 +106,6 @@ export const ProECharts: React.FC<ProEChartsProps> = ({
   );
 };
 
+export const ProECharts = React.forwardRef<ProEChartsRef, ProEChartsProps>(ProEChartsInner);
+
+ProECharts.displayName = 'ProECharts';

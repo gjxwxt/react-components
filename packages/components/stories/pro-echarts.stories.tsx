@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import type { EChartsOption } from 'echarts';
 
-import { ProECharts } from '../src/pro-echarts';
+import { ProButton } from '../src/pro-button';
+import { ProECharts, type ProEChartsRef } from '../src/pro-echarts';
 
 const baseOption: EChartsOption = {
   tooltip: { trigger: 'axis' },
@@ -12,7 +13,7 @@ const baseOption: EChartsOption = {
 };
 
 const meta = {
-  title: 'Components/ProECharts/basic',
+  title: 'Components/ProECharts',
   component: ProECharts,
   parameters: {
     layout: 'padded',
@@ -37,6 +38,41 @@ export const Bar: Story = {
       yAxis: { type: 'value' as const },
       series: [{ type: 'bar' as const, data: [6, 14, 9] }],
     },
+  },
+};
+
+export const EmptyState: Story = {
+  args: {
+    option: { series: [] },
+  },
+  render: (args) => <ProECharts {...args} empty={<span>暂无趋势数据</span>} />,
+};
+
+export const WatchResizeOff: Story = {
+  args: {
+    option: baseOption,
+    watchResize: false,
+  },
+};
+
+export const WithRefResize: Story = {
+  args: {
+    option: baseOption,
+  },
+  render: (args) => {
+    const chartRef = React.useRef<ProEChartsRef>(null);
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <ProButton
+          onClick={() => {
+            chartRef.current?.resize();
+          }}
+        >
+          手动触发 resize
+        </ProButton>
+        <ProECharts {...args} ref={chartRef} />
+      </div>
+    );
   },
 };
 
