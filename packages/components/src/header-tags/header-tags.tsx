@@ -136,24 +136,27 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
     [cx, iconMap, scope, styles, tabsData],
   );
 
-  const menuItems: MenuProps['items'] = [
-    {
-      key: 'closeOtherstabs',
-      label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
-    },
-    {
-      key: 'closeLefttabs',
-      label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
-    },
-    {
-      key: 'closeRighttabs',
-      label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
-    },
-    {
-      key: 'closeAlltabs',
-      label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
-    },
-  ];
+  const menuItems = useMemo<MenuProps['items']>(
+    () => [
+      {
+        key: 'closeOtherstabs',
+        label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
+      },
+      {
+        key: 'closeLefttabs',
+        label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
+      },
+      {
+        key: 'closeRighttabs',
+        label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
+      },
+      {
+        key: 'closeAlltabs',
+        label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
+      },
+    ],
+    [scope],
+  );
 
   return (
     <div className={cx(styles.root, className)} data-testid={createTestId(scope, 'container')}>

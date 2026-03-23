@@ -1,6 +1,6 @@
-﻿import React from 'react';
-import { Menu } from 'antd';
-import type { MenuProps } from 'antd';
+import React from 'react';
+import { ConfigProvider, Menu } from 'antd';
+import type { MenuProps, ThemeConfig } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
@@ -27,92 +27,85 @@ export interface SideBarThemeTokens {
   footerToggleHoverBg: string;
 }
 
+const brandPreset: SideBarThemeTokens = {
+  sidebarBg: '#ffffff',
+  sidebarBorderColor: '#d9e6ff',
+  headerTextColor: '#1f2329',
+  menuTextColor: '#2f3a4a',
+  menuHoverBg: '#dce9ff',
+  menuHoverTextColor: '#1e5fe6',
+  menuSelectedBg: '#1f6feb',
+  menuSelectedTextColor: '#ffffff',
+  menuSelectedBarColor: '#8cc0ff',
+  menuParentOpenBg: 'rgba(31, 111, 235, 0.1)',
+  menuParentOpenTextColor: '#2e6bdd',
+  menuDisabledBgColor: '#eaf3ff',
+  menuDisabledTextColor: '#a9b3c7',
+  footerToggleTextColor: '#1e5fe6',
+  footerToggleHoverBg: '#e8f1ff',
+};
+
+const darkPreset: SideBarThemeTokens = {
+  sidebarBg: '#171f2d',
+  sidebarBorderColor: '#2a3447',
+  headerTextColor: '#e7ebf3',
+  menuTextColor: '#abb4c4',
+  menuHoverBg: '#243347',
+  menuHoverTextColor: '#e6edf8',
+  menuSelectedBg: '#1f6feb',
+  menuSelectedTextColor: '#ffffff',
+  menuSelectedBarColor: '#7db8ff',
+  menuParentOpenBg: 'rgba(255, 255, 255, 0.08)',
+  menuParentOpenTextColor: '#cdd5e5',
+  menuDisabledBgColor: '#2a3447',
+  menuDisabledTextColor: '#6e7891',
+  footerToggleTextColor: '#d9e2f2',
+  footerToggleHoverBg: '#2a3447',
+};
+
+const lightPreset: SideBarThemeTokens = {
+  sidebarBg: '#ffffff',
+  sidebarBorderColor: '#e9ecef',
+  headerTextColor: '#1f2329',
+  menuTextColor: '#1f2329',
+  menuHoverBg: '#f1f4f8',
+  menuHoverTextColor: '#1f2329',
+  menuSelectedBg: '#e8f1ff',
+  menuSelectedTextColor: '#1f6feb',
+  menuSelectedBarColor: '#1f6feb',
+  menuParentOpenBg: '#f4f8ff',
+  menuParentOpenTextColor: '#42526e',
+  menuDisabledBgColor: '#f1f4f8',
+  menuDisabledTextColor: '#b7bdc9',
+  footerToggleTextColor: '#1f2329',
+  footerToggleHoverBg: '#f1f4f8',
+};
+
+const solidBrandPreset: SideBarThemeTokens = {
+  sidebarBg: '#1171ff',
+  sidebarBorderColor: '#1171ff',
+  headerTextColor: '#ffffff',
+  menuTextColor: '#ffffff',
+  menuHoverBg: '#ffffff',
+  menuHoverTextColor: '#1171ff',
+  menuSelectedBg: '#ffffff',
+  menuSelectedTextColor: '#1171ff',
+  menuSelectedBarColor: '#1171ff',
+  menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
+  menuParentOpenTextColor: '#ffffff',
+  menuDisabledTextColor: '#c5c9cf',
+  menuDisabledBgColor: '#eaf3ff',
+  footerToggleTextColor: '#ffffff',
+  footerToggleHoverBg: '#1171ff',
+};
+
 export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = {
-  brand: {
-    sidebarBg: '#ffffff',
-    sidebarBorderColor: '#d9e6ff',
-    headerTextColor: '#1f2329',
-    menuTextColor: '#2f3a4a',
-    menuHoverBg: '#dce9ff',
-    menuHoverTextColor: '#1e5fe6',
-    menuSelectedBg: '#1f6feb',
-    menuSelectedTextColor: '#ffffff',
-    menuSelectedBarColor: '#8cc0ff',
-    menuParentOpenBg: 'rgba(31, 111, 235, 0.1)',
-    menuParentOpenTextColor: '#2e6bdd',
-    menuDisabledBgColor: '#eaf3ff',
-    menuDisabledTextColor: '#a9b3c7',
-    footerToggleTextColor: '#1e5fe6',
-    footerToggleHoverBg: '#e8f1ff',
-  },
-  dark: {
-    sidebarBg: '#171f2d',
-    sidebarBorderColor: '#2a3447',
-    headerTextColor: '#e7ebf3',
-    menuTextColor: '#abb4c4',
-    menuHoverBg: '#243347',
-    menuHoverTextColor: '#e6edf8',
-    menuSelectedBg: '#1f6feb',
-    menuSelectedTextColor: '#ffffff',
-    menuSelectedBarColor: '#7db8ff',
-    menuParentOpenBg: 'rgba(255, 255, 255, 0.08)',
-    menuParentOpenTextColor: '#cdd5e5',
-    menuDisabledBgColor: '#2a3447',
-    menuDisabledTextColor: '#6e7891',
-    footerToggleTextColor: '#d9e2f2',
-    footerToggleHoverBg: '#2a3447',
-  },
-  light: {
-    sidebarBg: '#ffffff',
-    sidebarBorderColor: '#e9ecef',
-    headerTextColor: '#1f2329',
-    menuTextColor: '#1f2329',
-    menuHoverBg: '#f1f4f8',
-    menuHoverTextColor: '#1f2329',
-    menuSelectedBg: '#e8f1ff',
-    menuSelectedTextColor: '#1f6feb',
-    menuSelectedBarColor: '#1f6feb',
-    menuParentOpenBg: '#f4f8ff',
-    menuParentOpenTextColor: '#42526e',
-    menuDisabledBgColor: '#f1f4f8',
-    menuDisabledTextColor: '#b7bdc9',
-    footerToggleTextColor: '#1f2329',
-    footerToggleHoverBg: '#f1f4f8',
-  },
-  solidBrand: {
-    sidebarBg: '#1171ff',
-    sidebarBorderColor: '#1171ff',
-    headerTextColor: '#ffffff',
-    menuTextColor: '#ffffff',
-    menuHoverBg: '#ffffff',
-    menuHoverTextColor: '#1171ff',
-    menuSelectedBg: '#ffffff',
-    menuSelectedTextColor: '#1171ff',
-    menuSelectedBarColor: '#1171ff',
-    menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
-    menuParentOpenTextColor: '#ffffff',
-    menuDisabledTextColor: '#c5c9cf',
-    menuDisabledBgColor: '#eaf3ff',
-    footerToggleTextColor: '#ffffff',
-    footerToggleHoverBg: '#1171ff',
-  },
-  default: {
-    sidebarBg: '#1171ff',
-    sidebarBorderColor: '#1171ff',
-    headerTextColor: '#ffffff',
-    menuTextColor: '#ffffff',
-    menuHoverBg: '#ffffff',
-    menuHoverTextColor: '#1171ff',
-    menuSelectedBg: '#ffffff',
-    menuSelectedTextColor: '#1171ff',
-    menuSelectedBarColor: '#1171ff',
-    menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
-    menuParentOpenTextColor: '#ffffff',
-    menuDisabledTextColor: '#c5c9cf',
-    menuDisabledBgColor: '#eaf3ff',
-    footerToggleTextColor: '#ffffff',
-    footerToggleHoverBg: '#1171ff',
-  },
+  brand: brandPreset,
+  dark: darkPreset,
+  light: lightPreset,
+  solidBrand: solidBrandPreset,
+  // Keep default for backward compatibility. It maps to brand as the recommended baseline theme.
+  default: { ...brandPreset },
 };
 
 export interface SideBarProps {
@@ -182,6 +175,25 @@ export const SideBar: React.FC<SideBarProps> = ({
     [theme, themeTokens],
   );
 
+  const menuThemeConfig = React.useMemo<ThemeConfig>(
+    () => ({
+      components: {
+        Menu: {
+          itemBg: menuBackgroundColor || mergedTheme.sidebarBg,
+          itemColor: mergedTheme.menuTextColor,
+          itemHoverBg: mergedTheme.menuHoverBg,
+          itemHoverColor: mergedTheme.menuHoverTextColor,
+          itemSelectedBg: mergedTheme.menuSelectedBg,
+          itemSelectedColor: mergedTheme.menuSelectedTextColor,
+          itemDisabledColor: mergedTheme.menuDisabledTextColor,
+          subMenuItemBg: menuBackgroundColor || mergedTheme.sidebarBg,
+          activeBarBorderWidth: 0,
+        },
+      },
+    }),
+    [menuBackgroundColor, mergedTheme],
+  );
+
   const handleToggle = () => {
     const next = !mergedCollapsed;
     if (!isCollapsedControlled) {
@@ -217,7 +229,6 @@ export const SideBar: React.FC<SideBarProps> = ({
           '--cvicse-sidebar-menu-disabled-bg': mergedTheme.menuDisabledBgColor,
           '--cvicse-sidebar-menu-selected-bg': mergedTheme.menuSelectedBg,
           '--cvicse-sidebar-menu-selected-text': mergedTheme.menuSelectedTextColor,
-          '--cvicse-sidebar-menu-selected-bar': mergedTheme.menuSelectedBarColor,
           '--cvicse-sidebar-menu-parent-open-bg': mergedTheme.menuParentOpenBg,
           '--cvicse-sidebar-menu-parent-open-text': mergedTheme.menuParentOpenTextColor,
           '--cvicse-sidebar-menu-disabled-text': mergedTheme.menuDisabledTextColor,
@@ -244,16 +255,21 @@ export const SideBar: React.FC<SideBarProps> = ({
       </div>
 
       <div className={cx(styles.menuWrap, mergedCollapsed && styles.menuWrapCollapsed)} data-testid={menuTestId}>
-        <Menu
-          mode="inline"
-          inlineCollapsed={mergedCollapsed}
-          theme={theme === 'dark' ? 'dark' : 'light'}
-          items={items}
-          selectedKeys={mergedSelectedKeys}
-          onSelect={handleMenuSelect}
-          style={{ backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg, borderInlineEnd: 'none' }}
-          {...menuProps}
-        />
+        <ConfigProvider theme={menuThemeConfig}>
+          <Menu
+            mode="inline"
+            inlineCollapsed={mergedCollapsed}
+            theme={theme === 'dark' ? 'dark' : 'light'}
+            items={items}
+            selectedKeys={mergedSelectedKeys}
+            onSelect={handleMenuSelect}
+            style={{
+              backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg,
+              borderInlineEnd: 'none',
+            }}
+            {...menuProps}
+          />
+        </ConfigProvider>
       </div>
 
       <div className={cx(styles.footer, mergedCollapsed && styles.footerCollapsed)} data-testid={footerTestId}>
@@ -268,8 +284,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             aria-label={mergedCollapsed ? '展开侧栏' : '收起侧栏'}
             icon={mergedCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             dataTestid={createTestId(dataTestid ?? 'side-bar', 'toggle')}
-          >
-          </ProButton>
+          />
         )}
       </div>
     </aside>
