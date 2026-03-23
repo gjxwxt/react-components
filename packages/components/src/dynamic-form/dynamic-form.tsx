@@ -19,12 +19,19 @@ type DependencyHiddenResolver =
   | ((sourceValue: unknown, values: RowValues) => boolean);
 
 export interface DynamicFormRef {
+  /** 暴露 antd Form 的底层实例 */
   form: FormInstance;
+  /** 获取当前表单的全部行数据 */
   getValues: () => RowValues[];
+  /** 覆盖设置表单的全部行数据 */
   setValues: (rows: RowValues[]) => void;
+  /** 重置表单的值和校验状态 */
   resetFields: () => void;
+  /** 触发表单校验，校验通过返回行数据，失败则抛出异常 */
   validate: () => Promise<RowValues[]>;
+  /** 动态在末尾增加一行数据，可指定初始值 */
   addRow: (initialRow?: RowValues) => void;
+  /** 动态删除指定索引位置的行数据 */
   removeRow: (index: number) => void;
 }
 
@@ -40,21 +47,37 @@ export interface DynamicFormProps
     | 'onChange'
     | 'readonly'
   > {
+  /** 表单列控件配置数组，决定每列展示什么类型的输入组件 */
   fields: ProFormField[];
+  /** 表单字段间的联动规则配置 */
   dependencies?: ProFormDependency[];
+  /** 局部组件注册表，用于覆盖或补充全局提供的组件渲染映射 */
   componentRegistry?: ProComponentRegistry;
+  /** 表单的值 (受控模式)，为多行记录的数据结构 */
   value?: RowValues[];
+  /** 表单的初始默认值 (非受控模式) */
   defaultValue?: RowValues[];
+  /** 是否全局只读模式 */
   readonly?: boolean;
+  /** 一行内显示的网格列数，默认 2 */
   columns?: number;
+  /** 限制的最少数据行数，默认 1 */
   minRows?: number;
+  /** 限制的最大数据行数，默认无限制 */
   maxRows?: number;
+  /** 是否在表单底部以及各行末尾显示操作栏（删除、新增、提交等按钮），默认情况下在非只读态时展示 */
   showActionBar?: boolean;
+  /** 新增按钮的文本 */
   addText?: React.ReactNode;
+  /** 删除按钮的文本 */
   removeText?: React.ReactNode;
+  /** 提交按钮的文本 */
   submitText?: React.ReactNode;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 当任何表单项值发生改变时的回调 */
   onChange?: (rows: RowValues[], form: FormInstance) => void;
+  /** 用户点击默认提交按钮且校验通过时触发的回调 */
   onSubmit?: (rows: RowValues[], form: FormInstance) => void;
 }
 

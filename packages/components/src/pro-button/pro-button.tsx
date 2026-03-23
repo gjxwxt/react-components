@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Button } from 'antd';
 import type { ButtonProps } from 'antd';
 
@@ -6,7 +6,9 @@ import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
 export interface ProButtonProps extends Omit<ButtonProps, 'data-testid'> {
+  /** 虚线边框样式 */
   dashed?: boolean;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

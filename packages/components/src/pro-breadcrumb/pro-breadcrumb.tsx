@@ -1,17 +1,23 @@
-﻿import React from 'react';
+import React from 'react';
 import { Breadcrumb } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 
 export interface ProBreadCrumbItem {
+  /** 面包屑项的路由路径（唯一标识） */
   path: string;
+  /** 面包屑项的显示名称 */
   name: string;
 }
 
 export interface ProBreadCrumbProps {
+  /** 面包屑分隔符文本，默认为 '/' */
   separator?: React.ReactNode;
+  /** 面包屑分隔符图标节点（优先级高于 separator） */
   separatorIcon?: React.ReactNode;
+  /** 面包屑的数据源数组 */
   data?: ProBreadCrumbItem[];
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

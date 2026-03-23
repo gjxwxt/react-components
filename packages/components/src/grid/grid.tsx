@@ -4,9 +4,13 @@ import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
 export interface GridProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
+  /** 指定网格的列数，不传则根据 minColumnWidth 自动响应式布局 */
   columns?: number;
+  /** 网格之间的间距，支持数字(px)或字符串(如 "10px 20px") */
   gap?: number | string;
+  /** 在未指定 columns 的自动模式下，每列的最小宽度约束 */
   minColumnWidth?: number;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Steps } from 'antd';
 import type { StepsProps } from 'antd';
 
@@ -8,8 +8,11 @@ import { useStyles } from './style';
 export type ProStepItem = NonNullable<StepsProps['items']>[number];
 
 export interface ProStepsProps extends Omit<StepsProps, 'items'> {
+  /** 步骤条数据项列表 */
   steps?: ProStepItem[];
+  /** 是否强制使用水平紧凑布局 */
   isHorizontal?: boolean;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

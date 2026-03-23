@@ -8,16 +8,24 @@ import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
 export interface CardAction {
+  /** 操作项显示的文案 */
   label: string;
+  /** 点击触发回传的唯一指令标识 */
   command: string;
 }
 
 export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
+  /** 是否在右上角显示操作下拉菜单 (需配合 actions 使用) */
   showActions?: boolean;
+  /** 右上角下拉菜单的操作项列表 */
   actions?: CardAction[];
+  /** 卡片头部标题区/自定义内容 */
   header?: React.ReactNode;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 下拉菜单操作项被点击时的回调 */
   onActionClick?: (command: string) => void;
+  /** 卡片阴影显示时机，支持一直显示、悬停显示、从不显示 */
   shadow?: 'always' | 'hover' | 'never';
 }
 
