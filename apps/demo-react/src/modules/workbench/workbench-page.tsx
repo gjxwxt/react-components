@@ -438,8 +438,13 @@ const WorkbenchPage: React.FC = () => {
                 ...prev,
               ]);
             }}
-            onSubmitUpload={async ({ files }) => {
+            onSubmitUpload={async ({ files, failedFiles }) => {
               await new Promise((resolve) => window.setTimeout(resolve, 600));
+
+              setAuditTrail((prev) => [
+                `[${new Date().toLocaleTimeString()}] 触发上传执行：共 ${files.length} 个文件，历史失败项 ${failedFiles.length} 个。`,
+                ...prev,
+              ]);
 
               const results = files.map((file) => {
                 const isRejected = file.name.toLowerCase().includes('fail') || file.name.toLowerCase().includes('error');
@@ -447,18 +452,33 @@ const WorkbenchPage: React.FC = () => {
                   ? { uid: file.uid, status: 'error' as const, errorMessage: '文件校验失败：字段格式不合法' }
                   : { uid: file.uid, status: 'done' as const };
               });
-
-              const successCount = results.filter((item) => item.status === 'done').length;
-              const errorCount = results.length - successCount;
+              return results;
+            }}
+            onRetry={(failedFiles) => {
+              setUploadFileList((prev) =>
+                prev.map((file) =>
+                  failedFiles.some((failed) => failed.uid === file.uid)
+                    ? { ...file, status: 'done', error: undefined, response: 'retry-success' }
+                    : file,
+                ),
+              );
               setAuditTrail((prev) => [
-                `[${new Date().toLocaleTimeString()}] 批量上传完成：成功 ${successCount}，失败 ${errorCount}。`,
+                `[${new Date().toLocaleTimeString()}] 手动重试失败项：${failedFiles.map((item) => item.name).join('、') || '无'}。`,
+                ...prev,
+              ]);
+            }}
+            onComplete={(summary) => {
+              setAuditTrail((prev) => [
+                `[${new Date().toLocaleTimeString()}] 批量上传流程结束：成功 ${summary.successCount}，失败 ${summary.errorCount}。`,
                 ...prev,
               ]);
               setAlert({
-                type: errorCount > 0 ? 'warning' : 'success',
-                message: errorCount > 0 ? `上传完成，${errorCount} 个文件校验失败。` : '上传完成，全部文件通过。',
+                type: summary.errorCount > 0 ? 'warning' : 'success',
+                message:
+                  summary.errorCount > 0
+                    ? `上传结束，仍有 ${summary.errorCount} 个失败项，可使用“重试失败项”。`
+                    : '上传结束，全部文件处理成功。',
               });
-              return results;
             }}
             maxCount={5}
           />
