@@ -10,13 +10,23 @@ import { ProECharts } from '../pro-echarts';
 import { ProForm } from '../pro-form';
 import { ProTable, type ProTableColumn } from '../pro-table';
 
-vi.mock('echarts-for-react', () => ({
-  default: (props: Record<string, unknown>) => (
-    <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
-      <span>{JSON.stringify(props.option)}</span>
-    </div>
-  ),
-}));
+vi.mock('echarts-for-react', () => {
+  const MockECharts = React.forwardRef<
+    { getEchartsInstance: () => { resize: () => void } },
+    Record<string, unknown>
+  >((props, ref) => {
+    React.useImperativeHandle(ref, () => ({
+      getEchartsInstance: () => ({ resize: () => undefined }),
+    }));
+    return (
+      <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
+        <span>{JSON.stringify(props.option)}</span>
+      </div>
+    );
+  });
+  MockECharts.displayName = 'MockECharts';
+  return { default: MockECharts };
+});
 
 type TaskRecord = {
   id: string;

@@ -1,5 +1,6 @@
 import 'antd/dist/reset.css';
 import '@cvicse/style-base';
+import './docs.css';
 import React from 'react';
 import type { Preview } from '@storybook/react';
 import { ProConfigProvider } from '../src/pro-config-provider';

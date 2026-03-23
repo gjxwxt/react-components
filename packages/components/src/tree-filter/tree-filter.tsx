@@ -22,7 +22,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
-  const mergedClassName = cx(className, styles.root);
+  const mergedClassName = cx(styles.defaultMinWidth, className, styles.root);
   const testId = createTestId(dataTestid ?? 'tree-filter', 'select');
 
   return (
@@ -32,7 +32,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
       treeData={treeData}
       allowClear={allowClear}
       treeDefaultExpandAll={treeDefaultExpandAll}
-      style={{ minWidth: 220, ...style }}
+      style={style}
       {...restProps}
     />
   );

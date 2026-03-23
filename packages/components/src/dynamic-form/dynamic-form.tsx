@@ -185,7 +185,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
   },
   ref,
 ) => {
-  const { styles } = useStyles();
+  const { styles, cx } = useStyles();
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const scope = dataTestid ?? 'dynamic-form';
@@ -308,6 +308,8 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     }
 
     const componentProps = field.componentProps ?? {};
+    const componentClassName =
+      typeof componentProps.className === 'string' ? componentProps.className : undefined;
     const inputLikeProps = {
       ...componentProps,
       ...(field.placeholder ? { placeholder: field.placeholder } : {}),
@@ -323,11 +325,19 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
     if (field.type === 'textarea') return <Input.TextArea rows={3} {...inputLikeProps} />;
     if (field.type === 'select') return <Select options={options} allowClear {...inputLikeProps} />;
-    if (field.type === 'number') return <InputNumber style={{ width: '100%' }} {...inputLikeProps} />;
+    if (field.type === 'number') {
+      return <InputNumber {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+    }
     if (field.type === 'switch') return <Switch {...componentProps} />;
-    if (field.type === 'date') return <DatePicker style={{ width: '100%' }} {...inputLikeProps} />;
-    if (field.type === 'time') return <TimePicker style={{ width: '100%' }} {...inputLikeProps} />;
-    if (field.type === 'dateRange') return <DatePicker.RangePicker style={{ width: '100%' }} {...componentProps} />;
+    if (field.type === 'date') {
+      return <DatePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+    }
+    if (field.type === 'time') {
+      return <TimePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+    }
+    if (field.type === 'dateRange') {
+      return <DatePicker.RangePicker {...componentProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+    }
     return <Input {...inputLikeProps} />;
   };
 
@@ -379,7 +389,12 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                 const dependencyResult = getRowDependencyResult(rowValues);
                 return (
                   <div key={listField.key} className={styles.row} data-testid={createTestId(scope, `row-${rowIndex}`)}>
-                    <div className={styles.rowFields} style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}>
+                    <div
+                      className={styles.rowFields}
+                      style={
+                        { '--cvicse-dynamic-form-columns': normalizedColumns } as React.CSSProperties
+                      }
+                    >
                       {fields.map((field) => {
                         const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
                         const fieldHiddenBySelf = resolveHidden(field.hidden as HiddenResolver | undefined, rowValues);

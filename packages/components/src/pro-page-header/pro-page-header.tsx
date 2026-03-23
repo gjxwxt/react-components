@@ -3,6 +3,7 @@ import { ArrowLeftOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useStyles } from './style';
 
 export interface ProPageHeaderProps {
   /** 页面顶部的标题内容 */
@@ -24,15 +25,16 @@ export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps
   dataTestid,
   onBack,
 }, ref) => {
+  const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-page-header';
 
   return (
     <div
       ref={ref}
-      style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 }}
+      className={cx('cvicse-pro-page-header', styles.root)}
       data-testid={createTestId(scope, 'page-header')}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <div className={styles.left}>
         {onBack && (
           <ProButton
             type="text"
@@ -43,9 +45,9 @@ export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps
             data-testid={createTestId(scope, 'back-button')}
           />
         )}
-        <div>
-          {title && <div style={{ fontWeight: 600 }}>{title}</div>}
-          {subTitle && <div style={{ opacity: 0.7, fontSize: 12 }}>{subTitle}</div>}
+        <div className={styles.titleWrap}>
+          {title && <div className={styles.title}>{title}</div>}
+          {subTitle && <div className={styles.subTitle}>{subTitle}</div>}
         </div>
       </div>
       {extra ? <div>{extra}</div> : null}

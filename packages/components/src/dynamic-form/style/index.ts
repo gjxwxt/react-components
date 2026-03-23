@@ -16,10 +16,14 @@ export const useStyles = createStyles(({ css, token }) => ({
   rowFields: css`
     display: grid;
     gap: ${token.marginXS}px ${token.marginMD}px;
+    grid-template-columns: repeat(var(--cvicse-dynamic-form-columns, 2), minmax(0, 1fr));
 
     @media (max-width: 960px) {
       grid-template-columns: 1fr;
     }
+  `,
+  fullWidthControl: css`
+    width: 100%;
   `,
   readonlyValue: css`
     color: ${token.colorText};
