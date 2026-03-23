@@ -17,6 +17,7 @@ export interface BatchUploadResultItem {
 
 export interface BatchUploadSubmitContext {
   files: UploadFile[];
+  failedFiles: UploadFile[];
   signal: AbortSignal;
   setFileStatus: (uid: string, status: BatchUploadResultStatus, errorMessage?: string) => void;
 }
@@ -32,6 +33,8 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   defaultFileList?: UploadFile[];
   onFileListChange?: (fileList: UploadFile[]) => void;
   onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
+  onRetry?: (files: UploadFile[]) => void;
+  onComplete?: (summary: BatchUploadSummary) => void;
   uploading?: boolean;
   onUploadingChange?: (uploading: boolean) => void;
   showUploadButton?: boolean;
@@ -39,6 +42,7 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   uploadText?: React.ReactNode;
   uploadingText?: React.ReactNode;
   cancelText?: React.ReactNode;
+  retryText?: React.ReactNode;
   clearText?: React.ReactNode;
   /** 拖拽区域主提示文字，默认"点击或拖拽文件到此区域上传" */
   dragText?: React.ReactNode;
@@ -47,6 +51,13 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   dataTestid?: string;
   'data-testid'?: string;
 }
+
+const getFileErrorMessage = (file: UploadFile): string =>
+  (
+    (file.error as { message?: string } | undefined)?.message ??
+    file.response ??
+    file.percent?.toString()
+  )?.toString() ?? '上传失败';
 
 const buildSummary = (fileList: UploadFile[]): BatchUploadSummary => {
   let successCount = 0;
@@ -61,9 +72,7 @@ const buildSummary = (fileList: UploadFile[]): BatchUploadSummary => {
       errors.push({
         uid: file.uid,
         name: file.name,
-        message:
-          ((file.error as { message?: string } | undefined)?.message ?? file.response ?? file.percent?.toString())?.toString() ??
-          '上传失败',
+        message: getFileErrorMessage(file),
       });
     }
   });
@@ -80,13 +89,16 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   defaultFileList = [],
   onFileListChange,
   onSubmitUpload,
+  onRetry,
+  onComplete,
   uploading,
   onUploadingChange,
   showUploadButton,
   showSummary = true,
   uploadText = '开始上传',
-  uploadingText = '上传中',
+  uploadingText = '上传中...',
   cancelText = '取消上传',
+  retryText = '重试失败项',
   clearText = '清空列表',
   dragText = '点击或拖拽文件到此区域上传',
   dragHintText,
@@ -112,6 +124,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   // 用 ref 持有最新 fileList，避免 setFileStatus 在异步上传过程中捕获旧快照
   const fileListRef = React.useRef<UploadFile[]>(mergedFileList);
+
   fileListRef.current = mergedFileList;
 
   // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
@@ -120,11 +133,24 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     [showSummary, mergedFileList],
   );
 
+  const failedFiles = React.useMemo(
+    () => mergedFileList.filter((file) => file.status === 'error'),
+    [mergedFileList],
+  );
+
   const mergedDragHintText =
     dragHintText !== undefined ? dragHintText : `当前支持 ${accept.split(',').join(' / ')}，默认手动上传模式。`;
 
+  const emitComplete = React.useCallback(
+    (nextFileList: UploadFile[]) => {
+      onComplete?.(buildSummary(nextFileList));
+    },
+    [onComplete],
+  );
+
   const updateFileList = React.useCallback(
     (nextFileList: UploadFile[]) => {
+      fileListRef.current = nextFileList;
       if (!isControlled) {
         setInnerFileList(nextFileList);
       }
@@ -199,6 +225,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     try {
       const results = await onSubmitUpload({
         files: mergedFileList,
+        failedFiles,
         signal: controller.signal,
         setFileStatus,
       });
@@ -206,30 +233,43 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
         applySubmitResults(results);
       }
     } catch (error) {
-      if (controller.signal.aborted) return;
-      const message = (error as { message?: string } | undefined)?.message ?? '上传失败';
-      // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
-      const nextFileList = fileListRef.current.map((file) => {
-        if (file.status === 'done') return file;
-        return {
-          ...file,
-          status: 'error' as const,
-          error: { message } as Error,
-        };
-      });
-      updateFileList(nextFileList);
+      if (!controller.signal.aborted) {
+        const message = (error as { message?: string } | undefined)?.message ?? '上传失败';
+        // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
+        const nextFileList = fileListRef.current.map((file) => {
+          if (file.status === 'done') return file;
+          return {
+            ...file,
+            status: 'error' as const,
+            error: { message } as Error,
+          };
+        });
+        updateFileList(nextFileList);
+      }
     } finally {
       setUploadingState(false);
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
       }
+      emitComplete(fileListRef.current);
     }
   };
 
   const handleCancelUpload = () => {
-    abortControllerRef.current?.abort();
-    abortControllerRef.current = null;
-    setUploadingState(false);
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      return;
+    }
+    if (mergedUploading) {
+      setUploadingState(false);
+      emitComplete(fileListRef.current);
+    }
+  };
+
+  const handleRetry = () => {
+    if (!onRetry || mergedUploading || failedFiles.length === 0) return;
+    onRetry(failedFiles);
   };
 
   return (
@@ -261,6 +301,17 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             dataTestid={createTestId(dataTestid ?? 'batch-upload', 'submit')}
           >
             {mergedUploading ? uploadingText : uploadText}
+          </ProButton>
+        ) : null}
+
+        {onRetry ? (
+          <ProButton
+            size="small"
+            disabled={disabled || mergedUploading || failedFiles.length === 0}
+            onClick={handleRetry}
+            dataTestid={createTestId(dataTestid ?? 'batch-upload', 'retry')}
+          >
+            {retryText}
           </ProButton>
         ) : null}
 

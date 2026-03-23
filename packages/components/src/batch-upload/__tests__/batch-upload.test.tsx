@@ -56,6 +56,83 @@ describe('BatchUpload', () => {
     expect(screen.getByText('bad.xlsx：格式不合法')).toBeInTheDocument();
   });
 
+  it('passes failedFiles to onSubmitUpload context', async () => {
+    const onSubmitUpload = vi.fn().mockResolvedValue([]);
+    const files: UploadFile[] = [
+      { uid: '1', name: 'ok.csv', status: 'done' },
+      { uid: '2', name: 'bad.xlsx', status: 'error', error: { message: '错误' } as Error },
+    ];
+
+    render(<BatchUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+
+    await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
+    expect(onSubmitUpload.mock.calls[0][0].failedFiles).toHaveLength(1);
+    expect(onSubmitUpload.mock.calls[0][0].failedFiles[0].uid).toBe('2');
+  });
+
+  it('calls onRetry with failed files only', () => {
+    const onRetry = vi.fn();
+    const files: UploadFile[] = [
+      { uid: '1', name: 'ok.csv', status: 'done' },
+      { uid: '2', name: 'bad.xlsx', status: 'error', error: { message: '错误' } as Error },
+    ];
+
+    render(<BatchUpload defaultFileList={files} onRetry={onRetry} />);
+    fireEvent.click(screen.getByRole('button', { name: '重试失败项' }));
+
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(onRetry.mock.calls[0][0]).toHaveLength(1);
+    expect(onRetry.mock.calls[0][0][0].uid).toBe('2');
+  });
+
+  it('calls onComplete after submit finished', async () => {
+    const onComplete = vi.fn();
+    const onSubmitUpload = vi.fn().mockResolvedValue([
+      { uid: '1', status: 'done' as const },
+      { uid: '2', status: 'error' as const, errorMessage: '格式不合法' },
+    ]);
+    const files: UploadFile[] = [
+      { uid: '1', name: 'ok.csv', status: 'done' },
+      { uid: '2', name: 'bad.xlsx', status: 'done' },
+    ];
+
+    render(<BatchUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} onComplete={onComplete} />);
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    expect(onComplete).toHaveBeenCalledWith(
+      expect.objectContaining({
+        successCount: 1,
+        errorCount: 1,
+      }),
+    );
+  });
+
+  it('calls onComplete when upload is cancelled', async () => {
+    const onComplete = vi.fn();
+    const onSubmitUpload = vi.fn().mockImplementation(
+      ({ signal }: { signal: AbortSignal }) =>
+        new Promise<void>((_resolve, reject) => {
+          signal.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+
+    render(
+      <BatchUpload
+        defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'uploading' }]}
+        onSubmitUpload={onSubmitUpload}
+        onComplete={onComplete}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole('button', { name: '取消上传' }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+  });
+
   it('preserves done files when submit throws an error', async () => {
     const onFileListChange = vi.fn();
     const files: UploadFile[] = [
