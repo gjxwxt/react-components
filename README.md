@@ -4,19 +4,18 @@
 
 ## 当前定位
 
-- 独立维护的 React 组件库，而非 Vue 迁移中间态项目。
+- 独立维护的 React 组件库，而非迁移过渡项目。
 - 面向企业级中后台场景，强调原子优先、组合复用、工程治理与可持续迭代。
 - 当前已具备 Monorepo、Storybook、测试、CI、API 兼容检查、静态门禁与非功能观测基线。
 
 ## 当前进度
 
 - 已完成：Monorepo 基线、CI、Storybook、测试框架、发布流程。
-- 已完成：Pilot（`ProButton / ProCard / ProDialog`）。
-- 已完成：Batch-1（`ProAlert / ProDrawer / ProEllipsis / ProBreadCrumb / ProSteps`）。
-- 已完成：Batch-2（`HeaderTags / ProPageHeader / SvgIcon / ProDescription / ProNavigation`）。
-- 已完成：Batch-3（`ProSelect / SearchForm / TreeFilter / Grid`）。
-- 已完成：Batch-4（`ProECharts / BatchUpload / SideBar`）首轮可用。
-- 已完成：Batch-5（`ProTable / ProForm / DynamicForm`）首轮可用，并进入产品化增强阶段。
+- 已完成：`ProButton / ProCard / ProDialog / ProAlert / ProDrawer / ProEllipsis / ProBreadCrumb / ProSteps`
+- 已完成：`HeaderTags / ProPageHeader / SvgIcon / ProDescription / ProNavigation`
+- 已完成：`ProSelect / SearchForm / TreeFilter / Grid`
+- 已完成：`ProECharts / BatchUpload / SideBar`
+- 已完成：`ProTable / ProForm / DynamicForm` 首轮产品化增强
 
 ## 主线文档
 
@@ -26,13 +25,14 @@
 4. 质量门禁：`docs/quality-gates.md`
 5. API 兼容边界：`docs/api-compatibility-boundaries.md`
 6. 发布策略：`docs/release-strategy.md`
-7. React 产品化路线：`docs/react-component-library-productization-roadmap.md`
-8. L3 标杆矩阵：`docs/l3-benchmark-matrix.md`
-9. ProTable 定位：`docs/ProTable定位与边界说明.md`
-10. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
-11. ProTable 预研：`docs/pro-table-pre-research.md`
-12. Storybook 约定：`docs/storybook-rules.md`
-13. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
+7. 产品化路线图：`docs/react-component-library-productization-roadmap.md`
+8. 组件资产总表：`docs/组件资产总表.md`
+9. L3 标杆矩阵：`docs/l3-benchmark-matrix.md`
+10. ProTable 定位：`docs/ProTable定位与边界说明.md`
+11. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
+12. ProTable 预研：`docs/pro-table-pre-research.md`
+13. Storybook 约定：`docs/storybook-rules.md`
+14. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
 
 ## 文档维护约定
 
@@ -46,17 +46,17 @@
 
 适合在以下场景查阅：
 
-1. 回溯早期组件设计来源与迁移背景。
+1. 回溯早期组件设计来源与历史背景。
 2. 查阅 Vue / React 对照关系与阶段性规划。
 3. 理解历史决策，而不是作为当前项目主入口。
 
 ## 包体积约定
 
 1. 重组件优先通过子路径引入，避免主入口体积膨胀。
-2. 图表组件请使用：`@cvicse/components/charts` 或 `@cvicse/components/pro-echarts`。
+2. 图表组件建议使用：`@cvicse/components/charts` 或 `@cvicse/components/pro-echarts`
 
 ## 原子优先规则
 
-1. 复合组件禁止直接使用原生交互控件（`button/input/select/textarea`）。
+1. 复合组件禁止直接使用原生交互控件（`button / input / select / textarea`）。
 2. 复合组件优先复用组件库原子层，不得绕过原子层直接散落使用底层控件。
 3. 如复合组件需求超出现有原子层能力，必须先补齐原子组件能力，再进入复合组件开发。
