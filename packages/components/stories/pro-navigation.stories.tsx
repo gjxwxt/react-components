@@ -13,6 +13,7 @@ export default meta;
 export const 基础示例 = {
   render: () => (
     <ProNavigation
+      activeKey="/assets/overview"
       userName="管理员"
       data={[
         { title: '首页', url: '/home' },
@@ -24,10 +25,12 @@ export const 基础示例 = {
             { title: '实例列表', url: '/assets/list' },
           ],
         },
+        { title: '流程引擎', url: '/flow' },
       ]}
       buttonConfig={{
         showAlertButton: true,
         showSearchButton: true,
+        showRefreshButton: true,
         showDivider: true,
         showUserInfo: true,
         showSwitchButton: true,
@@ -35,4 +38,3 @@ export const 基础示例 = {
     />
   ),
 };
-

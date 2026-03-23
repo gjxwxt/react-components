@@ -1,9 +1,10 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useStyles } from './style';
 
 export type HeaderTagsCommand = 'closeOtherstabs' | 'closeLefttabs' | 'closeRighttabs' | 'closeAlltabs';
 
@@ -22,6 +23,7 @@ export interface HeaderTagsProps {
   onTabClick?: (path: string) => void;
   onRoutesChange?: (routes: HeaderTagRoute[]) => void;
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
+  className?: string;
 }
 
 function getIconNode(icon: HeaderTagRoute['icon'], iconMap: HeaderTagsProps['iconMap']): React.ReactNode {
@@ -50,7 +52,9 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
   onTabClick,
   onRoutesChange,
   onCommand,
+  className,
 }) => {
+  const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'header-tags';
   const [tabsData, setTabsData] = useState<HeaderTagRoute[]>(routes);
   const [currentPath, setCurrentPath] = useState<string>(activePath ?? routes[0]?.path ?? '');
@@ -70,6 +74,14 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
   const notifyRoutes = (nextRoutes: HeaderTagRoute[]) => {
     setTabsData(nextRoutes);
     onRoutesChange?.(nextRoutes);
+  };
+
+  const setNextPath = (nextRoutes: HeaderTagRoute[]) => {
+    const nextPath = nextRoutes[0]?.path ?? '';
+    setCurrentPath(nextPath);
+    if (nextPath) {
+      onTabClick?.(nextPath);
+    }
   };
 
   const closeByCommand = (command: HeaderTagsCommand) => {
@@ -93,7 +105,7 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
     onCommand?.(command, nextRoutes);
 
     if (!nextRoutes.find((item) => item.path === currentPath)) {
-      setCurrentPath(nextRoutes[0]?.path ?? '');
+      setNextPath(nextRoutes);
     }
   };
 
@@ -105,7 +117,7 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
     const nextRoutes = tabsData.filter((item) => item.path !== targetPath || item.affix);
     notifyRoutes(nextRoutes);
     if (targetPath === currentPath) {
-      setCurrentPath(nextRoutes[0]?.path ?? '');
+      setNextPath(nextRoutes);
     }
   };
 
@@ -114,14 +126,14 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
       tabsData.map((item, index) => ({
         key: item.path,
         label: (
-          <span data-testid={createTestId(scope, `tab-label-${index}`)}>
+          <span className={styles.tabLabel} data-testid={createTestId(scope, `tab-label-${index}`)}>
             {getIconNode(item.icon, iconMap)}
-            <span style={{ marginLeft: item.icon ? 6 : 0 }}>{item.title}</span>
+            <span className={cx(item.icon && styles.tabLabelWithIcon)}>{item.title}</span>
           </span>
         ),
         closable: !item.affix,
       })),
-    [iconMap, scope, tabsData],
+    [cx, iconMap, scope, styles, tabsData],
   );
 
   const menuItems: MenuProps['items'] = [
@@ -144,8 +156,9 @@ export const HeaderTags: React.FC<HeaderTagsProps> = ({
   ];
 
   return (
-    <div data-testid={createTestId(scope, 'container')}>
+    <div className={cx(styles.root, className)} data-testid={createTestId(scope, 'container')}>
       <Tabs
+        className={styles.tabs}
         hideAdd
         type="editable-card"
         activeKey={currentPath}

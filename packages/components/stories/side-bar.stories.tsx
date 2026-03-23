@@ -6,7 +6,15 @@ import { SideBar } from '../src/side-bar';
 
 const items = [
   { key: 'dashboard', icon: <DashboardOutlined />, label: '总览工作台' },
-  { key: 'workflow', icon: <DeploymentUnitOutlined />, label: '流程引擎' },
+  {
+    key: 'workflow',
+    icon: <DeploymentUnitOutlined />,
+    label: '流程引擎',
+    children: [
+      { key: 'workflow-approval', label: '审批流程' },
+      { key: 'workflow-state', label: '状态机配置' },
+    ],
+  },
   { key: 'security', icon: <SettingOutlined />, label: '安全策略' },
 ];
 
@@ -34,9 +42,12 @@ export const Controlled: Story = {
   args: {
     items,
     title: '受控侧栏',
+    menuProps: {
+      defaultOpenKeys: ['workflow'],
+    },
   },
   render: (args) => {
-    const [selectedKey, setSelectedKey] = React.useState('dashboard');
+    const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
     const [collapsed, setCollapsed] = React.useState(false);
 
     return (
@@ -58,7 +69,7 @@ export const InteractionRegression: Story = {
     icon: <DeploymentUnitOutlined />,
   },
   render: (args) => {
-    const [selectedKey, setSelectedKey] = React.useState('dashboard');
+    const [selectedKey, setSelectedKey] = React.useState('workflow-state');
     const [collapsed, setCollapsed] = React.useState(false);
 
     return (
@@ -66,6 +77,7 @@ export const InteractionRegression: Story = {
         {...args}
         selectedKey={selectedKey}
         collapsed={collapsed}
+        menuProps={{ defaultOpenKeys: ['workflow'] }}
         onSelect={setSelectedKey}
         onCollapsedChange={setCollapsed}
         footerRender={({ collapsed: isCollapsed, toggle }) => (
@@ -85,7 +97,15 @@ export const ThemePresets: Story = {
   render: (args) => {
     const themedItems = [
       { key: 'app', icon: <DashboardOutlined />, label: '应用管理' },
-      { key: 'flow', icon: <DeploymentUnitOutlined />, label: '流程引擎' },
+      {
+        key: 'flow',
+        icon: <DeploymentUnitOutlined />,
+        label: '流程引擎',
+        children: [
+          { key: 'flow-center', label: '流程中心' },
+          { key: 'flow-monitor', label: '流程监控' },
+        ],
+      },
       { key: 'setting', icon: <SettingOutlined />, label: '策略配置', disabled: true },
     ];
 

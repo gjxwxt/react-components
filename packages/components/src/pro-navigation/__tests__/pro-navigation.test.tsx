@@ -42,6 +42,34 @@ describe('ProNavigation', () => {
     fireEvent.click(alertButton);
     expect(onAlert).toHaveBeenCalledTimes(1);
   });
+
+  it('supports controlled active menu key', () => {
+    const { rerender } = render(
+      <ProNavigation
+        activeKey="/home"
+        data={[
+          { title: '首页', url: '/home' },
+          { title: '资产中心', url: '/assets' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('首页').closest('li')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('资产中心').closest('li')).not.toHaveClass('ant-menu-item-selected');
+
+    rerender(
+      <ProNavigation
+        activeKey="/assets"
+        data={[
+          { title: '首页', url: '/home' },
+          { title: '资产中心', url: '/assets' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('首页').closest('li')).not.toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('资产中心').closest('li')).toHaveClass('ant-menu-item-selected');
+  });
 });
 
 

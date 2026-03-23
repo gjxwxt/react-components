@@ -1,4 +1,4 @@
-﻿import React, { useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Menu } from 'antd';
 import {
   AlertOutlined,
@@ -14,6 +14,7 @@ import type { MenuProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useStyles } from './style';
 
 export interface ProNavigationMenuItem {
   title: string;
@@ -40,6 +41,7 @@ export interface ProNavigationProps {
   data?: ProNavigationMenuItem[];
   userName?: string;
   defaultActive?: string;
+  activeKey?: string;
   onSelect?: MenuProps['onSelect'];
   onAlert?: () => void;
   onLogout?: () => void;
@@ -51,6 +53,7 @@ export interface ProNavigationProps {
   onUserInfo?: () => void;
   buttonConfig?: ProNavigationActionConfig;
   dataTestid?: string;
+  className?: string;
 }
 
 function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
@@ -67,6 +70,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   data = [],
   userName = '',
   defaultActive,
+  activeKey,
   onSelect,
   onAlert,
   onLogout,
@@ -78,7 +82,9 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   onUserInfo,
   buttonConfig,
   dataTestid,
+  className,
 }) => {
+  const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-navigation';
   const config: Required<ProNavigationActionConfig> = {
     showAlertButton: false,
@@ -94,7 +100,10 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     ...buttonConfig,
   };
 
-  const selectedKeys = useMemo(() => (defaultActive ? [defaultActive] : undefined), [defaultActive]);
+  const selectedKeys = useMemo(() => {
+    const mergedActiveKey = activeKey ?? defaultActive;
+    return mergedActiveKey ? [mergedActiveKey] : undefined;
+  }, [activeKey, defaultActive]);
   const items = useMemo(() => toMenuItems(data), [data]);
 
   const toggleFullScreen = () => {
@@ -110,28 +119,18 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   };
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }} data-testid={createTestId(scope, 'navigation')}>
-      <div style={{ flex: 1 }} data-testid={createTestId(scope, 'menu-section')}>
+    <div className={cx(styles.root, className)} data-testid={createTestId(scope, 'navigation')}>
+      <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
         <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={onSelect} items={items} />
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} data-testid={createTestId(scope, 'actions')}>
+      <div className={styles.actions} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onAlert}
-            data-testid={createTestId(scope, 'action-alert')}
-          >
+          <ProButton type="text" size="small" onClick={onAlert} data-testid={createTestId(scope, 'action-alert')}>
             <AlertOutlined />
           </ProButton>
         )}
         {config.showHouseButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onHouse}
-            data-testid={createTestId(scope, 'action-house')}
-          >
+          <ProButton type="text" size="small" onClick={onHouse} data-testid={createTestId(scope, 'action-house')}>
             <HomeOutlined />
           </ProButton>
         )}
@@ -146,12 +145,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           </ProButton>
         )}
         {config.showBellButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onBell}
-            data-testid={createTestId(scope, 'action-bell')}
-          >
+          <ProButton type="text" size="small" onClick={onBell} data-testid={createTestId(scope, 'action-bell')}>
             <BellOutlined />
           </ProButton>
         )}
@@ -175,7 +169,11 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             <FullscreenOutlined />
           </ProButton>
         )}
-        {config.showDivider && <span data-testid={createTestId(scope, 'divider')}>|</span>}
+        {config.showDivider && (
+          <span className={styles.divider} data-testid={createTestId(scope, 'divider')}>
+            |
+          </span>
+        )}
         {config.showUserInfo && (
           <ProButton
             type="text"
@@ -183,16 +181,11 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             onClick={onUserInfo}
             data-testid={createTestId(scope, 'action-user-info')}
           >
-            <UserOutlined /> <span style={{ marginLeft: 6 }}>{userName}</span>
+            <UserOutlined /> <span className={styles.userName}>{userName}</span>
           </ProButton>
         )}
         {config.showSwitchButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onLogout}
-            data-testid={createTestId(scope, 'action-logout')}
-          >
+          <ProButton type="text" size="small" onClick={onLogout} data-testid={createTestId(scope, 'action-logout')}>
             <LogoutOutlined />
           </ProButton>
         )}

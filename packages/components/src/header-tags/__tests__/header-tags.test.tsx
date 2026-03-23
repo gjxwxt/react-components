@@ -36,6 +36,16 @@ describe('HeaderTags', () => {
     const nextRoutes = onRoutesChange.mock.calls[0][0];
     expect(nextRoutes).toHaveLength(2);
   });
+
+  it('emits fallback tab click when current tab is closed by command', () => {
+    const onTabClick = vi.fn();
+    render(<HeaderTags routes={routes} activePath="/assets" onTabClick={onTabClick} />);
+
+    fireEvent.click(screen.getByTestId('header-tags--more-trigger'));
+    fireEvent.click(screen.getByTestId('header-tags--close-all'));
+
+    expect(onTabClick).toHaveBeenCalledWith('/home');
+  });
 });
 
 
