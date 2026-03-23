@@ -40,7 +40,7 @@ export interface ProNavigationActionConfig {
 export interface ProNavigationProps {
   data?: ProNavigationMenuItem[];
   userName?: string;
-  defaultActive?: string;
+  defaultActiveKey?: string;
   activeKey?: string;
   onSelect?: MenuProps['onSelect'];
   onAlert?: () => void;
@@ -69,7 +69,7 @@ function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
 export const ProNavigation: React.FC<ProNavigationProps> = ({
   data = [],
   userName = '',
-  defaultActive,
+  defaultActiveKey,
   activeKey,
   onSelect,
   onAlert,
@@ -101,9 +101,9 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   };
 
   const selectedKeys = useMemo(() => {
-    const mergedActiveKey = activeKey ?? defaultActive;
+    const mergedActiveKey = activeKey ?? defaultActiveKey;
     return mergedActiveKey ? [mergedActiveKey] : undefined;
-  }, [activeKey, defaultActive]);
+  }, [activeKey, defaultActiveKey]);
   const items = useMemo(() => toMenuItems(data), [data]);
 
   const toggleFullScreen = () => {

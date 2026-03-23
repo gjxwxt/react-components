@@ -56,7 +56,9 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   resetPageOnReset?: boolean;
   actionsAlign?: 'left' | 'right';
   collapsible?: boolean;
+  collapsed?: boolean;
   defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
   collapseRenderCount?: number;
   expandText?: React.ReactNode;
   collapseText?: React.ReactNode;
@@ -81,7 +83,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     resetPageOnReset = true,
     actionsAlign = 'right',
     collapsible = false,
+    collapsed,
     defaultCollapsed = true,
+    onCollapsedChange,
     collapseRenderCount = 3,
     expandText = '展开',
     collapseText = '收起',
@@ -96,7 +100,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
-  const [collapsed, setCollapsed] = React.useState(Boolean(collapsible && defaultCollapsed));
+  const isCollapsedControlled = collapsed !== undefined;
+  const [innerCollapsed, setInnerCollapsed] = React.useState(Boolean(collapsible && defaultCollapsed));
+  const mergedCollapsed = collapsible && (isCollapsedControlled ? collapsed : innerCollapsed);
   const mergedRegistry = React.useMemo(
     () => ({
       ...(componentsConfig.componentRegistry ?? {}),
@@ -228,7 +234,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const testId = dataTestid ?? 'search-form';
   const mergedClassName = cx(className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
-  const visibleFields = collapsible && collapsed ? fields.slice(0, normalizedCollapseCount) : fields;
+  const visibleFields = collapsible && mergedCollapsed ? fields.slice(0, normalizedCollapseCount) : fields;
   const canToggleCollapse = collapsible && fields.length > normalizedCollapseCount;
   const actionItemClassName = cx(styles.actionItem, actionsAlign === 'right' && styles.actionItemRight);
 
@@ -244,8 +250,12 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         <Form.Item className={actionItemClassName} data-testid="search-form-actions">
           <Space className={styles.actionSpace}>
             {canToggleCollapse ? (
-              <ProButton onClick={() => setCollapsed((prev) => !prev)} dataTestid="search-form-collapse-toggle">
-                {collapsed ? expandText : collapseText}
+              <ProButton onClick={() => {
+                const next = !mergedCollapsed;
+                if (!isCollapsedControlled) setInnerCollapsed(next);
+                onCollapsedChange?.(next);
+              }} dataTestid="search-form-collapse-toggle">
+                {mergedCollapsed ? expandText : collapseText}
               </ProButton>
             ) : null}
             <ProButton type="primary" htmlType="submit" icon={<SearchOutlined />} dataTestid="search-form-submit">
