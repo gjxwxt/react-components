@@ -1,11 +1,11 @@
-# 2026-03-23 全库 API 一致性复评报告
+# 2026-03-23 全库 API 一致性复评报告（2026-03-24 更新）
 
 ## 1. 核心目标
 本报告对 `@cvicse/components` 核心组件的 API 设计进行全局审计，重点关注“命名规范”、“受控/非受控边界”以及“TS 接口注释完整度”，以确保不同组件之间的调用体验（DX）高度一致。
 
 ---
 
-## 2. 核心发现：受控与非受控边界规范
+## 2. 受控与非受控边界复评
 
 在 React 组件库中，标准的受控模式命名范式应为：
 **`[propName]`** (受控值) + **`default[PropName]`** (非受控默认值) + **`on[PropName]Change`** (变更回调)
@@ -17,20 +17,18 @@
 - **`SideBar`**:
   - `collapsed` / `defaultCollapsed` / `onCollapsedChange`
 
-### ⚠️ 命名的离群值 (Inconsistencies)
+### ✅ 已完成项（2026-03-24）
 1. **`ProNavigation`**：
-   - 受控属性叫 `activeKey`，非受控属性却叫 `defaultActive`（**丢了 Key 后缀**）。
-   - 这会导致直觉上的割裂，推荐统一为 `defaultActiveKey`。
-2. **`HeaderTags`**：
+   - 已完成 `defaultActiveKey` 命名收敛，`Demo` 使用侧已同步。
+2. **`SearchForm`**：
+   - 已补齐 `collapsed`（受控值）与 `onCollapsedChange`（变更回调），与 `defaultCollapsed` 形成完整受控/非受控闭环。
+
+### ⚠️ 仍需持续关注的边界（非阻塞）
+1. **`HeaderTags`**：
    - 提供了受控的 `activePath` 和 `routes`，但暴露的变更回调分别是 `onTabClick`（对应 path）和 `onRoutesChange`。
    - 完全是**纯受控设计**（无 defaultXxx），对于简单接入场景来说，强迫业务完全接管状态略显繁琐。
-3. **`SideBar`**：
+2. **`SideBar`**：
    - `selectedKey` / `defaultSelectedKey`，但回调叫 `onSelect`（为了迎合 ant-design Menu心智）。这属于权衡后的合理妥协，不强制修改，但需在文档注明。
-
-### ⚠️ 能力的残缺边界
-- **`SearchForm`**: 
-  - 提供了展开/收起的非受控初始值 `defaultCollapsed`。
-  - **缺失** `collapsed`（受控值）和 `onCollapsedChange`（回调）。导致业务方一旦想要通过外部按钮（或联动）来接管它的展开状态，就会发现组件不支持。
 
 ---
 
@@ -45,25 +43,25 @@
 
 ---
 
-## 4. 核心发现：TS 注释覆盖率 (DX 短板)
+## 4. TS 注释覆盖率复评（DX）
 
-经过查阅 8 个主线组件的源码 `interface XXXProps`：
-- 当前代码库的大部分入参**缺乏 JSDoc 特性注释**。
-- 只有部分经过重点关注的属性（如 BatchUpload 的 `dragText`，原生 Select 的透传属性）带有 `/** ... */`。
-- **负面影响**：业务方在 VSCode 等 IDE 里悬浮（Hover）时，只能看到类型，看不到字段含义，还得切回浏览器去查看官网的 README 文档。这是一流组件库必须补齐的功课。
+2026-03-24 复评结论：
+- 经过两轮补充，主线组件与外围组件的 `Props` JSDoc 已大幅完善，原“覆盖率短板”已从阻塞项降级为常规维护项。
+- 当前建议转为“新增组件默认带 JSDoc”与“改动即补注释”的持续治理策略，不再作为集中清债任务处理。
 
 ---
 
-## 5. 修复与治理建议清单
+## 5. 下一步治理建议清单（收口后）
 
 建议按以下顺序清缴这批一致性技术债：
 
-### P0：修补明显残缺与错位（高优，涉及 API 变更但向下兼容）
-1. `SearchForm`: 增加 `collapsed` 和 `onCollapsedChange` 属性，彻底补齐受控能力。
-2. `ProNavigation`: 将 `defaultActive` 标记为 `@deprecated`，新增标准别名 `defaultActiveKey`。
+### P0：结果固化与文档同步
+1. 在资产总表与路线图中标注 API 一致性阶段性收口，避免后续文档与代码状态反向漂移。
+2. 将 `dataTestid` 单轨规则与命名约束持续纳入组件评审 checklist。
 
-### P1：补齐 TS JSDoc（无需重构组件逻辑，脏活累活）
-针对 `ProTable`, `ProNavigation`, `SideBar`, `HeaderTags`, `SearchForm`, `BatchUpload`, `ProECharts`, 等全量核心 Props，对照着各组件目前的 README 文档，把属性说明复制进 `interface` 的 `/** */` 注释块中。
+### P1：样式与警告治理接续
+1. 开展样式治理第二波：`DynamicForm`、`ProPageHeader`、`TreeFilter` 内联样式迁移与 token 收敛。
+2. 执行 React16 + antd 菜单链路 warning inventory，先定性再修复，避免把框架噪声误当组件缺陷。
 
-### P2：统一代码底盘规范（代码整洁度）
-- 全库确认内部的 `const testId = ...` 生成逻辑统一且健壮（目前多数已接入 `createTestId`）。
+### P2：常态化复评机制
+1. 按里程碑做 API 一致性抽查（建议双周或每批次收口后一次），将“集中清债”转成“日常守门”。
