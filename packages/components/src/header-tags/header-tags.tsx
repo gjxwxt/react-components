@@ -9,20 +9,32 @@ import { useStyles } from './style';
 export type HeaderTagsCommand = 'closeOtherstabs' | 'closeLefttabs' | 'closeRighttabs' | 'closeAlltabs';
 
 export interface HeaderTagRoute {
+  /** 路由路径（唯一标识） */
   path: string;
+  /** 页签标题 */
   title: string;
+  /** 页签图标标识（对应 iconMap 中的 key） */
   icon?: string;
+  /** 是否固定在左侧不可关闭 */
   affix?: boolean;
 }
 
 export interface HeaderTagsProps {
+  /** 路由页签数据（受控模式） */
   routes?: HeaderTagRoute[];
+  /** 当前激活的页签路径（受控模式） */
   activePath?: string;
+  /** 图标组件映射字典，通过路由的 icon 字段匹配 */
   iconMap?: Record<string, React.ReactNode | React.ComponentType>;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 页签被点击时的回调 */
   onTabClick?: (path: string) => void;
+  /** 页签数据发生变化时的回调（如关闭、新增页签） */
   onRoutesChange?: (routes: HeaderTagRoute[]) => void;
+  /** 执行下拉菜单右键指令（如关闭其他、关闭右侧）时的回调 */
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
+  /** 附加的 CSS 类名 */
   className?: string;
 }
 

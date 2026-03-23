@@ -17,42 +17,73 @@ import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
 export interface ProNavigationMenuItem {
+  /** 菜单项标题 */
   title: string;
+  /** 菜单项路由路径（唯一标识） */
   url: string;
+  /** 菜单项图标 */
   icon?: React.ReactNode;
+  /** 是否禁用 */
   disabled?: boolean;
+  /** 子菜单项 */
   children?: ProNavigationMenuItem[];
 }
 
 export interface ProNavigationActionConfig {
+  /** 是否显示查看告警按钮 */
   showAlertButton?: boolean;
+  /** 是否显示退出登录按钮 */
   showLogoutButton?: boolean;
+  /** 是否显示返回工作台/首页按钮 */
   showHouseButton?: boolean;
+  /** 是否显示全局搜索按钮 */
   showSearchButton?: boolean;
+  /** 是否显示消息通知按钮 */
   showBellButton?: boolean;
+  /** 是否显示页面刷新按钮 */
   showRefreshButton?: boolean;
+  /** 是否显示全屏切换按钮 */
   showFullButton?: boolean;
+  /** 是否显示头像旁的分割线 */
   showDivider?: boolean;
+  /** 是否显示用户头像区 */
   showUserInfo?: boolean;
+  /** 是否显示租户/系统切换按钮 */
   showSwitchButton?: boolean;
 }
 
 export interface ProNavigationProps {
+  /** 导航菜单数据配置 */
   data?: ProNavigationMenuItem[];
+  /** 登录用户姓名 */
   userName?: string;
+  /** 默认选中的菜单项（非受控模式） */
   defaultActiveKey?: string;
+  /** 当前选中的菜单项（受控模式） */
   activeKey?: string;
+  /** 菜单项被点击时的回调 */
   onSelect?: MenuProps['onSelect'];
+  /** 点击“告警”按钮回调 */
   onAlert?: () => void;
+  /** 点击“退出登录”按钮回调 */
   onLogout?: () => void;
+  /** 点击“首页/工作台”按钮回调 */
   onHouse?: () => void;
+  /** 点击“搜索”按钮回调 */
   onSearch?: () => void;
+  /** 点击“消息”按钮回调 */
   onBell?: () => void;
+  /** 点击“刷新”按钮回调 */
   onRefresh?: () => void;
+  /** 点击“全屏”按钮回调 */
   onFullScreen?: () => void;
+  /** 点击“头像区”回调 */
   onUserInfo?: () => void;
+  /** 右侧功能按钮的显示隐藏配置 */
   buttonConfig?: ProNavigationActionConfig;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 附加的 CSS 类名 */
   className?: string;
 }
 

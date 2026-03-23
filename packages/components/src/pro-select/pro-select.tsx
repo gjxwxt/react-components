@@ -5,30 +5,17 @@ import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
 export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'> {
-  /**
-   * Data testing ID
-   */
+  /** 测试钩子 ID */
   dataTestid?: string;
-
-  /**
-   * Additional class name
-   */
+  /** 附加的 CSS 类名 */
   className?: string;
-  /**
-   * Component style
-   */
+  /** 内联样式表 */
   style?: React.CSSProperties;
-  /**
-   * Mode of select
-   */
+  /** 下拉框模式，屏蔽了 tags 外部不可用模式 */
   mode?: 'multiple' | 'tags' | undefined;
-  /**
-   * Allow to clear selected value
-   */
+  /** 是否支持清除 */
   allowClear?: boolean;
-  /**
-   * Options data
-   */
+  /** 下拉选项数据源 */
   options?: SelectProps['options'];
 }
 

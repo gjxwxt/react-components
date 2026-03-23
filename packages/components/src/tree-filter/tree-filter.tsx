@@ -6,7 +6,9 @@ import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
 export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
+  /** 树形过滤组件的数据源，必传 */
   treeData: NonNullable<TreeSelectProps['treeData']>;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

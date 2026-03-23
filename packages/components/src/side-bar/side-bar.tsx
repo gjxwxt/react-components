@@ -109,24 +109,43 @@ export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = 
 };
 
 export interface SideBarProps {
+  /** 侧边栏顶部标题 */
   title?: React.ReactNode;
+  /** 侧边栏顶部图标 (Logo) */
   icon?: React.ReactNode;
+  /** 导航菜单项数据，透传给 antd Menu */
   items: NonNullable<MenuProps['items']>;
+  /** 传递给内部 antd Menu 的额外属性 */
   menuProps?: Omit<MenuProps, 'items' | 'selectedKeys' | 'onSelect' | 'inlineCollapsed' | 'mode'>;
+  /** 当前选中的菜单项 key（受控模式） */
   selectedKey?: string;
+  /** 默认选中的菜单项 key（非受控模式） */
   defaultSelectedKey?: string;
+  /** 菜单项被点击时的回调 */
   onSelect?: (key: string) => void;
+  /** 当前是否折叠收起（受控模式） */
   collapsed?: boolean;
+  /** 默认是否折叠收起（非受控模式） */
   defaultCollapsed?: boolean;
+  /** 折叠状态发生变化时的回调 */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** 自定义顶部区域渲染逻辑 */
   headerRender?: (params: { collapsed: boolean }) => React.ReactNode;
+  /** 自定义底部区域（通常为折叠触发器）渲染逻辑 */
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React.ReactNode;
+  /** 侧边栏展开时的宽度，默认 220px */
   width?: number;
+  /** 侧边栏折叠收起时的宽度，默认 64px (按 antd 标准) */
   collapsedWidth?: number;
+  /** 预设的主题风格 */
   theme?: SideBarTheme;
+  /** 局部主题 Token 定制，用于细粒度控制颜色 */
   themeTokens?: Partial<SideBarThemeTokens>;
+  /** 菜单的背景色（优先级高于 themeTokens） */
   menuBackgroundColor?: string;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 附加的 CSS 类名 */
   className?: string;
 }
 

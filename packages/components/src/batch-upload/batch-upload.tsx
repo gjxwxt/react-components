@@ -29,27 +29,42 @@ export interface BatchUploadSummary {
 }
 
 export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList' | 'data-testid'> {
+  /** 当前选中的文件列表（受控模式） */
   fileList?: UploadFile[];
+  /** 默认选中的文件列表（非受控模式） */
   defaultFileList?: UploadFile[];
+  /** 文件列表发生变化（增删、状态改变）时的回调 */
   onFileListChange?: (fileList: UploadFile[]) => void;
+  /** 点击主上传按钮时触发，需返回 Promise 以管控上传生命周期，注入了重试、失败隔离等能力 */
   onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
+  /** 当上传失败后，用户点击重试按钮触发此回调 */
   onRetry?: (files: UploadFile[]) => void;
+  /** 所有文件（无论成功失败）上传流程结束后的汇总回调 */
   onComplete?: (summary: BatchUploadSummary) => void;
+  /** 当前是否处于上传中状态（受控模式） */
   uploading?: boolean;
+  /** 上传状态改变时的回调（如开始、结束、取消） */
   onUploadingChange?: (uploading: boolean) => void;
+  /** 是否渲染“开始上传”的主按钮（如果希望页面外部接管上传则传 false） */
   showUploadButton?: boolean;
+  /** 上传完成后是否显示带有错误明细的报告/汇总 Alert */
   showSummary?: boolean;
+  /** 上传按钮默认文案 */
   uploadText?: React.ReactNode;
+  /** 上传中按钮文案 */
   uploadingText?: React.ReactNode;
+  /** 取消/中断上传按钮的文案 */
   cancelText?: React.ReactNode;
+  /** 重试按钮的文案 */
   retryText?: React.ReactNode;
+  /** 清空列表按钮的文案 */
   clearText?: React.ReactNode;
   /** 拖拽区域主提示文字，默认"点击或拖拽文件到此区域上传" */
   dragText?: React.ReactNode;
   /** 拖拽区域副提示文字，默认显示支持格式说明 */
   dragHintText?: React.ReactNode;
+  /** 测试钩子 ID */
   dataTestid?: string;
-
 }
 
 const getFileErrorMessage = (file: UploadFile): string =>

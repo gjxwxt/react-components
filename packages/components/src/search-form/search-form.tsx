@@ -46,23 +46,41 @@ export interface SearchFormRef {
 }
 
 export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form' | 'data-testid'> {
+  /** 搜索表单的字段配置数组 */
   fields: SearchFormField[];
+  /** 点击查询或回车时的回调 */
   onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+  /** 点击重置时的回调 */
   onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+  /** 是否支持在输入框聚焦时按下回车触发搜索（默认 true） */
   submitOnEnter?: boolean;
+  /** 是否过滤掉表单结果中的空值（null, undefined, ""） */
   stripEmptyValues?: boolean;
+  /** 提交前自定义格式化表单数据钩子 */
   normalizeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
+  /** 触发搜索时是否将 meta 中的 resetPage 标志位置为 true */
   resetPageOnSearch?: boolean;
+  /** 触发重置时是否将 meta 中的 resetPage 标志位置为 true */
   resetPageOnReset?: boolean;
+  /** 操作按钮区的对齐方式（默认 right） */
   actionsAlign?: 'left' | 'right';
+  /** 是否开启超过行数自动折叠能力 */
   collapsible?: boolean;
+  /** 当前是否折叠收起（受控模式） */
   collapsed?: boolean;
+  /** 默认是否折叠收起（非受控模式，默认 true） */
   defaultCollapsed?: boolean;
+  /** 折叠状态发生变化时的回调 */
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** 收起状态下最多展示的表单项数量（默认 3） */
   collapseRenderCount?: number;
+  /** 自定义展开按钮文案 */
   expandText?: React.ReactNode;
+  /** 自定义收起按钮文案 */
   collapseText?: React.ReactNode;
+  /** 局部注册自定义组件，匹配 fields 里的 type */
   componentRegistry?: SearchFormComponentRegistry;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

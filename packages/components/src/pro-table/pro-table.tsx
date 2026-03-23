@@ -48,25 +48,45 @@ export interface ProTableBatchAction<T extends object = Record<string, unknown>>
 
 export interface ProTableProps<T extends object = Record<string, unknown>>
   extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination' | 'data-testid'> {
+  /** 表格列配置 */
   columns: ProTableColumn<T>[];
+  /** 表格数据源 */
   dataSource: T[];
+  /** 批量操作按钮配置，当勾选表格行时在工具栏显示 */
   batchActions?: ProTableBatchAction<T>[];
+  /** 当前可见的列 Key 集合（受控模式） */
   visibleColumnKeys?: string[];
+  /** 默认可见的列 Key 集合（非受控模式） */
   defaultVisibleColumnKeys?: string[];
+  /** 可见列发生变化时的回调 */
   onVisibleColumnKeysChange?: (visibleKeys: string[]) => void;
+  /** 分页配置，传 false 隐藏分页 */
   pagination?: false | ProTablePagination;
+  /** 左侧搜索/筛选区域的 React 节点 */
   search?: React.ReactNode;
+  /** 标题右侧的额外内容区 */
   headerExtra?: React.ReactNode;
+  /** 右侧工具栏区域的自定义 React 节点 */
   toolbar?: React.ReactNode;
+  /** 是否显示默认的“刷新”按钮 */
   showRefresh?: boolean;
+  /** 是否显示默认的“列设置”按钮 */
   showColumnSetting?: boolean;
+  /** 自定义“刷新”按钮的文案或提示 */
   refreshText?: React.ReactNode;
+  /** 自定义“列设置”按钮的文案或提示 */
   columnSettingText?: React.ReactNode;
+  /** 列设置持久化存储的唯一 Key，配合 localStorage 使用 */
   columnPersistenceKey?: string;
+  /** 点击“刷新”按钮的回调 */
   onRefresh?: () => void;
+  /** 页码发生变化时的回调 */
   onPageChange?: (page: number, pageSize: number) => void;
+  /** 每页条数发生变化时的回调 */
   onPageSizeChange?: (page: number, pageSize: number) => void;
+  /** 可见列发生改变时的回调（推荐使用 onVisibleColumnKeysChange） */
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 

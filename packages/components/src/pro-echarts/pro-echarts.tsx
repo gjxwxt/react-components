@@ -14,9 +14,13 @@ export interface ProEChartsRef {
 }
 
 export interface ProEChartsProps extends Omit<BaseProps, 'option' | 'data-testid'> {
+  /** ECharts 图表配置项核心数据 */
   option: EChartsOption;
+  /** 当 option 没有 series 数据时显示的自定义空状态节点 */
   empty?: React.ReactNode;
+  /** 是否监听容器尺寸变化自动 resize（默认 true） */
   watchResize?: boolean;
+  /** 测试钩子 ID */
   dataTestid?: string;
 }
 
