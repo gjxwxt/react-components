@@ -76,7 +76,7 @@ describe('BatchUpload', () => {
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
     await waitFor(() => expect(onFileListChange).toHaveBeenCalled());
 
-    const nextFileList: UploadFile[] = onFileListChange.mock.calls.at(-1)[0];
+    const nextFileList: UploadFile[] = onFileListChange.mock.calls.at(-1)![0];
     const doneFile = nextFileList.find((f) => f.uid === '1');
     const errorFile = nextFileList.find((f) => f.uid === '2');
     expect(doneFile?.status).toBe('done');

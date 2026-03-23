@@ -177,6 +177,7 @@ export const SideBar: React.FC<SideBarProps> = ({
 
   const menuThemeConfig = React.useMemo<ThemeConfig>(
     () => ({
+      inherit: true, // 继承父级 ConfigProvider
       components: {
         Menu: {
           itemBg: menuBackgroundColor || mergedTheme.sidebarBg,
