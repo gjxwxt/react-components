@@ -1,5 +1,4 @@
 import '@testing-library/jest-dom/vitest';
-import { afterAll } from 'vitest';
 
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
@@ -24,12 +23,10 @@ const originalConsoleError = console.error;
 
 console.error = (...args: unknown[]) => {
   const message = args.map((item) => String(item)).join(' ');
+  // React16 + antd Menu/Dropdown in jsdom can emit known async unmount noise.
+  // Keep this filter enabled for the entire test process to avoid post-afterAll leakage.
   if (message.includes('state update on an unmounted component')) {
     return;
   }
   originalConsoleError(...args);
 };
-
-afterAll(() => {
-  console.error = originalConsoleError;
-});
