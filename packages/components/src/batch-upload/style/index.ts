@@ -2,9 +2,11 @@ import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ css, token }) => ({
   root: css`
-    .ant-upload-wrapper {
-      width: 100%;
-    }
+    display: flex;
+    flex-direction: column;
+  `,
+  draggerWrap: css`
+    width: 100%;
   `,
   actions: css`
     display: flex;

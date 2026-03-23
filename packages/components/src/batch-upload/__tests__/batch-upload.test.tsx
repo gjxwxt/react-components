@@ -15,6 +15,12 @@ describe('BatchUpload', () => {
     expect(screen.getByText('点击或拖拽文件到此区域上传')).toBeInTheDocument();
   });
 
+  it('supports custom dragText and dragHintText', () => {
+    render(<BatchUpload dragText="上传文件" dragHintText="仅支持 CSV" />);
+    expect(screen.getByText('上传文件')).toBeInTheDocument();
+    expect(screen.getByText('仅支持 CSV')).toBeInTheDocument();
+  });
+
   it('calls onFileListChange when clearing list', () => {
     const onFileListChange = vi.fn();
     const file: UploadFile = {
@@ -48,6 +54,33 @@ describe('BatchUpload', () => {
     expect(screen.getByText('成功 1 个')).toBeInTheDocument();
     expect(screen.getByText('失败 1 个')).toBeInTheDocument();
     expect(screen.getByText('bad.xlsx：格式不合法')).toBeInTheDocument();
+  });
+
+  it('preserves done files when submit throws an error', async () => {
+    const onFileListChange = vi.fn();
+    const files: UploadFile[] = [
+      { uid: '1', name: 'already-done.csv', status: 'done' },
+      { uid: '2', name: 'pending.xlsx', status: 'uploading' },
+    ];
+
+    const onSubmitUpload = vi.fn().mockRejectedValue(new Error('网络错误'));
+
+    render(
+      <BatchUpload
+        defaultFileList={files}
+        onSubmitUpload={onSubmitUpload}
+        onFileListChange={onFileListChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    await waitFor(() => expect(onFileListChange).toHaveBeenCalled());
+
+    const nextFileList: UploadFile[] = onFileListChange.mock.calls.at(-1)[0];
+    const doneFile = nextFileList.find((f) => f.uid === '1');
+    const errorFile = nextFileList.find((f) => f.uid === '2');
+    expect(doneFile?.status).toBe('done');
+    expect(errorFile?.status).toBe('error');
   });
 
   it('supports controlled uploading state', async () => {

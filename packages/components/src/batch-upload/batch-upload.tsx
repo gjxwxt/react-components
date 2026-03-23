@@ -40,6 +40,10 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   uploadingText?: React.ReactNode;
   cancelText?: React.ReactNode;
   clearText?: React.ReactNode;
+  /** 拖拽区域主提示文字，默认"点击或拖拽文件到此区域上传" */
+  dragText?: React.ReactNode;
+  /** 拖拽区域副提示文字，默认显示支持格式说明 */
+  dragHintText?: React.ReactNode;
   dataTestid?: string;
   'data-testid'?: string;
 }
@@ -84,6 +88,8 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   uploadingText = '上传中',
   cancelText = '取消上传',
   clearText = '清空列表',
+  dragText = '点击或拖拽文件到此区域上传',
+  dragHintText,
   className,
   dataTestid,
   'data-testid': explicitTestId,
@@ -97,26 +103,34 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   const isUploadingControlled = uploading !== undefined;
   const [innerFileList, setInnerFileList] = React.useState<UploadFile[]>(defaultFileList);
   const [innerUploading, setInnerUploading] = React.useState(false);
-  const [summary, setSummary] = React.useState<BatchUploadSummary | null>(
-    defaultFileList.length > 0 ? buildSummary(defaultFileList) : null,
-  );
+
   const mergedFileList = isControlled ? fileList : innerFileList;
   const mergedUploading = isUploadingControlled ? Boolean(uploading) : innerUploading;
   const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
   const testId = explicitTestId ?? createTestId(dataTestid ?? 'batch-upload', 'uploader');
   const abortControllerRef = React.useRef<AbortController | null>(null);
 
+  // 用 ref 持有最新 fileList，避免 setFileStatus 在异步上传过程中捕获旧快照
+  const fileListRef = React.useRef<UploadFile[]>(mergedFileList);
+  fileListRef.current = mergedFileList;
+
+  // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
+  const summary = React.useMemo<BatchUploadSummary | null>(
+    () => (showSummary && mergedFileList.length > 0 ? buildSummary(mergedFileList) : null),
+    [showSummary, mergedFileList],
+  );
+
+  const mergedDragHintText =
+    dragHintText !== undefined ? dragHintText : `当前支持 ${accept.split(',').join(' / ')}，默认手动上传模式。`;
+
   const updateFileList = React.useCallback(
     (nextFileList: UploadFile[]) => {
       if (!isControlled) {
         setInnerFileList(nextFileList);
       }
-      if (showSummary) {
-        setSummary(buildSummary(nextFileList));
-      }
       onFileListChange?.(nextFileList);
     },
-    [isControlled, onFileListChange, showSummary],
+    [isControlled, onFileListChange],
   );
 
   const setUploadingState = React.useCallback(
@@ -131,7 +145,8 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   const setFileStatus: BatchUploadSubmitContext['setFileStatus'] = React.useCallback(
     (uid, status, errorMessage) => {
-      const nextFileList = mergedFileList.map((file) => {
+      // 使用 ref 读取最新 fileList，避免异步逐条回写时的 stale closure 问题
+      const nextFileList = fileListRef.current.map((file) => {
         if (file.uid !== uid) return file;
         if (status === 'error') {
           return {
@@ -144,14 +159,14 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       });
       updateFileList(nextFileList);
     },
-    [mergedFileList, updateFileList],
+    [updateFileList],
   );
 
   const applySubmitResults = React.useCallback(
     (results: BatchUploadResultItem[]) => {
       if (!results.length) return;
       const resultMap = new Map(results.map((item) => [item.uid, item]));
-      const nextFileList = mergedFileList.map((file) => {
+      const nextFileList = fileListRef.current.map((file) => {
         const result = resultMap.get(file.uid);
         if (!result) return file;
         if (result.status === 'error') {
@@ -171,7 +186,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       });
       updateFileList(nextFileList);
     },
-    [mergedFileList, updateFileList],
+    [updateFileList],
   );
 
   const handleSubmitUpload = async () => {
@@ -193,11 +208,15 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     } catch (error) {
       if (controller.signal.aborted) return;
       const message = (error as { message?: string } | undefined)?.message ?? '上传失败';
-      const nextFileList = mergedFileList.map((file) => ({
-        ...file,
-        status: 'error' as const,
-        error: { message } as Error,
-      }));
+      // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
+      const nextFileList = fileListRef.current.map((file) => {
+        if (file.status === 'done') return file;
+        return {
+          ...file,
+          status: 'error' as const,
+          error: { message } as Error,
+        };
+      });
       updateFileList(nextFileList);
     } finally {
       setUploadingState(false);
@@ -215,19 +234,21 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   return (
     <div className={cx(styles.root, className)}>
-      <Upload.Dragger
-        data-testid={testId}
-        fileList={mergedFileList}
-        beforeUpload={() => false}
-        onChange={({ fileList: nextFileList }) => updateFileList(nextFileList)}
-        multiple={multiple}
-        accept={accept}
-        disabled={disabled || mergedUploading}
-        {...restProps}
-      >
-        <p>点击或拖拽文件到此区域上传</p>
-        <p>当前支持 csv / xlsx / xls / json，默认手动上传模式。</p>
-      </Upload.Dragger>
+      <div className={styles.draggerWrap}>
+        <Upload.Dragger
+          data-testid={testId}
+          fileList={mergedFileList}
+          beforeUpload={() => false}
+          onChange={({ fileList: nextFileList }) => updateFileList(nextFileList)}
+          multiple={multiple}
+          accept={accept}
+          disabled={disabled || mergedUploading}
+          {...restProps}
+        >
+          <p>{dragText}</p>
+          {mergedDragHintText ? <p>{mergedDragHintText}</p> : null}
+        </Upload.Dragger>
+      </div>
 
       <div className={styles.actions}>
         {mergedShowUploadButton ? (
