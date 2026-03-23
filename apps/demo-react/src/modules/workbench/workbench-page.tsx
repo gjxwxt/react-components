@@ -90,6 +90,7 @@ const WorkbenchPage: React.FC = () => {
   }>({ open: false, title: '', content: '' });
   const [pendingAction, setPendingAction] = useState('');
   const [uploadFileList, setUploadFileList] = useState<UploadFile[]>([]);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
   const [auditTrail, setAuditTrail] = useState<string[]>([
     '[09:20] 系统初始化完成，已加载 6 条任务。',
     '[09:24] 进入总览工作台。',
@@ -428,12 +429,36 @@ const WorkbenchPage: React.FC = () => {
         <ProCard header="批量导入演练" shadow="always">
           <BatchUpload
             fileList={uploadFileList}
+            uploading={uploadingFiles}
+            onUploadingChange={setUploadingFiles}
             onFileListChange={(nextList) => {
               setUploadFileList(nextList);
               setAuditTrail((prev) => [
                 `[${new Date().toLocaleTimeString()}] 批量导入文件列表变更：${nextList.length} 个文件。`,
                 ...prev,
               ]);
+            }}
+            onSubmitUpload={async ({ files }) => {
+              await new Promise((resolve) => window.setTimeout(resolve, 600));
+
+              const results = files.map((file) => {
+                const isRejected = file.name.toLowerCase().includes('fail') || file.name.toLowerCase().includes('error');
+                return isRejected
+                  ? { uid: file.uid, status: 'error' as const, errorMessage: '文件校验失败：字段格式不合法' }
+                  : { uid: file.uid, status: 'done' as const };
+              });
+
+              const successCount = results.filter((item) => item.status === 'done').length;
+              const errorCount = results.length - successCount;
+              setAuditTrail((prev) => [
+                `[${new Date().toLocaleTimeString()}] 批量上传完成：成功 ${successCount}，失败 ${errorCount}。`,
+                ...prev,
+              ]);
+              setAlert({
+                type: errorCount > 0 ? 'warning' : 'success',
+                message: errorCount > 0 ? `上传完成，${errorCount} 个文件校验失败。` : '上传完成，全部文件通过。',
+              });
+              return results;
             }}
             maxCount={5}
           />

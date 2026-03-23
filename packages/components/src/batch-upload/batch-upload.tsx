@@ -1,41 +1,216 @@
 import React from 'react';
-import { Upload } from 'antd';
+import { Alert, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
+export type BatchUploadResultStatus = 'done' | 'error';
+
+export interface BatchUploadResultItem {
+  uid: string;
+  status: BatchUploadResultStatus;
+  errorMessage?: string;
+  response?: unknown;
+}
+
+export interface BatchUploadSubmitContext {
+  files: UploadFile[];
+  signal: AbortSignal;
+  setFileStatus: (uid: string, status: BatchUploadResultStatus, errorMessage?: string) => void;
+}
+
+export interface BatchUploadSummary {
+  successCount: number;
+  errorCount: number;
+  errors: Array<{ uid: string; name: string; message: string }>;
+}
+
 export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList'> {
   fileList?: UploadFile[];
   defaultFileList?: UploadFile[];
   onFileListChange?: (fileList: UploadFile[]) => void;
+  onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
+  uploading?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
+  showUploadButton?: boolean;
+  showSummary?: boolean;
+  uploadText?: React.ReactNode;
+  uploadingText?: React.ReactNode;
+  cancelText?: React.ReactNode;
+  clearText?: React.ReactNode;
   dataTestid?: string;
   'data-testid'?: string;
 }
+
+const buildSummary = (fileList: UploadFile[]): BatchUploadSummary => {
+  let successCount = 0;
+  const errors: BatchUploadSummary['errors'] = [];
+
+  fileList.forEach((file) => {
+    if (file.status === 'done') {
+      successCount += 1;
+      return;
+    }
+    if (file.status === 'error') {
+      errors.push({
+        uid: file.uid,
+        name: file.name,
+        message:
+          ((file.error as { message?: string } | undefined)?.message ?? file.response ?? file.percent?.toString())?.toString() ??
+          '上传失败',
+      });
+    }
+  });
+
+  return {
+    successCount,
+    errorCount: errors.length,
+    errors,
+  };
+};
 
 export const BatchUpload: React.FC<BatchUploadProps> = ({
   fileList,
   defaultFileList = [],
   onFileListChange,
+  onSubmitUpload,
+  uploading,
+  onUploadingChange,
+  showUploadButton,
+  showSummary = true,
+  uploadText = '开始上传',
+  uploadingText = '上传中',
+  cancelText = '取消上传',
+  clearText = '清空列表',
   className,
   dataTestid,
   'data-testid': explicitTestId,
   multiple = true,
   accept = '.csv,.xlsx,.xls,.json',
+  disabled,
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
   const isControlled = fileList !== undefined;
+  const isUploadingControlled = uploading !== undefined;
   const [innerFileList, setInnerFileList] = React.useState<UploadFile[]>(defaultFileList);
+  const [innerUploading, setInnerUploading] = React.useState(false);
+  const [summary, setSummary] = React.useState<BatchUploadSummary | null>(
+    defaultFileList.length > 0 ? buildSummary(defaultFileList) : null,
+  );
   const mergedFileList = isControlled ? fileList : innerFileList;
+  const mergedUploading = isUploadingControlled ? Boolean(uploading) : innerUploading;
+  const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
   const testId = explicitTestId ?? createTestId(dataTestid ?? 'batch-upload', 'uploader');
+  const abortControllerRef = React.useRef<AbortController | null>(null);
 
-  const updateFileList = (nextFileList: UploadFile[]) => {
-    if (!isControlled) {
-      setInnerFileList(nextFileList);
+  const updateFileList = React.useCallback(
+    (nextFileList: UploadFile[]) => {
+      if (!isControlled) {
+        setInnerFileList(nextFileList);
+      }
+      if (showSummary) {
+        setSummary(buildSummary(nextFileList));
+      }
+      onFileListChange?.(nextFileList);
+    },
+    [isControlled, onFileListChange, showSummary],
+  );
+
+  const setUploadingState = React.useCallback(
+    (nextUploading: boolean) => {
+      if (!isUploadingControlled) {
+        setInnerUploading(nextUploading);
+      }
+      onUploadingChange?.(nextUploading);
+    },
+    [isUploadingControlled, onUploadingChange],
+  );
+
+  const setFileStatus: BatchUploadSubmitContext['setFileStatus'] = React.useCallback(
+    (uid, status, errorMessage) => {
+      const nextFileList = mergedFileList.map((file) => {
+        if (file.uid !== uid) return file;
+        if (status === 'error') {
+          return {
+            ...file,
+            status,
+            error: { message: errorMessage ?? '上传失败' } as Error,
+          };
+        }
+        return { ...file, status };
+      });
+      updateFileList(nextFileList);
+    },
+    [mergedFileList, updateFileList],
+  );
+
+  const applySubmitResults = React.useCallback(
+    (results: BatchUploadResultItem[]) => {
+      if (!results.length) return;
+      const resultMap = new Map(results.map((item) => [item.uid, item]));
+      const nextFileList = mergedFileList.map((file) => {
+        const result = resultMap.get(file.uid);
+        if (!result) return file;
+        if (result.status === 'error') {
+          return {
+            ...file,
+            status: result.status,
+            error: { message: result.errorMessage ?? '上传失败' } as Error,
+            response: result.response,
+          };
+        }
+        return {
+          ...file,
+          status: result.status,
+          response: result.response,
+          error: undefined,
+        };
+      });
+      updateFileList(nextFileList);
+    },
+    [mergedFileList, updateFileList],
+  );
+
+  const handleSubmitUpload = async () => {
+    if (!onSubmitUpload || mergedUploading || mergedFileList.length === 0) return;
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    setUploadingState(true);
+
+    try {
+      const results = await onSubmitUpload({
+        files: mergedFileList,
+        signal: controller.signal,
+        setFileStatus,
+      });
+      if (Array.isArray(results)) {
+        applySubmitResults(results);
+      }
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      const message = (error as { message?: string } | undefined)?.message ?? '上传失败';
+      const nextFileList = mergedFileList.map((file) => ({
+        ...file,
+        status: 'error' as const,
+        error: { message } as Error,
+      }));
+      updateFileList(nextFileList);
+    } finally {
+      setUploadingState(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
     }
-    onFileListChange?.(nextFileList);
+  };
+
+  const handleCancelUpload = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setUploadingState(false);
   };
 
   return (
@@ -47,6 +222,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
         onChange={({ fileList: nextFileList }) => updateFileList(nextFileList)}
         multiple={multiple}
         accept={accept}
+        disabled={disabled || mergedUploading}
         {...restProps}
       >
         <p>点击或拖拽文件到此区域上传</p>
@@ -54,16 +230,52 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       </Upload.Dragger>
 
       <div className={styles.actions}>
+        {mergedShowUploadButton ? (
+          <ProButton
+            size="small"
+            type="primary"
+            loading={mergedUploading}
+            disabled={disabled || mergedFileList.length === 0}
+            onClick={handleSubmitUpload}
+            dataTestid={createTestId(dataTestid ?? 'batch-upload', 'submit')}
+          >
+            {mergedUploading ? uploadingText : uploadText}
+          </ProButton>
+        ) : null}
+
+        <ProButton
+          size="small"
+          disabled={!mergedUploading}
+          onClick={handleCancelUpload}
+          dataTestid={createTestId(dataTestid ?? 'batch-upload', 'cancel')}
+        >
+          {cancelText}
+        </ProButton>
+
         <ProButton
           size="small"
           onClick={() => updateFileList([])}
-          disabled={!mergedFileList.length}
+          disabled={disabled || mergedUploading || !mergedFileList.length}
           dataTestid={createTestId(dataTestid ?? 'batch-upload', 'clear')}
         >
-          清空列表
+          {clearText}
         </ProButton>
       </div>
+
+      {showSummary && summary ? (
+        <div className={styles.summary}>
+          <span>成功 {summary.successCount} 个</span>
+          <span>失败 {summary.errorCount} 个</span>
+          {summary.errors.length ? (
+            <Alert
+              type="error"
+              showIcon
+              className={styles.errorAlert}
+              message={summary.errors.map((item) => `${item.name}：${item.message}`).join('；')}
+            />
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 };
-

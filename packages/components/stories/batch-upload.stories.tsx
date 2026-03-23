@@ -5,7 +5,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import { BatchUpload } from '../src/batch-upload';
 
 const meta = {
-  title: 'Components/BatchUpload/basic',
+  title: 'Components/BatchUpload',
   component: BatchUpload,
   parameters: {
     layout: 'padded',
@@ -27,3 +27,26 @@ export const Controlled: Story = {
   },
 };
 
+export const WithCustomSubmit: Story = {
+  render: () => {
+    const [fileList, setFileList] = React.useState<UploadFile[]>([
+      { uid: 'a', name: 'ok.csv', status: 'done' },
+      { uid: 'b', name: 'failed.xlsx', status: 'done' },
+    ]);
+
+    return (
+      <BatchUpload
+        fileList={fileList}
+        onFileListChange={setFileList}
+        onSubmitUpload={async ({ files }) => {
+          await new Promise((resolve) => window.setTimeout(resolve, 500));
+          return files.map((file) =>
+            file.name.includes('failed')
+              ? { uid: file.uid, status: 'error', errorMessage: '模拟校验失败' }
+              : { uid: file.uid, status: 'done' },
+          );
+        }}
+      />
+    );
+  },
+};
