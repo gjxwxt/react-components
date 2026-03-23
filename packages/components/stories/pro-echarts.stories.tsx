@@ -13,7 +13,7 @@ const baseOption: EChartsOption = {
 };
 
 const meta = {
-  title: 'Components/ProECharts',
+  title: '数据可视化/ProECharts-图表',
   component: ProECharts,
   parameters: {
     layout: 'padded',

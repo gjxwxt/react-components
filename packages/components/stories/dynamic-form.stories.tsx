@@ -5,7 +5,7 @@ import { Alert } from 'antd';
 import { DynamicForm } from '../src/dynamic-form';
 
 const meta = {
-  title: 'Components/DynamicForm',
+  title: '表单/DynamicForm-动态表单',
   component: DynamicForm,
   parameters: {
     layout: 'padded',
@@ -18,6 +18,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {
     defaultValue: [
       { name: '流程审批任务', owner: '陈舟', priority: 'P1' },
@@ -41,6 +42,7 @@ export const Basic: Story = {
 };
 
 export const ValidationAndSubmit: Story = {
+  name: '校验与提交',
   args: {
     fields: [],
   },

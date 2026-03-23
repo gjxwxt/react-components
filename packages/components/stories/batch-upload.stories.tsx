@@ -5,7 +5,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import { BatchUpload } from '../src/batch-upload';
 
 const meta = {
-  title: 'Components/BatchUpload',
+  title: '业务组件/BatchUpload-批量上传',
   component: BatchUpload,
   parameters: {
     layout: 'padded',
@@ -17,10 +17,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {},
 };
 
 export const Controlled: Story = {
+  name: '受控模式',
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([]);
     return <BatchUpload fileList={fileList} onFileListChange={setFileList} />;
@@ -28,6 +30,7 @@ export const Controlled: Story = {
 };
 
 export const WithCustomSubmit: Story = {
+  name: '自定义提交流程',
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([
       { uid: 'a', name: 'ok.csv', status: 'done' },
@@ -52,6 +55,7 @@ export const WithCustomSubmit: Story = {
 };
 
 export const PartialFailureWithRetry: Story = {
+  name: '部分失败与重试',
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([
       { uid: 'task-1', name: 'alpha.csv', status: 'done' },
@@ -82,7 +86,6 @@ export const PartialFailureWithRetry: Story = {
         }}
         onComplete={(summary) => {
           // story 中保留回调用法，便于业务方参考整体流程收口点
-          // eslint-disable-next-line no-console
           console.log('BatchUpload completed:', summary);
         }}
       />

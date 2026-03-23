@@ -5,7 +5,7 @@ import { Grid } from '../src/grid';
 import { ProCard } from '../src/pro-card';
 
 const meta = {
-  title: 'Components/Grid/basic',
+  title: '布局/Grid-栅格',
   component: Grid,
   parameters: {
     layout: 'padded',
@@ -17,6 +17,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础网格',
   args: {
     columns: 3,
     gap: 12,
@@ -29,6 +30,7 @@ export const Basic: Story = {
 };
 
 export const AutoFit: Story = {
+  name: '自适应列宽',
   args: {
     minColumnWidth: 220,
     gap: 16,

@@ -9,6 +9,7 @@ const meta = {
 export default meta;
 
 export const Default = {
+  name: '基础用法',
   args: {
     header: 'Card Header',
     children: 'Card Body',
@@ -16,6 +17,7 @@ export const Default = {
 };
 
 export const WithActions = {
+  name: '带操作菜单',
   args: {
     header: 'Action Card',
     children: 'Click action menu',

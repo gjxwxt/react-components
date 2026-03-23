@@ -5,7 +5,7 @@ import { ProButton } from '../src/pro-button';
 import { SearchForm, type SearchFormRef } from '../src/search-form';
 
 const meta = {
-  title: 'Components/SearchForm/基础',
+  title: '表单/SearchForm-查询表单',
   component: SearchForm,
   parameters: {
     layout: 'padded',

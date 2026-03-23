@@ -5,7 +5,7 @@ import { ProButton } from '../src/pro-button';
 import { ProDrawer } from '../src/pro-drawer';
 
 const meta = {
-  title: 'Components/ProDrawer',
+  title: '反馈/ProDrawer-抽屉',
   component: ProDrawer,
   parameters: {
     layout: 'fullscreen',
@@ -65,8 +65,6 @@ export const EdgeCases: Story = {
             drawerVisible={innerOpen}
             title="Inner Drawer"
             width={320}
-            autoWidth={100}
-            getContainer={false}
             onClose={() => setInnerOpen(false)}
           >
             Inner content for nested drawer case.

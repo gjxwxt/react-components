@@ -26,7 +26,7 @@ const dataSource: Row[] = [
 ];
 
 const meta = {
-  title: 'Components/ProTable',
+  title: '数据展示/ProTable-表格',
   component: ProTable<Row>,
   parameters: {
     layout: 'padded',
@@ -38,6 +38,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {
     columns,
     dataSource,
@@ -47,6 +48,7 @@ export const Basic: Story = {
 };
 
 export const ControlledPagination: Story = {
+  name: '受控分页',
   args: {
     columns,
     dataSource,
@@ -75,6 +77,7 @@ export const ControlledPagination: Story = {
 };
 
 export const ControlledVisibleColumns: Story = {
+  name: '受控列设置',
   args: {
     columns,
     dataSource,
@@ -102,6 +105,7 @@ export const ControlledVisibleColumns: Story = {
 };
 
 export const SearchToolbarAndPersistence: Story = {
+  name: '查询区与工具栏联动',
   args: {
     columns,
     dataSource,
@@ -180,6 +184,7 @@ export const SearchToolbarAndPersistence: Story = {
 };
 
 export const EdgeCases: Story = {
+  name: '边界场景',
   args: {
     columns: [
       ...columns,

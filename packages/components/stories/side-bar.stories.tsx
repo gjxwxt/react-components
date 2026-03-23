@@ -18,11 +18,30 @@ const items = [
   { key: 'security', icon: <SettingOutlined />, label: '安全策略' },
 ];
 
+const themedItems = [
+  { key: 'app', icon: <DashboardOutlined />, label: '应用管理' },
+  {
+    key: 'flow',
+    icon: <DeploymentUnitOutlined />,
+    label: '流程引擎',
+    children: [
+      { key: 'flow-center', label: '流程中心' },
+      { key: 'flow-monitor', label: '流程监控' },
+    ],
+  },
+  { key: 'setting', icon: <SettingOutlined />, label: '策略配置', disabled: true },
+];
+
 const meta = {
-  title: 'Components/SideBar',
+  title: '导航/SideBar-侧边栏',
   component: SideBar,
   parameters: {
     layout: 'padded',
+    docs: {
+      story: {
+        inline: false,
+      },
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof SideBar>;
@@ -31,6 +50,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {
     title: '场景导航',
     icon: <DashboardOutlined />,
@@ -39,6 +59,7 @@ export const Basic: Story = {
 };
 
 export const Controlled: Story = {
+  name: '受控模式',
   args: {
     items,
     title: '受控侧栏',
@@ -63,6 +84,7 @@ export const Controlled: Story = {
 };
 
 export const InteractionRegression: Story = {
+  name: '交互回归',
   args: {
     items,
     title: '企业导航',
@@ -91,29 +113,21 @@ export const InteractionRegression: Story = {
 };
 
 export const ThemePresets: Story = {
+  name: '主题预设',
   args: {
-    items,
+    items: [],
   },
-  render: (args) => {
-    const themedItems = [
-      { key: 'app', icon: <DashboardOutlined />, label: '应用管理' },
-      {
-        key: 'flow',
-        icon: <DeploymentUnitOutlined />,
-        label: '流程引擎',
-        children: [
-          { key: 'flow-center', label: '流程中心' },
-          { key: 'flow-monitor', label: '流程监控' },
-        ],
-      },
-      { key: 'setting', icon: <SettingOutlined />, label: '策略配置', disabled: true },
-    ];
-
+  parameters: {
+    controls: {
+      disable: true,
+    },
+  },
+  render: () => {
     return (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))', gap: 16 }}>
-        <SideBar {...args} title="品牌蓝主题" icon={<DashboardOutlined />} items={themedItems} theme="brand" />
-        <SideBar {...args} title="深色主题" icon={<DashboardOutlined />} items={themedItems} theme="dark" />
-        <SideBar {...args} title="浅色主题" icon={<DashboardOutlined />} items={themedItems} theme="light" />
+        <SideBar title="品牌蓝主题" icon={<DashboardOutlined />} items={themedItems} theme="brand" />
+        <SideBar title="深色主题" icon={<DashboardOutlined />} items={themedItems} theme="dark" />
+        <SideBar title="浅色主题" icon={<DashboardOutlined />} items={themedItems} theme="light" />
       </div>
     );
   },

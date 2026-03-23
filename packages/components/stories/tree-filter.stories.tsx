@@ -18,7 +18,7 @@ const treeData = [
 ];
 
 const meta = {
-  title: 'Components/TreeFilter/basic',
+  title: '表单/TreeFilter-树筛选',
   component: TreeFilter,
   parameters: {
     layout: 'padded',
@@ -30,6 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {
     placeholder: '请选择业务域',
     treeData,
@@ -37,6 +38,7 @@ export const Basic: Story = {
 };
 
 export const Controlled: Story = {
+  name: '受控模式',
   args: {
     treeData,
   },

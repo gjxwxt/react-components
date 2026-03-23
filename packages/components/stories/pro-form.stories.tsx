@@ -8,7 +8,7 @@ import { ProForm, type ProFormField, type ProFormRef } from '../src/pro-form';
 type Story = StoryObj<typeof meta>;
 
 const meta = {
-  title: 'Components/ProForm',
+  title: '表单/ProForm-表单',
   component: ProForm,
   parameters: {
     layout: 'padded',
@@ -49,6 +49,7 @@ const baseFields: ProFormField[] = [
 ];
 
 export const Basic: Story = {
+  name: '基础用法',
   args: {
     initialValues: { name: '审批任务', owner: '陈舟', priority: 'P1' },
     fields: baseFields,
@@ -56,6 +57,7 @@ export const Basic: Story = {
 };
 
 export const Validation: Story = {
+  name: '表单校验',
   args: { fields: [] },
   render: () => {
     const [result, setResult] = React.useState('尚未提交');
@@ -104,6 +106,7 @@ export const Validation: Story = {
 };
 
 export const ReadonlyAndDisabled: Story = {
+  name: '只读与禁用',
   args: { fields: [] },
   render: () => (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
@@ -146,6 +149,7 @@ export const ReadonlyAndDisabled: Story = {
 };
 
 export const InlineForm: Story = {
+  name: '行内表单',
   args: { fields: [] },
   render: () => (
     <ProForm
@@ -187,6 +191,7 @@ export const InlineForm: Story = {
 };
 
 export const SizeAndLabelLayout: Story = {
+  name: '尺寸与标签布局',
   args: { fields: [] },
   render: () => {
     const [layout, setLayout] = React.useState<'horizontal' | 'vertical'>('vertical');
@@ -219,6 +224,7 @@ export const SizeAndLabelLayout: Story = {
 };
 
 export const GridLayout: Story = {
+  name: '网格布局',
   args: { fields: [] },
   render: () => (
     <ProForm
@@ -245,6 +251,7 @@ export const GridLayout: Story = {
 };
 
 export const CustomOperation: Story = {
+  name: '自定义操作区',
   args: { fields: [] },
   render: () => {
     const [message, setMessage] = React.useState('尚未触发');
@@ -269,6 +276,7 @@ export const CustomOperation: Story = {
 };
 
 export const FooterAlignAndEnter: Story = {
+  name: '底部对齐与回车提交',
   args: { fields: [] },
   render: () => {
     const [result, setResult] = React.useState('尚未提交');
@@ -315,6 +323,7 @@ export const FooterAlignAndEnter: Story = {
 };
 
 export const Dependencies: Story = {
+  name: '依赖联动',
   args: {
     initialValues: { mode: 'simple', template: 'basic' },
     dependencies: [
@@ -358,6 +367,7 @@ export const Dependencies: Story = {
 };
 
 export const CustomFieldSuffix: Story = {
+  name: '自定义字段后缀',
   args: { fields: [] },
   render: () => (
     <ProForm
@@ -383,6 +393,7 @@ export const CustomFieldSuffix: Story = {
 };
 
 export const CustomWholeItem: Story = {
+  name: '自定义整体表单项',
   args: { fields: [] },
   render: () => {
     type StrategyValue = {
@@ -522,6 +533,7 @@ export const CustomWholeItem: Story = {
 };
 
 export const HiddenAndMultiHidden: Story = {
+  name: '显示隐藏联动',
   args: {
     initialValues: { mode: 'personal' },
     dependencies: [
@@ -568,6 +580,7 @@ export const HiddenAndMultiHidden: Story = {
 };
 
 export const RefControl: Story = {
+  name: 'Ref 控制',
   args: { fields: [] },
   render: () => {
     const ref = React.useRef<ProFormRef>(null);

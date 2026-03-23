@@ -1,0 +1,153 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="表单/ProForm-表单/TypeScript 类型说明" />
+
+# ProForm TypeScript 类型说明
+
+本页用于补充自动 `ArgsTable` 难以完整表达的复杂类型，重点包括：
+
+1. `ProFormField`
+2. `ProFormDependency`
+3. `ProFormRef`
+
+---
+
+## ProFormField
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>-</td><td>字段唯一标识，对应表单值 key</td></tr>
+    <tr><td><code>label</code></td><td><code>React.ReactNode</code></td><td>-</td><td>字段标签</td></tr>
+    <tr><td><code>type</code></td><td><code>'input' | 'textarea' | 'select' | 'number' | 'switch' | 'date' | 'time' | 'dateRange' | string</code></td><td>-</td><td>内置类型或注册表自定义类型</td></tr>
+    <tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>字段级只读</td></tr>
+    <tr><td><code>colSpan</code></td><td><code>number</code></td><td><code>1</code></td><td>网格布局跨列数（配合 <code>columns</code>）</td></tr>
+    <tr><td><code>tooltip</code></td><td><code>React.ReactNode</code></td><td>-</td><td>标签旁提示</td></tr>
+    <tr><td><code>hidden</code></td><td><code>boolean | ((values) =&gt; boolean)</code></td><td><code>false</code></td><td>控制字段显示/隐藏</td></tr>
+    <tr><td><code>placeholder</code></td><td><code>string</code></td><td>-</td><td>输入占位提示</td></tr>
+    <tr><td><code>options</code></td><td><code>SelectProps['options']</code></td><td>-</td><td><code>select</code> 等选项</td></tr>
+    <tr><td><code>component</code></td><td><code>React.ComponentType&lt;Record&lt;string, unknown&gt;&gt;</code></td><td>-</td><td>字段级自定义组件</td></tr>
+    <tr><td><code>componentProps</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td><code>{'{}'}</code></td><td>透传给控件</td></tr>
+    <tr><td><code>formItemProps</code></td><td><code>Omit&lt;FormItemProps, 'name' | 'label'&gt;</code></td><td>-</td><td>透传给 <code>Form.Item</code>（含 <code>rules</code>）</td></tr>
+    <tr><td><code>valuePropName</code></td><td><code>string</code></td><td><code>switch -&gt; checked</code>，其它 <code>value</code></td><td>控件值绑定字段</td></tr>
+    <tr><td><code>render</code></td><td><code>(context) =&gt; React.ReactNode</code></td><td>-</td><td>自定义渲染逃生舱</td></tr>
+    <tr><td><code>style</code></td><td><code>React.CSSProperties</code></td><td>-</td><td>字段容器样式</td></tr>
+  </tbody>
+</table>
+
+### `render` 上下文（ProFormFieldRenderContext）
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>field</code></td><td><code>ProFormField</code></td><td>当前字段配置</td></tr>
+    <tr><td><code>values</code></td><td><code>Record&lt;string, unknown&gt;</code></td><td>当前表单值快照</td></tr>
+    <tr><td><code>form</code></td><td><code>FormInstance</code></td><td>当前表单实例</td></tr>
+    <tr><td><code>readonly</code></td><td><code>boolean</code></td><td>当前字段是否只读</td></tr>
+    <tr><td><code>rowIndex</code></td><td><code>number | undefined</code></td><td>行索引（<code>DynamicForm</code> 场景）</td></tr>
+  </tbody>
+</table>
+
+---
+
+## ProFormDependency
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>source</code></td><td><code>string</code></td><td>-</td><td>联动源字段名</td></tr>
+    <tr><td><code>target</code></td><td><code>string</code></td><td>-</td><td>联动目标字段名</td></tr>
+    <tr><td><code>optionsMap</code></td><td><code>Record&lt;string, SelectProps['options']&gt;</code></td><td>-</td><td>根据源值映射目标选项</td></tr>
+    <tr><td><code>hidden</code></td><td><code>boolean | Record&lt;string, boolean&gt; | ((sourceValue, values) =&gt; boolean)</code></td><td>-</td><td>控制目标字段显示/隐藏</td></tr>
+    <tr><td><code>resetOnSourceChange</code></td><td><code>boolean</code></td><td><code>false</code></td><td>源值变化时是否清空目标值</td></tr>
+  </tbody>
+</table>
+
+### 常见联动示例
+
+```tsx
+const dependencies = [
+  {
+    source: 'mode',
+    target: 'template',
+    optionsMap: {
+      simple: [
+        { label: '基础模板', value: 'basic' },
+        { label: '审批模板', value: 'approval' },
+      ],
+      advanced: [
+        { label: '流程模板', value: 'flow' },
+        { label: '风控模板', value: 'risk' },
+      ],
+    },
+    resetOnSourceChange: true,
+  },
+  {
+    source: 'mode',
+    target: 'advancedConfig',
+    hidden: {
+      simple: true,
+      advanced: false,
+    },
+  },
+];
+```
+
+---
+
+## ProFormRef
+
+<table>
+  <thead>
+    <tr>
+      <th>方法</th>
+      <th>签名</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>form</code></td><td><code>FormInstance</code></td><td>直接访问 antd Form 实例</td></tr>
+    <tr><td><code>getValues</code></td><td><code>() =&gt; Record&lt;string, unknown&gt;</code></td><td>获取当前值</td></tr>
+    <tr><td><code>setValues</code></td><td><code>(values) =&gt; void</code></td><td>批量设置值</td></tr>
+    <tr><td><code>resetFields</code></td><td><code>() =&gt; void</code></td><td>重置到初始值</td></tr>
+    <tr><td><code>validate</code></td><td><code>() =&gt; Promise&lt;Record&lt;string, unknown&gt;&gt;</code></td><td>手动触发校验并返回值</td></tr>
+  </tbody>
+</table>
+
+### Ref 方式调用示例
+
+```tsx
+const ref = React.useRef<ProFormRef>(null);
+
+ref.current?.setValues({ name: '审批任务', owner: '陈舟' });
+const values = ref.current?.getValues();
+await ref.current?.validate();
+```
+
+---
+
+## 推荐实践
+
+1. 80% 场景优先使用 `type + componentProps`。
+2. 复杂定制优先使用 `render`，并在 `render` 内显式处理校验与交互。
+3. 联动逻辑统一通过 `dependencies` 描述，减少业务层 `useEffect` 面条代码。
