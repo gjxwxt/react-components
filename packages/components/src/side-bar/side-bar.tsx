@@ -127,6 +127,7 @@ export interface SideBarProps {
   themeTokens?: Partial<SideBarThemeTokens>;
   menuBackgroundColor?: string;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
   className?: string;
 }

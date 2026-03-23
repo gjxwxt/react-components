@@ -68,6 +68,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
   onPageSizeChange?: (page: number, pageSize: number) => void;
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 

@@ -62,6 +62,11 @@ pnpm --filter @cvicse/components test -- side-bar pro-navigation header-tags
 3. 类型驱动收敛：在组件 Props 的 `'data-testid'` 字段添加 `@deprecated` JSDoc，提示迁移到 `dataTestid`。
 4. 文档同步：README 与 Storybook 参数表同步注明“`data-testid` 为兼容项”。
 
+当前进度（2026-03-23）：
+
+1. `batch-upload / grid / pro-echarts / pro-select / pro-table / search-form / side-bar / tree-filter` 已完成 `@deprecated` 标注。
+2. 运行结果：`pnpm --filter @cvicse/components typecheck` 通过，相关组件测试通过。
+
 ### 3.2 Storybook 与测试覆盖
 
 1. `packages/components/src` 下目录组件均已有 `__tests__` 覆盖。

@@ -62,6 +62,7 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   collapseText?: React.ReactNode;
   componentRegistry?: SearchFormComponentRegistry;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 

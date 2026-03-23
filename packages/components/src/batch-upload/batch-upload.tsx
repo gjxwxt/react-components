@@ -49,6 +49,7 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   /** 拖拽区域副提示文字，默认显示支持格式说明 */
   dragHintText?: React.ReactNode;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 

@@ -8,6 +8,7 @@ import { useStyles } from './style';
 export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData'> {
   treeData: NonNullable<TreeSelectProps['treeData']>;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 
@@ -37,4 +38,3 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
     />
   );
 };
-

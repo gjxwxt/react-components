@@ -18,6 +18,7 @@ export interface ProEChartsProps extends Omit<BaseProps, 'option'> {
   empty?: React.ReactNode;
   watchResize?: boolean;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 

@@ -8,6 +8,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
   gap?: number | string;
   minColumnWidth?: number;
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
 }
 
@@ -53,4 +54,3 @@ export const Grid: React.FC<GridProps> = ({
     </div>
   );
 };
-

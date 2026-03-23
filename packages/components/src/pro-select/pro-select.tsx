@@ -9,6 +9,7 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode'> {
    * Data testing ID
    */
   dataTestid?: string;
+  /** @deprecated 请改用 dataTestid */
   'data-testid'?: string;
   /**
    * Additional class name
