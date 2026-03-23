@@ -58,13 +58,12 @@ pnpm --filter @cvicse/components test -- side-bar pro-navigation header-tags
 执行方案（可直接落地）：
 
 1. 规范主轨：对外统一推荐 `dataTestid`。
-2. 兼容副轨：保留 `'data-testid'` 过渡期支持。
-3. 类型驱动收敛：在组件 Props 的 `'data-testid'` 字段添加 `@deprecated` JSDoc，提示迁移到 `dataTestid`。
-4. 文档同步：README 与 Storybook 参数表同步注明“`data-testid` 为兼容项”。
+2. 收敛接口：组件 props 不再暴露 `'data-testid'`。
+3. 文档同步：README 与 Storybook 参数表统一使用 `dataTestid`。
 
 当前进度（2026-03-23）：
 
-1. `batch-upload / grid / pro-echarts / pro-select / pro-table / search-form / side-bar / tree-filter` 已完成 `@deprecated` 标注。
+1. `batch-upload / grid / pro-echarts / pro-select / pro-table / search-form / side-bar / tree-filter / pro-button` 已收敛为仅 `dataTestid` 入参。
 2. 运行结果：`pnpm --filter @cvicse/components typecheck` 通过，相关组件测试通过。
 
 ### 3.2 Storybook 与测试覆盖

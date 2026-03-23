@@ -3,13 +3,11 @@ import React from 'react';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
-export interface GridProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface GridProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
   columns?: number;
   gap?: number | string;
   minColumnWidth?: number;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
 }
 
 function resolveGap(gap: GridProps['gap']): string | number {
@@ -31,12 +29,11 @@ export const Grid: React.FC<GridProps> = ({
   className,
   style,
   dataTestid,
-  'data-testid': explicitTestId,
   children,
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'grid', 'layout');
+  const testId = createTestId(dataTestid ?? 'grid', 'layout');
 
   return (
     <div

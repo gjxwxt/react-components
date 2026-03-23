@@ -4,6 +4,12 @@
 
 `BatchUpload` 用于批量文件导入场景，内置上传流程控制、错误汇总与失败项重试能力。
 
+## 测试标识约定
+
+1. 推荐使用 `dataTestid` 作为组件入参。
+2. 组件不再接受 `'data-testid'` 作为 props 入参。
+3. 组件最终渲染的 DOM 属性统一为标准 `data-testid`。
+
 ## 关键能力
 
 1. 通过 `onSubmitUpload` 接管实际上传逻辑。

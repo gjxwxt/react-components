@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Checkbox, Dropdown, Pagination, Table } from 'antd';
 import type { PaginationProps, TableColumnsType, TableProps } from 'antd';
 import type { TableRowSelection } from 'antd/es/table/interface';
@@ -47,7 +47,7 @@ export interface ProTableBatchAction<T extends object = Record<string, unknown>>
 }
 
 export interface ProTableProps<T extends object = Record<string, unknown>>
-  extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination'> {
+  extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination' | 'data-testid'> {
   columns: ProTableColumn<T>[];
   dataSource: T[];
   batchActions?: ProTableBatchAction<T>[];
@@ -68,8 +68,6 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
   onPageSizeChange?: (page: number, pageSize: number) => void;
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
 }
 
 export const ProTable = <T extends object = Record<string, unknown>>({
@@ -95,14 +93,13 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   rowKey = 'id',
   loading = false,
   dataTestid,
-  'data-testid': explicitTestId,
   className,
   rowSelection,
   ...rest
 }: ProTableProps<T>) => {
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-table';
-  const testId = explicitTestId ?? createTestId(scope, 'table');
+  const testId = createTestId(scope, 'table');
   const [current, setCurrent] = React.useState(
     pagination && pagination.current ? pagination.current : 1,
   );

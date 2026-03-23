@@ -45,7 +45,7 @@ export interface SearchFormRef {
   setValues: (values: Record<string, unknown>) => void;
 }
 
-export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form'> {
+export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form' | 'data-testid'> {
   fields: SearchFormField[];
   onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
   onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
@@ -62,8 +62,6 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   collapseText?: React.ReactNode;
   componentRegistry?: SearchFormComponentRegistry;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
 }
 
 const removeEmptyValues = (values: Record<string, unknown>) =>
@@ -89,7 +87,6 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     collapseText = '收起',
     componentRegistry,
     dataTestid,
-    'data-testid': explicitTestId,
     className,
     ...formProps
   },
@@ -228,7 +225,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     );
   };
 
-  const testId = explicitTestId ?? dataTestid ?? 'search-form';
+  const testId = dataTestid ?? 'search-form';
   const mergedClassName = cx(className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const visibleFields = collapsible && collapsed ? fields.slice(0, normalizedCollapseCount) : fields;

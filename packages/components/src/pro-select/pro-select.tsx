@@ -4,13 +4,12 @@ import type { SelectProps } from 'antd';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
-export interface ProSelectProps extends Omit<SelectProps, 'mode'> {
+export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'> {
   /**
    * Data testing ID
    */
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
+
   /**
    * Additional class name
    */
@@ -36,13 +35,12 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode'> {
 export const ProSelect: React.FC<ProSelectProps> = ({
   className,
   dataTestid,
-  'data-testid': explicitTestId,
   options = [],
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(className, styles.root);
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-select', 'select');
+  const testId = createTestId(dataTestid ?? 'pro-select', 'select');
 
   return (
     <Select

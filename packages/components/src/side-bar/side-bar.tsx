@@ -127,8 +127,6 @@ export interface SideBarProps {
   themeTokens?: Partial<SideBarThemeTokens>;
   menuBackgroundColor?: string;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
   className?: string;
 }
 
@@ -151,11 +149,10 @@ export const SideBar: React.FC<SideBarProps> = ({
   themeTokens,
   menuBackgroundColor,
   dataTestid,
-  'data-testid': explicitTestId,
   className,
 }) => {
   const { styles, cx } = useStyles();
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'side-bar', 'container');
+  const testId = createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
   const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed);
   const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? String(items[0]?.key ?? ''));

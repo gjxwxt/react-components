@@ -13,13 +13,11 @@ export interface ProEChartsRef {
   resize: () => void;
 }
 
-export interface ProEChartsProps extends Omit<BaseProps, 'option'> {
+export interface ProEChartsProps extends Omit<BaseProps, 'option' | 'data-testid'> {
   option: EChartsOption;
   empty?: React.ReactNode;
   watchResize?: boolean;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
 }
 
 const hasSeriesData = (option: EChartsOption): boolean => {
@@ -37,7 +35,6 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
     empty,
     watchResize = true,
     dataTestid,
-    'data-testid': explicitTestId,
     ...restProps
   },
   ref,
@@ -45,7 +42,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
   const { styles, cx } = useStyles();
   const echartsRef = React.useRef<EChartsReact | null>(null);
   const resizeTimerRef = React.useRef<number | null>(null);
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'pro-echarts', 'chart');
+  const testId = createTestId(dataTestid ?? 'pro-echarts', 'chart');
   const isEmpty = !hasSeriesData(option);
 
   const resize = React.useCallback(() => {

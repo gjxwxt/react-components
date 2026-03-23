@@ -5,18 +5,15 @@ import type { TreeSelectProps } from 'antd';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
-export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData'> {
+export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
   treeData: NonNullable<TreeSelectProps['treeData']>;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
 }
 
 export const TreeFilter: React.FC<TreeFilterProps> = ({
   treeData,
   className,
   dataTestid,
-  'data-testid': explicitTestId,
   allowClear = true,
   treeDefaultExpandAll = true,
   style,
@@ -24,7 +21,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(className, styles.root);
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'tree-filter', 'select');
+  const testId = createTestId(dataTestid ?? 'tree-filter', 'select');
 
   return (
     <TreeSelect

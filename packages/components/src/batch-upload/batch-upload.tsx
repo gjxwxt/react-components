@@ -28,7 +28,7 @@ export interface BatchUploadSummary {
   errors: Array<{ uid: string; name: string; message: string }>;
 }
 
-export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList'> {
+export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList' | 'data-testid'> {
   fileList?: UploadFile[];
   defaultFileList?: UploadFile[];
   onFileListChange?: (fileList: UploadFile[]) => void;
@@ -49,8 +49,7 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   /** 拖拽区域副提示文字，默认显示支持格式说明 */
   dragHintText?: React.ReactNode;
   dataTestid?: string;
-  /** @deprecated 请改用 dataTestid */
-  'data-testid'?: string;
+
 }
 
 const getFileErrorMessage = (file: UploadFile): string =>
@@ -105,7 +104,6 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   dragHintText,
   className,
   dataTestid,
-  'data-testid': explicitTestId,
   multiple = true,
   accept = '.csv,.xlsx,.xls,.json',
   disabled,
@@ -120,7 +118,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   const mergedFileList = isControlled ? fileList : innerFileList;
   const mergedUploading = isUploadingControlled ? Boolean(uploading) : innerUploading;
   const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
-  const testId = explicitTestId ?? createTestId(dataTestid ?? 'batch-upload', 'uploader');
+  const testId = createTestId(dataTestid ?? 'batch-upload', 'uploader');
   const abortControllerRef = React.useRef<AbortController | null>(null);
 
   // 用 ref 持有最新 fileList，避免 setFileStatus 在异步上传过程中捕获旧快照

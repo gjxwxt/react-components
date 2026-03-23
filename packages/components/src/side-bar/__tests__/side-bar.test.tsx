@@ -31,15 +31,15 @@ describe('SideBar', () => {
   });
 
   it('supports uncontrolled collapse toggle', () => {
-    render(<SideBar title="场景导航" items={items} dataTestid="enterprise-side" data-testid="sidebar" />);
+    render(<SideBar title="场景导航" items={items} dataTestid="enterprise-side" />);
 
-    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-collapsed', 'false');
+    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute('data-collapsed', 'false');
     expect(screen.getByTestId('enterprise-side--title')).toHaveAttribute('aria-hidden', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: '收起侧栏' }));
 
-    expect(screen.getByTestId('sidebar')).toHaveClass('is-collapsed');
-    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-collapsed', 'true');
+    expect(screen.getByTestId('enterprise-side--container')).toHaveClass('is-collapsed');
+    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute('data-collapsed', 'true');
     expect(screen.getByTestId('enterprise-side--title')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('enterprise-side--footer')).toBeInTheDocument();
   });
@@ -57,10 +57,10 @@ describe('SideBar', () => {
   });
 
   it('supports built-in theme presets', () => {
-    render(<SideBar title="场景导航" items={items} theme="dark" data-testid="sidebar" />);
+    render(<SideBar title="场景导航" items={items} theme="dark" dataTestid="sidebar" />);
 
-    expect(screen.getByTestId('sidebar')).toHaveAttribute('data-theme', 'dark');
-    expect(screen.getByTestId('sidebar')).toHaveStyle({
+    expect(screen.getByTestId('sidebar--container')).toHaveAttribute('data-theme', 'dark');
+    expect(screen.getByTestId('sidebar--container')).toHaveStyle({
       backgroundColor: 'rgb(23, 31, 45)',
     });
   });
