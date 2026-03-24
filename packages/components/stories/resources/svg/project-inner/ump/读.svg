@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#0081fe"/>
+      <stop offset="1" stop-color="#93f1dc"/>
+    </linearGradient>
+  </defs>
+  <g id="组_16293" data-name="组 16293" transform="translate(-15959 -20880)">
+    <rect id="矩形_17076" data-name="矩形 17076" width="64" height="64" rx="4" transform="translate(15959 20880)" fill="url(#linear-gradient)"/>
+    <g id="duqia" transform="translate(15971.324 20895.734)">
+      <path id="路径_16385" data-name="路径 16385" d="M36.4,0H2.951A3.088,3.088,0,0,0,0,3.2v7.76a3.088,3.088,0,0,0,2.951,3.2H6.3V11.412H2.951a.5.5,0,0,1-.2-.449V3.2a.5.5,0,0,1,.2-.449H36.4a.5.5,0,0,1,.2.449v7.76a.5.5,0,0,1-.2.449H33.056v2.755H36.4a3.088,3.088,0,0,0,2.951-3.2V3.2A3.088,3.088,0,0,0,36.4,0Z" transform="translate(0 0)" fill="#fff"/>
+      <path id="路径_16386" data-name="路径 16386" d="M171.045,164.873a1.377,1.377,0,0,0-1.377-1.377H142.908a1.377,1.377,0,1,0,0,2.755h1.771v25.185a1.968,1.968,0,0,0,1.968,1.968h19.282a1.968,1.968,0,0,0,1.968-1.968V166.251h1.771a1.377,1.377,0,0,0,1.377-1.377Zm-13.97,25.776h-9.641v-24.4h9.641Zm8.067,0h-4.919v-24.4h4.919Z" transform="translate(-136.611 -157.814)" fill="#fff"/>
+      <path id="路径_16387" data-name="路径 16387" d="M407.494,655.285h2.755v6.3h-2.755Z" transform="translate(-393.331 -632.51)" fill="#fff"/>
+    </g>
+  </g>
+</svg>

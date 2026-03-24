@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="linear-gradient" x1="0.5" x2="0.5" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#13bf9e"/>
+      <stop offset="1" stop-color="#6df"/>
+    </linearGradient>
+  </defs>
+  <g id="组_16292" data-name="组 16292" transform="translate(-15966 -20987)">
+    <rect id="矩形_17077" data-name="矩形 17077" width="64" height="64" rx="4" transform="translate(15966 20987)" fill="url(#linear-gradient)"/>
+    <path id="write" d="M40.512,3.655,36.992.131a1.139,1.139,0,0,0-1.563,0l-7.409,7.4L2.208,7.556A2.432,2.432,0,0,0,0,9.764v20.98a2.362,2.362,0,0,0,2.208,2.208H33.126a2.434,2.434,0,0,0,2.209-2.208l.015-20.332,5.162-5.2A1.1,1.1,0,0,0,40.512,3.655ZM33.141,30.742H2.2v-21H25.809l-6.134,6.146a1.045,1.045,0,0,0-.287.513l-.962,3.281H8.79a1.1,1.1,0,1,0,0,2.208h10.5a17.188,17.188,0,0,0,3.625-.3c1.357-.337,1.578-.341,1.845-.618l8.382-8.338ZM23.416,19.187l-2.608.646.647-2.606L36.214,2.479l1.956,1.954Z" transform="translate(15979.16 21000.605)" fill="#fff"/>
+  </g>
+</svg>

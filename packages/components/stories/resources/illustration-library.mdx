@@ -8,5 +8,13 @@ import { resourceGroups } from './catalog';
 # 插画库
 
 用于空状态、引导页、欢迎页等场景的插画素材。
+点击卡片复制的是 SVG 源码字符串（与 Vue 侧一致）。
+
+## 引入方式
+
+```tsx
+const rawSvg = '<svg>...</svg>';
+container.innerHTML = rawSvg;
+```
 
 <IconGallery items={resourceGroups.find((group) => group.id === 'illustrations')?.items ?? []} />

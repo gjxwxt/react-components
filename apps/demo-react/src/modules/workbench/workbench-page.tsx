@@ -24,19 +24,6 @@ import {
   type HeaderTagRoute,
   type ProTableColumn,
 } from '@cvicse/components';
-import {
-  CloudIcon,
-  DatabaseIcon,
-  GatewayIcon,
-  MqIcon,
-  ShieldIcon,
-  UmpAddIcon,
-  UmpAllIcon,
-  UmpBugIcon,
-  UmpDashboardIcon,
-  UmpSearchIcon,
-  WorkflowIcon,
-} from '@cvicse/icons';
 
 import {
   INITIAL_TABS,
@@ -50,6 +37,19 @@ import {
   type TaskStatus,
 } from './workbench-model';
 import type { UploadFile } from 'antd/es/upload/interface';
+
+const resolveIconUrl = (relativePath: string) => new URL(relativePath, import.meta.url).href;
+const cloudIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/cloud-queue.svg');
+const databaseIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ipaas/database.svg');
+const gatewayIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/device-hub.svg');
+const mqIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/mq/nodeon.svg');
+const shieldIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/lock.svg');
+const workflowIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/timeline.svg');
+const umpAddIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/add.svg');
+const umpAllIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/all.svg');
+const umpBugIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/bug.svg');
+const umpDashboardIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/dashboard.svg');
+const umpSearchIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/search.svg');
 
 const LazyProECharts = React.lazy(async () => {
   const module = await import('@cvicse/components/charts');
@@ -394,18 +394,18 @@ const WorkbenchPage: React.FC = () => {
       <Grid minColumnWidth={280} gap={12} className="summary-grid">
         <ProCard header="系统资源" shadow="always">
           <div className="icon-row">
-            <img src={CloudIcon} alt="cloud" />
-            <img src={DatabaseIcon} alt="database" />
-            <img src={GatewayIcon} alt="gateway" />
-            <img src={MqIcon} alt="mq" />
+            <img src={cloudIconUrl} alt="cloud" />
+            <img src={databaseIconUrl} alt="database" />
+            <img src={gatewayIconUrl} alt="gateway" />
+            <img src={mqIconUrl} alt="mq" />
           </div>
         </ProCard>
         <ProCard header="流程与风险" shadow="always">
           <div className="icon-row">
-            <img src={ShieldIcon} alt="shield" />
-            <img src={WorkflowIcon} alt="workflow" />
-            <img src={UmpDashboardIcon} alt="dashboard" />
-            <img src={UmpBugIcon} alt="bug" />
+            <img src={shieldIconUrl} alt="shield" />
+            <img src={workflowIconUrl} alt="workflow" />
+            <img src={umpDashboardIconUrl} alt="dashboard" />
+            <img src={umpBugIconUrl} alt="bug" />
           </div>
         </ProCard>
         <ProCard header="组件能力探针" shadow="always">
@@ -597,9 +597,9 @@ const WorkbenchPage: React.FC = () => {
             ))}
           </div>
           <div className="icon-row compact">
-            <img src={UmpAllIcon} alt="all" />
-            <img src={UmpAddIcon} alt="add" />
-            <img src={UmpSearchIcon} alt="search" />
+            <img src={umpAllIconUrl} alt="all" />
+            <img src={umpAddIconUrl} alt="add" />
+            <img src={umpSearchIconUrl} alt="search" />
           </div>
         </ProCard>
       </Grid>

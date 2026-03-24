@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g id="无法连接" transform="translate(-11150 -7911)">
+    <g id="组_271" data-name="组 271" transform="translate(-194 -158)">
+      <ellipse id="圆形_11" data-name="圆形 11" cx="8" cy="8" rx="8" ry="8" transform="translate(11344 8069)" fill="#22cce2"/>
+      <g id="组_270" data-name="组 270" transform="translate(0.008 0.265)">
+        <g id="矩形_416" data-name="矩形 416" transform="translate(11345.824 8078.094) rotate(-45)" fill="none" stroke="#fff" stroke-width="2">
+          <rect width="10.28" height="6.542" rx="3.271" stroke="none"/>
+          <rect x="1" y="1" width="8.28" height="4.542" rx="2.271" fill="none"/>
+        </g>
+        <g id="矩形_417" data-name="矩形 417" transform="translate(11348.469 8070.825) rotate(45)" fill="#fff" stroke="#22cce2" stroke-width="1">
+          <rect width="13.084" height="3.738" rx="1" stroke="none"/>
+          <rect x="0.5" y="0.5" width="12.084" height="2.738" rx="0.5" fill="none"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

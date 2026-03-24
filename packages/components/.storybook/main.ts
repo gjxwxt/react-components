@@ -6,6 +6,10 @@ import { withWorkspaceAliasesForStorybook } from '@cvicse/config-react';
 const config: StorybookConfig = {
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx|js|jsx)'],
   addons: ['@storybook/addon-essentials'],
+  staticDirs: [
+    { from: '../stories/resources/svg/illustrations', to: '/resource-svg/illustrations' },
+    { from: '../stories/resources/svg/project-inner', to: '/resource-svg/project-inner' },
+  ],
   framework: {
     name: '@storybook/react-vite',
     options: {},
@@ -20,4 +24,3 @@ const config: StorybookConfig = {
 };
 
 export default config;
-

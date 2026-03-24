@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="335.696" height="102.598" viewBox="0 0 335.696 102.598">
+  <defs>
+    <linearGradient id="linear-gradient" x2="1.02" y2="1.01" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#0081ff"/>
+      <stop offset="1" stop-color="#22cce2"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="0.273" x2="0.78" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#0081fe"/>
+      <stop offset="1" stop-color="#21c9e4"/>
+    </linearGradient>
+  </defs>
+  <g id="组_14418" data-name="组 14418" transform="translate(-13002 -17424.035)">
+    <path id="直线_51" data-name="直线 51" d="M332,8h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0h-4V-8h4Zm-8,0H96V-8h4ZM92,8H88V-8h4ZM84,8H80V-8h4ZM76,8H72V-8h4ZM68,8H64V-8h4ZM60,8H56V-8h4ZM52,8H48V-8h4ZM44,8H40V-8h4ZM36,8H32V-8h4ZM28,8H24V-8h4ZM20,8H16V-8h4ZM12,8H8V-8h4ZM4,8H0V-8H4Z" transform="translate(13002.5 17497.035)" fill="#0081ff" opacity="0.21"/>
+    <g id="组_14416" data-name="组 14416" transform="translate(1723 7855.035)">
+      <rect id="Background" width="335.696" height="62.275" transform="translate(11279 9569)" fill="url(#linear-gradient)"/>
+      <path id="交叉_336" data-name="交叉 336" d="M590.381,5733.162l76.079-40.833v-21.167H558.869l-60.014,32.211-60.015-32.211H331.46v21.281l75.868,40.719Z" transform="translate(10947.54 3897.838)" fill="#fff" opacity="0.12"/>
+    </g>
+    <circle id="Mask" cx="34.5" cy="34.5" r="34.5" transform="translate(13136 17454.633)" fill="#fff"/>
+    <path id="Mask_-_轮廓" data-name="Mask - 轮廓" d="M34.5,0A34.5,34.5,0,1,0,69,34.5,34.5,34.5,0,0,0,34.5,0m0-3A37.489,37.489,0,0,1,61.016,61.016,37.5,37.5,0,1,1,19.9-.052,37.268,37.268,0,0,1,34.5-3Z" transform="translate(13136 17454.633)" fill="#fff"/>
+    <circle id="Mask_Copy" data-name="Mask Copy" cx="34.5" cy="34.5" r="34.5" transform="translate(13136 17454.633)" fill="#e8ecef"/>
+    <circle id="Mask_Copy-2" data-name="Mask Copy" cx="34.5" cy="34.5" r="34.5" transform="translate(13136 17454.633)" fill="url(#linear-gradient-2)"/>
+    <path id="jurassic_server" d="M96,64v8.879h28.779V64Zm23.472,5.545h-5.548v-2.21h5.552v2.21ZM96,94.992h28.779V86.113H96Zm17.924-5.545h5.552v2.21h-5.552ZM96,83.8h28.779V74.916H96Zm17.924-5.548h5.552v2.214h-5.552Z" transform="translate(13060.111 17409.637)" fill="#fff"/>
+    <g id="组_14417" data-name="组 14417" transform="translate(10372 11620.633)">
+      <g id="组_285" data-name="组 285" transform="translate(2812.674 5882.674)">
+        <circle id="圆形_10" data-name="圆形 10" cx="10.5" cy="10.5" r="10.5" transform="translate(-0.674 -0.674)" fill="#fff"/>
+        <path id="路径_3" data-name="路径 3" d="M4.722,9.544a.253.253,0,0,1-.4,0L.059,5.317a.385.385,0,0,1,0-.414L1.4,3.411a.345.345,0,0,1,.4,0L4.09,5.649a.345.345,0,0,0,.4,0L8.989.1c.079-.083.316-.166.4,0l1.5,1.326a.3.3,0,0,1,.079.414Z" transform="translate(4.486 5.175)" fill="#fff"/>
+      </g>
+    </g>
+  </g>
+</svg>

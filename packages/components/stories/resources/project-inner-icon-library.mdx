@@ -8,5 +8,15 @@ import { resourceGroups } from './catalog';
 # 项目内图标
 
 沉淀项目内部高频图标资源，统一命名并可直接复用。
+点击卡片将复制图片地址（URL）。
+
+## 引入方式
+
+推荐按子分组接入，避免一次性加载过多资源：
+
+```tsx
+const iconUrl = '/resource-svg/project-inner/sdt_pc/active-date.svg';
+<img src={iconUrl} alt="active-date" />
+```
 
 <IconGallery items={resourceGroups.find((group) => group.id === 'project-inner')?.items ?? []} />

@@ -9,16 +9,13 @@ import { resourceGroups } from './catalog';
 
 ## 使用方法
 
-1. 安装：`pnpm add @cvicse/components @cvicse/icons @cvicse/style-base`
+1. 安装：`pnpm add @cvicse/components @cvicse/style-base`
 2. 在应用入口引入：`import '@cvicse/style-base'`
-3. 在业务代码中按需具名导入：
+3. 复制图标代码并直接使用：
 
 ```tsx
-import { UmpAddIcon } from '@cvicse/icons';
-
-<img src={UmpAddIcon} alt="ump-add" />
+<i class="c-iconfont icon-huanfu-mianxing"></i>
 ```
-
-点击卡片可复制示例代码。
+点击卡片将复制 iconfont 用法（`<i class="c-iconfont icon-xxx"></i>`）。
 
 <IconGallery items={resourceGroups.find((group) => group.id === 'middleware-business')?.items ?? []} />
