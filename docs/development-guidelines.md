@@ -47,9 +47,11 @@
 
 1. 功能或行为变更默认采用 TDD（先测后改）。
 2. 合并前至少通过：
+
 - `pnpm --filter @cvicse/components typecheck`
 - `pnpm --filter @cvicse/components test`
 - `pnpm --filter @cvicse/demo-react build`
+
 3. warning 若暂不处理，需在变更说明中标注原因与后续计划。
 4. 对第三方库在测试环境中的已知噪声 warning，可在 `setup.ts` 做定向过滤，禁止全量屏蔽 console。
 
@@ -97,14 +99,22 @@
 
 ## 11. 样式架构决策（新增）
 
-1. 组件局部样式统一使用 `antd-style` 的 `createStyles`（`useStyles`）管理。
-2. `useStyles` 默认已具备 TS 推断能力，现阶段不引入手写 className 生成器。
-3. className 独立性由 `createStyles` 的哈希机制保证，不再通过手工拼接随机类名解决隔离。
-4. 仅允许以下内容进入全局样式：
-- 纯 utility（例如 `.is-dashed`）
+1. 组件局部样式默认使用 `antd-style` 的 `createStyles`（`useStyles`）管理。
+2. 若组件样式完全静态且不依赖 token，允许使用 `CSS Modules`（`.module.scss`）；但 `createStyles` 与 `CSS Modules` 禁止在同一组件内混用。
+3. `useStyles` 默认已具备 TS 推断能力，现阶段不引入手写 className 生成器。
+4. className 独立性由 `createStyles` 的哈希机制保证，不再通过手工拼接随机类名解决隔离。
+5. 仅允许以下内容进入全局样式：
+
+- 纯 utility（例如 `.cvicse-is-dashed`）
 - 必须全局生效的 reset/兼容样式
-5. 组件专属样式禁止继续写入全局文件（如 `styles/global.css`），应收敛到对应组件 `style/index.ts`。
-6. 如需跨组件复用样式逻辑，优先抽为样式函数/变量，不建立“全局业务 class”。
+
+6. 全局 utility 类统一使用 `cvicse-` 前缀，禁止裸写无前缀状态类（如 `.is-*`、`.active-*`）。
+7. 组件专属样式禁止继续写入全局文件（如 `styles/global.css`），应收敛到对应组件 `style/index.ts`。
+8. 如需跨组件复用样式逻辑，统一收敛到：
+- `src/styles/tokens.ts`（token 扩展）
+- `src/styles/mixins.ts`（样式函数）
+- 禁止在业务组件目录横向导入其他组件的 `style/index.ts`。
+9. 若项目引入 SSR，应用入口必须配置 `antd-style` 的 `StyleProvider` 做样式提取；`createStyles` 的组件写法保持不变。
 
 ### 11.1 TS 约束建议
 
@@ -116,21 +126,30 @@
 
 1. 禁止在 `global.css`、`bridge.css` 等全局样式文件中直接写 `.ant-*` 或 `--ant-*` 覆盖。
 2. 允许在组件 `style/index.ts` 内通过 `createStyles` 做局部覆盖，且必须以组件根命名空间限定：
+
 - 推荐形式：`.cvicse-[组件名]-root .ant-*`
 - 命名空间前缀统一 `cvicse-`，禁止 `wrapper/container` 等泛化命名。
 - 若项目启用 `cssVar: true`，`--ant-*` 变量覆盖同样必须在组件根命名空间内完成，禁止在 `:root` 或 `body` 上直接覆盖。
+
 3. 局部覆盖仅允许在以下任一条件满足时使用：
+
 - token 无对应变量；
 - `components` 级 token 无法透传到目标结构；
 - antd 内部结构层级限制导致 token 无法满足。
+
 4. 覆盖优先级必须遵循：`token -> 局部 .ant-* 覆盖 -> 更强选择器`，禁止跳级。
 5. 禁止 `!important` 常态化；如必须使用，必须加注释：
+
 - `/* [antd-compat] 原因 + issue 编号 */`
 - 并在 antd 升级时复查并尝试移除。
+
 6. 局部覆盖不得跨组件生效：
+
 - 正例：`.cvicse-pro-table-root .ant-table-thead > tr > th { ... }`
 - 反例：`.cvicse-pro-table-root ~ .ant-table { ... }`
+
 7. 弹层类组件（`Select`、`Dropdown`、`Modal` 等）样式覆盖必须先将弹层锚定到组件作用域：
+
 - 优先通过 `getPopupContainer`/`getContainer` 绑定到组件根节点（或受控容器）后，再使用根命名空间做局部覆盖。
 - 禁止直接在全局样式中写 `.ant-select-dropdown`、`.ant-dropdown`、`.ant-modal` 等弹层选择器覆盖。
 
