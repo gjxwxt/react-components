@@ -69,6 +69,11 @@ PR 评审按以下维度逐项核查：
 
 1. 是否遵循 `createStyles -> useStyles -> 组件局部 class` 的样式路径。
 2. 是否新增全局污染或绕过原子层的实现。
+3. 是否违反“禁止全局 `.ant-*` 覆盖”规则（全局文件中出现 `.ant-*` 或 `--ant-*` 视为阻断项）。
+4. 局部 `.ant-*` 覆盖是否满足三选一前提（token 无变量 / components token 无法透传 / antd 结构限制），并带有影响范围说明。
+5. 若使用 `!important`，是否包含 `/* [antd-compat] 原因 + issue 编号 */` 注释且具备升级复查计划。
+6. 若启用 `cssVar: true`，是否避免在 `:root`/`body` 直接覆盖 `--ant-*`，并收敛到组件根命名空间。
+7. 弹层类组件是否通过 `getPopupContainer`/`getContainer` 锚定到作用域容器后再做局部覆盖，禁止全局弹层选择器覆盖。
 
 ### 3.5 测试有效性
 

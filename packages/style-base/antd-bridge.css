@@ -6,19 +6,3 @@
   --ant-text-color: var(--cv-text-color-primary);
   --ant-border-color-base: var(--cv-border-color);
 }
-
-.ant-btn-primary:not(.ant-btn-dangerous) {
-  background-color: var(--cv-color-primary);
-  border-color: var(--cv-color-primary);
-}
-
-.ant-btn-primary:not(.ant-btn-dangerous):hover,
-.ant-btn-primary:not(.ant-btn-dangerous):focus {
-  background-color: var(--cv-color-primary-light-3);
-  border-color: var(--cv-color-primary-light-3);
-}
-
-.ant-btn-primary:not(.ant-btn-dangerous):active {
-  background-color: var(--cv-color-primary-dark-2);
-  border-color: var(--cv-color-primary-dark-2);
-}

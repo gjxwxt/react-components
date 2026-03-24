@@ -112,6 +112,28 @@
 2. 若样式键较多或存在复用，允许补充显式类型别名，但不是强制项。
 3. 评审重点是“键名可静态检查 + 不绕过 createStyles”，而非手写类型样板代码。
 
+### 11.2 antd 样式覆盖边界（新增硬规则）
+
+1. 禁止在 `global.css`、`bridge.css` 等全局样式文件中直接写 `.ant-*` 或 `--ant-*` 覆盖。
+2. 允许在组件 `style/index.ts` 内通过 `createStyles` 做局部覆盖，且必须以组件根命名空间限定：
+- 推荐形式：`.cvicse-[组件名]-root .ant-*`
+- 命名空间前缀统一 `cvicse-`，禁止 `wrapper/container` 等泛化命名。
+- 若项目启用 `cssVar: true`，`--ant-*` 变量覆盖同样必须在组件根命名空间内完成，禁止在 `:root` 或 `body` 上直接覆盖。
+3. 局部覆盖仅允许在以下任一条件满足时使用：
+- token 无对应变量；
+- `components` 级 token 无法透传到目标结构；
+- antd 内部结构层级限制导致 token 无法满足。
+4. 覆盖优先级必须遵循：`token -> 局部 .ant-* 覆盖 -> 更强选择器`，禁止跳级。
+5. 禁止 `!important` 常态化；如必须使用，必须加注释：
+- `/* [antd-compat] 原因 + issue 编号 */`
+- 并在 antd 升级时复查并尝试移除。
+6. 局部覆盖不得跨组件生效：
+- 正例：`.cvicse-pro-table-root .ant-table-thead > tr > th { ... }`
+- 反例：`.cvicse-pro-table-root ~ .ant-table { ... }`
+7. 弹层类组件（`Select`、`Dropdown`、`Modal` 等）样式覆盖必须先将弹层锚定到组件作用域：
+- 优先通过 `getPopupContainer`/`getContainer` 绑定到组件根节点（或受控容器）后，再使用根命名空间做局部覆盖。
+- 禁止直接在全局样式中写 `.ant-select-dropdown`、`.ant-dropdown`、`.ant-modal` 等弹层选择器覆盖。
+
 ## 12. 菜单设计原则（企业级）
 
 适用组件：`SideBar`（含父菜单/子菜单结构）。
