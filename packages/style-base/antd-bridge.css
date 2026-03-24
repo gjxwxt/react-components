@@ -1,8 +1,0 @@
-:root {
-  --ant-primary-color: var(--cv-color-primary);
-  --ant-success-color: var(--cv-color-success);
-  --ant-warning-color: var(--cv-color-warning);
-  --ant-error-color: var(--cv-color-danger);
-  --ant-text-color: var(--cv-text-color-primary);
-  --ant-border-color-base: var(--cv-border-color);
-}

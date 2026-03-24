@@ -23,17 +23,21 @@ export const ProSelect: React.FC<ProSelectProps> = ({
   className,
   dataTestid,
   options = [],
+  getPopupContainer,
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(className, styles.root);
   const testId = createTestId(dataTestid ?? 'pro-select', 'select');
+  const mergedGetPopupContainer =
+    getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
 
   return (
     <Select
       className={mergedClassName || undefined}
       data-testid={testId}
       options={options}
+      getPopupContainer={mergedGetPopupContainer}
       {...restProps}
     />
   );

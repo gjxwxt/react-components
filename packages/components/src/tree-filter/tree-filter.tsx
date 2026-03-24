@@ -19,11 +19,14 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
   allowClear = true,
   treeDefaultExpandAll = true,
   style,
+  getPopupContainer,
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(styles.defaultMinWidth, className, styles.root);
   const testId = createTestId(dataTestid ?? 'tree-filter', 'select');
+  const mergedGetPopupContainer =
+    getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
 
   return (
     <TreeSelect
@@ -33,6 +36,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
       allowClear={allowClear}
       treeDefaultExpandAll={treeDefaultExpandAll}
       style={style}
+      getPopupContainer={mergedGetPopupContainer}
       {...restProps}
     />
   );
