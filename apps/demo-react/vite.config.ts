@@ -21,7 +21,7 @@ export default defineConfig({
         replacement: path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
       },
       {
-        find: '@cvicse/icons',
+        find: /^@cvicse\/icons$/,
         replacement: path.resolve(workspaceRoot, 'packages/icons/src/index.ts'),
       },
       {

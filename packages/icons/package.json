@@ -16,7 +16,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node scripts/copy-icons.mjs",
+    "build": "tsc -p tsconfig.build.json",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "node -e \"console.log('icons has no test step')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
