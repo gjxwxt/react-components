@@ -21,7 +21,7 @@
 
 ## 3. 原子优先分层规则（必须遵守）
 
-1. 复合组件禁止直接使用原生交互控件：`button`、`input`、`select`、`textarea`。
+1. 复合组件禁止直接使用 HTML 原生交互标签：`<button>`、`<input>`、`<select>`、`<textarea>`。
 2. 复合组件优先复用组件库原子层（例如：`ProButton`）。
 3. 如复合组件需求超出现有原子层能力，必须先补原子组件能力，再开发复合组件。
 4. 严禁在复合组件中新增“绕过原子层”的临时实现。
@@ -54,6 +54,15 @@
 
 3. warning 若暂不处理，需在变更说明中标注原因与后续计划。
 4. 对第三方库在测试环境中的已知噪声 warning，可在 `setup.ts` 做定向过滤，禁止全量屏蔽 console。
+5. 核心交互逻辑的分支覆盖率目标不低于 80%（当前按组件级用例与评审口径执行，后续再收敛到自动化阈值）。
+
+## 6.1 组件 API 设计规范（新增）
+
+1. 根节点透传统一：组件应支持 `className`、`style`、`dataTestid`。
+2. 事件命名统一采用 `onChange`、`onConfirm`、`onCancel` 等通用语义，禁止同义造词。
+3. 基于 antd 二开时，默认通过 `...restProps` 透传底层 antd 原生能力，不做无理由截断。
+4. 受控/非受控边界需明确：能支持非受控时，优先同时提供 `value + onChange` 与 `defaultValue`。
+5. 新增/调整 API 时，需同步更新 Storybook 示例与类型注释（JSDoc）。
 
 ## 7. Storybook 与 Demo 约束
 
@@ -77,6 +86,13 @@
 4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
 5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务替换指南。
 6. 跨库协作或产品化策略变化：更新 `docs/history/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-productization-roadmap.md`。
+
+## 8.1 版本与 Breaking Change 管理（新增）
+
+1. 删除或重命名对外 Props / 事件 / 导出，属于 Breaking Change。
+2. Breaking Change 默认需先经历至少一个版本的 `@deprecated` 过渡，并给出迁移指引。
+3. Breaking Change 必须在 `CHANGELOG` 中单独标注，不与普通 feature 混写。
+4. PR 描述需显式声明“是否含 Breaking Change”及影响范围。
 
 ## 9. 禁止事项
 
@@ -136,6 +152,7 @@
 - token 无对应变量；
 - `components` 级 token 无法透传到目标结构；
 - antd 内部结构层级限制导致 token 无法满足。
+- 使用局部覆盖时，PR 描述必须标注满足哪一条前提，由 reviewer 明确确认后方可合并。
 
 4. 覆盖优先级必须遵循：`token -> 局部 .ant-* 覆盖 -> 更强选择器`，禁止跳级。
 5. 禁止 `!important` 常态化；如必须使用，必须加注释：
@@ -156,6 +173,7 @@
 ## 12. 菜单设计原则（企业级）
 
 适用组件：`SideBar`（含父菜单/子菜单结构）。
+说明：本节属于“已完成设计决策”的组件专项规范，其他复合组件专项规范后续按批次补充。
 
 ### 12.1 视觉职责划分
 
