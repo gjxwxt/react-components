@@ -134,6 +134,22 @@ const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string =
   return '';
 };
 
+const mapPopupMenuItems = (
+  items: NonNullable<MenuProps['items']>,
+  popupClassName: string,
+): NonNullable<MenuProps['items']> =>
+  items.map((item) => {
+    if (!item || item.type === 'divider' || item.type === 'group' || !('children' in item) || !item.children) {
+      return item;
+    }
+
+    return {
+      ...item,
+      popupClassName,
+      children: mapPopupMenuItems(item.children, popupClassName),
+    };
+  });
+
 export interface SideBarProps {
   /** 侧边栏顶部标题 */
   title?: React.ReactNode;
@@ -183,6 +199,24 @@ export interface SideBarProps {
   className?: string;
 }
 
+const getSideBarVariables = (theme: SideBarThemeTokens, sidebarBg: string) => ({
+  '--cvicse-sidebar-bg': sidebarBg,
+  '--cvicse-sidebar-border-color': theme.sidebarBorderColor,
+  '--cvicse-sidebar-header-text': theme.headerTextColor,
+  '--cvicse-sidebar-menu-text': theme.menuTextColor,
+  '--cvicse-sidebar-menu-hover-bg': theme.menuHoverBg,
+  '--cvicse-sidebar-menu-hover-text': theme.menuHoverTextColor,
+  '--cvicse-sidebar-menu-disabled-bg': theme.menuDisabledBgColor,
+  '--cvicse-sidebar-menu-disabled-text': theme.menuDisabledTextColor,
+  '--cvicse-sidebar-menu-selected-bg': theme.menuSelectedBg,
+  '--cvicse-sidebar-menu-selected-text': theme.menuSelectedTextColor,
+  '--cvicse-sidebar-menu-selected-bar': theme.menuSelectedBarColor,
+  '--cvicse-sidebar-menu-parent-open-bg': theme.menuParentOpenBg,
+  '--cvicse-sidebar-menu-parent-open-text': theme.menuParentOpenTextColor,
+  '--cvicse-sidebar-footer-toggle-text': theme.footerToggleTextColor,
+  '--cvicse-sidebar-footer-toggle-hover-bg': theme.footerToggleHoverBg,
+});
+
 export const SideBar: React.FC<SideBarProps> = ({
   title = '导航',
   icon,
@@ -215,11 +249,13 @@ export const SideBar: React.FC<SideBarProps> = ({
   const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? getFirstSelectableKey(items));
   const isOpenControlled = Array.isArray(openKeys);
   const [innerOpenKeys, setInnerOpenKeys] = React.useState<string[]>(defaultOpenKeys ?? []);
+  const popupThemeIdRef = React.useRef(`cvicse-side-bar-popup-${Math.random().toString(36).slice(2, 10)}`);
 
   const mergedCollapsed = isCollapsedControlled ? collapsed : innerCollapsed;
   const isSelectedControlled = typeof selectedKey === 'string';
   const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(Boolean);
   const mergedOpenKeys = isOpenControlled ? openKeys : innerOpenKeys;
+  const popupThemeClassName = popupThemeIdRef.current;
   const headerTestId = createTestId(dataTestid ?? 'side-bar', 'header');
   const titleTestId = createTestId(dataTestid ?? 'side-bar', 'title');
   const menuTestId = createTestId(dataTestid ?? 'side-bar', 'menu');
@@ -233,6 +269,27 @@ export const SideBar: React.FC<SideBarProps> = ({
     [theme, themeTokens],
   );
   const mergedSidebarBg = menuBackgroundColor || mergedTheme.sidebarBg;
+
+  const sidebarVariables = React.useMemo(
+    () => getSideBarVariables(mergedTheme, mergedSidebarBg),
+    [mergedTheme, mergedSidebarBg],
+  );
+
+  const popupThemeStyleText = React.useMemo(
+    () => `
+      .${popupThemeClassName} {
+        ${Object.entries(sidebarVariables)
+          .map(([key, value]) => `${key}: ${value};`)
+          .join('\n')}
+      }
+    `,
+    [popupThemeClassName, sidebarVariables],
+  );
+
+  const mergedItems = React.useMemo(
+    () => mapPopupMenuItems(items, cx(styles.popupMenu, popupThemeClassName)),
+    [cx, items, popupThemeClassName, styles.popupMenu],
+  );
 
   const menuThemeConfig = React.useMemo<ThemeConfig>(
     () => ({
@@ -285,28 +342,15 @@ export const SideBar: React.FC<SideBarProps> = ({
       data-collapsed={mergedCollapsed ? 'true' : 'false'}
       style={
         {
-          // 这里先提供组件级默认变量，后续仍允许通过 themeTokens / style 做局部覆盖。
           ...(style ?? {}),
           width: mergedCollapsed ? mergedCollapsedWidth : width,
           backgroundColor: mergedSidebarBg,
-          '--cvicse-sidebar-bg': mergedSidebarBg,
-          '--cvicse-sidebar-border-color': mergedTheme.sidebarBorderColor,
-          '--cvicse-sidebar-header-text': mergedTheme.headerTextColor,
-          '--cvicse-sidebar-menu-text': mergedTheme.menuTextColor,
-          '--cvicse-sidebar-menu-hover-bg': mergedTheme.menuHoverBg,
-          '--cvicse-sidebar-menu-hover-text': mergedTheme.menuHoverTextColor,
-          '--cvicse-sidebar-menu-disabled-bg': mergedTheme.menuDisabledBgColor,
-          '--cvicse-sidebar-menu-selected-bg': mergedTheme.menuSelectedBg,
-          '--cvicse-sidebar-menu-selected-text': mergedTheme.menuSelectedTextColor,
-          '--cvicse-sidebar-menu-selected-bar': mergedTheme.menuSelectedBarColor,
-          '--cvicse-sidebar-menu-parent-open-bg': mergedTheme.menuParentOpenBg,
-          '--cvicse-sidebar-menu-parent-open-text': mergedTheme.menuParentOpenTextColor,
-          '--cvicse-sidebar-menu-disabled-text': mergedTheme.menuDisabledTextColor,
-          '--cvicse-sidebar-footer-toggle-text': mergedTheme.footerToggleTextColor,
-          '--cvicse-sidebar-footer-toggle-hover-bg': mergedTheme.footerToggleHoverBg,
+          ...sidebarVariables,
         } as React.CSSProperties
       }
     >
+
+      <style>{popupThemeStyleText}</style>
       <div className={cx('cvicse-side-bar-header', styles.header, mergedCollapsed && styles.headerCollapsed)} data-testid={headerTestId}>
         {headerRender ? (
           headerRender({ collapsed: mergedCollapsed })
@@ -329,7 +373,7 @@ export const SideBar: React.FC<SideBarProps> = ({
           <Menu
             mode="inline"
             inlineCollapsed={mergedCollapsed}
-            items={items}
+            items={mergedItems}
             selectedKeys={mergedSelectedKeys}
             openKeys={mergedOpenKeys}
             onSelect={handleMenuSelect}

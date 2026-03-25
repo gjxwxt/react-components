@@ -1,71 +1,122 @@
 import { createStyles } from 'antd-style';
 
-export const useStyles = createStyles(({ css, token }) => ({
-  root: css`
-    /* 这里的 CSS 变量是组件的兜底值；大多数运行时场景会被组件内联变量覆盖。 */
-    --cvicse-sidebar-bg: ${token.colorBgContainer};
-    --cvicse-sidebar-border-color: ${token.colorBorderSecondary};
-    --cvicse-sidebar-header-text: ${token.colorText};
-    --cvicse-sidebar-menu-text: ${token.colorText};
-    --cvicse-sidebar-menu-hover-bg: ${token.colorFillTertiary};
-    --cvicse-sidebar-menu-hover-text: ${token.colorText};
-    --cvicse-sidebar-menu-selected-bg: ${token.colorPrimaryBg};
-    --cvicse-sidebar-menu-selected-text: ${token.colorPrimary};
-    --cvicse-sidebar-menu-selected-bar: ${token.colorPrimary};
-    --cvicse-sidebar-menu-parent-open-bg: ${token.colorFillTertiary};
-    --cvicse-sidebar-menu-parent-open-text: ${token.colorText};
-    --cvicse-sidebar-menu-disabled-bg: ${token.colorFillTertiary};
-    --cvicse-sidebar-menu-disabled-text: ${token.colorTextQuaternary};
-    --cvicse-sidebar-footer-toggle-text: ${token.colorText};
-    --cvicse-sidebar-footer-toggle-hover-bg: ${token.colorFillTertiary};
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--cvicse-sidebar-border-color);
-    border-radius: ${token.borderRadiusLG}px;
-    background: var(--cvicse-sidebar-bg);
-    transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 160ms ease;
-    overflow: hidden;
-    min-height: 260px;
+export const useStyles = createStyles(({ css, token }) => {
+  /**
+   * 专门负责菜单项的状态样式：默认、Hover、选中、禁用、父级展开
+   * @param forceImportant 是否强制使用 !important，用于 popup 菜单等可能被 antd 默认样式覆盖的场景
+   */
+  const createMenuStateStyles = (forceImportant: boolean) => {
+    const important = forceImportant ? '!important' : '';
+    return css`
+      .ant-menu-item,
+      .ant-menu-submenu-title {
+        position: relative;
+        color: var(--cvicse-sidebar-menu-text) ${important};
+        transition: background-color 150ms ease, color 150ms ease;
+      }
 
-    &:hover {
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
-    }
+      /* Hover 状态 */
+      .ant-menu-submenu > .ant-menu-submenu-title:hover,
+      .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
+        background: var(--cvicse-sidebar-menu-hover-bg) ${important};
+        color: var(--cvicse-sidebar-menu-hover-text) ${important};
 
-    .ant-menu {
-      background: transparent;
-      border-inline-end: none !important;
-    }
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-hover-text) ${important};
+        }
+      }
 
-    .ant-menu-item,
-    .ant-menu-submenu-title {
-      position: relative;
-      color: var(--cvicse-sidebar-menu-text);
-      transition: background-color 150ms ease, color 150ms ease;
-    }
+      /* 父级菜单展开/选中状态 */
+      .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
+      .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
+        background: var(--cvicse-sidebar-menu-parent-open-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-open-text) ${important};
+        
+        .ant-menu-title-content {
+           color: var(--cvicse-sidebar-menu-parent-open-text) ${important};
+        }
+      }
 
-    .ant-menu-submenu > .ant-menu-submenu-title:hover,
-    .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
-      background: var(--cvicse-sidebar-menu-hover-bg) !important;
-      color: var(--cvicse-sidebar-menu-hover-text) !important;
-    }
+      /* 选中状态 */
+      .ant-menu-item-selected {
+        background: var(--cvicse-sidebar-menu-selected-bg) ${important};
+        color: var(--cvicse-sidebar-menu-selected-text) ${important};
 
-    .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
-    .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
-      background: var(--cvicse-sidebar-menu-parent-open-bg) !important;
-      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
-    }
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-selected-text) ${important};
+        }
+      }
 
-    .ant-menu-item-selected {
-      background: var(--cvicse-sidebar-menu-selected-bg) !important;
-      color: var(--cvicse-sidebar-menu-selected-text) !important;
-    }
+      /* 禁用状态 */
+      .ant-menu-item-disabled,
+      .ant-menu-submenu-disabled > .ant-menu-submenu-title {
+        background: var(--cvicse-sidebar-menu-disabled-bg) ${important};
+        color: var(--cvicse-sidebar-menu-disabled-text) ${important};
 
-    .ant-menu-item-disabled,
-    .ant-menu-submenu-disabled > .ant-menu-submenu-title {
-      background: var(--cvicse-sidebar-menu-disabled-bg) !important;
-      color: var(--cvicse-sidebar-menu-disabled-text) !important;
-    }
-  `,
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-disabled-text) ${important};
+        }
+      }
+    `;
+  };
+
+  return {
+    popupMenu: css`
+      /* popupMenu 只管 popup 容器差异 */
+      background: var(--cvicse-sidebar-bg) !important;
+
+      &.ant-menu-submenu-popup,
+      &.ant-menu-submenu-popup .ant-menu,
+      &.ant-menu-submenu-popup .ant-menu-sub,
+      &.ant-menu-submenu-popup .ant-menu-vertical {
+        background: var(--cvicse-sidebar-bg) !important;
+      }
+
+      .ant-menu {
+        background: transparent !important;
+        border-inline-end: none !important;
+      }
+
+      ${createMenuStateStyles(true)}
+    `,
+    root: css`
+      /* root 侧栏容器本身 */
+      --cvicse-sidebar-bg: ${token.colorBgContainer};
+      --cvicse-sidebar-border-color: ${token.colorBorderSecondary};
+      --cvicse-sidebar-header-text: ${token.colorText};
+      --cvicse-sidebar-menu-text: ${token.colorText};
+      --cvicse-sidebar-menu-hover-bg: ${token.colorFillTertiary};
+      --cvicse-sidebar-menu-hover-text: ${token.colorText};
+      --cvicse-sidebar-menu-selected-bg: ${token.colorPrimaryBg};
+      --cvicse-sidebar-menu-selected-text: ${token.colorPrimary};
+      --cvicse-sidebar-menu-selected-bar: ${token.colorPrimary};
+      --cvicse-sidebar-menu-parent-open-bg: ${token.colorFillTertiary};
+      --cvicse-sidebar-menu-parent-open-text: ${token.colorText};
+      --cvicse-sidebar-menu-disabled-bg: ${token.colorFillTertiary};
+      --cvicse-sidebar-menu-disabled-text: ${token.colorTextQuaternary};
+      --cvicse-sidebar-footer-toggle-text: ${token.colorText};
+      --cvicse-sidebar-footer-toggle-hover-bg: ${token.colorFillTertiary};
+
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--cvicse-sidebar-border-color);
+      border-radius: ${token.borderRadiusLG}px;
+      background: var(--cvicse-sidebar-bg);
+      transition: width 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 160ms ease;
+      overflow: hidden;
+      min-height: 260px;
+
+      &:hover {
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+      }
+
+      .ant-menu {
+        background: transparent;
+        border-inline-end: none !important;
+      }
+
+      ${createMenuStateStyles(true)}
+    `,
   header: css`
     border-bottom: 1px solid var(--cvicse-sidebar-border-color);
     min-height: 52px;
@@ -156,5 +207,6 @@ export const useStyles = createStyles(({ css, token }) => ({
     &:active {
       transform: scale(0.98);
     }
-  `,
-}));
+    `,
+  };
+});

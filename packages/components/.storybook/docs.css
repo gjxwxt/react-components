@@ -4,17 +4,6 @@
   color: #1f2329;
 }
 
-.sbdocs.sbdocs-content h1,
-.sbdocs.sbdocs-content h2,
-.sbdocs.sbdocs-content h3,
-.sbdocs.sbdocs-content h4 {
-  color: #1f2329;
-  font-weight: 600;
-  line-height: 1.35;
-  margin-top: 24px;
-  margin-bottom: 12px;
-}
-
 .sbdocs.sbdocs-content p,
 .sbdocs.sbdocs-content ul,
 .sbdocs.sbdocs-content ol {
