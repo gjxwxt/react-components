@@ -15,6 +15,19 @@ const meta = {
       control: 'boolean',
       description: '是否允许按 Enter 直接触发查询，默认 true',
     },
+    columns: {
+      control: 'number',
+      description: '固定列模式列数；不传则走弹性模式',
+    },
+    labelWidth: {
+      control: 'text',
+      description: '标签宽度，支持 number 或 auto',
+    },
+    labelAlign: {
+      control: 'inline-radio',
+      options: ['left', 'center', 'right'],
+      description: '标签文字对齐方式',
+    },
     collapsible: {
       control: 'boolean',
       description: '是否启用字段展开/收起',
@@ -54,12 +67,14 @@ export const 基础用法: Story = {
         style: { width: 160 },
       },
     ],
+    labelWidth: 'auto',
+    labelAlign: 'right',
     onSearch: (values, meta) => console.log('查询', values, meta),
     onReset: (values, meta) => console.log('重置', values, meta),
   },
 };
 
-export const 展开收起与标准化: Story = {
+export const 弹性布局与展开收起: Story = {
   args: { fields: [] },
   render: () => (
     <SearchForm
@@ -69,11 +84,15 @@ export const 展开收起与标准化: Story = {
       submitOnEnter
       stripEmptyValues
       actionsAlign="right"
+      labelWidth="auto"
+      labelAlign="right"
+      fieldMinWidth={220}
+      fieldMaxWidth={360}
       fields={[
-        { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入后可按 Enter 查询', style: { width: 220 } },
-        { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions, style: { width: 180 } },
-        { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入负责人', style: { width: 180 } },
-        { type: 'text', name: 'module', label: '业务模块', placeholder: '请输入业务模块', style: { width: 180 } },
+        { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入后可按 Enter 查询' },
+        { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
+        { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入负责人' },
+        { type: 'text', name: 'module', label: '业务模块', placeholder: '请输入业务模块' },
       ]}
       normalizeValues={(values) => ({
         ...values,
@@ -85,14 +104,27 @@ export const 展开收起与标准化: Story = {
   ),
 };
 
-export const 日期查询: Story = {
-  args: {
-    fields: [
-      { type: 'text', name: 'keyword', label: '任务关键词', placeholder: '请输入任务关键词', style: { width: 220 } },
-      { type: 'date', name: 'startDate', label: '开始日期', style: { width: 180 } },
-      { type: 'dateRange', name: 'activeRange', label: '生效区间', style: { width: 260 } },
-    ],
-  },
+export const 固定列布局: Story = {
+  args: { fields: [] },
+  render: () => (
+    <SearchForm
+      columns={3}
+      labelWidth="auto"
+      labelAlign="right"
+      collapsible
+      defaultCollapsed={false}
+      fields={[
+        { type: 'text', name: 'name', label: '姓名', placeholder: '请输入姓名' },
+        { type: 'text', name: 'age', label: '年龄', placeholder: '请输入年龄' },
+        { type: 'text', name: 'height', label: '身高', placeholder: '请输入身高' },
+        { type: 'text', name: 'weight', label: '体重', placeholder: '请输入体重' },
+        { type: 'text', name: 'address', label: '地址', placeholder: '请输入地址' },
+        { type: 'text', name: 'phone', label: '电话', placeholder: '请输入电话' },
+        { type: 'text', name: 'email', label: '邮箱', placeholder: '请输入邮箱' },
+        { type: 'text', name: 'job', label: '职业', placeholder: '请输入职业' },
+      ]}
+    />
+  ),
 };
 
 export const 注册组件与自定义渲染: Story = {
@@ -145,9 +177,11 @@ export const Ref联动: Story = {
 
         <SearchForm
           ref={ref}
+          labelWidth="auto"
+          labelAlign="right"
           fields={[
             { type: 'text', name: 'keyword', label: '关键词', placeholder: '请输入关键词' },
-            { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions, style: { width: 180 } },
+            { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
           ]}
           onSearch={(values, meta) => console.log('查询', values, meta)}
           onReset={(values, meta) => console.log('重置', values, meta)}

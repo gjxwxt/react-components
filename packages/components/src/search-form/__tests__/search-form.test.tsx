@@ -32,6 +32,7 @@ describe('SearchForm', () => {
     expect(screen.getByText('状态')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('输入关键字')).toBeInTheDocument();
     expect(screen.getByText('请选择状态')).toBeInTheDocument();
+    expect(screen.getByTestId('search-form-fields')).toHaveAttribute('data-layout-mode', 'flex');
   });
 
   it('submits values on search', async () => {
@@ -225,6 +226,149 @@ describe('SearchForm', () => {
 
     expect(screen.getByTestId('registry-input')).toBeInTheDocument();
     expect(screen.getByText('自定义渲染')).toBeInTheDocument();
+  });
+
+  it('splits fields and actions into independent layout regions', () => {
+    render(
+      <SearchForm
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '输入负责人' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-fields')).toBeInTheDocument();
+    expect(screen.getByTestId('search-form-actions-wrap')).toBeInTheDocument();
+  });
+
+  it('uses flexible layout by default', () => {
+    render(
+      <SearchForm
+        fields={[{ type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-fields')).toHaveAttribute('data-layout-mode', 'flex');
+    expect(screen.getByTestId('search-form-fields')).toHaveStyle({
+      '--cvicse-search-form-field-min-width': '160px',
+      '--cvicse-search-form-field-max-width': '320px',
+    });
+  });
+
+  it('renders actions inside a dedicated grid cell', () => {
+    render(
+      <SearchForm
+        collapsible
+        defaultCollapsed
+        collapseRenderCount={1}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '输入负责人' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-actions-wrap')).toHaveAttribute('data-layout-role', 'actions');
+    expect(screen.getByTestId('search-form-actions')).toContainElement(
+      screen.getByTestId('search-form-collapse-toggle--button'),
+    );
+  });
+
+  it('supports custom label width', () => {
+    render(
+      <SearchForm
+        labelWidth={120}
+        fields={[{ type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-form')).toHaveStyle({
+      '--cvicse-search-form-label-width': '120px',
+    });
+  });
+
+  it('aligns labels to the widest rendered label when labelWidth is auto', async () => {
+    const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+    const mockGetBoundingClientRect = vi.fn(function (this: HTMLElement) {
+      const text = this.textContent ?? '';
+      if (text.includes('负责人')) {
+        return { width: 90, height: 22, top: 0, left: 0, right: 90, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+      }
+      if (text.includes('状态')) {
+        return { width: 46, height: 22, top: 0, left: 0, right: 46, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+      }
+
+      return { width: 40, height: 22, top: 0, left: 0, right: 40, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+    });
+
+    HTMLElement.prototype.getBoundingClientRect = mockGetBoundingClientRect;
+
+    render(
+      <SearchForm
+        labelWidth="auto"
+        fields={[
+          { type: 'text', name: 'status', label: '状态', placeholder: '请选择状态' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入负责人' },
+        ]}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('search-form-form')).toHaveStyle({
+        '--cvicse-search-form-label-width': '90px',
+      });
+    });
+
+    HTMLElement.prototype.getBoundingClientRect = originalGetBoundingClientRect;
+  });
+
+  it('supports custom label alignment', () => {
+    render(
+      <SearchForm
+        labelAlign="left"
+        fields={[{ type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-form')).toHaveStyle({
+      '--cvicse-search-form-label-align': 'left',
+    });
+  });
+
+  it('uses fixed columns mode when columns is provided', () => {
+    render(
+      <SearchForm
+        columns={4}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '输入负责人' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-fields')).toHaveAttribute('data-layout-mode', 'columns');
+    expect(screen.getByTestId('search-form-fields')).toHaveStyle({
+      '--cvicse-search-form-columns': '4',
+    });
+  });
+
+  it('renders collapse toggle inside the actions area', () => {
+    render(
+      <SearchForm
+        collapsible
+        defaultCollapsed
+        collapseRenderCount={1}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '输入负责人' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('search-form-actions')).toContainElement(
+      screen.getByTestId('search-form-collapse-toggle--button'),
+    );
   });
 
   it('supports ref methods', async () => {

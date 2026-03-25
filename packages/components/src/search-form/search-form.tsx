@@ -10,6 +10,11 @@ import { useStyles } from './style';
 
 type SearchFormBuiltinFieldType = 'text' | 'select' | 'date' | 'dateRange';
 type SearchFormFieldType = SearchFormBuiltinFieldType | string;
+const SEARCH_FORM_FIELD_MIN_WIDTH = 160;
+const SEARCH_FORM_FIELD_MAX_WIDTH = 320;
+const SEARCH_FORM_ACTIONS_MIN_WIDTH = 176;
+// 补齐 AntD label 冒号及其右侧留白，保证输入控件起始线稳定对齐。
+const LABEL_SUFFIX_OFFSET = 12;
 
 export interface SearchFormFieldRenderContext {
   field: SearchFormField;
@@ -45,7 +50,7 @@ export interface SearchFormRef {
   setValues: (values: Record<string, unknown>) => void;
 }
 
-export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form' | 'data-testid'> {
+export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form' | 'data-testid' | 'labelAlign'> {
   /** 搜索表单的字段配置数组 */
   fields: SearchFormField[];
   /** 点击查询或回车时的回调 */
@@ -64,6 +69,16 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   resetPageOnReset?: boolean;
   /** 操作按钮区的对齐方式（默认 right） */
   actionsAlign?: 'left' | 'right';
+  /** 弹性模式下字段最小宽度，默认 160 */
+  fieldMinWidth?: number;
+  /** 弹性模式下字段最大宽度，默认 320 */
+  fieldMaxWidth?: number;
+  /** 标签宽度，默认 auto */
+  labelWidth?: number | 'auto';
+  /** 标签文字对齐方式，默认 right */
+  labelAlign?: 'left' | 'center' | 'right';
+  /** 固定列模式，每行列数；传入后忽略 fieldMinWidth / fieldMaxWidth */
+  columns?: number;
   /** 是否开启超过行数自动折叠能力 */
   collapsible?: boolean;
   /** 当前是否折叠收起（受控模式） */
@@ -82,12 +97,78 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   componentRegistry?: SearchFormComponentRegistry;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 const removeEmptyValues = (values: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(values).filter(([, value]) => value !== undefined && value !== null && value !== ''),
   );
+
+const toggleCollapsedState = ({
+  mergedCollapsed,
+  isCollapsedControlled,
+  setInnerCollapsed,
+  onCollapsedChange,
+}: {
+  mergedCollapsed: boolean;
+  isCollapsedControlled: boolean;
+  setInnerCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  onCollapsedChange?: (collapsed: boolean) => void;
+}) => {
+  const next = !mergedCollapsed;
+  if (!isCollapsedControlled) setInnerCollapsed(next);
+  onCollapsedChange?.(next);
+};
+
+const createMeasureNode = (document: Document) => {
+  const measureNode = document.createElement('span');
+  measureNode.style.position = 'absolute';
+  measureNode.style.visibility = 'hidden';
+  measureNode.style.pointerEvents = 'none';
+  measureNode.style.whiteSpace = 'nowrap';
+  document.body.appendChild(measureNode);
+
+  return measureNode;
+};
+
+const measureLabelTextWidth = (labelElement: HTMLLabelElement, measureNode: HTMLSpanElement) => {
+  const computedStyle = window.getComputedStyle(labelElement);
+
+  measureNode.textContent = labelElement.textContent ?? '';
+  measureNode.style.font = computedStyle.font;
+  measureNode.style.fontSize = computedStyle.fontSize;
+  measureNode.style.fontWeight = computedStyle.fontWeight;
+  measureNode.style.fontFamily = computedStyle.fontFamily;
+  measureNode.style.letterSpacing = computedStyle.letterSpacing;
+  measureNode.style.textTransform = computedStyle.textTransform;
+  measureNode.style.lineHeight = computedStyle.lineHeight;
+
+  return measureNode.getBoundingClientRect().width;
+};
+
+const resolveAutoLabelWidth = (labels: HTMLLabelElement[]) => {
+  if (!labels.length) return 0;
+
+  const document = labels[0]?.ownerDocument;
+  if (!document?.body) return 0;
+
+  const measureNode = createMeasureNode(document);
+
+  try {
+    // 这里量的是 label 文本的天然宽度，而不是渲染后的 label 盒子宽度，
+    // 避免把上一次算出来的统一宽度再次带回本轮计算，造成宽度不断变大。
+    const maxLabelTextWidth = labels.reduce((maxWidth, labelElement) => {
+      const width = measureLabelTextWidth(labelElement, measureNode);
+      return Math.max(maxWidth, width);
+    }, 0);
+
+    return maxLabelTextWidth + LABEL_SUFFIX_OFFSET;
+  } finally {
+    document.body.removeChild(measureNode);
+  }
+};
 
 const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormProps> = (
   {
@@ -100,6 +181,11 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     resetPageOnSearch = true,
     resetPageOnReset = true,
     actionsAlign = 'right',
+    fieldMinWidth = SEARCH_FORM_FIELD_MIN_WIDTH,
+    fieldMaxWidth = SEARCH_FORM_FIELD_MAX_WIDTH,
+    labelWidth = 'auto',
+    labelAlign = 'right',
+    columns,
     collapsible = false,
     collapsed,
     defaultCollapsed = true,
@@ -109,14 +195,17 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     collapseText = '收起',
     componentRegistry,
     dataTestid,
+    ['data-testid']: explicitDataTestid,
     className,
     ...formProps
   },
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const rootRef = React.useRef<HTMLDivElement>(null);
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
+  const [autoLabelWidth, setAutoLabelWidth] = React.useState<number | null>(null);
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const isCollapsedControlled = collapsed !== undefined;
   const [innerCollapsed, setInnerCollapsed] = React.useState(Boolean(collapsible && defaultCollapsed));
@@ -253,41 +342,167 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     );
   };
 
-  const testId = dataTestid ?? 'search-form';
+  const testId = dataTestid ?? explicitDataTestid ?? 'search-form';
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const visibleFields = collapsible && mergedCollapsed ? fields.slice(0, normalizedCollapseCount) : fields;
+  const visibleFieldSignature = React.useMemo(
+    () => visibleFields.map((field) => `${field.name}:${field.label}`).join('|'),
+    [visibleFields],
+  );
   const canToggleCollapse = collapsible && fields.length > normalizedCollapseCount;
-  const actionItemClassName = cx('cvicse-search-form-actions', styles.actionItem, actionsAlign === 'right' && styles.actionItemRight);
+  // 显式传 columns 时进入固定列模式；否则默认走弹性布局。
+  const isColumnsMode = typeof columns === 'number' && Number.isFinite(columns) && columns > 0;
+  const normalizedColumns = isColumnsMode ? Math.max(1, Math.floor(columns)) : 0;
+  // 固定列模式下，操作区必须稳定落在最后一列，因此要先补齐前面的空白占位。
+  const actionFillerCount = isColumnsMode
+    ? (normalizedColumns - ((visibleFields.length + 1) % normalizedColumns)) % normalizedColumns
+    : 0;
+
+  React.useLayoutEffect(() => {
+    if (labelWidth !== 'auto') {
+      setAutoLabelWidth(null);
+      return;
+    }
+
+    const labels = rootRef.current?.querySelectorAll<HTMLLabelElement>('.ant-form-item-label > label');
+    if (!labels?.length) {
+      setAutoLabelWidth(null);
+      return;
+    }
+
+    const measure = () => {
+      const nextWidth = resolveAutoLabelWidth(Array.from(labels));
+
+      const normalizedWidth = nextWidth > 0 ? nextWidth : null;
+      setAutoLabelWidth((prev) => (prev === normalizedWidth ? prev : normalizedWidth));
+    };
+
+    // 先在当前布局完成后量一次，再在下一帧补量一次，
+    // 可以让表单初次出现在延迟渲染容器里时，auto 宽度更稳定。
+    measure();
+    const frameId = requestAnimationFrame(() => {
+      measure();
+    });
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => cancelAnimationFrame(frameId);
+    }
+
+    const observer = new ResizeObserver(() => {
+      measure();
+    });
+    labels.forEach((labelElement) => observer.observe(labelElement));
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
+  }, [labelWidth, visibleFieldSignature, mergedCollapsed]);
+  const actionItemClassName = cx(
+    'cvicse-search-form-actions',
+    styles.actionItem,
+    actionsAlign === 'right' ? styles.actionItemRight : styles.actionItemLeft,
+  );
+  const actionSpaceClassName = cx(styles.actionSpace, actionsAlign === 'right' ? styles.actionSpaceRight : styles.actionSpaceLeft);
+  const actionsNode = (
+    <Form.Item className={actionItemClassName} data-testid="search-form-actions">
+      <Space className={actionSpaceClassName}>
+        <ProButton type="primary" htmlType="submit" icon={<SearchOutlined />} dataTestid="search-form-submit">
+          查询
+        </ProButton>
+        <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
+          重置
+        </ProButton>
+        {canToggleCollapse ? (
+          <ProButton
+            type="link"
+            onClick={() =>
+              toggleCollapsedState({
+                mergedCollapsed,
+                isCollapsedControlled,
+                setInnerCollapsed,
+                onCollapsedChange,
+              })
+            }
+            dataTestid="search-form-collapse-toggle"
+          >
+            {mergedCollapsed ? expandText : collapseText}
+          </ProButton>
+        ) : null}
+      </Space>
+    </Form.Item>
+  );
+  const rootStyle = {
+    ...((formProps.style as React.CSSProperties | undefined) ?? {}),
+    ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
+    ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
+    ['--cvicse-search-form-actions-min-width' as string]: `${SEARCH_FORM_ACTIONS_MIN_WIDTH}px`,
+    ['--cvicse-search-form-label-width' as string]:
+      labelWidth === 'auto' ? (autoLabelWidth ? `${autoLabelWidth}px` : 'auto') : `${labelWidth}px`,
+    ['--cvicse-search-form-label-align' as string]: labelAlign,
+    ['--cvicse-search-form-label-justify' as string]:
+      labelAlign === 'left' ? 'flex-start' : labelAlign === 'center' ? 'center' : 'flex-end',
+  } as React.CSSProperties;
 
   return (
-    <div className={mergedClassName} data-testid={testId}>
-      <Form form={form} layout="inline" onFinish={handleFinish} onKeyDown={handleKeyDown} {...formProps}>
-        {visibleFields.map((field) => (
-          <Form.Item key={field.name} name={field.name} label={field.label} className={styles.fieldItem}>
-            {renderField(field)}
-          </Form.Item>
-        ))}
-
-        <Form.Item className={actionItemClassName} data-testid="search-form-actions">
-          <Space className={styles.actionSpace}>
-            {canToggleCollapse ? (
-              <ProButton onClick={() => {
-                const next = !mergedCollapsed;
-                if (!isCollapsedControlled) setInnerCollapsed(next);
-                onCollapsedChange?.(next);
-              }} dataTestid="search-form-collapse-toggle">
-                {mergedCollapsed ? expandText : collapseText}
-              </ProButton>
-            ) : null}
-            <ProButton type="primary" htmlType="submit" icon={<SearchOutlined />} dataTestid="search-form-submit">
-              查询
-            </ProButton>
-            <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
-              重置
-            </ProButton>
-          </Space>
-        </Form.Item>
+    <div ref={rootRef} className={mergedClassName} data-testid={testId}>
+      <Form
+        form={form}
+        layout="horizontal"
+        onFinish={handleFinish}
+        onKeyDown={handleKeyDown}
+        {...formProps}
+        style={rootStyle}
+        data-testid="search-form-form"
+      >
+        <div
+          className={cx(styles.fieldsWrap, isColumnsMode ? styles.fieldsWrapColumns : styles.fieldsWrapFlex)}
+          data-testid="search-form-fields"
+          data-layout-mode={isColumnsMode ? 'columns' : 'flex'}
+          style={
+            isColumnsMode
+              ? ({ ['--cvicse-search-form-columns' as string]: String(normalizedColumns) } as React.CSSProperties)
+              : ({
+                ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
+                ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
+              } as React.CSSProperties)
+          }
+        >
+          {visibleFields.map((field) => (
+            <Form.Item
+              key={field.name}
+              name={field.name}
+              label={field.label}
+              className={cx(styles.fieldItem, isColumnsMode ? styles.fieldItemColumns : styles.fieldItemFlex)}
+            >
+              {renderField(field)}
+            </Form.Item>
+          ))}
+          {isColumnsMode
+            ? Array.from({ length: actionFillerCount }).map((_, index) => (
+              <div key={`search-form-action-filler-${index}`} className={styles.gridFiller} aria-hidden="true" />
+            ))
+            : null}
+          {isColumnsMode ? (
+            <div
+              className={cx(styles.actionsWrap, styles.actionsWrapColumns, actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft)}
+              data-testid="search-form-actions-wrap"
+              data-layout-role="actions"
+            >
+              {actionsNode}
+            </div>
+          ) : null}
+        </div>
+        {!isColumnsMode ? (
+          <div
+            className={cx(styles.actionsWrap, styles.actionsWrapFlex, actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft)}
+            data-testid="search-form-actions-wrap"
+            data-layout-role="actions"
+          >
+            {actionsNode}
+          </div>
+        ) : null}
       </Form>
     </div>
   );
