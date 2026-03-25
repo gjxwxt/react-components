@@ -10,8 +10,10 @@ export const useStyles = createStyles(({ css, token }) => ({
     --cvicse-sidebar-menu-hover-text: ${token.colorText};
     --cvicse-sidebar-menu-selected-bg: ${token.colorPrimaryBg};
     --cvicse-sidebar-menu-selected-text: ${token.colorPrimary};
+    --cvicse-sidebar-menu-selected-bar: ${token.colorPrimary};
     --cvicse-sidebar-menu-parent-open-bg: ${token.colorFillTertiary};
     --cvicse-sidebar-menu-parent-open-text: ${token.colorText};
+    --cvicse-sidebar-menu-disabled-bg: ${token.colorFillTertiary};
     --cvicse-sidebar-menu-disabled-text: ${token.colorTextQuaternary};
     --cvicse-sidebar-footer-toggle-text: ${token.colorText};
     --cvicse-sidebar-footer-toggle-hover-bg: ${token.colorFillTertiary};
@@ -26,6 +28,41 @@ export const useStyles = createStyles(({ css, token }) => ({
 
     &:hover {
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .ant-menu {
+      background: transparent;
+      border-inline-end: none !important;
+    }
+
+    .ant-menu-item,
+    .ant-menu-submenu-title {
+      position: relative;
+      color: var(--cvicse-sidebar-menu-text);
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .ant-menu-submenu > .ant-menu-submenu-title:hover,
+    .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
+      background: var(--cvicse-sidebar-menu-hover-bg) !important;
+      color: var(--cvicse-sidebar-menu-hover-text) !important;
+    }
+
+    .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
+    .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
+      background: var(--cvicse-sidebar-menu-parent-open-bg) !important;
+      color: var(--cvicse-sidebar-menu-parent-open-text) !important;
+    }
+
+    .ant-menu-item-selected {
+      background: var(--cvicse-sidebar-menu-selected-bg) !important;
+      color: var(--cvicse-sidebar-menu-selected-text) !important;
+    }
+
+    .ant-menu-item-disabled,
+    .ant-menu-submenu-disabled > .ant-menu-submenu-title {
+      background: var(--cvicse-sidebar-menu-disabled-bg) !important;
+      color: var(--cvicse-sidebar-menu-disabled-text) !important;
     }
   `,
   header: css`

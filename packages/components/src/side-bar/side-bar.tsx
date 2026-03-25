@@ -99,13 +99,30 @@ const solidBrandPreset: SideBarThemeTokens = {
   footerToggleHoverBg: '#1171ff',
 };
 
+const defaultPreset: SideBarThemeTokens = {
+  sidebarBg: '#1171ff',
+  sidebarBorderColor: '#1171ff',
+  headerTextColor: '#ffffff',
+  menuTextColor: '#ffffff',
+  menuHoverBg: '#eaf3ff',
+  menuHoverTextColor: '#0050b3',
+  menuSelectedBg: '#f0f5ff',
+  menuSelectedTextColor: '#237cff',
+  menuSelectedBarColor: '#237cff',
+  menuParentOpenBg: '#237cff',
+  menuParentOpenTextColor: '#ffffff',
+  menuDisabledBgColor: '#eaf3ff',
+  menuDisabledTextColor: '#8c8c8c',
+  footerToggleTextColor: '#ffffff',
+  footerToggleHoverBg: 'rgba(255,255,255,0.16)',
+};
+
 export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = {
   brand: brandPreset,
   dark: darkPreset,
   light: lightPreset,
   solidBrand: solidBrandPreset,
-  // Keep default for backward compatibility. It maps to brand as the recommended baseline theme.
-  default: { ...brandPreset },
+  default: defaultPreset,
 };
 
 export interface SideBarProps {
@@ -164,7 +181,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   footerRender,
   width = 220,
   collapsedWidth,
-  theme = 'brand',
+  theme = 'default',
   themeTokens,
   menuBackgroundColor,
   dataTestid,
@@ -247,6 +264,7 @@ export const SideBar: React.FC<SideBarProps> = ({
           '--cvicse-sidebar-menu-disabled-bg': mergedTheme.menuDisabledBgColor,
           '--cvicse-sidebar-menu-selected-bg': mergedTheme.menuSelectedBg,
           '--cvicse-sidebar-menu-selected-text': mergedTheme.menuSelectedTextColor,
+          '--cvicse-sidebar-menu-selected-bar': mergedTheme.menuSelectedBarColor,
           '--cvicse-sidebar-menu-parent-open-bg': mergedTheme.menuParentOpenBg,
           '--cvicse-sidebar-menu-parent-open-text': mergedTheme.menuParentOpenTextColor,
           '--cvicse-sidebar-menu-disabled-text': mergedTheme.menuDisabledTextColor,

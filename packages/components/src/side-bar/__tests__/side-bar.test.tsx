@@ -64,4 +64,13 @@ describe('SideBar', () => {
       backgroundColor: 'rgb(23, 31, 45)',
     });
   });
+
+  it('exposes menu state tokens on container styles', () => {
+    render(<SideBar title="场景导航" items={items} theme="default" dataTestid="sidebar" />);
+
+    expect(screen.getByTestId('sidebar--container')).toHaveStyle({
+      '--cvicse-sidebar-menu-parent-open-bg': '#237cff',
+      '--cvicse-sidebar-menu-selected-bar': '#237cff',
+    });
+  });
 });
