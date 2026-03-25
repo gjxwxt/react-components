@@ -63,9 +63,7 @@ export const Controlled: Story = {
   args: {
     items,
     title: '受控侧栏',
-    menuProps: {
-      defaultOpenKeys: ['workflow'],
-    },
+    defaultOpenKeys: ['workflow'],
   },
   render: (args) => {
     const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
@@ -99,7 +97,7 @@ export const InteractionRegression: Story = {
         {...args}
         selectedKey={selectedKey}
         collapsed={collapsed}
-        menuProps={{ defaultOpenKeys: ['workflow'] }}
+        defaultOpenKeys={['workflow']}
         onSelect={setSelectedKey}
         onCollapsedChange={setCollapsed}
         footerRender={({ collapsed: isCollapsed, toggle }) => (

@@ -77,7 +77,7 @@ export const 页面级导航页: Story = {
             items={sideItems}
             selectedKey={selectedKey}
             collapsed={collapsed}
-            menuProps={{ defaultOpenKeys: ['workflow'] }}
+            defaultOpenKeys={['workflow']}
             onSelect={setSelectedKey}
             onCollapsedChange={setCollapsed}
           />

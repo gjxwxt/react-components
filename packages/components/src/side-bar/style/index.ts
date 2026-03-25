@@ -2,6 +2,7 @@ import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ css, token }) => ({
   root: css`
+    /* 这里的 CSS 变量是组件的兜底值；大多数运行时场景会被组件内联变量覆盖。 */
     --cvicse-sidebar-bg: ${token.colorBgContainer};
     --cvicse-sidebar-border-color: ${token.colorBorderSecondary};
     --cvicse-sidebar-header-text: ${token.colorText};

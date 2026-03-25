@@ -96,7 +96,7 @@ const solidBrandPreset: SideBarThemeTokens = {
   menuDisabledTextColor: '#c5c9cf',
   menuDisabledBgColor: '#eaf3ff',
   footerToggleTextColor: '#ffffff',
-  footerToggleHoverBg: '#1171ff',
+  footerToggleHoverBg: 'rgba(255, 255, 255, 0.16)',
 };
 
 const defaultPreset: SideBarThemeTokens = {
@@ -125,6 +125,15 @@ export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = 
   default: defaultPreset,
 };
 
+const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string => {
+  for (const item of items) {
+    if (!item || item.type === 'divider' || item.type === 'group') continue;
+    if ('key' in item && item.key) return String(item.key);
+  }
+
+  return '';
+};
+
 export interface SideBarProps {
   /** 侧边栏顶部标题 */
   title?: React.ReactNode;
@@ -133,13 +142,19 @@ export interface SideBarProps {
   /** 导航菜单项数据，透传给 antd Menu */
   items: NonNullable<MenuProps['items']>;
   /** 传递给内部 antd Menu 的额外属性 */
-  menuProps?: Omit<MenuProps, 'items' | 'selectedKeys' | 'onSelect' | 'inlineCollapsed' | 'mode'>;
+  menuProps?: Omit<MenuProps, 'items' | 'selectedKeys' | 'onSelect' | 'inlineCollapsed' | 'mode' | 'openKeys' | 'defaultOpenKeys' | 'onOpenChange'>;
   /** 当前选中的菜单项 key（受控模式） */
   selectedKey?: string;
   /** 默认选中的菜单项 key（非受控模式） */
   defaultSelectedKey?: string;
   /** 菜单项被点击时的回调 */
   onSelect?: (key: string) => void;
+  /** 当前展开的子菜单 keys（受控模式） */
+  openKeys?: string[];
+  /** 默认展开的子菜单 keys（非受控模式） */
+  defaultOpenKeys?: string[];
+  /** 子菜单展开状态变化时的回调 */
+  onOpenChange?: (keys: string[]) => void;
   /** 当前是否折叠收起（受控模式） */
   collapsed?: boolean;
   /** 默认是否折叠收起（非受控模式） */
@@ -160,6 +175,8 @@ export interface SideBarProps {
   themeTokens?: Partial<SideBarThemeTokens>;
   /** 菜单的背景色（优先级高于 themeTokens） */
   menuBackgroundColor?: string;
+  /** 容器级内联样式 */
+  style?: React.CSSProperties;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 附加的 CSS 类名 */
@@ -174,6 +191,9 @@ export const SideBar: React.FC<SideBarProps> = ({
   selectedKey,
   defaultSelectedKey,
   onSelect,
+  openKeys,
+  defaultOpenKeys,
+  onOpenChange,
   collapsed,
   defaultCollapsed = false,
   onCollapsedChange,
@@ -184,6 +204,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   theme = 'default',
   themeTokens,
   menuBackgroundColor,
+  style,
   dataTestid,
   className,
 }) => {
@@ -191,11 +212,14 @@ export const SideBar: React.FC<SideBarProps> = ({
   const testId = createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
   const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed);
-  const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? String(items[0]?.key ?? ''));
+  const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? getFirstSelectableKey(items));
+  const isOpenControlled = Array.isArray(openKeys);
+  const [innerOpenKeys, setInnerOpenKeys] = React.useState<string[]>(defaultOpenKeys ?? []);
 
   const mergedCollapsed = isCollapsedControlled ? collapsed : innerCollapsed;
   const isSelectedControlled = typeof selectedKey === 'string';
   const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(Boolean);
+  const mergedOpenKeys = isOpenControlled ? openKeys : innerOpenKeys;
   const headerTestId = createTestId(dataTestid ?? 'side-bar', 'header');
   const titleTestId = createTestId(dataTestid ?? 'side-bar', 'title');
   const menuTestId = createTestId(dataTestid ?? 'side-bar', 'menu');
@@ -208,25 +232,26 @@ export const SideBar: React.FC<SideBarProps> = ({
     }),
     [theme, themeTokens],
   );
+  const mergedSidebarBg = menuBackgroundColor || mergedTheme.sidebarBg;
 
   const menuThemeConfig = React.useMemo<ThemeConfig>(
     () => ({
       inherit: true, // 继承父级 ConfigProvider
       components: {
         Menu: {
-          itemBg: menuBackgroundColor || mergedTheme.sidebarBg,
+          itemBg: mergedSidebarBg,
           itemColor: mergedTheme.menuTextColor,
           itemHoverBg: mergedTheme.menuHoverBg,
           itemHoverColor: mergedTheme.menuHoverTextColor,
           itemSelectedBg: mergedTheme.menuSelectedBg,
           itemSelectedColor: mergedTheme.menuSelectedTextColor,
           itemDisabledColor: mergedTheme.menuDisabledTextColor,
-          subMenuItemBg: menuBackgroundColor || mergedTheme.sidebarBg,
+          subMenuItemBg: mergedSidebarBg,
           activeBarBorderWidth: 0,
         },
       },
     }),
-    [menuBackgroundColor, mergedTheme],
+    [mergedSidebarBg, mergedTheme],
   );
 
   const handleToggle = () => {
@@ -245,6 +270,13 @@ export const SideBar: React.FC<SideBarProps> = ({
     onSelect?.(nextKey);
   };
 
+  const handleOpenChange = (keys: string[]) => {
+    if (!isOpenControlled) {
+      setInnerOpenKeys(keys);
+    }
+    onOpenChange?.(keys);
+  };
+
   return (
     <aside
       className={cx('cvicse-side-bar', styles.root, className, mergedCollapsed && 'is-collapsed')}
@@ -253,9 +285,11 @@ export const SideBar: React.FC<SideBarProps> = ({
       data-collapsed={mergedCollapsed ? 'true' : 'false'}
       style={
         {
+          // 这里先提供组件级默认变量，后续仍允许通过 themeTokens / style 做局部覆盖。
+          ...(style ?? {}),
           width: mergedCollapsed ? mergedCollapsedWidth : width,
-          backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg,
-          '--cvicse-sidebar-bg': menuBackgroundColor || mergedTheme.sidebarBg,
+          backgroundColor: mergedSidebarBg,
+          '--cvicse-sidebar-bg': mergedSidebarBg,
           '--cvicse-sidebar-border-color': mergedTheme.sidebarBorderColor,
           '--cvicse-sidebar-header-text': mergedTheme.headerTextColor,
           '--cvicse-sidebar-menu-text': mergedTheme.menuTextColor,
@@ -295,12 +329,13 @@ export const SideBar: React.FC<SideBarProps> = ({
           <Menu
             mode="inline"
             inlineCollapsed={mergedCollapsed}
-            theme={theme === 'dark' ? 'dark' : 'light'}
             items={items}
             selectedKeys={mergedSelectedKeys}
+            openKeys={mergedOpenKeys}
             onSelect={handleMenuSelect}
+            onOpenChange={(keys) => handleOpenChange(keys.map(String))}
             style={{
-              backgroundColor: menuBackgroundColor || mergedTheme.sidebarBg,
+              backgroundColor: mergedSidebarBg,
               borderInlineEnd: 'none',
             }}
             {...menuProps}

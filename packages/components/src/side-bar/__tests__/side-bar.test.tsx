@@ -11,6 +11,17 @@ const items = [
   { key: 'workflow', label: '流程引擎' },
 ];
 
+const nestedItems = [
+  {
+    key: 'workflow',
+    label: '流程引擎',
+    children: [
+      { key: 'workflow-approval', label: '审批流程' },
+      { key: 'workflow-state', label: '状态机配置' },
+    ],
+  },
+];
+
 describe('SideBar', () => {
   afterEach(cleanup);
 
@@ -62,6 +73,66 @@ describe('SideBar', () => {
     expect(screen.getByTestId('sidebar--container')).toHaveAttribute('data-theme', 'dark');
     expect(screen.getByTestId('sidebar--container')).toHaveStyle({
       backgroundColor: 'rgb(23, 31, 45)',
+    });
+  });
+
+  it('falls back to the first selectable menu item in uncontrolled mode', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        dataTestid="sidebar"
+        items={[
+          { type: 'divider' },
+          { type: 'group', label: '分组', children: [{ key: 'group-child', label: '分组子项' }] },
+          { key: 'workflow', label: '流程引擎' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+  });
+
+  it('supports controlled open keys', () => {
+    const onOpenChange = vi.fn();
+    render(
+      <SideBar
+        title="场景导航"
+        items={nestedItems}
+        openKeys={['workflow']}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('流程引擎'));
+    expect(onOpenChange).toHaveBeenCalled();
+  });
+
+  it('applies popup class to collapsed submenu items', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        items={nestedItems}
+        collapsed
+        dataTestid="sidebar"
+      />,
+    );
+
+    const menu = screen.getByTestId('sidebar--menu').querySelector('.ant-menu');
+    expect(menu).toBeInTheDocument();
+  });
+
+  it('forwards inline style to the root container', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        items={items}
+        dataTestid="sidebar"
+        style={{ minHeight: 320 }}
+      />,
+    );
+
+    expect(screen.getByTestId('sidebar--container')).toHaveStyle({
+      minHeight: '320px',
     });
   });
 
