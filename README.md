@@ -26,14 +26,24 @@
 5. API 兼容边界：`docs/api-compatibility-boundaries.md`
 6. 发布策略：`docs/release-strategy.md`
 7. 产品化路线图：`docs/react-component-library-productization-roadmap.md`
-8. 组件资产总表：`docs/组件资产总表.md`
-9. L3 标杆矩阵：`docs/l3-benchmark-matrix.md`
-10. ProTable 定位：`docs/ProTable定位与边界说明.md`
-11. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
-12. ProTable 预研：`docs/pro-table-pre-research.md`
-13. Storybook 约定：`docs/storybook-rules.md`
-14. 脚本命令说明：`docs/scripts-guide.md`
-15. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
+8. Vue / React 二开价值对齐分析：`docs/react-vs-vue-secondary-development-value-analysis.md`
+9. 管理层摘要：`docs/react-vs-vue-management-summary.md`
+10. 执行任务清单：`docs/react-component-library-execution-tasklist.md`
+11. 组件资产总表：`docs/组件资产总表.md`
+12. L3 标杆矩阵：`docs/l3-benchmark-matrix.md`
+13. ProTable 定位：`docs/ProTable定位与边界说明.md`
+14. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
+15. 企业级页面模板索引：`docs/enterprise-page-template-index.md`
+16. SearchForm + ProTable 标准模板：`docs/search-form-pro-table-template.md`
+17. TreeFilter + ProTable 左树右表模板：`docs/tree-filter-pro-table-template.md`
+18. ProForm + ProDialog 标准模板：`docs/pro-form-pro-dialog-template.md`
+19. 页面级详情 / 编辑模板：`docs/page-detail-edit-template.md`
+20. 页面级导航模板：`docs/navigation-layout-template.md`
+21. ProTable 预研：`docs/pro-table-pre-research.md`
+22. Storybook 约定：`docs/storybook-rules.md`
+23. 脚本命令说明：`docs/scripts-guide.md`
+24. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
+25. 图标资源架构与决策：`docs/图标资源架构与决策.md`
 
 ## 文档维护约定
 
@@ -61,3 +71,10 @@
 1. 复合组件禁止直接使用原生交互控件（`button / input / select / textarea`）。
 2. 复合组件优先复用组件库原子层，不得绕过原子层直接散落使用底层控件。
 3. 如复合组件需求超出现有原子层能力，必须先补齐原子组件能力，再进入复合组件开发。
+
+
+
+
+
+
+
