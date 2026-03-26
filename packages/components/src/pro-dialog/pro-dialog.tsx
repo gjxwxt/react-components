@@ -1,8 +1,9 @@
-﻿import React from 'react';
+import React from 'react';
 import { Button, Modal } from 'antd';
 import type { ModalProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 const DEFAULT_DIALOG_MAX_WIDTH = 720;
@@ -37,7 +38,9 @@ function resolveMaxHeight(maxHeight: ProDialogProps['maxHeight']): string {
   return `${value}px`;
 }
 
-export const ProDialog: React.FC<ProDialogProps> = ({
+export const ProDialog: React.FC<ProDialogProps> = (props) => {
+  const locale = useLocale('ProDialog');
+  const {
   dialogVisible = false,
   title = 'title',
   width,
@@ -51,8 +54,10 @@ export const ProDialog: React.FC<ProDialogProps> = ({
   onCancel,
   children,
   style,
+  okText,
+  cancelText,
   ...rest
-}) => {
+  } = props;
   const { styles } = useStyles();
   const scope = dataTestid ?? 'pro-dialog';
   const bodyMaxHeight = resolveMaxHeight(maxHeight);
@@ -67,10 +72,10 @@ export const ProDialog: React.FC<ProDialogProps> = ({
     ? operation ?? (
         <>
           <Button type="primary" onClick={onSubmit} data-testid={createTestId(scope, 'submit-button')}>
-            确定
+            {okText ?? locale.okText}
           </Button>
           <Button onClick={onCancel} data-testid={createTestId(scope, 'cancel-button')}>
-            取消
+            {cancelText ?? locale.cancelText}
           </Button>
         </>
       )

@@ -5,6 +5,7 @@ import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 
 import { ProButton } from '../pro-button';
 import { ProComponentsConfigContext } from '../pro-config-provider';
+import { useLocale } from '../locale/useLocale';
 import { ProSelect } from '../pro-select';
 import { useStyles } from './style';
 
@@ -191,8 +192,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     defaultCollapsed = true,
     onCollapsedChange,
     collapseRenderCount = 3,
-    expandText = '展开',
-    collapseText = '收起',
+    expandText,
+    collapseText,
     componentRegistry,
     dataTestid,
     ['data-testid']: explicitDataTestid,
@@ -202,6 +203,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('SearchForm');
+  const mergedExpandText = expandText ?? locale.expandText;
+  const mergedCollapseText = collapseText ?? locale.collapseText;
   const rootRef = React.useRef<HTMLDivElement>(null);
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
@@ -409,10 +413,10 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     <Form.Item className={actionItemClassName} data-testid="search-form-actions">
       <Space className={actionSpaceClassName}>
         <ProButton type="primary" htmlType="submit" icon={<SearchOutlined />} dataTestid="search-form-submit">
-          查询
+          {locale.searchText}
         </ProButton>
         <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
-          重置
+          {locale.resetText}
         </ProButton>
         {canToggleCollapse ? (
           <ProButton
@@ -427,7 +431,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
             }
             dataTestid="search-form-collapse-toggle"
           >
-            {mergedCollapsed ? expandText : collapseText}
+            {mergedCollapsed ? mergedExpandText : mergedCollapseText}
           </ProButton>
         ) : null}
       </Space>

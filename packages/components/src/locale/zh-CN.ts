@@ -1,0 +1,68 @@
+import antdZhCN from 'antd/locale/zh_CN';
+
+import type { ProComponentsLocale } from './types';
+
+const zhCN: ProComponentsLocale = {
+  locale: 'zh-CN',
+  antd: antdZhCN,
+
+  ProForm: {
+    okText: '确定',
+    cancelText: '取消',
+  },
+
+  ProDialog: {
+    okText: '确定',
+    cancelText: '取消',
+  },
+
+  SearchForm: {
+    searchText: '查询',
+    resetText: '重置',
+    expandText: '展开',
+    collapseText: '收起',
+  },
+
+  BatchUpload: {
+    uploadText: '开始上传',
+    uploadingText: '上传中...',
+    cancelText: '取消上传',
+    retryText: '重试失败项',
+    clearText: '清空列表',
+    dragText: '点击或拖拽文件到此区域上传',
+    dragHint: (formats) => `当前支持 ${formats}，默认手动上传模式。`,
+    uploadError: '上传失败',
+    successCount: (count) => `成功 ${count} 个`,
+    errorCount: (count) => `失败 ${count} 个`,
+  },
+
+  DynamicForm: {
+    addText: '新增一行',
+    removeText: '删除',
+    submitText: '提交',
+  },
+
+  ProTable: {
+    refreshText: '刷新',
+    columnSettingText: '列设置',
+    columnSettingPanelLabel: '列设置面板',
+  },
+
+  ProECharts: {
+    emptyText: '暂无数据',
+  },
+
+  HeaderTags: {
+    closeOthers: '关闭其他',
+    closeLeft: '关闭左侧',
+    closeRight: '关闭右侧',
+    closeAll: '关闭全部',
+    moreActions: '更多操作',
+  },
+
+  SideBar: {
+    title: '导航',
+  },
+};
+
+export default zhCN;

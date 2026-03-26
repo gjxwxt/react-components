@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   DashboardOutlined,
   DeploymentUnitOutlined,
@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons';
 import { SideBar } from '@cvicse/components';
 import type { MenuProps } from 'antd';
+import { useDemoI18n } from '../i18n';
 
 interface EnterpriseSidebarProps {
   selectedKey: string;
@@ -16,65 +17,6 @@ interface EnterpriseSidebarProps {
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
 }
-
-const sidebarItems: NonNullable<MenuProps['items']> = [
-  {
-    key: 'group-workbench',
-    icon: <DashboardOutlined />,
-    label: '组件工作台',
-    children: [
-      {
-        key: '/components',
-        icon: <DashboardOutlined />,
-        label: '混合演练工位',
-      },
-      {
-        key: '/regression',
-        icon: <ExperimentOutlined />,
-        label: '回归场景',
-      },
-      {
-        key: '/pro-form-lab',
-        icon: <FormOutlined />,
-        label: 'ProForm 演示',
-      },
-      {
-        key: '/dynamic-form-lab',
-        icon: <FormOutlined />,
-        label: 'DynamicForm 演示',
-      },
-      {
-        key: '/pro-table-lab',
-        icon: <FormOutlined />,
-        label: 'ProTable 演示',
-      },
-    ],
-  },
-  {
-    key: 'group-assets',
-    icon: <PictureOutlined />,
-    label: '资产与工具',
-    children: [
-      {
-        key: '/icons',
-        icon: <PictureOutlined />,
-        label: '图标验证',
-      },
-      {
-        key: '/workflow',
-        icon: <DeploymentUnitOutlined />,
-        label: '流程引擎（预留）',
-        disabled: true,
-      },
-      {
-        key: '/settings',
-        icon: <SettingOutlined />,
-        label: '系统设置（预留）',
-        disabled: true,
-      },
-    ],
-  },
-];
 
 const getGroupKeyByPath = (path: string) => {
   if (
@@ -98,7 +40,67 @@ export const EnterpriseSidebar: React.FC<EnterpriseSidebarProps> = ({
   collapsed,
   onCollapsedChange,
 }) => {
+  const { t } = useDemoI18n();
   const [openKeys, setOpenKeys] = React.useState<string[]>([getGroupKeyByPath(selectedKey)]);
+
+  const sidebarItems: NonNullable<MenuProps['items']> = React.useMemo(() => [
+    {
+      key: 'group-workbench',
+      icon: <DashboardOutlined />,
+      label: t.groupWorkbench,
+      children: [
+        {
+          key: '/components',
+          icon: <DashboardOutlined />,
+          label: t.menuMixedLab,
+        },
+        {
+          key: '/regression',
+          icon: <ExperimentOutlined />,
+          label: t.menuRegression,
+        },
+        {
+          key: '/pro-form-lab',
+          icon: <FormOutlined />,
+          label: t.menuProForm,
+        },
+        {
+          key: '/dynamic-form-lab',
+          icon: <FormOutlined />,
+          label: t.menuDynamicForm,
+        },
+        {
+          key: '/pro-table-lab',
+          icon: <FormOutlined />,
+          label: t.menuProTable,
+        },
+      ],
+    },
+    {
+      key: 'group-assets',
+      icon: <PictureOutlined />,
+      label: t.groupAssets,
+      children: [
+        {
+          key: '/icons',
+          icon: <PictureOutlined />,
+          label: t.menuIcons,
+        },
+        {
+          key: '/workflow',
+          icon: <DeploymentUnitOutlined />,
+          label: t.menuWorkflow,
+          disabled: true,
+        },
+        {
+          key: '/settings',
+          icon: <SettingOutlined />,
+          label: t.menuSettings,
+          disabled: true,
+        },
+      ],
+    },
+  ], [t]);
 
   React.useEffect(() => {
     setOpenKeys([getGroupKeyByPath(selectedKey)]);
@@ -114,10 +116,8 @@ export const EnterpriseSidebar: React.FC<EnterpriseSidebarProps> = ({
       onSelect={onSelect}
       collapsed={collapsed}
       onCollapsedChange={onCollapsedChange}
-      menuProps={{
-        openKeys,
-        onOpenChange: (keys) => setOpenKeys(keys as string[]),
-      }}
+      openKeys={openKeys}
+      onOpenChange={(keys) => setOpenKeys(keys as string[])}
       width={236}
       dataTestid="enterprise-sidebar"
     />

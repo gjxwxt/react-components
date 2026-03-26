@@ -6,6 +6,7 @@ import { InfoCircleOutlined } from '@ant-design/icons';
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
 import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 /** 内置表单字段类型 */
@@ -279,8 +280,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     formStyle,
     formItemStyle,
     initialValues,
-    submitText = '确定',
-    cancelText = '取消',
+    submitText,
+    cancelText,
     operation,
     footerAlign = 'left',
     footerStyle,
@@ -295,7 +296,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('ProForm');
   const componentsConfig = React.useContext(ProComponentsConfigContext);
+  const mergedSubmitText = submitText ?? locale.okText;
+  const mergedCancelText = cancelText ?? locale.cancelText;
   const [form] = Form.useForm();
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const scope = dataTestid ?? 'pro-form';
@@ -470,10 +474,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const footerContent = operation ?? (
     <div className={styles.footerButtons}>
       <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
-        {submitText}
+        {mergedSubmitText}
       </ProButton>
       <ProButton onClick={handleCancel} dataTestid={createTestId(scope, 'cancel-button')}>
-        {cancelText}
+        {mergedCancelText}
       </ProButton>
     </div>
   );

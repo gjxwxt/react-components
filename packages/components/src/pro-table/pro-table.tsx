@@ -6,6 +6,7 @@ import { ReloadOutlined, SettingOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 export interface ProTableColumn<T extends object = Record<string, unknown>> {
@@ -103,8 +104,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   toolbar,
   showRefresh = true,
   showColumnSetting = true,
-  refreshText = '刷新',
-  columnSettingText = '列设置',
+  refreshText,
+  columnSettingText,
   columnPersistenceKey,
   onRefresh,
   onPageChange,
@@ -118,6 +119,9 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   ...rest
 }: ProTableProps<T>) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('ProTable');
+  const mergedRefreshText = refreshText ?? locale.refreshText;
+  const mergedColumnSettingText = columnSettingText ?? locale.columnSettingText;
   const scope = dataTestid ?? 'pro-table';
   const testId = createTestId(scope, 'table');
   const [current, setCurrent] = React.useState(
@@ -264,7 +268,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     <div
       id={settingPanelId}
       role="group"
-      aria-label="列设置面板"
+      aria-label={locale.columnSettingPanelLabel}
       className={styles.settingPanel}
       data-testid={createTestId(scope, 'column-setting')}
     >
@@ -383,11 +387,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           {showRefresh ? (
             <ProButton
               icon={<ReloadOutlined />}
-              aria-label={typeof refreshText === 'string' ? refreshText : '刷新'}
+              aria-label={typeof mergedRefreshText === 'string' ? mergedRefreshText : locale.refreshText}
               onClick={handleRefresh}
               dataTestid={createTestId(scope, 'refresh')}
             >
-              {refreshText}
+              {mergedRefreshText}
             </ProButton>
           ) : null}
           {showColumnSetting ? (
@@ -397,10 +401,10 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                 aria-haspopup="dialog"
                 aria-controls={settingPanelId}
                 aria-expanded={columnSettingOpen}
-                aria-label={typeof columnSettingText === 'string' ? columnSettingText : '列设置'}
+                aria-label={typeof mergedColumnSettingText === 'string' ? mergedColumnSettingText : locale.columnSettingText}
                 dataTestid={createTestId(scope, 'column-setting-trigger')}
               >
-                {columnSettingText}
+                {mergedColumnSettingText}
               </ProButton>
             </Dropdown>
           ) : null}

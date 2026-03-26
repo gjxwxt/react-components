@@ -8,6 +8,7 @@ import {
   ProComponentsConfigContext,
   type ProComponentRegistry,
 } from '../pro-config-provider';
+import { useLocale } from '../locale/useLocale';
 import type { ProFormDependency, ProFormField } from '../pro-form';
 import { useStyles } from './style';
 
@@ -174,9 +175,9 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     minRows = 1,
     maxRows = Number.POSITIVE_INFINITY,
     showActionBar,
-    addText = '新增一行',
-    removeText = '删除',
-    submitText = '提交',
+    addText,
+    removeText,
+    submitText,
     dataTestid,
     onChange,
     onSubmit,
@@ -186,6 +187,10 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('DynamicForm');
+  const mergedAddText = addText ?? locale.addText;
+  const mergedRemoveText = removeText ?? locale.removeText;
+  const mergedSubmitText = submitText ?? locale.submitText;
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const scope = dataTestid ?? 'dynamic-form';
@@ -427,7 +432,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                         onClick={() => removeRow(rowIndex)}
                         dataTestid={createTestId(scope, `remove-row-${rowIndex}-button`)}
                       >
-                        {removeText}
+                        {mergedRemoveText}
                       </ProButton>
                     ) : null}
                   </div>
@@ -442,10 +447,10 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                     onClick={() => addRow({})}
                     dataTestid={createTestId(scope, 'add-row-button')}
                   >
-                    {addText}
+                    {mergedAddText}
                   </ProButton>
                   <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
-                    {submitText}
+                    {mergedSubmitText}
                   </ProButton>
                 </Space>
               ) : null}

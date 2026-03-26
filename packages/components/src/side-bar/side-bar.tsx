@@ -5,6 +5,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 export type SideBarTheme = 'brand' | 'dark' | 'light' | 'solidBrand' | 'default';
@@ -218,7 +219,7 @@ const getSideBarVariables = (theme: SideBarThemeTokens, sidebarBg: string) => ({
 });
 
 export const SideBar: React.FC<SideBarProps> = ({
-  title = '导航',
+  title,
   icon,
   items,
   menuProps,
@@ -243,6 +244,8 @@ export const SideBar: React.FC<SideBarProps> = ({
   className,
 }) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('SideBar');
+  const mergedTitle = title ?? locale.title;
   const testId = createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
   const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed);
@@ -362,7 +365,7 @@ export const SideBar: React.FC<SideBarProps> = ({
               aria-hidden={mergedCollapsed}
               data-testid={titleTestId}
             >
-              {title}
+              {mergedTitle}
             </h4>
           </div>
         )}

@@ -4,6 +4,7 @@ import type EChartsReact from 'echarts-for-react';
 import type { EChartsOption, EChartsType } from 'echarts';
 
 import { createTestId } from '@cvicse/utils';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 type BaseProps = React.ComponentProps<typeof ReactECharts>;
@@ -44,6 +45,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
   ref,
 ) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('ProECharts');
   const echartsRef = React.useRef<EChartsReact | null>(null);
   const resizeTimerRef = React.useRef<number | null>(null);
   const testId = createTestId(dataTestid ?? 'pro-echarts', 'chart');
@@ -94,7 +96,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
         data-testid={testId}
         style={{ height: 240, width: '100%', ...style }}
       >
-        {empty ?? <span className={styles.emptyText}>暂无数据</span>}
+        {empty ?? <span className={styles.emptyText}>{locale.emptyText}</span>}
       </div>
     );
   }

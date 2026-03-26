@@ -4,6 +4,7 @@ import type { MenuProps, TabsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 export type HeaderTagsCommand = 'closeOtherstabs' | 'closeLefttabs' | 'closeRighttabs' | 'closeAlltabs';
@@ -74,6 +75,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     ref,
   ) => {
     const { styles, cx } = useStyles();
+    const locale = useLocale('HeaderTags');
     const scope = dataTestid ?? 'header-tags';
     const [tabsData, setTabsData] = useState<HeaderTagRoute[]>(routes);
     const [currentPath, setCurrentPath] = useState<string>(activePath ?? routes[0]?.path ?? '');
@@ -162,19 +164,19 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       () => [
         {
           key: 'closeOtherstabs',
-          label: <span data-testid={createTestId(scope, 'close-others')}>关闭其他</span>,
+          label: <span data-testid={createTestId(scope, 'close-others')}>{locale.closeOthers}</span>,
         },
         {
           key: 'closeLefttabs',
-          label: <span data-testid={createTestId(scope, 'close-left')}>关闭左侧</span>,
+          label: <span data-testid={createTestId(scope, 'close-left')}>{locale.closeLeft}</span>,
         },
         {
           key: 'closeRighttabs',
-          label: <span data-testid={createTestId(scope, 'close-right')}>关闭右侧</span>,
+          label: <span data-testid={createTestId(scope, 'close-right')}>{locale.closeRight}</span>,
         },
         {
           key: 'closeAlltabs',
-          label: <span data-testid={createTestId(scope, 'close-all')}>关闭全部</span>,
+          label: <span data-testid={createTestId(scope, 'close-all')}>{locale.closeAll}</span>,
         },
       ],
       [scope],
@@ -207,7 +209,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           }}
         >
           <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
-            更多操作
+            {locale.moreActions}
           </ProButton>
         </Dropdown>
       </div>

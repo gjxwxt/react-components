@@ -4,6 +4,7 @@ import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
+import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
 export type BatchUploadResultStatus = 'done' | 'error';
@@ -67,14 +68,14 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
   dataTestid?: string;
 }
 
-const getFileErrorMessage = (file: UploadFile): string =>
+const getFileErrorMessage = (file: UploadFile, fallbackMessage: string): string =>
   (
     (file.error as { message?: string } | undefined)?.message ??
     file.response ??
     file.percent?.toString()
-  )?.toString() ?? '上传失败';
+  )?.toString() ?? fallbackMessage;
 
-const buildSummary = (fileList: UploadFile[]): BatchUploadSummary => {
+const buildSummary = (fileList: UploadFile[], fallbackErrorMessage: string): BatchUploadSummary => {
   let successCount = 0;
   const errors: BatchUploadSummary['errors'] = [];
 
@@ -87,7 +88,7 @@ const buildSummary = (fileList: UploadFile[]): BatchUploadSummary => {
       errors.push({
         uid: file.uid,
         name: file.name,
-        message: getFileErrorMessage(file),
+        message: getFileErrorMessage(file, fallbackErrorMessage),
       });
     }
   });
@@ -110,12 +111,12 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   onUploadingChange,
   showUploadButton,
   showSummary = true,
-  uploadText = '开始上传',
-  uploadingText = '上传中...',
-  cancelText = '取消上传',
-  retryText = '重试失败项',
-  clearText = '清空列表',
-  dragText = '点击或拖拽文件到此区域上传',
+  uploadText,
+  uploadingText,
+  cancelText,
+  retryText,
+  clearText,
+  dragText,
   dragHintText,
   className,
   dataTestid,
@@ -124,7 +125,14 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   disabled,
   ...restProps
 }) => {
+  const locale = useLocale('BatchUpload');
   const { styles, cx } = useStyles();
+  const mergedUploadText = uploadText ?? locale.uploadText;
+  const mergedUploadingText = uploadingText ?? locale.uploadingText;
+  const mergedCancelText = cancelText ?? locale.cancelText;
+  const mergedRetryText = retryText ?? locale.retryText;
+  const mergedClearText = clearText ?? locale.clearText;
+  const mergedDragText = dragText ?? locale.dragText;
   const isControlled = fileList !== undefined;
   const isUploadingControlled = uploading !== undefined;
   const [innerFileList, setInnerFileList] = React.useState<UploadFile[]>(defaultFileList);
@@ -143,7 +151,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
   const summary = React.useMemo<BatchUploadSummary | null>(
-    () => (showSummary && mergedFileList.length > 0 ? buildSummary(mergedFileList) : null),
+    () => (showSummary && mergedFileList.length > 0 ? buildSummary(mergedFileList, locale.uploadError) : null),
     [showSummary, mergedFileList],
   );
 
@@ -153,11 +161,11 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   );
 
   const mergedDragHintText =
-    dragHintText !== undefined ? dragHintText : `当前支持 ${accept.split(',').join(' / ')}，默认手动上传模式。`;
+    dragHintText !== undefined ? dragHintText : locale.dragHint(accept.split(',').join(' / '));
 
   const emitComplete = React.useCallback(
     (nextFileList: UploadFile[]) => {
-      onComplete?.(buildSummary(nextFileList));
+      onComplete?.(buildSummary(nextFileList, locale.uploadError));
     },
     [onComplete],
   );
@@ -192,7 +200,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           return {
             ...file,
             status,
-            error: { message: errorMessage ?? '上传失败' } as Error,
+            error: { message: errorMessage ?? locale.uploadError } as Error,
           };
         }
         return { ...file, status };
@@ -213,7 +221,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           return {
             ...file,
             status: result.status,
-            error: { message: result.errorMessage ?? '上传失败' } as Error,
+            error: { message: result.errorMessage ?? locale.uploadError } as Error,
             response: result.response,
           };
         }
@@ -248,7 +256,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       }
     } catch (error) {
       if (!controller.signal.aborted) {
-        const message = (error as { message?: string } | undefined)?.message ?? '上传失败';
+        const message = (error as { message?: string } | undefined)?.message ?? locale.uploadError;
         // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
         const nextFileList = fileListRef.current.map((file) => {
           if (file.status === 'done') return file;
@@ -299,7 +307,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           disabled={disabled || mergedUploading}
           {...restProps}
         >
-          <p>{dragText}</p>
+          <p>{mergedDragText}</p>
           {mergedDragHintText ? <p>{mergedDragHintText}</p> : null}
         </Upload.Dragger>
       </div>
@@ -314,7 +322,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             onClick={handleSubmitUpload}
             dataTestid={createTestId(dataTestid ?? 'batch-upload', 'submit')}
           >
-            {mergedUploading ? uploadingText : uploadText}
+            {mergedUploading ? mergedUploadingText : mergedUploadText}
           </ProButton>
         ) : null}
 
@@ -325,7 +333,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             onClick={handleRetry}
             dataTestid={createTestId(dataTestid ?? 'batch-upload', 'retry')}
           >
-            {retryText}
+            {mergedRetryText}
           </ProButton>
         ) : null}
 
@@ -335,7 +343,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           onClick={handleCancelUpload}
           dataTestid={createTestId(dataTestid ?? 'batch-upload', 'cancel')}
         >
-          {cancelText}
+          {mergedCancelText}
         </ProButton>
 
         <ProButton
@@ -344,14 +352,14 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           disabled={disabled || mergedUploading || !mergedFileList.length}
           dataTestid={createTestId(dataTestid ?? 'batch-upload', 'clear')}
         >
-          {clearText}
+          {mergedClearText}
         </ProButton>
       </div>
 
       {showSummary && summary ? (
         <div className={styles.summary}>
-          <span>成功 {summary.successCount} 个</span>
-          <span>失败 {summary.errorCount} 个</span>
+          <span>{locale.successCount(summary.successCount)}</span>
+          <span>{locale.errorCount(summary.errorCount)}</span>
           {summary.errors.length ? (
             <Alert
               type="error"

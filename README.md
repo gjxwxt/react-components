@@ -44,6 +44,7 @@
 23. 脚本命令说明：`docs/scripts-guide.md`
 24. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
 25. 图标资源架构与决策：`docs/图标资源架构与决策.md`
+26. 国际化 (I18n) 指南：`docs/i18n-guide.md`
 
 ## 文档维护约定
 

@@ -1,40 +1,42 @@
-﻿import React from 'react';
+import React from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import { EnterpriseHeader } from './enterprise-header';
 import { EnterpriseSidebar } from './enterprise-sidebar';
-
-const PAGE_META: Record<string, { title: string; subTitle: string }> = {
-  '/components': {
-    title: '组件工位总览',
-    subTitle: '左侧导航 + 右侧业务内容，模拟企业后台主框架。',
-  },
-  '/icons': {
-    title: '图标资产验证',
-    subTitle: '用于快速校验图标渲染、命名与样式表现。',
-  },
-  '/regression': {
-    title: '组件回归场景',
-    subTitle: '聚焦组件联动与关键交互路径的稳定性验收。',
-  },
-  '/pro-form-lab': {
-    title: 'ProForm 二开演示',
-    subTitle: '展示配置驱动、条件联动和统一操作区的表单能力。',
-  },
-  '/dynamic-form-lab': {
-    title: 'DynamicForm 二开演示',
-    subTitle: '展示动态行编排、行级联动、只读回放与 ref 编排能力。',
-  },
-  '/pro-table-lab': {
-    title: 'ProTable 二开演示',
-    subTitle: '展示查询联动、工具栏能力、列配置与分页协同。',
-  },
-};
+import { useDemoI18n } from '../i18n';
 
 export const EnterpriseLayout: React.FC = () => {
+  const { t } = useDemoI18n();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = React.useState(false);
+
+  const PAGE_META: Record<string, { title: string; subTitle: string }> = React.useMemo(() => ({
+    '/components': {
+      title: t.pageMixedTitle,
+      subTitle: t.pageMixedSubTitle,
+    },
+    '/icons': {
+      title: t.pageIconsTitle,
+      subTitle: t.pageIconsSubTitle,
+    },
+    '/regression': {
+      title: t.pageRegressionTitle,
+      subTitle: t.pageRegressionSubTitle,
+    },
+    '/pro-form-lab': {
+      title: t.pageProFormTitle,
+      subTitle: t.pageProFormSubTitle,
+    },
+    '/dynamic-form-lab': {
+      title: t.pageDynamicFormTitle,
+      subTitle: t.pageDynamicFormSubTitle,
+    },
+    '/pro-table-lab': {
+      title: t.pageProTableTitle,
+      subTitle: t.pageProTableSubTitle,
+    },
+  }), [t]);
 
   const matchedPath = location.pathname === '/' ? '/components' : location.pathname;
   const pageMeta = PAGE_META[matchedPath] ?? PAGE_META['/components'];
@@ -69,3 +71,4 @@ export const EnterpriseLayout: React.FC = () => {
     </div>
   );
 };
+

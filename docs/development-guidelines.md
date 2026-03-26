@@ -1,4 +1,4 @@
-﻿# CVICSE React Components 开发规范（v2）
+# CVICSE React Components 开发规范（v2）
 
 更新时间：2026-03-18
 
@@ -217,3 +217,18 @@
 1. 禁止“父菜单与子菜单同时重高亮”，造成“双 active”错觉。
 2. 禁止 hover 覆盖 active 主视觉语义。
 3. 禁止在 dark 主题使用高饱和 hover 背景压过 active。
+
+## 13. 国际化 (I18n) 开发规范
+
+### 13.1 核心原则
+1. **零硬编码**：源码中禁止直接出现中文纯文本词条，必须收敛到 `locale` 模块。
+2. **单一来源**：组件内统一通过 `useLocale` 获取驱动文案，不自行维护副本。
+3. **Props 优先**：如果组件暴露了文案类 Props（如 `okText`），必须优先使用 Props 值，无值时再回退到 `locale`。
+
+### 13.2 实施步骤
+1. **定义词条**：在 `packages/components/src/locale/` 下同步更新 `zh-CN.ts` 和 `en-US.ts`。
+2. **具名导入**：词条 Key 建议与组件文件夹名称一致（如 `ProTable`）。
+3. **消费方式**：使用具名消费 `const locale = useLocale('ComponentName')`。
+
+### 13.3 兼容性要求
+1. 必须确保在不包裹 `ProConfigProvider` 的情况下，组件默认回退到 `zh-CN`。

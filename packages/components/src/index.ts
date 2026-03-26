@@ -1,4 +1,4 @@
-﻿export * from './ready-badge';
+export * from './ready-badge';
 export * from './pro-button';
 export * from './pro-card';
 export * from './pro-dialog';
@@ -22,3 +22,4 @@ export * from './side-bar';
 export * from './pro-config-provider';
 export * from './pro-table';
 export * from './dynamic-form';
+export * from './locale';
