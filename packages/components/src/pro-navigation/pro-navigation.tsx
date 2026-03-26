@@ -85,6 +85,8 @@ export interface ProNavigationProps {
   dataTestid?: string;
   /** 附加的 CSS 类名 */
   className?: string;
+  /** 头部背景色 */
+  headerBgColor?: string;
 }
 
 function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
@@ -114,6 +116,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   buttonConfig,
   dataTestid,
   className,
+  headerBgColor,
 }) => {
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-navigation';
@@ -143,14 +146,18 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       return;
     }
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(() => { });
       return;
     }
     document.exitFullscreen?.();
   };
 
   return (
-    <div className={cx(styles.root, className)} data-testid={createTestId(scope, 'navigation')}>
+    <div
+      className={cx(styles.root, className)}
+      data-testid={createTestId(scope, 'navigation')}
+      style={{ '--cvicse-pro-navigation-bg': headerBgColor } as React.CSSProperties}
+    >
       <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
         <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={onSelect} items={items} />
       </div>

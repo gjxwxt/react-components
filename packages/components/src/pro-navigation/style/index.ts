@@ -6,10 +6,16 @@ export const useStyles = createStyles(({ css, token }) => ({
     align-items: center;
     gap: ${token.marginMD}px;
     width: 100%;
+    background-color: var(--cvicse-pro-navigation-bg, ${token.colorBgContainer});
   `,
   menuSection: css`
     flex: 1;
     min-width: 0;
+
+    .ant-menu {
+      background: transparent;
+      border-bottom: none;
+    }
   `,
   actions: css`
     display: inline-flex;

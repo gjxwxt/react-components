@@ -70,7 +70,7 @@ export const 页面级导航页: Story = {
           onSelect={({ key }) => setActiveKey(String(key))}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)` }}>
+        <div style={{ display: 'grid', gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`, transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
           <SideBar
             title="资源中心"
             icon={<DashboardOutlined />}
@@ -95,7 +95,7 @@ export const 页面级导航页: Story = {
               }
             />
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
               <ProCard header="流程概览">当前左侧导航：{selectedKey}</ProCard>
               <ProCard header="待处理任务">12 条待处理流程任务</ProCard>
               <ProCard header="风险提醒">2 条流程配置告警</ProCard>

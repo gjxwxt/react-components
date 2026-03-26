@@ -4,13 +4,6 @@
   color: #1f2329;
 }
 
-.sbdocs.sbdocs-content p,
-.sbdocs.sbdocs-content ul,
-.sbdocs.sbdocs-content ol {
-  margin-top: 8px;
-  margin-bottom: 12px;
-}
-
 .sbdocs.sbdocs-content .sbdocs-markdown table {
   width: 100%;
   border-collapse: collapse;

@@ -147,6 +147,7 @@ export const useStyles = createStyles(({ css, token }) => {
     height: 20px;
     font-size: 16px;
     flex: 0 0 auto;
+    color: var(--cvicse-sidebar-header-text);
   `,
   title: css`
     margin: 0;
