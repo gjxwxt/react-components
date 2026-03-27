@@ -275,7 +275,7 @@ export const SearchTableTemplate = () => {
 ## 10. 后续演进建议
 
 1. 在此模板基础上继续补“真实请求版”页面容器示例。
-2. 继续补“左树右表版”模板，与 `TreeFilter` 联动。
+2. 继续补“左树右表版”模板，与 `ProTree` 联动。
 3. 继续补“高级筛选版”模板，与 `ProForm` 做复杂查询协同。
 4. 后续若 `ProTable` 与 `SearchForm` 之间建立更稳定的协议，应优先更新本文档。
 

@@ -17,7 +17,7 @@
 | 模板类型 | 典型组合 | 适用页面 | 主文档 |
 | --- | --- | --- | --- |
 | 标准列表页 | `SearchForm + ProTable` | 查询列表页、任务页、资产页、工单页 | `docs/search-form-pro-table-template.md` |
-| 左树右表页 | `TreeFilter + SearchForm + ProTable` | 目录页、资源域页面、组织树场景 | `docs/tree-filter-pro-table-template.md` |
+| 左树右表页 | `ProTree + SearchForm + ProTable` | 目录页、资源域页面、组织树场景 | `docs/tree-filter-pro-table-template.md` |
 | 弹层表单页 | `ProForm + ProDialog` | 列表内新增、编辑、轻量查看 | `docs/pro-form-pro-dialog-template.md` |
 | 页面级详情 / 编辑页 | `ProPageHeader + ProDescription / ProForm` | 独立详情页、页面级编辑页 | `docs/page-detail-edit-template.md` |
 | 页面级导航页 | `SideBar + ProNavigation + ProPageHeader` | 工作台、平台首页、资源中心、配置中心 | `docs/navigation-layout-template.md` |
@@ -40,7 +40,7 @@
 
 ### 3.2 如果你做的是带左侧树筛选的目录页
 
-优先选择：`TreeFilter + SearchForm + ProTable`
+优先选择：`ProTree + SearchForm + ProTable`
 
 适合：
 
@@ -99,7 +99,7 @@
 | 当前需求 | 推荐模板 | 说明 |
 | --- | --- | --- |
 | 查询 + 分页 + 列表展示 | `SearchForm + ProTable` | 中后台最常见主模板 |
-| 左侧树筛选 + 右侧结果表格 | `TreeFilter + SearchForm + ProTable` | 目录页和业务域场景主模板 |
+| 左侧树筛选 + 右侧结果表格 | `ProTree + SearchForm + ProTable` | 目录页和业务域场景主模板 |
 | 列表页中新增一条数据 | `ProForm + ProDialog` | 就地处理，关闭后回到列表 |
 | 列表页中编辑当前记录 | `ProForm + ProDialog` | 轻量编辑优先用弹层 |
 | 点击详情进入独立页面 | `ProPageHeader + ProDescription / ProForm` | 页面级详情模板 |
@@ -115,7 +115,7 @@
 例如：
 
 1. 列表页用 `SearchForm + ProTable`。
-2. 左树目录页用 `TreeFilter + SearchForm + ProTable`。
+2. 左树目录页用 `ProTree + SearchForm + ProTable`。
 3. 列表页中的轻量新增用 `ProForm + ProDialog`。
 4. 点击详情页后再用 `ProPageHeader + ProDescription / ProForm`。
 5. 平台类页面外壳用 `SideBar + ProNavigation + ProPageHeader`。
@@ -127,7 +127,7 @@
 典型业务流程可以这样组织：
 
 1. 列表首页：`SearchForm + ProTable`
-2. 目录型列表：首页：`TreeFilter + SearchForm + ProTable`
+2. 目录型列表：首页：`ProTree + SearchForm + ProTable`
 3. 新增 / 编辑：`ProForm + ProDialog`
 4. 深入详情：`ProPageHeader + ProDescription / ProForm`
 5. 平台级外壳：`SideBar + ProNavigation + ProPageHeader`

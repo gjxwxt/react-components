@@ -14,7 +14,7 @@
 ### What
 
 1. 以 `ProTable / ProForm / DynamicForm` 为核心标杆，完成 Vue 高价值二开能力在 React 的持续吸收与产品化增强。
-2. 以 `SearchForm / BatchUpload / ProECharts / SideBar / ProNavigation / TreeFilter` 为第二梯队，完成成熟度拉齐与推广案例沉淀。
+2. 以 `SearchForm / BatchUpload / ProECharts / SideBar / ProNavigation` 为第二梯队，完成成熟度拉齐与推广案例沉淀，并将树形页面主线收口到 `ProTree`。
 3. 从单组件文档推进到组合场景文档，沉淀“搜索表格、弹层表单、动态明细、导航页、详情页”等企业级模板。
 4. 建立业务试点、文档同步、能力分层和反馈闭环机制，让 React 组件库从“可交付”走向“可推广”。
 
@@ -62,7 +62,7 @@
 5. `ProECharts`
 6. `SideBar`
 7. `ProNavigation`
-8. `TreeFilter`
+8. `ProTree`（树形页面主线）
 
 ### 4.3 基础稳定梯队
 

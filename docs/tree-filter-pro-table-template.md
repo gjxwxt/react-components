@@ -1,16 +1,16 @@
-# TreeFilter + ProTable 左树右表标准模板
+# ProTree + ProTable 左树右表标准模板
 
-更新时间：2026-03-25
+更新时间：2026-03-26
 
 ## 1. 组合定位
 
-`TreeFilter + ProTable` 是 React 组件库面向“左侧树筛选 + 右侧结果表格”场景的标准页面模板。
+`ProTree + ProTable` 是 React 组件库面向“左侧树筛选 + 右侧结果表格”场景的标准页面模板。
 
 这类页面的核心不是单独展示一棵树或一张表，而是通过树结构承载业务域、目录、资源分类、组织层级等筛选维度，再由表格承载当前节点下的结果数据与批量操作。
 
 推荐理解方式：
 
-1. `TreeFilter` 负责左侧树节点选择和层级筛选。
+1. `ProTree` 负责左侧树节点选择、本地/远程过滤、快捷操作。
 2. `SearchForm` 负责右侧查询条件补充筛选。
 3. `ProTable` 负责展示结果集、分页、批量操作、列设置和工具栏能力。
 4. 页面容器负责树节点、查询条件、分页和数据请求的统一编排。
@@ -25,17 +25,17 @@
 
 不推荐场景：
 
-1. 左侧树只是纯展示，不承担筛选意义。
+1. 树节点选择只是表单中的一个轻量级下拉选择（此时应使用 `ProTreeSelect`）。
 2. 页面没有明显的层级筛选结构。
 3. 业务更适合标准列表页，而不是左树右表结构。
 
 ## 3. 组件职责边界
 
-### 3.1 TreeFilter 负责什么
+### 3.1 ProTree 负责什么
 
-1. 承载树节点选择。
+1. 承载侧边导航类型的常驻内联树结构。
 2. 输出当前选中的业务域或分类节点。
-3. 统一树筛选组件的视觉和交互入口。
+3. 集中处理节点的快捷检索与状态展示。
 
 ### 3.2 SearchForm 负责什么
 
@@ -70,8 +70,9 @@
 ```tsx
 import React from 'react';
 import { Space, Tag } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 
-import { ProButton, ProCard, ProPageHeader, ProTable, SearchForm, TreeFilter } from '@cvicse/components';
+import { ProButton, ProCard, ProPageHeader, ProTable, SearchForm, ProTree } from '@cvicse/components';
 
 type Row = {
   id: string;
@@ -84,12 +85,11 @@ type Row = {
 const treeData = [
   {
     title: '业务域',
-    value: 'domain',
     key: 'domain',
     children: [
-      { title: '运维域', value: 'ops', key: 'ops' },
-      { title: '安全域', value: 'security', key: 'security' },
-      { title: '数据域', value: 'data', key: 'data' },
+      { title: '运维域', key: 'ops' },
+      { title: '安全域', key: 'security' },
+      { title: '数据域', key: 'data' },
     ],
   },
 ];
@@ -119,8 +119,17 @@ export const TreeTableTemplate = () => {
       <ProPageHeader title="资源目录" subTitle="左树右表标准模板" />
 
       <div style={{ display: 'grid', gridTemplateColumns: '280px minmax(0, 1fr)', gap: 16 }}>
-        <ProCard header="业务域筛选" shadow="never">
-          <TreeFilter treeData={treeData} value={treeValue} onChange={(next) => setTreeValue(String(next))} style={{ width: '100%' }} />
+        <ProCard header="业务域筛选" shadow="never" bodyStyle={{ padding: 0 }}>
+          {/* Tip: ProTree 内置 ResizeObserver，确保其父容器（如 ProCard body）按需占据高度即可实现高性能虚拟滚动 */}
+          <ProTree 
+            treeData={treeData} 
+            selectedKeys={[treeValue]} 
+            onSelect={(keys) => setTreeValue(String(keys[0] || ''))}
+            showSearch={{ placeholder: '检索业务域' }}
+            toolbar={<ProButton type="text" icon={<ReloadOutlined />} />}
+            defaultExpandAll
+            style={{ height: '100%', padding: '0 8px 8px' }} 
+          />
         </ProCard>
 
         <div style={{ display: 'grid', gap: 12 }}>
@@ -164,7 +173,7 @@ export const TreeTableTemplate = () => {
 ## 6. 常见误用
 
 1. 左侧树和右侧表格各自维护状态，导致联动关系分裂。
-2. 把树节点筛选直接写死到 `ProTable` 内部。
+2. 表单内的下拉树组件误选了 `ProTree`（应使用 `ProTreeSelect`）。
 3. 页面既有左树右表，又重复堆了一套没有边界的查询逻辑。
 
 ## 7. Storybook 对应入口
@@ -175,7 +184,7 @@ export const TreeTableTemplate = () => {
 
 可参考已有组件级 story：
 
-1. `packages/components/stories/tree-filter.stories.tsx`
+1. `packages/components/stories/pro-tree.stories.tsx`
 2. `packages/components/stories/pro-table.stories.tsx`
 3. `packages/components/stories/search-form.stories.tsx`
 
