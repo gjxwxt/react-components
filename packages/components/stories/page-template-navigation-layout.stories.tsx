@@ -139,8 +139,11 @@ export const 页面级导航页: Story = {
               showDivider: true,
               showUserInfo: true,
               showSwitchButton: true,
+              showLogoutButton: true,
             }}
             onSelect={({ key }) => setActiveKey(String(key))}
+            onSwitch={() => console.log('switch')}
+            onLogout={() => console.log('logout')}
           />
 
           {/* 语言切换按钮 */}

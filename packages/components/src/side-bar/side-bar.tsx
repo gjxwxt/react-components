@@ -128,11 +128,46 @@ export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = 
 
 const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string => {
   for (const item of items) {
-    if (!item || item.type === 'divider' || item.type === 'group') continue;
+    if (!item || item.type === 'divider') continue;
+
+    if (item.type === 'group') {
+      const groupChildKey = item.children ? getFirstSelectableKey(item.children) : '';
+      if (groupChildKey) return groupChildKey;
+      continue;
+    }
+
+    if ('children' in item && item.children?.length) {
+      const childKey = getFirstSelectableKey(item.children);
+      if (childKey) return childKey;
+    }
+
     if ('key' in item && item.key) return String(item.key);
   }
 
   return '';
+};
+
+const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: string): boolean => {
+  for (const item of items) {
+    if (!item || item.type === 'divider') continue;
+
+    if (item.type === 'group') {
+      if (item.children?.length && hasSelectableKey(item.children, targetKey)) {
+        return true;
+      }
+      continue;
+    }
+
+    if ('key' in item && item.key && String(item.key) === targetKey) {
+      return true;
+    }
+
+    if ('children' in item && item.children?.length && hasSelectableKey(item.children, targetKey)) {
+      return true;
+    }
+  }
+
+  return false;
 };
 
 const mapPopupMenuItems = (
@@ -293,6 +328,7 @@ export const SideBar: React.FC<SideBarProps> = ({
     () => mapPopupMenuItems(items, cx(styles.popupMenu, popupThemeClassName)),
     [cx, items, popupThemeClassName, styles.popupMenu],
   );
+  const firstSelectableKey = React.useMemo(() => getFirstSelectableKey(items), [items]);
 
   const menuThemeConfig = React.useMemo<ThemeConfig>(
     () => ({
@@ -336,6 +372,13 @@ export const SideBar: React.FC<SideBarProps> = ({
     }
     onOpenChange?.(keys);
   };
+
+  React.useLayoutEffect(() => {
+    if (isSelectedControlled) return;
+    if (innerSelectedKey && hasSelectableKey(items, innerSelectedKey)) return;
+    if (innerSelectedKey === firstSelectableKey) return;
+    setInnerSelectedKey(firstSelectableKey);
+  }, [firstSelectableKey, innerSelectedKey, isSelectedControlled, items]);
 
   return (
     <aside

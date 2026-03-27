@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { Menu } from 'antd';
 import {
   AlertOutlined,
+  AppstoreOutlined,
   BellOutlined,
   FullscreenOutlined,
   HomeOutlined,
@@ -67,6 +68,8 @@ export interface ProNavigationProps {
   onAlert?: () => void;
   /** 点击“退出登录”按钮回调 */
   onLogout?: () => void;
+  /** 点击“系统/租户切换”按钮回调 */
+  onSwitch?: () => void;
   /** 点击“首页/工作台”按钮回调 */
   onHouse?: () => void;
   /** 点击“搜索”按钮回调 */
@@ -107,6 +110,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   onSelect,
   onAlert,
   onLogout,
+  onSwitch,
   onHouse,
   onSearch,
   onBell,
@@ -120,6 +124,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
 }) => {
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-navigation';
+  const isActiveControlled = activeKey !== undefined;
   const config: Required<ProNavigationActionConfig> = {
     showAlertButton: false,
     showLogoutButton: false,
@@ -133,12 +138,23 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     showSwitchButton: true,
     ...buttonConfig,
   };
+  const [innerActiveKey, setInnerActiveKey] = React.useState(defaultActiveKey);
 
   const selectedKeys = useMemo(() => {
-    const mergedActiveKey = activeKey ?? defaultActiveKey;
+    const mergedActiveKey = isActiveControlled ? activeKey : innerActiveKey;
     return mergedActiveKey ? [mergedActiveKey] : undefined;
-  }, [activeKey, defaultActiveKey]);
+  }, [activeKey, innerActiveKey, isActiveControlled]);
   const items = useMemo(() => toMenuItems(data), [data]);
+
+  const handleMenuSelect = React.useCallback<NonNullable<MenuProps['onSelect']>>(
+    (info) => {
+      if (!isActiveControlled) {
+        setInnerActiveKey(String(info.key));
+      }
+      onSelect?.(info);
+    },
+    [isActiveControlled, onSelect],
+  );
 
   const toggleFullScreen = () => {
     if (onFullScreen) {
@@ -159,7 +175,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       style={{ '--cvicse-pro-navigation-bg': headerBgColor } as React.CSSProperties}
     >
       <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
-        <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={onSelect} items={items} />
+        <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={handleMenuSelect} items={items} />
       </div>
       <div className={styles.actions} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
@@ -223,6 +239,11 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           </ProButton>
         )}
         {config.showSwitchButton && (
+          <ProButton type="text" size="small" onClick={onSwitch} dataTestid={createTestId(scope, 'action-switch')}>
+            <AppstoreOutlined />
+          </ProButton>
+        )}
+        {config.showLogoutButton && (
           <ProButton type="text" size="small" onClick={onLogout} dataTestid={createTestId(scope, 'action-logout')}>
             <LogoutOutlined />
           </ProButton>

@@ -73,12 +73,14 @@ export const 页面级导航模板: Story = {
             showDivider: true,
             showUserInfo: true,
             showSwitchButton: true,
+            showLogoutButton: true,
           }}
           onSelect={({ key }) => setActiveKey(String(key))}
           onAlert={() => console.log('alert')}
           onSearch={() => console.log('search')}
           onRefresh={() => console.log('refresh')}
           onUserInfo={() => console.log('user-info')}
+          onSwitch={() => console.log('switch')}
           onLogout={() => console.log('logout')}
           onHouse={() => console.log('house')}
         />
@@ -121,7 +123,7 @@ export const 页面级导航模板: Story = {
               </div>
             </ProCard>
             <ProCard header="常用动作" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
-              {['查看告警', '全局搜索', '页面刷新', '切换账号'].map((item) => (
+              {['查看告警', '全局搜索', '页面刷新', '系统切换', '退出登录'].map((item) => (
                 <div
                   key={item}
                   style={{
@@ -156,6 +158,7 @@ export const 带操作区: Story = {
       showDivider: true,
       showUserInfo: true,
       showSwitchButton: true,
+      showLogoutButton: true,
     },
   },
   render: (args) => <ProNavigation {...args} />,

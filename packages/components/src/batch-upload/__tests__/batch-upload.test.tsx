@@ -182,4 +182,33 @@ describe('BatchUpload', () => {
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
     await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
   });
+
+  it('ends uploading state immediately when cancelling a pending submit', async () => {
+    const onComplete = vi.fn();
+    const onUploadingChange = vi.fn();
+    const onSubmitUpload = vi.fn().mockImplementation(
+      () =>
+        new Promise<void>(() => {
+          // keep pending to simulate a business uploader that does not resolve on abort
+        }),
+    );
+
+    render(
+      <BatchUpload
+        defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]}
+        onSubmitUpload={onSubmitUpload}
+        onUploadingChange={onUploadingChange}
+        onComplete={onComplete}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onUploadingChange).toHaveBeenCalledWith(true));
+
+    fireEvent.click(screen.getByRole('button', { name: '取消上传' }));
+
+    await waitFor(() => expect(onUploadingChange).toHaveBeenCalledWith(false));
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  });
 });

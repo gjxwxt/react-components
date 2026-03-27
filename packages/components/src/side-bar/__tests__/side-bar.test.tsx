@@ -76,7 +76,7 @@ describe('SideBar', () => {
     });
   });
 
-  it('falls back to the first selectable menu item in uncontrolled mode', () => {
+  it('falls back to the first selectable leaf menu item in uncontrolled mode', () => {
     render(
       <SideBar
         title="场景导航"
@@ -89,7 +89,7 @@ describe('SideBar', () => {
       />,
     );
 
-    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('分组子项').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
   });
 
   it('supports controlled open keys', () => {
@@ -143,5 +143,40 @@ describe('SideBar', () => {
       '--cvicse-sidebar-menu-parent-open-bg': '#237cff',
       '--cvicse-sidebar-menu-selected-bar': '#237cff',
     });
+  });
+
+  it('selects the first leaf menu item when nested items are provided in uncontrolled mode', () => {
+    render(<SideBar title="场景导航" items={nestedItems} dataTestid="sidebar" defaultOpenKeys={['workflow']} />);
+
+    expect(screen.getByText('审批流程').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('流程引擎').closest('.ant-menu-submenu')).not.toHaveClass('ant-menu-item-selected');
+  });
+
+  it('falls back to the first selectable item when uncontrolled selection becomes invalid after items change', () => {
+    const { rerender } = render(
+      <SideBar
+        title="场景导航"
+        items={[
+          { key: 'dashboard', label: '总览工作台' },
+          { key: 'workflow', label: '流程引擎' },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('流程引擎'));
+    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+
+    rerender(
+      <SideBar
+        title="场景导航"
+        items={[
+          { key: 'assets', label: '资产中心' },
+          { key: 'settings', label: '配置中心' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('资产中心').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('配置中心').closest('.ant-menu-item')).not.toHaveClass('ant-menu-item-selected');
   });
 });

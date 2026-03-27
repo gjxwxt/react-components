@@ -70,6 +70,44 @@ describe('ProNavigation', () => {
     expect(screen.getByText('首页').closest('li')).not.toHaveClass('ant-menu-item-selected');
     expect(screen.getByText('资产中心').closest('li')).toHaveClass('ant-menu-item-selected');
   });
+
+  it('updates selected menu item in uncontrolled mode after click', () => {
+    render(
+      <ProNavigation
+        defaultActiveKey="/home"
+        data={[
+          { title: '首页', url: '/home' },
+          { title: '资产中心', url: '/assets' },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('资产中心'));
+
+    expect(screen.getByText('首页').closest('li')).not.toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('资产中心').closest('li')).toHaveClass('ant-menu-item-selected');
+  });
+
+  it('separates switch and logout actions', () => {
+    const onSwitch = vi.fn();
+    const onLogout = vi.fn();
+
+    render(
+      <ProNavigation
+        onSwitch={onSwitch}
+        onLogout={onLogout}
+        buttonConfig={{
+          showUserInfo: false,
+          showSwitchButton: true,
+          showLogoutButton: true,
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-action-switch--button'));
+    fireEvent.click(screen.getByTestId('pro-navigation-action-logout--button'));
+
+    expect(onSwitch).toHaveBeenCalledTimes(1);
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
 });
-
-

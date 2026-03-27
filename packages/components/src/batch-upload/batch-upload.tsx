@@ -143,6 +143,8 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
   const testId = createTestId(dataTestid ?? 'batch-upload', 'uploader');
   const abortControllerRef = React.useRef<AbortController | null>(null);
+  const submitSequenceRef = React.useRef(0);
+  const activeSubmitIdRef = React.useRef<number | null>(null);
 
   // 用 ref 持有最新 fileList，避免 setFileStatus 在异步上传过程中捕获旧快照
   const fileListRef = React.useRef<UploadFile[]>(mergedFileList);
@@ -189,6 +191,20 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       onUploadingChange?.(nextUploading);
     },
     [isUploadingControlled, onUploadingChange],
+  );
+
+  const finalizeSubmit = React.useCallback(
+    (submitId: number) => {
+      if (activeSubmitIdRef.current !== submitId) {
+        return;
+      }
+
+      activeSubmitIdRef.current = null;
+      abortControllerRef.current = null;
+      setUploadingState(false);
+      emitComplete(fileListRef.current);
+    },
+    [emitComplete, setUploadingState],
   );
 
   const setFileStatus: BatchUploadSubmitContext['setFileStatus'] = React.useCallback(
@@ -241,6 +257,9 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     if (!onSubmitUpload || mergedUploading || mergedFileList.length === 0) return;
 
     const controller = new AbortController();
+    const submitId = submitSequenceRef.current + 1;
+    submitSequenceRef.current = submitId;
+    activeSubmitIdRef.current = submitId;
     abortControllerRef.current = controller;
     setUploadingState(true);
 
@@ -269,18 +288,16 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
         updateFileList(nextFileList);
       }
     } finally {
-      setUploadingState(false);
       if (abortControllerRef.current === controller) {
-        abortControllerRef.current = null;
+        finalizeSubmit(submitId);
       }
-      emitComplete(fileListRef.current);
     }
   };
 
   const handleCancelUpload = () => {
-    if (abortControllerRef.current) {
+    if (abortControllerRef.current && activeSubmitIdRef.current !== null) {
       abortControllerRef.current.abort();
-      abortControllerRef.current = null;
+      finalizeSubmit(activeSubmitIdRef.current);
       return;
     }
     if (mergedUploading) {
