@@ -63,6 +63,10 @@ const enUS: ProComponentsLocale = {
   SideBar: {
     title: 'Navigation',
   },
+
+  ProTree: {
+    searchText: 'Search',
+  },
 };
 
 export default enUS;

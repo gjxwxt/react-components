@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { TreeFilter } from '../src/tree-filter';
+import { ProTreeSelect } from '../src/tree-filter';
 
 const treeData = [
   {
@@ -18,13 +18,13 @@ const treeData = [
 ];
 
 const meta = {
-  title: '表单/TreeFilter-树筛选',
-  component: TreeFilter,
+  title: '表单/ProTreeSelect-树下拉筛选',
+  component: ProTreeSelect,
   parameters: {
     layout: 'padded',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof TreeFilter>;
+} satisfies Meta<typeof ProTreeSelect>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -45,7 +45,7 @@ export const Controlled: Story = {
   render: (args) => {
     const [value, setValue] = React.useState<string | undefined>('ops');
     return (
-      <TreeFilter
+      <ProTreeSelect
         {...args}
         value={value}
         onChange={(next) => setValue(String(next))}

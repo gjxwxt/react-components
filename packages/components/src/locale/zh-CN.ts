@@ -63,6 +63,10 @@ const zhCN: ProComponentsLocale = {
   SideBar: {
     title: '导航',
   },
+
+  ProTree: {
+    searchText: '搜索',
+  },
 };
 
 export default zhCN;

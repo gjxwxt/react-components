@@ -23,3 +23,4 @@ export * from './pro-config-provider';
 export * from './pro-table';
 export * from './dynamic-form';
 export * from './locale';
+export * from './pro-tree';

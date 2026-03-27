@@ -70,6 +70,11 @@ export interface SideBarLocale {
   title: string;
 }
 
+// ─── ProTree ───────────────────────────────────────────────
+export interface ProTreeLocale {
+  searchText: string;
+}
+
 // ─── Root ──────────────────────────────────────────────────
 /**
  * 组件库完整语言包接口。
@@ -91,4 +96,5 @@ export interface ProComponentsLocale {
   ProECharts: ProEChartsLocale;
   HeaderTags: HeaderTagsLocale;
   SideBar: SideBarLocale;
+  ProTree: ProTreeLocale;
 }

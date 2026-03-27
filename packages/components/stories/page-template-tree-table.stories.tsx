@@ -1,13 +1,24 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Space, Tag } from 'antd';
+import { Space, Tag, Tooltip } from 'antd';
+import { 
+  ReloadOutlined, 
+  PlusOutlined, 
+  SettingOutlined, 
+  ClusterOutlined,
+  FolderOpenOutlined,
+  SafetyOutlined,
+  BuildOutlined,
+  DeploymentUnitOutlined,
+  ShareAltOutlined
+} from '@ant-design/icons';
 
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProPageHeader } from '../src/pro-page-header';
 import { ProTable } from '../src/pro-table';
 import { SearchForm } from '../src/search-form';
-import { TreeFilter } from '../src/tree-filter';
+import { ProTree } from '../src/pro-tree';
 
 type Row = {
   id: string;
@@ -19,13 +30,28 @@ type Row = {
 
 const treeData = [
   {
-    title: '业务域',
-    value: 'domain',
-    key: 'domain',
+    title: '全业务域',
+    key: 'all',
+    icon: <ClusterOutlined />,
     children: [
-      { title: '运维域', value: 'ops', key: 'ops' },
-      { title: '安全域', value: 'security', key: 'security' },
-      { title: '数据域', value: 'data', key: 'data' },
+      {
+        title: '核心业务',
+        key: 'core',
+        icon: <FolderOpenOutlined />,
+        children: [
+          { title: '运维域', key: 'ops', icon: <BuildOutlined /> },
+          { title: '安全域', key: 'security', icon: <SafetyOutlined /> },
+        ],
+      },
+      {
+        title: '支撑业务',
+        key: 'support',
+        icon: <FolderOpenOutlined />,
+        children: [
+          { title: '数据域', key: 'data', icon: <DeploymentUnitOutlined /> },
+          { title: '网络域', key: 'network', icon: <ShareAltOutlined /> },
+        ],
+      },
     ],
   },
 ];
@@ -35,6 +61,7 @@ const rows: Row[] = [
   { id: '2', name: '权限审计任务', owner: '李青', domain: 'security', status: '待处理' },
   { id: '3', name: '指标治理任务', owner: '王宁', domain: 'data', status: '已完成' },
   { id: '4', name: '机房巡检任务', owner: '赵敏', domain: 'ops', status: '已完成' },
+  { id: '5', name: '流量分析巡查', owner: '张三', domain: 'network', status: '进行中' },
 ];
 
 const meta = {
@@ -56,7 +83,7 @@ export const 左树右表页: Story = {
     const filteredRows = React.useMemo(() => {
       const keyword = String(queryValues.keyword ?? '').trim().toLowerCase();
       return rows.filter((item) => {
-        const matchTree = item.domain === treeValue;
+        const matchTree = item.domain === treeValue || treeValue === 'all';
         const matchKeyword =
           !keyword || item.name.toLowerCase().includes(keyword) || item.owner.toLowerCase().includes(keyword);
         return matchTree && matchKeyword;
@@ -64,24 +91,46 @@ export const 左树右表页: Story = {
     }, [queryValues, treeValue]);
 
     return (
-      <div style={{ display: 'grid', gap: 16, padding: 16, background: '#f5f7fa', minHeight: '100vh' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '16px 16px 0 16px', background: '#f5f7fa', height: '100vh', overflow: 'hidden', boxSizing: 'border-box' }}>
         <ProPageHeader
           title="资源目录"
           subTitle="页面模板 / 左树右表页"
           extra={<Tag color="blue">当前节点：{treeValue}</Tag>}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '280px minmax(0, 1fr)', gap: 16 }}>
-          <ProCard header="业务域筛选" shadow="never">
-            <TreeFilter
+        <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 0 }}>
+          <ProCard 
+            header="业务域筛选" 
+            shadow="never" 
+            bodyStyle={{ padding: '0 0 8px 0', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
+            style={{ width: 300, height: '100%', display: 'flex', flexDirection: 'column' }}
+            extra={<ProButton type="text" size="small" icon={<SettingOutlined />} />}
+          >
+            <ProTree
               treeData={treeData}
-              value={treeValue}
-              onChange={(next) => setTreeValue(String(next))}
-              style={{ width: '100%' }}
+              selectedKeys={[treeValue]}
+              onSelect={(keys) => setTreeValue(String(keys[0] || 'all'))}
+              showSearch={{
+                placeholder: '检索业务域...',
+              }}
+              toolbar={
+                <Space size={4}>
+                  <Tooltip title="新增根节点">
+                    <ProButton type="text" size="small" icon={<PlusOutlined />} />
+                  </Tooltip>
+                  <Tooltip title="刷新列表">
+                    <ProButton type="text" size="small" icon={<ReloadOutlined />} />
+                  </Tooltip>
+                </Space>
+              }
+              defaultExpandedKeys={['all', 'core', 'support']}
+              blockNode
+              style={{ flex: 1, padding: '0 8px' }}
+              showIcon
             />
           </ProCard>
 
-          <div style={{ display: 'grid', gap: 12 }}>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, overflowY: 'auto' }}>
             <ProCard shadow="never">
               <SearchForm
                 fields={[{ type: 'text', name: 'keyword', label: '关键词', placeholder: '任务名称 / 负责人' }]}
@@ -101,7 +150,7 @@ export const 左树右表页: Story = {
               toolbar={
                 <Space>
                   <ProButton dashed>批量处理</ProButton>
-                  <ProButton>导出</ProButton>
+                  <ProButton>导出数据</ProButton>
                 </Space>
               }
               showRefresh

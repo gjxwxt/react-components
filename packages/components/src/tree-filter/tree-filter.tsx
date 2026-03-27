@@ -5,6 +5,9 @@ import type { TreeSelectProps } from 'antd';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
+/**
+ * @deprecated since v2.x - 请使用 `ProTree` 实现平铺侧边树结构，或使用 `ProTreeSelect` 实现表单下拉结构。
+ */
 export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
   /** 树形过滤组件的数据源，必传 */
   treeData: NonNullable<TreeSelectProps['treeData']>;
@@ -12,6 +15,9 @@ export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'dat
   dataTestid?: string;
 }
 
+/**
+ * @deprecated since v2.x - 请使用 `ProTree` 实现平铺侧边树结构，或使用 `ProTreeSelect` 实现表单下拉结构。
+ */
 export const TreeFilter: React.FC<TreeFilterProps> = ({
   treeData,
   className,
