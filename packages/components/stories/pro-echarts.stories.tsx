@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import type { EChartsOption } from 'echarts';
+import { Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
+import { ProCard } from '../src/pro-card';
 import { ProECharts, type ProEChartsRef } from '../src/pro-echarts';
+import { ProPageHeader } from '../src/pro-page-header';
 
 const baseOption: EChartsOption = {
   tooltip: { trigger: 'axis' },
@@ -12,17 +15,132 @@ const baseOption: EChartsOption = {
   series: [{ type: 'line' as const, data: [32, 44, 40, 53, 49], smooth: true }],
 };
 
+const trendOption: EChartsOption = {
+  tooltip: { trigger: 'axis' },
+  legend: { data: ['请求量', '告警量'] },
+  grid: { left: 32, right: 16, top: 36, bottom: 24 },
+  xAxis: {
+    type: 'category' as const,
+    boundaryGap: false,
+    data: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00'],
+  },
+  yAxis: { type: 'value' as const },
+  series: [
+    {
+      name: '请求量',
+      type: 'line' as const,
+      smooth: true,
+      areaStyle: {},
+      data: [120, 182, 191, 234, 290, 330],
+    },
+    {
+      name: '告警量',
+      type: 'line' as const,
+      smooth: true,
+      data: [12, 18, 9, 14, 22, 17],
+    },
+  ],
+};
+
+const channelOption: EChartsOption = {
+  tooltip: { trigger: 'axis' },
+  grid: { left: 32, right: 16, top: 24, bottom: 24 },
+  xAxis: {
+    type: 'category' as const,
+    data: ['门户', 'API', '导入', '定时任务', '同步服务'],
+  },
+  yAxis: { type: 'value' as const },
+  series: [
+    {
+      type: 'bar' as const,
+      data: [42, 36, 28, 19, 14],
+      barMaxWidth: 36,
+    },
+  ],
+};
+
 const meta = {
   title: '数据可视化/ProECharts-图表',
   component: ProECharts,
   parameters: {
-    layout: 'padded',
+    layout: 'fullscreen',
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ProECharts>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const 经营看板: Story = {
+  name: '经营看板',
+  args: {
+    option: trendOption,
+  },
+  parameters: {
+    controls: {
+      disable: true,
+    },
+  },
+  render: () => {
+    return (
+      <div style={{ minHeight: '100vh', background: '#f5f7fa', padding: 16 }}>
+        <ProPageHeader
+          title="运营分析看板"
+          subTitle="页面模板 / 图表看板"
+          extra={
+            <Space>
+              <Tag color="blue">今日更新</Tag>
+              <Tag color="green">自动刷新</Tag>
+              <ProButton type="primary">导出报表</ProButton>
+            </Space>
+          }
+        />
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, marginBottom: 16 }}>
+          {[
+            { title: '今日请求', value: '12.8w', hint: '较昨日 +18%' },
+            { title: '告警次数', value: '36', hint: '较昨日 -12%' },
+            { title: '健康评分', value: '96', hint: '系统状态稳定' },
+          ].map((item) => (
+            <ProCard key={item.title} header={item.title} shadow="never" bodyStyle={{ minHeight: 96 }}>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>{item.value}</div>
+                <div style={{ color: '#8c8c8c' }}>{item.hint}</div>
+              </div>
+            </ProCard>
+          ))}
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+          <ProCard header="流量趋势" shadow="never">
+            <div style={{ display: 'grid', gap: 12 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Tag color="blue">请求量</Tag>
+                <Tag color="gold">告警量</Tag>
+                <Tag color="green">实时刷新</Tag>
+              </div>
+              <ProECharts option={trendOption} style={{ height: 320 }} />
+            </div>
+          </ProCard>
+
+          <div style={{ display: 'grid', gap: 16 }}>
+            <ProCard header="渠道分布" shadow="never">
+              <ProECharts option={channelOption} style={{ height: 320 }} />
+            </ProCard>
+            <ProCard header="模板说明" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
+              <div style={{ color: '#4b5563', lineHeight: 1.8 }}>
+                这个模板更接近真实运营看板，适合展示多图联动、指标卡片和图表布局。
+              </div>
+              <div style={{ color: '#4b5563', lineHeight: 1.8 }}>
+                对业务方来说，它能直接说明 ProECharts 在页面级场景中的定位，而不只是单张图表示例。
+              </div>
+            </ProCard>
+          </div>
+        </div>
+      </div>
+    );
+  },
+};
 
 export const Basic: Story = {
   args: {

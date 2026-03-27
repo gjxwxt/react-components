@@ -10,6 +10,9 @@ import { DynamicForm } from '..';
 describe('DynamicForm', () => {
   afterEach(cleanup);
 
+  const getRowCount = (container: HTMLElement) =>
+    container.querySelectorAll('[data-testid^="dynamic-form--row-"]').length;
+
   it('renders rows from defaultValue', () => {
     render(
       <DynamicForm
@@ -51,6 +54,41 @@ describe('DynamicForm', () => {
     await waitFor(() => {
       expect(screen.queryByDisplayValue('任务A')).not.toBeInTheDocument();
       expect(onChange).toHaveBeenCalled();
+    });
+  });
+
+  it('clamps rows to minRows and maxRows across initial value and ref setValues', async () => {
+    const ref = React.createRef<import('..').DynamicFormRef>();
+    const { container } = render(
+      <DynamicForm
+        ref={ref}
+        dataTestid="dynamic-form"
+        defaultValue={[{ name: '任务A' }]}
+        minRows={2}
+        maxRows={2}
+        fields={[{ name: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(getRowCount(container)).toBe(2);
+
+    ref.current?.setValues([{ name: '只剩一行' }]);
+    await waitFor(() => {
+      expect(getRowCount(container)).toBe(2);
+      expect(screen.getByDisplayValue('只剩一行')).toBeInTheDocument();
+    });
+
+    ref.current?.setValues([
+      { name: '任务B' },
+      { name: '任务C' },
+      { name: '任务D' },
+    ]);
+
+    await waitFor(() => {
+      expect(getRowCount(container)).toBe(2);
+      expect(screen.getByDisplayValue('任务B')).toBeInTheDocument();
+      expect(screen.getByDisplayValue('任务C')).toBeInTheDocument();
+      expect(screen.queryByDisplayValue('任务D')).not.toBeInTheDocument();
     });
   });
 
@@ -124,6 +162,30 @@ describe('DynamicForm', () => {
     expect(screen.getByText('陈舟')).toBeInTheDocument();
     expect(container.querySelectorAll('input').length).toBe(0);
     expect(screen.queryByTestId('dynamic-form-add-row-button--button')).not.toBeInTheDocument();
+  });
+
+  it('disables add and remove actions at min/max boundaries', () => {
+    render(
+      <DynamicForm
+        defaultValue={[{ name: '任务A' }, { name: '任务B' }]}
+        maxRows={2}
+        fields={[{ name: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('dynamic-form-add-row-button--button')).toBeDisabled();
+  });
+
+  it('disables remove action when minRows keeps a single row', () => {
+    render(
+      <DynamicForm
+        defaultValue={[{ name: '任务A' }]}
+        minRows={1}
+        fields={[{ name: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('dynamic-form-remove-row-0-button--button')).toBeDisabled();
   });
 
   it('supports component registry from ProConfigProvider', async () => {
@@ -226,5 +288,48 @@ describe('DynamicForm', () => {
 
     const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
     expect(nameItem).toHaveStyle({ gridColumn: 'span 2' });
+  });
+
+  it('renders complex row layouts with field registry and submit flow', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <DynamicForm
+        columns={3}
+        defaultValue={[
+          { name: '流程审批任务', owner: '陈舟', priority: 'P1' },
+          { name: '数据清理任务', owner: '李欣', priority: 'P2' },
+        ]}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input', colSpan: 2, placeholder: '任务名称' },
+          { name: 'owner', label: '负责人', type: 'input', placeholder: '负责人' },
+          {
+            name: 'priority',
+            label: '优先级',
+            type: 'select',
+            options: [
+              { label: 'P0', value: 'P0' },
+              { label: 'P1', value: 'P1' },
+              { label: 'P2', value: 'P2' },
+            ],
+          },
+        ]}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    expect(screen.getByDisplayValue('流程审批任务')).toBeInTheDocument();
+    expect(screen.getByDisplayValue('数据清理任务')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        [
+          { name: '流程审批任务', owner: '陈舟', priority: 'P1' },
+          { name: '数据清理任务', owner: '李欣', priority: 'P2' },
+        ],
+        expect.any(Object),
+      );
+    });
   });
 });

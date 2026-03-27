@@ -232,6 +232,44 @@ describe('ProTable', () => {
     );
   });
 
+  it('supports clearing selection and refreshing from batch action context', () => {
+    const onChange = vi.fn();
+    const onRefresh = vi.fn();
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        showRefresh={false}
+        showColumnSetting={false}
+        rowSelection={{ onChange }}
+        onRefresh={onRefresh}
+        batchActions={[
+          {
+            key: 'clear',
+            label: '清空选择',
+            onClick: (context) => {
+              context.clearSelection();
+              context.refresh();
+            },
+          },
+        ]}
+      />,
+    );
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-clear--button'));
+
+    expect(onChange).toHaveBeenCalledWith(
+      ['1'],
+      [expect.objectContaining({ id: '1', name: '任务A' })],
+      expect.any(Object),
+    );
+    expect(onChange).toHaveBeenLastCalledWith([], [], expect.objectContaining({ type: 'none' }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
   it('provides standardized batch context in controlled mode', () => {
     const onBatchClick = vi.fn();
     render(

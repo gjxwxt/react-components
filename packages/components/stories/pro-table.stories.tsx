@@ -183,6 +183,70 @@ export const SearchToolbarAndPersistence: Story = {
   },
 };
 
+export const PaginationAndBatchContext: Story = {
+  name: '分页与批量上下文',
+  args: {
+    columns,
+    dataSource,
+  },
+  render: () => {
+    const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1']);
+    const [current, setCurrent] = React.useState(1);
+    const [pageSize, setPageSize] = React.useState(2);
+    const [status, setStatus] = React.useState('已选 1 条，等待批量操作');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Tag color="green">{status}</Tag>
+
+        <ProTable<Row>
+          columns={columns}
+          dataSource={dataSource}
+          rowKey="id"
+          rowSelection={{
+            selectedRowKeys,
+            onChange: (keys) => {
+              setSelectedRowKeys(keys);
+              setStatus(`当前选中 ${keys.length} 条`);
+            },
+          }}
+          batchActions={[
+            {
+              key: 'clear',
+              label: '清空选择',
+              onClick: (context) => {
+                context.clearSelection();
+                setStatus(`批量上下文：${context.selectedCount} 条已触发清空`);
+              },
+            },
+            {
+              key: 'refresh',
+              label: '触发刷新',
+              type: 'dashed',
+              onClick: (context) => {
+                context.refresh();
+                setStatus(`刷新当前第 ${current} 页，页大小 ${pageSize}`);
+              },
+            },
+          ]}
+          onRefresh={() => setStatus(`刷新动作已触发，当前第 ${current} 页`)}
+          pagination={{ current, pageSize, total: dataSource.length, showSizeChanger: true }}
+          onPageChange={(nextPage, nextPageSize) => {
+            setCurrent(nextPage);
+            setPageSize(nextPageSize);
+            setStatus(`切到第 ${nextPage} 页，每页 ${nextPageSize} 条`);
+          }}
+          onPageSizeChange={(nextPage, nextPageSize) => {
+            setCurrent(nextPage);
+            setPageSize(nextPageSize);
+            setStatus(`切换页大小为 ${nextPageSize}，当前第 ${nextPage} 页`);
+          }}
+        />
+      </div>
+    );
+  },
+};
+
 export const EdgeCases: Story = {
   name: '边界场景',
   args: {

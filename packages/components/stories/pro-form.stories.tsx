@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Alert, Input, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProForm, type ProFormField, type ProFormRef } from '../src/pro-form';
 
 type Story = StoryObj<typeof meta>;
@@ -47,6 +48,22 @@ const baseFields: ProFormField[] = [
     ],
   },
 ];
+
+const RegistryInput: React.FC<{
+  value?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  ['data-testid']?: string;
+}> = ({ value, onChange, placeholder, 'data-testid': dataTestId }) => {
+  return (
+    <Input
+      data-testid={dataTestId}
+      value={value}
+      placeholder={placeholder}
+      onChange={(event) => onChange?.(event.target.value)}
+    />
+  );
+};
 
 export const Basic: Story = {
   name: '基础用法',
@@ -390,6 +407,79 @@ export const CustomFieldSuffix: Story = {
       ]}
     />
   ),
+};
+
+export const SchemaAndExtensionContract: Story = {
+  name: 'schema / 联动 / 扩展路径',
+  args: {
+    fields: [],
+  },
+  render: () => {
+    const [result, setResult] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="这组示例把 schema、依赖联动、只读态和注册表扩展放在一起，用来说明 ProForm 的协议边界。"
+        />
+        <ProConfigProvider componentRegistry={{ 'custom-note': RegistryInput }}>
+          <ProForm
+            submitOnEnter
+            initialValues={{
+              mode: 'simple',
+              template: 'basic',
+              note: '内部说明',
+              readonlySummary: 'readonly mode',
+            }}
+            dependencies={[
+              {
+                source: 'mode',
+                target: 'template',
+                optionsMap: {
+                  simple: [
+                    { label: '基础模板', value: 'basic' },
+                    { label: '审批模板', value: 'approval' },
+                  ],
+                  advanced: [
+                    { label: '流程编排模板', value: 'flow' },
+                    { label: '风控模板', value: 'risk' },
+                  ],
+                },
+              },
+            ]}
+            fields={[
+              {
+                name: 'mode',
+                label: '模式',
+                type: 'select',
+                options: [
+                  { label: '简单模式', value: 'simple' },
+                  { label: '高级模式', value: 'advanced' },
+                ],
+              },
+              { name: 'template', label: '模板', type: 'select', placeholder: '请选择模板' },
+              {
+                name: 'note',
+                label: '扩展字段',
+                type: 'custom-note',
+                componentProps: { placeholder: '来自 componentRegistry 的扩展输入' },
+              },
+              {
+                name: 'readonlySummary',
+                label: '只读摘要',
+                type: 'input',
+                readonly: true,
+              },
+            ]}
+            onSubmit={(values) => setResult(`提交成功: ${JSON.stringify(values)}`)}
+          />
+        </ProConfigProvider>
+        <Tag color="blue">{result}</Tag>
+      </div>
+    );
+  },
 };
 
 export const CustomWholeItem: Story = {

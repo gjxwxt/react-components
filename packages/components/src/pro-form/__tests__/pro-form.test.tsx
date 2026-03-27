@@ -249,6 +249,89 @@ describe('ProForm', () => {
     });
   });
 
+  it('submits when pressing Enter in a text input by default', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        onSubmit={onSubmit}
+        fields={[
+          {
+            name: 'keyword',
+            label: '关键词',
+            type: 'input',
+            placeholder: '按 Enter 提交',
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('按 Enter 提交'), { target: { value: '流程改造' } });
+    fireEvent.keyDown(screen.getByPlaceholderText('按 Enter 提交'), { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          keyword: '流程改造',
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('does not submit when submitOnEnter is disabled', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        submitOnEnter={false}
+        onSubmit={onSubmit}
+        fields={[
+          {
+            name: 'keyword',
+            label: '关键词',
+            type: 'input',
+            placeholder: '禁用 Enter 提交',
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('禁用 Enter 提交'), { target: { value: '流程改造' } });
+    fireEvent.keyDown(screen.getByPlaceholderText('禁用 Enter 提交'), { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  it('ignores Enter submission inside textarea fields', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        onSubmit={onSubmit}
+        fields={[
+          {
+            name: 'note',
+            label: '备注',
+            type: 'textarea',
+            placeholder: 'textarea 不应触发提交',
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('textarea 不应触发提交'), {
+      target: { value: '多行内容' },
+    });
+    fireEvent.keyDown(screen.getByPlaceholderText('textarea 不应触发提交'), { key: 'Enter' });
+
+    await waitFor(() => {
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
   it('supports root style and global form item style', () => {
     render(
       <ProForm

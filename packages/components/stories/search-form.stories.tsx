@@ -1,7 +1,10 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
+import { Alert, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
+import { ProCard } from '../src/pro-card';
+import { ProTable } from '../src/pro-table';
 import { SearchForm, type SearchFormRef } from '../src/search-form';
 
 const meta = {
@@ -71,6 +74,97 @@ export const 基础用法: Story = {
     labelAlign: 'right',
     onSearch: (values, meta) => console.log('查询', values, meta),
     onReset: (values, meta) => console.log('重置', values, meta),
+  },
+};
+
+export const 列表页协议: Story = {
+  args: { fields: [] },
+  render: () => {
+    type Row = {
+      id: string;
+      name: string;
+      owner: string;
+      status: string;
+    };
+
+    const rows: Row[] = [
+      { id: '1', name: '审批流程引擎改造', owner: '陈舟', status: '进行中' },
+      { id: '2', name: '指标看板升级', owner: '李青', status: '待验收' },
+      { id: '3', name: '资源同步任务', owner: '王宁', status: '已完成' },
+    ];
+
+    const [page, setPage] = React.useState(2);
+    const [query, setQuery] = React.useState<Record<string, unknown>>({});
+    const [lastMeta, setLastMeta] = React.useState('尚未触发');
+
+    const filteredRows = rows.filter((row) => {
+      const keyword = String(query.keyword ?? '').trim().toLowerCase();
+      const status = String(query.status ?? '').trim();
+      const matchKeyword =
+        !keyword ||
+        row.name.toLowerCase().includes(keyword) ||
+        row.owner.toLowerCase().includes(keyword);
+      const matchStatus = !status || row.status === status;
+      return matchKeyword && matchStatus;
+    });
+
+    return (
+      <ProCard header="列表页查询协议" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
+        <Space size={8} wrap>
+          <Tag color="blue">当前页：{page}</Tag>
+          <Tag color="green">当前条件：{JSON.stringify(query)}</Tag>
+        </Space>
+        <Alert type="info" showIcon message={lastMeta} />
+
+        <SearchForm
+          resetPageOnSearch
+          resetPageOnReset={false}
+          stripEmptyValues
+          normalizeValues={(values) => ({
+            ...values,
+            keyword: String(values.keyword ?? '').trim(),
+          })}
+          fields={[
+            { type: 'text', name: 'keyword', label: '关键词', placeholder: '任务名称 / 负责人' },
+            {
+              type: 'select',
+              name: 'status',
+              label: '状态',
+              placeholder: '请选择状态',
+              options: [
+                { value: '进行中', label: '进行中' },
+                { value: '待验收', label: '待验收' },
+                { value: '已完成', label: '已完成' },
+              ],
+              style: { width: 160 },
+            },
+          ]}
+          onSearch={(values, meta) => {
+            setQuery(values);
+            setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
+            setLastMeta(`查询: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`);
+          }}
+          onReset={(values, meta) => {
+            setQuery(values);
+            setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
+            setLastMeta(`重置: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`);
+          }}
+        />
+
+        <ProTable<Row>
+          columns={[
+            { key: 'name', title: '任务名称', dataIndex: 'name' },
+            { key: 'owner', title: '负责人', dataIndex: 'owner' },
+            { key: 'status', title: '状态', dataIndex: 'status' },
+          ]}
+          dataSource={filteredRows}
+          pagination={{ current: page, pageSize: 10, total: filteredRows.length }}
+          onPageChange={(nextPage) => setPage(nextPage)}
+          showRefresh={false}
+          showColumnSetting={false}
+        />
+      </ProCard>
+    );
   },
 };
 

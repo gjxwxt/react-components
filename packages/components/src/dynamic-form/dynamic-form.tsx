@@ -82,15 +82,18 @@ export interface DynamicFormProps
   onSubmit?: (rows: RowValues[], form: FormInstance) => void;
 }
 
+const normalizeRows = (rows: RowValues[] | undefined, minRows: number, maxRows: number) => {
+  const cappedRows = (rows ?? []).slice(0, maxRows);
+  if (cappedRows.length >= minRows) return cappedRows;
+  return [...cappedRows, ...Array.from({ length: minRows - cappedRows.length }, () => ({}))];
+};
+
 const getInitialRows = (
   value: RowValues[] | undefined,
   defaultValue: RowValues[] | undefined,
   minRows: number,
-) => {
-  const source = value ?? defaultValue;
-  if (source && source.length > 0) return source;
-  return Array.from({ length: minRows }, () => ({}));
-};
+  maxRows: number,
+) => normalizeRows(value ?? defaultValue, minRows, maxRows);
 
 const resolveHidden = (hidden: HiddenResolver | undefined, values: RowValues) => {
   if (typeof hidden === 'function') return hidden(values);
@@ -211,12 +214,12 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
   React.useEffect(() => {
     if (!isControlled) return;
-    form.setFieldsValue({ rows: value ?? [] });
-  }, [form, isControlled, value]);
+    form.setFieldsValue({ rows: normalizeRows(value, safeMinRows, safeMaxRows) });
+  }, [form, isControlled, safeMaxRows, safeMinRows, value]);
 
   const initialRows = React.useMemo(
-    () => getInitialRows(value, defaultValue, safeMinRows),
-    [defaultValue, safeMinRows, value],
+    () => getInitialRows(value, defaultValue, safeMinRows, safeMaxRows),
+    [defaultValue, safeMaxRows, safeMinRows, value],
   );
 
   const handleValuesChange = () => {
@@ -270,7 +273,8 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     () => ({
       form,
       getValues: () => (form.getFieldValue('rows') ?? []) as RowValues[],
-      setValues: (nextRows) => form.setFieldValue('rows', nextRows),
+      setValues: (nextRows) =>
+        form.setFieldValue('rows', normalizeRows(nextRows, safeMinRows, safeMaxRows)),
       resetFields: () => form.resetFields(),
       validate: async () => {
         const values = (await form.validateFields()) as { rows?: RowValues[] };
@@ -279,7 +283,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
       addRow,
       removeRow,
     }),
-    [addRow, form, removeRow],
+    [addRow, form, removeRow, safeMaxRows, safeMinRows],
   );
 
   const handleSubmit = async () => {

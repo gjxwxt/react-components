@@ -1,7 +1,11 @@
-﻿import type { Meta, StoryObj } from '@storybook/react';
+import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 import { DashboardOutlined, DeploymentUnitOutlined, SettingOutlined } from '@ant-design/icons';
+import { Space, Tag } from 'antd';
 
+import { ProButton } from '../src/pro-button';
+import { ProCard } from '../src/pro-card';
+import { ProPageHeader } from '../src/pro-page-header';
 import { SideBar } from '../src/side-bar';
 
 const items = [
@@ -36,7 +40,7 @@ const meta = {
   title: '导航/SideBar-侧边栏',
   component: SideBar,
   parameters: {
-    layout: 'padded',
+    layout: 'fullscreen',
     docs: {
       story: {
         inline: false,
@@ -48,6 +52,108 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const 平台工作台模板: Story = {
+  name: '平台工作台模板',
+  args: {
+    items,
+  },
+  parameters: {
+    controls: {
+      disable: true,
+    },
+  },
+  render: () => {
+    const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
+    const [collapsed, setCollapsed] = React.useState(false);
+
+    return (
+      <div style={{ minHeight: '100vh', background: '#f5f7fa' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`,
+            minHeight: '100vh',
+            transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+          }}
+        >
+          <SideBar
+            title="资源中心"
+            icon={<DashboardOutlined />}
+            items={items}
+            selectedKey={selectedKey}
+            collapsed={collapsed}
+            defaultOpenKeys={['workflow']}
+            onSelect={setSelectedKey}
+            onCollapsedChange={setCollapsed}
+            footerRender={({ collapsed: isCollapsed, toggle }) => (
+              <ProButton block type="text" size="small" onClick={toggle}>
+                {isCollapsed ? '展开导航' : '收起导航'}
+              </ProButton>
+            )}
+          />
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16, minWidth: 0 }}>
+            <ProPageHeader
+              title="平台工作台"
+              subTitle="页面模板 / 左侧导航壳子"
+              extra={
+                <Space>
+                  <Tag color="blue">选中节点：{selectedKey}</Tag>
+                  <Tag color={collapsed ? 'volcano' : 'green'}>{collapsed ? '已折叠' : '展开中'}</Tag>
+                  <ProButton type="primary">新建任务</ProButton>
+                </Space>
+              }
+            />
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+              {[
+                { title: '运行中流程', value: '128', hint: '覆盖 4 个业务域' },
+                { title: '今日待处理', value: '24', hint: '审批 / 配置 / 发布' },
+                { title: '告警提醒', value: '6', hint: '2 条高优先级风险' },
+              ].map((item) => (
+                <ProCard key={item.title} header={item.title} shadow="never" bodyStyle={{ minHeight: 96 }}>
+                  <div style={{ display: 'grid', gap: 8 }}>
+                    <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>{item.value}</div>
+                    <div style={{ color: '#8c8c8c' }}>{item.hint}</div>
+                  </div>
+                </ProCard>
+              ))}
+            </div>
+
+            <ProCard header="近期待办" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
+              {[
+                { title: '审批流程模板优化', owner: '陈舟', status: '进行中' },
+                { title: '状态机配置核对', owner: '李青', status: '待确认' },
+                { title: '安全策略发布', owner: '王宁', status: '已完成' },
+              ].map((item) => (
+                <div
+                  key={item.title}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 16px',
+                    borderRadius: 8,
+                    background: '#f8fafc',
+                  }}
+                >
+                  <div style={{ display: 'grid', gap: 4 }}>
+                    <div style={{ fontWeight: 600 }}>{item.title}</div>
+                    <div style={{ color: '#8c8c8c' }}>负责人：{item.owner}</div>
+                  </div>
+                  <Tag color={item.status === '已完成' ? 'green' : item.status === '待确认' ? 'gold' : 'blue'}>
+                    {item.status}
+                  </Tag>
+                </div>
+              ))}
+            </ProCard>
+          </div>
+        </div>
+      </div>
+    );
+  },
+};
 
 export const Basic: Story = {
   name: '基础用法',

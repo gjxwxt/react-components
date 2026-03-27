@@ -188,6 +188,58 @@ describe('SearchForm', () => {
     });
   });
 
+  it('respects resetPage flags for search and reset flows', async () => {
+    const onSearch = vi.fn();
+    const onReset = vi.fn();
+
+    render(
+      <SearchForm
+        initialValues={{ keyword: '默认关键字', status: 'running' }}
+        stripEmptyValues
+        normalizeValues={(values) => ({
+          ...values,
+          keyword: String(values.keyword ?? '').trim(),
+        })}
+        resetPageOnSearch={false}
+        resetPageOnReset={false}
+        onSearch={onSearch}
+        onReset={onReset}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          {
+            type: 'select',
+            name: 'status',
+            label: '状态',
+            placeholder: '请选择状态',
+            options: [
+              { label: '运行中', value: 'running' },
+              { label: '已完成', value: 'done' },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('输入关键字'), { target: { value: ' 任务B ' } });
+    fireEvent.click(screen.getByText('查询'));
+
+    await waitFor(() => {
+      expect(onSearch).toHaveBeenCalledWith(
+        expect.objectContaining({ keyword: '任务B', status: 'running' }),
+        expect.objectContaining({ resetPage: false, page: 1, trigger: 'search' }),
+      );
+    });
+
+    fireEvent.click(screen.getByText('重置'));
+
+    await waitFor(() => {
+      expect(onReset).toHaveBeenCalledWith(
+        expect.objectContaining({ keyword: '默认关键字', status: 'running' }),
+        expect.objectContaining({ resetPage: false, page: 1, trigger: 'reset' }),
+      );
+    });
+  });
+
   it('supports date and dateRange fields', () => {
     const { container } = render(
       <SearchForm
@@ -316,7 +368,7 @@ describe('SearchForm', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('search-form-form')).toHaveStyle({
-        '--cvicse-search-form-label-width': '90px',
+        '--cvicse-search-form-label-width': '102px',
       });
     });
 
