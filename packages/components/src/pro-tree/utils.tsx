@@ -17,8 +17,9 @@ export function searchTree(
     const result: DataNode[] = [];
 
     for (const node of nodes) {
-      const nodeTitle = String(node.title ?? '').toLowerCase();
-      const isMatch = nodeTitle.includes(lowerKeyword);
+      const isStringTitle = typeof node.title === 'string' || typeof node.title === 'number';
+      const nodeTitle = isStringTitle ? String(node.title).toLowerCase() : '';
+      const isMatch = isStringTitle && nodeTitle.includes(lowerKeyword);
 
       // 递归搜索子节点
       const filteredChildren = node.children ? traverse(node.children) : [];

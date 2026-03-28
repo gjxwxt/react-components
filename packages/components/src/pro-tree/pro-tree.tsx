@@ -14,7 +14,15 @@ type ProTreeComponent = React.ForwardRefExoticComponent<
   ProTreeProps & React.RefAttributes<ProTreeRef>
 >;
 
-export interface ProTreeProps extends Omit<TreeProps, 'titleRender'> {
+export interface ProTreeProps extends Omit<TreeProps, 'titleRender' | 'height' | 'virtual' | 'expandedKeys' | 'onExpand'> {
+  /**
+   * 受控的展开状态
+   */
+  expandedKeys?: React.Key[];
+  /**
+   * 展开状态变更回调
+   */
+  onExpand?: TreeProps['onExpand'];
   /**
    * 搜索模式，local 则本地过滤并高亮，remote 则仅抛出 onSearch（由外部异步加载数据）
    * @default 'local'
@@ -72,9 +80,13 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
   const bodyRef = useRef<HTMLDivElement>(null);
 
   // --- 状态控制 ---
-  const [searchValue, setSearchValue] = useState('');
+  const [searchValue, setSearchValue] = useState(''); // 用于输入框和高亮
+  const [filterValue, setFilterValue] = useState(''); // 用于树节点过滤（防抖）
   const [innerExpandedKeys, setInnerExpandedKeys] = useState<React.Key[] | undefined>(defaultExpandedKeys);
   const [autoExpandParent, setAutoExpandParent] = useState(true);
+  const preSearchExpandedKeysRef = useRef<React.Key[] | undefined>(undefined);
+  const innerExpandedKeysRef = useRef(innerExpandedKeys);
+  innerExpandedKeysRef.current = innerExpandedKeys;
   const [autoHeight, setAutoHeight] = useState<number | undefined>(undefined);
 
   // 优先级：外部受控 keys > 内部状态 keys
@@ -87,7 +99,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
   // --- 自动高度探测 ---
   useEffect(() => {
     if (treeHeight !== undefined) return;
-    
+
     const element = bodyRef.current;
     if (!element) return;
 
@@ -105,38 +117,59 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
 
   // --- 搜索与数据计算 ---
   const { filteredTreeData, searchExpandedKeys } = useMemo(() => {
-    if (searchMode === 'remote' || !searchValue) {
+    // 只有在 local 模式且 filterValue 有值时才进行过滤
+    if (searchMode === 'remote' || !filterValue) {
       return { filteredTreeData: treeData, searchExpandedKeys: [] };
     }
-    const result = searchTree(treeData, searchValue);
+    const result = searchTree(treeData, filterValue);
     return { filteredTreeData: result.filteredData, searchExpandedKeys: result.expandedKeys };
-  }, [treeData, searchValue, searchMode]);
+  }, [treeData, filterValue, searchMode]);
 
-  // 当进行本地搜索时，自动展开命中节点的祖先链路
+  // 搜索关键字变更（防抖）
   useEffect(() => {
-    if (searchMode === 'local' && searchValue) {
-      // 如果处于非受控模式，更新内部展开状态
-      if (!propsExpandedKeys) {
-        setInnerExpandedKeys(searchExpandedKeys);
+    const handler = setTimeout(() => {
+      setFilterValue(searchValue);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchValue]);
+
+  // 当搜索状态变化时，仅维护快照逻辑，不立即更新展开状态（避免防抖导致节点塌陷）
+  useEffect(() => {
+    if (searchMode !== 'local' || propsExpandedKeys) return;
+
+    if (searchValue) {
+      // 首次从非搜索态进入搜索态，保存快照
+      if (preSearchExpandedKeysRef.current === undefined) {
+        preSearchExpandedKeysRef.current = innerExpandedKeysRef.current;
       }
-      setAutoExpandParent(true);
-      // 注意：搜索触发的展开不应伪造用户交互事件 propsOnExpand，
-      // 受控模式下由调用方根据需求在 onSearch 中同步处理。
+    } else {
+      // 搜索清空，恢复快照
+      if (preSearchExpandedKeysRef.current !== undefined) {
+        setInnerExpandedKeys(preSearchExpandedKeysRef.current);
+        preSearchExpandedKeysRef.current = undefined;
+      }
+      setAutoExpandParent(false);
     }
-  }, [searchExpandedKeys, searchMode, searchValue, propsExpandedKeys]);
+  }, [searchValue, searchMode, propsExpandedKeys]);
+
+  // 修改展开节点的逻辑仅跟随防抖后的 searchExpandedKeys
+  useEffect(() => {
+    if (searchMode !== 'local' || propsExpandedKeys || !filterValue) return;
+    setInnerExpandedKeys(searchExpandedKeys);
+    setAutoExpandParent(true);
+  }, [searchExpandedKeys, filterValue, searchMode, propsExpandedKeys]);
 
   // --- 事件处理 ---
-  const triggerSearch = useCallback((value: string) => {
-    setSearchValue(value);
-    onSearch?.(value);
-  }, [onSearch]);
-
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    triggerSearch(e.target.value);
-  }, [triggerSearch]);
+    const value = e.target.value;
+    setSearchValue(value);
+    // Remote 模式下，onChange 不触发 onSearch，由 onSearch 事件（回车/点击）触发
+    if (searchMode === 'local') {
+      onSearch?.(value);
+    }
+  }, [searchMode, onSearch]);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleExpand = useCallback((keys: React.Key[], info: any) => {
+  const handleExpand = useCallback((keys: React.Key[], info: Parameters<NonNullable<TreeProps['onExpand']>>[1]) => {
     if (!propsExpandedKeys) {
       setInnerExpandedKeys(keys);
     }
@@ -146,25 +179,29 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
 
   // --- 自定义渲染：合并 文本高亮 + ActionRender ---
   const customTitleRender = useCallback((nodeData: TreeDataNode) => {
-    const rawTitle = String(nodeData.title ?? '');
-    const titleContent = searchValue
+    const isStringTitle = typeof nodeData.title === 'string' || typeof nodeData.title === 'number';
+    const rawTitle = isStringTitle ? String(nodeData.title) : '';
+    const titleContent = (isStringTitle && searchValue)
       ? highlightKeyword(rawTitle, searchValue, styles.highlight)
-      : rawTitle;
+      : (nodeData.title ?? '');
 
     return (
       <span className={styles.customNodeBase} data-testid={createTestId(scope, `node-${nodeData.key}`)}>
-        <span className={styles.customTitle} title={rawTitle}>
+        <span className={styles.customTitle} title={isStringTitle ? rawTitle : undefined}>
           {titleContent}
         </span>
         {actionRender && (
-          <span 
+          <span
             className={styles.customAction}
-            data-testid={createTestId(scope, `node-action-${nodeData.key}`)}
+            role="group"
+            aria-label={`${rawTitle} ${locale.searchText || '操作'}`}
+            data-testid={`${rawTitle} 操作`}
             onClick={(e) => {
               e.stopPropagation();
             }}
             onKeyDown={(e) => {
-              // 阻止键盘事件触发节点默认操作（如展开/收起/选中）
+              // 提交 Enter/Space 也可以触发，虽然 actionRender 内部通常有自己的按钮
+              // 这里至少保证键盘事件不会穿透到节点
               e.stopPropagation();
             }}
           >
@@ -175,12 +212,12 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
     );
   }, [searchValue, actionRender, styles.highlight, styles.customNodeBase, styles.customTitle, styles.customAction, scope]);
 
-  // --- 顶部控制栏 (Memoized Header) ---
-  const headerContent = useMemo(() => {
+  // --- 顶部控制栏 ---
+  const renderHeader = () => {
     if (!showSearch && !toolbar) return null;
 
     const searchProps = typeof showSearch === 'object' ? showSearch : {};
-    
+
     return (
       <div className={styles.header} data-testid={createTestId(scope, 'header')}>
         {showSearch && (
@@ -196,7 +233,8 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
             value={searchValue}
             onChange={handleSearchChange}
             onSearch={(value, event, info) => {
-              triggerSearch(value);
+              setSearchValue(value);
+              onSearch?.(value);
               searchProps.onSearch?.(value, event, info);
             }}
           />
@@ -208,16 +246,16 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
         )}
       </div>
     );
-  }, [showSearch, toolbar, styles.header, styles.searchBox, scope, locale.searchText, searchValue, handleSearchChange, triggerSearch]);
+  };
 
   const mergeClassName = cx(styles.root, className);
 
   return (
     <div className={mergeClassName} style={style} data-testid={scope}>
-      {headerContent}
-      <div 
-        className={styles.body} 
-        ref={bodyRef} 
+      {renderHeader()}
+      <div
+        className={styles.body}
+        ref={bodyRef}
         data-testid={createTestId(scope, 'body')}
       >
         <Tree

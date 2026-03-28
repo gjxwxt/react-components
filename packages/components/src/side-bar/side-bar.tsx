@@ -290,7 +290,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   const popupThemeIdRef = React.useRef(`cvicse-side-bar-popup-${Math.random().toString(36).slice(2, 10)}`);
 
   const mergedCollapsed = isCollapsedControlled ? collapsed : innerCollapsed;
-  const isSelectedControlled = typeof selectedKey === 'string';
+  const isSelectedControlled = selectedKey !== undefined;
   const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(Boolean);
   const mergedOpenKeys = isOpenControlled ? openKeys : innerOpenKeys;
   const popupThemeClassName = popupThemeIdRef.current;
@@ -298,6 +298,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   const titleTestId = createTestId(dataTestid ?? 'side-bar', 'title');
   const menuTestId = createTestId(dataTestid ?? 'side-bar', 'menu');
   const footerTestId = createTestId(dataTestid ?? 'side-bar', 'footer');
+  // antd Menu 折叠态内部宽度为 80px，加上 1.6px 边框 = 81.6
   const mergedCollapsedWidth = collapsedWidth ?? 81.6;
   const mergedTheme = React.useMemo(
     () => ({
@@ -317,8 +318,8 @@ export const SideBar: React.FC<SideBarProps> = ({
     () => `
       .${popupThemeClassName} {
         ${Object.entries(sidebarVariables)
-          .map(([key, value]) => `${key}: ${value};`)
-          .join('\n')}
+        .map(([key, value]) => `${key}: ${value};`)
+        .join('\n')}
       }
     `,
     [popupThemeClassName, sidebarVariables],
