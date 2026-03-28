@@ -61,6 +61,20 @@ describe('ProECharts', () => {
     expect(screen.getByText('暂无数据')).toBeInTheDocument();
   });
 
+  it('treats series with empty data arrays as empty state', () => {
+    render(
+      <ProECharts
+        option={{
+          xAxis: { type: 'category', data: ['Mon', 'Tue'] },
+          yAxis: { type: 'value' },
+          series: [{ type: 'line', data: [] }],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('暂无数据')).toBeInTheDocument();
+  });
+
   it('exposes getInstance and resize by ref', () => {
     const ref = React.createRef<ProEChartsRef>();
     render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} ref={ref} />);
@@ -72,6 +86,19 @@ describe('ProECharts', () => {
   it('resizes chart on window resize when watchResize is true', async () => {
     render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} watchResize />);
     fireEvent(window, new Event('resize'));
+    await waitFor(() => expect(resizeMock).toHaveBeenCalled());
+  });
+
+  it('starts listening to resize after switching from empty state to chart data', async () => {
+    const { rerender } = render(
+      <ProECharts option={{ series: [{ type: 'line', data: [] }] }} watchResize />,
+    );
+
+    expect(screen.getByText('暂无数据')).toBeInTheDocument();
+
+    rerender(<ProECharts option={{ series: [{ type: 'line', data: [1, 2, 3] }] }} watchResize />);
+    fireEvent(window, new Event('resize'));
+
     await waitFor(() => expect(resizeMock).toHaveBeenCalled());
   });
 });

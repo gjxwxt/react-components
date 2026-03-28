@@ -211,4 +211,33 @@ describe('BatchUpload', () => {
     await waitFor(() => expect(onUploadingChange).toHaveBeenCalledWith(false));
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
+
+  it('clears stale error metadata when setFileStatus marks a failed file as done', async () => {
+    const onFileListChange = vi.fn();
+    const onSubmitUpload = vi.fn().mockImplementation(
+      async ({ setFileStatus }: { setFileStatus: (uid: string, status: 'done' | 'error', errorMessage?: string) => void }) => {
+        setFileStatus('1', 'done');
+      },
+    );
+
+    render(
+      <BatchUpload
+        defaultFileList={[{ uid: '1', name: 'retry.csv', status: 'error', error: { message: '校验失败' } as Error }]}
+        onSubmitUpload={onSubmitUpload}
+        onFileListChange={onFileListChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+
+    await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onFileListChange).toHaveBeenCalled());
+
+    const latestFileList: UploadFile[] = onFileListChange.mock.calls.at(-1)![0];
+    expect(latestFileList[0]).toMatchObject({
+      uid: '1',
+      status: 'done',
+      error: undefined,
+    });
+  });
 });

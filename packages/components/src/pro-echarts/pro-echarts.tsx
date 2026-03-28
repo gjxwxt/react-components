@@ -25,11 +25,45 @@ export interface ProEChartsProps extends Omit<BaseProps, 'option' | 'data-testid
   dataTestid?: string;
 }
 
+const hasDatasetSource = (option: EChartsOption): boolean => {
+  const dataset = option?.dataset;
+  if (!dataset) return false;
+
+  const datasets = Array.isArray(dataset) ? dataset : [dataset];
+  return datasets.some((item) => {
+    const source = item?.source;
+    if (Array.isArray(source)) {
+      return source.length > 0;
+    }
+    return source !== undefined && source !== null;
+  });
+};
+
+const hasConcreteSeriesData = (seriesItem: unknown): boolean => {
+  if (!seriesItem || typeof seriesItem !== 'object') {
+    return false;
+  }
+
+  const data = (seriesItem as { data?: unknown }).data;
+  if (Array.isArray(data)) {
+    return data.some((item) => {
+      if (Array.isArray(item)) {
+        return item.some((value) => value !== null && value !== undefined);
+      }
+      return item !== null && item !== undefined;
+    });
+  }
+
+  return data !== undefined && data !== null;
+};
+
 const hasSeriesData = (option: EChartsOption): boolean => {
   const series = option?.series;
-  if (!series) return false;
-  if (Array.isArray(series)) return series.length > 0;
-  return true;
+  if (!series) return hasDatasetSource(option);
+  if (Array.isArray(series)) {
+    return series.some(hasConcreteSeriesData) || hasDatasetSource(option);
+  }
+  return hasConcreteSeriesData(series) || hasDatasetSource(option);
 };
 
 const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsProps> = (

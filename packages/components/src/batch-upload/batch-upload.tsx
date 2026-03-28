@@ -219,7 +219,11 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             error: { message: errorMessage ?? locale.uploadError } as Error,
           };
         }
-        return { ...file, status };
+        return {
+          ...file,
+          status,
+          error: undefined,
+        };
       });
       updateFileList(nextFileList);
     },
