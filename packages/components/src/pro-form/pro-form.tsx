@@ -352,8 +352,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     [form, normalizeValues],
   );
 
-  // resetFields/cancel must drop the dependency cache, otherwise the next
-  // selection may be compared against a stale pre-reset source value.
+  // resetFields / cancel 之后必须清空依赖缓存，
+  // 否则下一次选择会和重置前的旧 source 值进行比较。
   const clearSourceValueCache = React.useCallback(() => {
     previousSourceValuesRef.current = {};
   }, []);
@@ -372,8 +372,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
             ? currentValue !== undefined
             : previousValue !== currentValue;
 
-        // First user/programmatic assignment away from "unset" should still
-        // clear the target, but the initial mount should not.
+        // 第一次从“未设置”切到有值时也要清空 target，
+        // 但首屏挂载初始化不能误触发清空。
         if (shouldReset) {
           form.setFieldValue(dependency.target, undefined);
         }
@@ -391,8 +391,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       getValues: () => applyNormalize(form.getFieldsValue(true) as Record<string, unknown>),
       setValues: (nextValues) => {
         form.setFieldsValue(nextValues);
-        // antd does not fire onValuesChange for setFieldsValue, so imperative
-        // writes need to reuse the same dependency reset pipeline explicitly.
+        // antd 的 setFieldsValue 不会触发 onValuesChange，
+        // 因此命令式赋值需要显式复用同一套联动清空逻辑。
         applyDependencyResets(nextValues, form.getFieldsValue(true) as Record<string, unknown>);
       },
       resetFields: () => {
