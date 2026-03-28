@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ describe('ProSteps', () => {
     render(
       <ProSteps
         current={1}
-        steps={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
+        items={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
       />,
     );
 
@@ -41,20 +41,20 @@ describe('ProSteps', () => {
     const { rerender } = render(
       <ProSteps
         className="custom-steps"
-        steps={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
+        items={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
       />,
     );
-    const normal = screen.getByTestId('pro-steps--steps');
+    const normal = screen.getByTestId('pro-steps');
     const normalClassName = normal.className;
 
     rerender(
       <ProSteps
         className="custom-steps"
         isHorizontal
-        steps={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
+        items={[{ title: '开始' }, { title: '进行中' }, { title: '完成' }]}
       />,
     );
-    const horizontal = screen.getByTestId('pro-steps--steps');
+    const horizontal = screen.getByTestId('pro-steps');
     expect(horizontal.className).toContain('custom-steps');
     expect(horizontal.className).not.toContain('ishorizontal');
     expect(horizontal.className).not.toBe(normalClassName);
