@@ -280,6 +280,81 @@ describe('SearchForm', () => {
     expect(screen.getByText('自定义渲染')).toBeInTheDocument();
   });
 
+  it('supports hidden fields in schema without rendering them', () => {
+    render(
+      <SearchForm
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入关键词' },
+          { type: 'text', name: 'advanced', label: '高级条件', placeholder: '输入高级条件', hidden: true },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('关键词')).toBeInTheDocument();
+    expect(screen.queryByText('高级条件')).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('输入高级条件')).not.toBeInTheDocument();
+  });
+
+  it('keeps hidden field values in form state and submit payload', async () => {
+    const onSearch = vi.fn();
+    const ref = React.createRef<SearchFormRef>();
+
+    render(
+      <SearchForm
+        ref={ref}
+        initialValues={{ sceneId: 'A-01' }}
+        onSearch={onSearch}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入关键词' },
+          { type: 'text', name: 'sceneId', label: '场景ID', hidden: true },
+        ]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('输入关键词'), { target: { value: '资源域' } });
+    ref.current?.submit();
+
+    await waitFor(() => {
+      expect(onSearch).toHaveBeenCalledWith(
+        expect.objectContaining({
+          keyword: '资源域',
+          sceneId: 'A-01',
+        }),
+        expect.objectContaining({ trigger: 'search' }),
+      );
+    });
+  });
+
+  it('runs the full reset protocol when ref.reset is called', async () => {
+    const onReset = vi.fn();
+    const ref = React.createRef<SearchFormRef>();
+
+    render(
+      <SearchForm
+        ref={ref}
+        initialValues={{ keyword: '默认值' }}
+        stripEmptyValues
+        normalizeValues={(values) => ({
+          ...values,
+          keyword: String(values.keyword ?? '').trim(),
+        })}
+        onReset={onReset}
+        fields={[{ type: 'text', name: 'keyword', label: '关键词', placeholder: '输入关键词' }]}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('输入关键词'), { target: { value: ' 变更后 ' } });
+    ref.current?.reset();
+
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('输入关键词')).toHaveValue('默认值');
+      expect(onReset).toHaveBeenCalledWith(
+        expect.objectContaining({ keyword: '默认值' }),
+        expect.objectContaining({ trigger: 'reset', resetPage: true, page: 1 }),
+      );
+    });
+  });
+
   it('splits fields and actions into independent layout regions', () => {
     render(
       <SearchForm
@@ -426,16 +501,23 @@ describe('SearchForm', () => {
   it('supports ref methods', async () => {
     const ref = React.createRef<SearchFormRef>();
     const onSearch = vi.fn();
+    const onReset = vi.fn();
 
     render(
       <SearchForm
         ref={ref}
         onSearch={onSearch}
+        onReset={onReset}
+        stripEmptyValues
+        normalizeValues={(values) => ({
+          ...values,
+          keyword: String(values.keyword ?? '').trim(),
+        })}
         fields={[{ type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' }]}
       />,
     );
 
-    ref.current?.setValues({ keyword: '流程' });
+    ref.current?.setValues({ keyword: ' 流程 ' });
     expect(ref.current?.getValues().keyword).toBe('流程');
 
     ref.current?.submit();
@@ -450,6 +532,10 @@ describe('SearchForm', () => {
     ref.current?.reset();
     await waitFor(() => {
       expect(ref.current?.getValues().keyword).toBeUndefined();
+      expect(onReset).toHaveBeenCalledWith(
+        expect.objectContaining({}),
+        expect.objectContaining({ trigger: 'reset' }),
+      );
     });
   });
 });

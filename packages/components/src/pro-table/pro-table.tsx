@@ -164,14 +164,17 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   }, [normalizedDefaultVisibleKeys, persistedVisibleKeys]);
   const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(initialVisibleKeys);
   const [innerSelectedRowKeys, setInnerSelectedRowKeys] = React.useState<React.Key[]>([]);
-  const [innerSelectedRows, setInnerSelectedRows] = React.useState<T[]>([]);
   const [columnSettingOpen, setColumnSettingOpen] = React.useState(false);
   const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
+  const normalizeVisibleKeys = React.useCallback(
+    (keys: string[]) => allColumnKeys.filter((key) => keys.includes(key)),
+    [allColumnKeys],
+  );
 
   const mergedVisibleKeys = React.useMemo(() => {
     const sourceKeys = isVisibleKeysControlled ? visibleColumnKeys ?? [] : innerVisibleKeys;
-    return sourceKeys.filter((key) => allColumnKeysSet.has(key));
-  }, [allColumnKeysSet, innerVisibleKeys, isVisibleKeysControlled, visibleColumnKeys]);
+    return normalizeVisibleKeys(sourceKeys.filter((key) => allColumnKeysSet.has(key)));
+  }, [allColumnKeysSet, innerVisibleKeys, isVisibleKeysControlled, normalizeVisibleKeys, visibleColumnKeys]);
   const mergedSelectedRowKeys = React.useMemo(
     () =>
       rowSelection?.selectedRowKeys !== undefined
@@ -252,12 +255,26 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     },
     [rowKey],
   );
+  const currentRecordMap = React.useMemo(() => {
+    const recordMap = new Map<React.Key, T>();
+    dataSource.forEach((record) => {
+      recordMap.set(getRecordKey(record), record);
+    });
+    return recordMap;
+  }, [dataSource, getRecordKey]);
 
   const handleToggleColumn = (key: string, checked: boolean) => {
-    const nextKeys = checked ? [...mergedVisibleKeys, key] : mergedVisibleKeys.filter((item) => item !== key);
+    if (!checked && mergedVisibleKeys.length === 1 && mergedVisibleKeys.includes(key)) {
+      return;
+    }
+
+    const nextKeys = normalizeVisibleKeys(
+      checked ? [...mergedVisibleKeys, key] : mergedVisibleKeys.filter((item) => item !== key),
+    );
     if (!isVisibleKeysControlled) {
       setInnerVisibleKeys(nextKeys);
     }
+    setColumnSettingOpen(false);
     onVisibleColumnKeysChange?.(nextKeys);
     onColumnVisibilityChange?.(nextKeys);
   };
@@ -277,6 +294,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           key={column.key}
           className={styles.settingItem}
           checked={mergedVisibleKeys.includes(column.key)}
+          disabled={mergedVisibleKeys.length === 1 && mergedVisibleKeys.includes(column.key)}
           onChange={(event) => handleToggleColumn(column.key, event.target.checked)}
         >
           {column.title}
@@ -289,39 +307,55 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     onRefresh?.();
   }, [onRefresh]);
 
-  const selectedRowsInControlledMode = React.useMemo(() => {
-    if (!mergedSelectedRowKeys.length) return [] as T[];
-    const recordMap = new Map<React.Key, T>();
-    dataSource.forEach((record) => {
-      recordMap.set(getRecordKey(record), record);
-    });
-    return mergedSelectedRowKeys
-      .map((key) => recordMap.get(key))
+  const selectedRowKeysForContext = React.useMemo(
+    () => mergedSelectedRowKeys.filter((key) => currentRecordMap.has(key)),
+    [currentRecordMap, mergedSelectedRowKeys],
+  );
+  const selectedRowsForContext = React.useMemo(() => {
+    if (!selectedRowKeysForContext.length) return [] as T[];
+    return selectedRowKeysForContext
+      .map((key) => currentRecordMap.get(key))
       .filter((record): record is T => record !== undefined);
-  }, [dataSource, getRecordKey, mergedSelectedRowKeys]);
-
-  // In controlled mode, derive selectedRows from latest dataSource to keep
-  // batch action context aligned with external state ownership.
-  const selectedRowsForContext =
-    rowSelection?.selectedRowKeys !== undefined ? selectedRowsInControlledMode : innerSelectedRows;
+  }, [currentRecordMap, selectedRowKeysForContext]);
 
   const clearSelection = React.useCallback(() => {
     setInnerSelectedRowKeys([]);
-    setInnerSelectedRows([]);
     // Fire rowSelection.onChange as a real clear event to keep controlled callers in sync.
     rowSelection?.onChange?.([], [], { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2]);
   }, [rowSelection]);
 
+  React.useEffect(() => {
+    if (!rowSelection || rowSelection.selectedRowKeys !== undefined) {
+      return;
+    }
+
+    const nextSelectedRowKeys = selectedRowKeysForContext;
+    const keysChanged =
+      nextSelectedRowKeys.length !== innerSelectedRowKeys.length ||
+      nextSelectedRowKeys.some((key, index) => key !== innerSelectedRowKeys[index]);
+
+    if (!keysChanged) {
+      return;
+    }
+
+    setInnerSelectedRowKeys(nextSelectedRowKeys);
+    rowSelection.onChange?.(
+      nextSelectedRowKeys,
+      selectedRowsForContext,
+      { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2],
+    );
+  }, [innerSelectedRowKeys, rowSelection, selectedRowKeysForContext, selectedRowsForContext]);
+
   const batchActionContext = React.useMemo<ProTableBatchActionContext<T>>(
     () => ({
-      selectedRowKeys: mergedSelectedRowKeys,
+      selectedRowKeys: selectedRowKeysForContext,
       selectedRows: selectedRowsForContext,
-      selectedCount: mergedSelectedRowKeys.length,
-      hasSelection: mergedSelectedRowKeys.length > 0,
+      selectedCount: selectedRowKeysForContext.length,
+      hasSelection: selectedRowKeysForContext.length > 0,
       clearSelection,
       refresh: handleRefresh,
     }),
-    [clearSelection, handleRefresh, mergedSelectedRowKeys, selectedRowsForContext],
+    [clearSelection, handleRefresh, selectedRowKeysForContext, selectedRowsForContext],
   );
 
   const mergedRowSelection = React.useMemo<TableRowSelection<T> | undefined>(() => {
@@ -336,7 +370,6 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         info: Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2],
       ) => {
         setInnerSelectedRowKeys(selectedRowKeys as React.Key[]);
-        setInnerSelectedRows(selectedRows as T[]);
         originalOnChange?.(selectedRowKeys, selectedRows, info);
       },
     };

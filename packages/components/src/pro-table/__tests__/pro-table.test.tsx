@@ -212,6 +212,51 @@ describe('ProTable', () => {
     });
   });
 
+  it('restores column visibility in original column order', async () => {
+    const extendedColumns = [
+      { key: 'name', title: '名称', dataIndex: 'name' as const },
+      { key: 'status', title: '状态', dataIndex: 'status' as const },
+      { key: 'owner', title: '负责人', dataIndex: 'name' as const },
+    ];
+
+    render(<ProTable<DemoRow> columns={extendedColumns} dataSource={dataSource} />);
+
+    fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
+    let checkboxes = await screen.findAllByRole('checkbox', undefined, { timeout: 2000 });
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
+    checkboxes = await screen.findAllByRole('checkbox', undefined, { timeout: 2000 });
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      const headerTexts = screen.getAllByRole('columnheader').map((node) => node.textContent);
+      expect(headerTexts.indexOf('状态')).toBeLessThan(headerTexts.indexOf('负责人'));
+    });
+  });
+
+  it('keeps at least one visible column when toggling from column setting', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        defaultVisibleColumnKeys={['name']}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
+    });
+  });
+
   it('passes selected rows to batch action callback', () => {
     const onBatchClick = vi.fn();
     render(
@@ -294,6 +339,40 @@ describe('ProTable', () => {
     );
   });
 
+  it('derives batch selectedRows from the latest data source after rerender', () => {
+    const onBatchClick = vi.fn();
+    const { rerender } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        batchActions={[{ key: 'inspect', label: '查看上下文', onClick: onBatchClick }]}
+      />,
+    );
+
+    rerender(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={[
+          { id: '1', name: '任务A-最新', status: '运行中' },
+          { id: '2', name: '任务B', status: '已完成' },
+        ]}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        batchActions={[{ key: 'inspect', label: '查看上下文', onClick: onBatchClick }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-inspect--button'));
+
+    expect(onBatchClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selectedRows: [expect.objectContaining({ id: '1', name: '任务A-最新' })],
+      }),
+    );
+  });
+
   it('exposes toolbar and column-setting accessibility semantics', async () => {
     render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} showColumnSetting />);
 
@@ -334,6 +413,64 @@ describe('ProTable', () => {
       const active = container.querySelector('.ant-pagination-item-active');
       expect(active).not.toBeNull();
       expect(active?.textContent?.trim()).toBe('1');
+    });
+  });
+
+  it('prunes uncontrolled selection when rows disappear from dataSource', async () => {
+    const onBatchClick = vi.fn();
+    const { rerender } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{}}
+        batchActions={[{ key: 'sync', label: '批量同步', onClick: onBatchClick }]}
+      />,
+    );
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    rerender(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource.slice(1)}
+        rowKey="id"
+        rowSelection={{}}
+        batchActions={[{ key: 'sync', label: '批量同步', onClick: onBatchClick }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-sync--button'));
+
+    expect(onBatchClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selectedRowKeys: [],
+        selectedRows: [],
+        selectedCount: 0,
+        hasSelection: false,
+      }),
+    );
+  });
+
+  it('keeps the last visible column when trying to hide all columns', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        defaultVisibleColumnKeys={['name']}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    expect(checkboxes[0]).toBeChecked();
+
+    fireEvent.click(checkboxes[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
+      expect((checkboxes[0] as HTMLInputElement).checked).toBe(true);
     });
   });
 });

@@ -27,6 +27,7 @@ export type SearchFormField = {
   name: string;
   label: string;
   type: SearchFormFieldType;
+  hidden?: boolean;
   placeholder?: string;
   options?: SelectProps['options'];
   component?: React.ComponentType<Record<string, unknown>>;
@@ -171,6 +172,8 @@ const resolveAutoLabelWidth = (labels: HTMLLabelElement[]) => {
   }
 };
 
+const HiddenFieldCarrier: React.FC<Record<string, unknown>> = () => null;
+
 const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormProps> = (
   {
     fields = [],
@@ -207,6 +210,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const mergedExpandText = expandText ?? locale.expandText;
   const mergedCollapseText = collapseText ?? locale.collapseText;
   const rootRef = React.useRef<HTMLDivElement>(null);
+  const latestValuesRef = React.useRef<Record<string, unknown>>({});
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const [autoLabelWidth, setAutoLabelWidth] = React.useState<number | null>(null);
@@ -229,18 +233,15 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     },
     [normalizeValues, stripEmptyValues],
   );
-
-  React.useImperativeHandle(
-    ref,
-    () => ({
-      form,
-      submit: () => form.submit(),
-      reset: () => form.resetFields(),
-      getValues: () => form.getFieldsValue(true),
-      setValues: (nextValues) => form.setFieldsValue(nextValues),
-    }),
-    [form],
+  const normalizeIncomingValues = React.useCallback(
+    (nextValues: Record<string, unknown>) => (normalizeValues ? normalizeValues(nextValues) : nextValues),
+    [normalizeValues],
   );
+
+  latestValuesRef.current = {
+    ...latestValuesRef.current,
+    ...form.getFieldsValue(true),
+  };
 
   const handleFinish = (nextValues: Record<string, unknown>) => {
     onSearch?.(normalizeResult(nextValues), {
@@ -252,15 +253,32 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   const handleReset = () => {
     form.resetFields();
-    // Defer callback to next microtask so consumers receive post-reset values.
-    Promise.resolve().then(() => {
-      onReset?.(normalizeResult(form.getFieldsValue(true)), {
-        resetPage: resetPageOnReset,
-        page: 1,
-        trigger: 'reset',
-      });
+    latestValuesRef.current = form.getFieldsValue(true);
+    onReset?.(normalizeResult(latestValuesRef.current), {
+      resetPage: resetPageOnReset,
+      page: 1,
+      trigger: 'reset',
     });
   };
+
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      form,
+      submit: () => form.submit(),
+      reset: handleReset,
+      getValues: () => normalizeResult({ ...form.getFieldsValue(true), ...latestValuesRef.current }),
+      setValues: (nextValues) => {
+        const normalizedValues = normalizeIncomingValues(nextValues);
+        latestValuesRef.current = {
+          ...latestValuesRef.current,
+          ...normalizedValues,
+        };
+        form.setFieldsValue(normalizedValues);
+      },
+    }),
+    [form, handleReset, normalizeIncomingValues, normalizeResult],
+  );
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
     if (submitOnEnter || event.key !== 'Enter') return;
@@ -349,12 +367,18 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const testId = dataTestid ?? explicitDataTestid ?? 'search-form';
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
-  const visibleFields = collapsible && mergedCollapsed ? fields.slice(0, normalizedCollapseCount) : fields;
+  const renderedFields = React.useMemo(
+    () => fields.filter((field) => !field.hidden),
+    [fields],
+  );
+  const visibleFields = collapsible && mergedCollapsed
+    ? renderedFields.slice(0, normalizedCollapseCount)
+    : renderedFields;
   const visibleFieldSignature = React.useMemo(
     () => visibleFields.map((field) => `${field.name}:${field.label}`).join('|'),
     [visibleFields],
   );
-  const canToggleCollapse = collapsible && fields.length > normalizedCollapseCount;
+  const canToggleCollapse = collapsible && renderedFields.length > normalizedCollapseCount;
   // 显式传 columns 时进入固定列模式；否则默认走弹性布局。
   const isColumnsMode = typeof columns === 'number' && Number.isFinite(columns) && columns > 0;
   const normalizedColumns = isColumnsMode ? Math.max(1, Math.floor(columns)) : 0;
@@ -473,6 +497,13 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               } as React.CSSProperties)
           }
         >
+          {fields
+            .filter((field) => field.hidden)
+            .map((field) => (
+              <Form.Item key={field.name} name={field.name} hidden>
+                <HiddenFieldCarrier />
+              </Form.Item>
+            ))}
           {visibleFields.map((field) => (
             <Form.Item
               key={field.name}
