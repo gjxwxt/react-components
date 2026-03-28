@@ -341,45 +341,110 @@ export const FooterAlignAndEnter: Story = {
 
 export const Dependencies: Story = {
   name: '依赖联动',
-  args: {
-    initialValues: { mode: 'simple', template: 'basic' },
-    dependencies: [
-      {
-        source: 'mode',
-        target: 'template',
-        optionsMap: {
-          simple: [
-            { label: '基础模板', value: 'basic' },
-            { label: '审批模板', value: 'approval' },
-          ],
-          advanced: [
-            { label: '流程编排模板', value: 'flow' },
-            { label: '风控模板', value: 'risk' },
-          ],
-        },
-      },
-      {
-        source: 'mode',
-        target: 'advancedConfig',
-        hidden: {
-          simple: true,
-          advanced: false,
-        },
-      },
-    ],
-    fields: [
-      {
-        name: 'mode',
-        label: '模式',
-        type: 'select',
-        options: [
-          { label: '简单模式', value: 'simple' },
-          { label: '高级模式', value: 'advanced' },
-        ],
-      },
-      { name: 'template', label: '模板', type: 'select', placeholder: '请先选择模式' },
-      { name: 'advancedConfig', label: '高级配置', type: 'input', placeholder: '仅高级模式显示' },
-    ],
+  args: { fields: [] },
+  render: () => {
+    const ref = React.useRef<ProFormRef>(null);
+    const initialValues = {
+      mode: 'simple',
+      templateKeep: 'basic',
+      templateReset: 'basic',
+    };
+    const [values, setValues] =
+      React.useState<Record<string, unknown>>(initialValues);
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="dependency 默认只联动 options/hidden，不会自动清空目标字段。只有显式开启 resetOnSourceChange，切换 source 时才会清空目标值。"
+        />
+        <Space>
+          <ProButton onClick={() => ref.current?.setValues({ mode: 'simple' })}>
+            切到简单模式
+          </ProButton>
+          <ProButton onClick={() => ref.current?.setValues({ mode: 'advanced' })}>
+            切到高级模式
+          </ProButton>
+          <ProButton
+            onClick={() =>
+              ref.current?.setValues({
+                templateKeep: 'approval',
+                templateReset: 'approval',
+              })
+            }
+          >
+            预填两个目标字段
+          </ProButton>
+        </Space>
+        <ProForm
+          ref={ref}
+          initialValues={initialValues}
+          dependencies={[
+            {
+              source: 'mode',
+              target: 'templateKeep',
+              optionsMap: {
+                simple: [
+                  { label: '基础模板', value: 'basic' },
+                  { label: '审批模板', value: 'approval' },
+                ],
+                advanced: [
+                  { label: '流程编排模板', value: 'flow' },
+                  { label: '风控模板', value: 'risk' },
+                ],
+              },
+            },
+            {
+              source: 'mode',
+              target: 'templateReset',
+              resetOnSourceChange: true,
+              optionsMap: {
+                simple: [
+                  { label: '基础模板', value: 'basic' },
+                  { label: '审批模板', value: 'approval' },
+                ],
+                advanced: [
+                  { label: '流程编排模板', value: 'flow' },
+                  { label: '风控模板', value: 'risk' },
+                ],
+              },
+            },
+          ]}
+          fields={[
+            {
+              name: 'mode',
+              label: '模式',
+              type: 'select',
+              options: [
+                { label: '简单模式', value: 'simple' },
+                { label: '高级模式', value: 'advanced' },
+              ],
+            },
+            {
+              name: 'templateKeep',
+              label: '模板（默认不清空）',
+              type: 'select',
+              placeholder: '切换模式后会保留当前值',
+            },
+            {
+              name: 'templateReset',
+              label: '模板（显式开启 resetOnSourceChange）',
+              type: 'select',
+              placeholder: '切换模式后自动清空',
+            },
+          ]}
+          onValuesChange={(_, nextValues) =>
+            setValues(nextValues as Record<string, unknown>)
+          }
+        />
+        <Alert
+          type="success"
+          showIcon
+          message={`当前值：${JSON.stringify(values)}`}
+        />
+      </div>
+    );
   },
 };
 
@@ -666,6 +731,87 @@ export const HiddenAndMultiHidden: Story = {
       { name: 'taxId', label: '税号', type: 'input', placeholder: '企业类型显示' },
       { name: 'personalName', label: '姓名', type: 'input', placeholder: '个人类型显示' },
     ],
+  },
+};
+
+export const NormalizeValuesContract: Story = {
+  name: 'normalizeValues 契约',
+  args: { fields: [] },
+  render: () => {
+    const ref = React.useRef<ProFormRef>(null);
+    const [submitResult, setSubmitResult] = React.useState('尚未提交');
+    const [refResult, setRefResult] = React.useState('尚未读取');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="normalizeValues 作用于提交和 Ref 读取。表单里可以保留原始输入，但 onSubmit 和 ref.getValues() 读到的都是归一化后的值。"
+        />
+        <Space>
+          <ProButton
+            onClick={() =>
+              ref.current?.setValues({
+                keyword: '  审批流程重构  ',
+                code: ' risk-01 ',
+                owner: '  陈舟  ',
+              })
+            }
+          >
+            填充脏值
+          </ProButton>
+          <ProButton
+            onClick={() =>
+              setRefResult(JSON.stringify(ref.current?.getValues() ?? {}))
+            }
+          >
+            读取 Ref 值
+          </ProButton>
+        </Space>
+        <ProForm
+          ref={ref}
+          initialValues={{
+            keyword: '  流程模板  ',
+            code: ' tpl-01 ',
+            owner: '  系统用户  ',
+          }}
+          normalizeValues={(values) => ({
+            ...values,
+            keyword:
+              typeof values.keyword === 'string' ? values.keyword.trim() : values.keyword,
+            code:
+              typeof values.code === 'string'
+                ? values.code.trim().toUpperCase()
+                : values.code,
+            owner: typeof values.owner === 'string' ? values.owner.trim() : values.owner,
+          })}
+          fields={[
+            {
+              name: 'keyword',
+              label: '关键词',
+              type: 'input',
+              placeholder: '提交时会 trim',
+            },
+            {
+              name: 'code',
+              label: '编码',
+              type: 'input',
+              placeholder: '提交时会 trim + uppercase',
+            },
+            {
+              name: 'owner',
+              label: '负责人',
+              type: 'input',
+              placeholder: '提交时会 trim',
+            },
+          ]}
+          onSubmit={(values) => setSubmitResult(JSON.stringify(values))}
+        />
+        <Alert type="success" showIcon message={`提交结果：${submitResult}`} />
+        <Alert type="success" showIcon message={`Ref 结果：${refResult}`} />
+      </div>
+    );
   },
 };
 

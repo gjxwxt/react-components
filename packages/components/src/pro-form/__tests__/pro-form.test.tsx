@@ -134,7 +134,61 @@ describe('ProForm', () => {
     await waitFor(() => {
       const latestCall = onSubmit.mock.calls.at(-1)?.[0] as Record<string, unknown>;
       expect(latestCall.mode).toBe('simple');
-      expect(latestCall.template).toBeUndefined();
+      expect(latestCall.template).toBe('flow');
+    });
+  });
+
+  it('clears dependency target only when resetOnSourceChange is enabled', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        initialValues={{ mode: 'advanced', template: 'flow' }}
+        onSubmit={onSubmit}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            resetOnSourceChange: true,
+            optionsMap: {
+              simple: [
+                { label: '基础模板', value: 'basic' },
+                { label: '审批模板', value: 'approval' },
+              ],
+              advanced: [
+                { label: '流程编排模板', value: 'flow' },
+                { label: '风控模板', value: 'risk' },
+              ],
+            },
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select', placeholder: '请选择模板' },
+        ]}
+      />,
+    );
+
+    fireEvent.mouseDown(screen.getAllByRole('combobox')[0]);
+    fireEvent.click(screen.getByText('简单模式'));
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'simple',
+          template: undefined,
+        }),
+        expect.any(Object),
+      );
     });
   });
 
@@ -166,6 +220,82 @@ describe('ProForm', () => {
     ref.current?.resetFields();
     await waitFor(() => {
       expect(ref.current?.getValues().name).toBeUndefined();
+    });
+  });
+
+  it('applies normalizeValues to submit, ref methods and cancel payloads', async () => {
+    const ref = React.createRef<ProFormRef>();
+    const onSubmit = vi.fn();
+    const onCancel = vi.fn();
+
+    render(
+      <ProForm
+        ref={ref}
+        initialValues={{ name: ' 默认任务 ', note: 'seed' }}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+        normalizeValues={(values) => ({
+          ...values,
+          name: typeof values.name === 'string' ? values.name.trim() : values.name,
+          note: typeof values.note === 'string' ? values.note.toUpperCase() : values.note,
+        })}
+        fields={[
+          {
+            name: 'name',
+            label: '任务名称',
+            type: 'input',
+            placeholder: '请输入任务名称',
+            formItemProps: { rules: [{ required: true, message: '任务名称必填' }] },
+          },
+          {
+            name: 'note',
+            label: '备注',
+            type: 'textarea',
+            placeholder: '请输入备注',
+          },
+        ]}
+      />,
+    );
+
+    ref.current?.setValues({ name: ' 流程任务 ', note: 'draft' });
+
+    expect(ref.current?.getValues()).toEqual(
+      expect.objectContaining({
+        name: '流程任务',
+        note: 'DRAFT',
+      }),
+    );
+
+    await expect(ref.current?.validate()).resolves.toEqual(
+      expect.objectContaining({
+        name: '流程任务',
+        note: 'DRAFT',
+      }),
+    );
+
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: '流程任务',
+          note: 'DRAFT',
+        }),
+        expect.any(Object),
+      );
+    });
+
+    ref.current?.setValues({ name: ' 临时值 ', note: 'temp' });
+    fireEvent.click(screen.getByTestId('pro-form-cancel-button--button'));
+
+    await waitFor(() => {
+      expect(onCancel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: '默认任务',
+          note: 'SEED',
+        }),
+        expect.any(Object),
+      );
     });
   });
 

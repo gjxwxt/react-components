@@ -106,7 +106,7 @@ export interface ProFormField {
 export interface ProFormRef {
   /** 暴露原始底层的 Ant Design Form 实例 */
   form: FormInstance;
-  /** 获取当前表单所有有效的值集合 */
+  /** 获取当前表单所有有效的值集合（会应用 normalizeValues） */
   getValues: () => Record<string, unknown>;
   /** 手动为表单多个字段赋值 */
   setValues: (values: Record<string, unknown>) => void;
@@ -155,6 +155,11 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   onSubmit?: (values: Record<string, unknown>, form: FormInstance) => void;
   /** 单击取消按钮触发的回调，内部已自动调用 resetFields */
   onCancel?: (values: Record<string, unknown>, form: FormInstance) => void;
+  /** 统一值归一化入口，会作用于 onSubmit / onCancel / ref.getValues / ref.validate */
+  normalizeValues?: (
+    values: Record<string, unknown>,
+    form: FormInstance,
+  ) => Record<string, unknown>;
 }
 
 const renderLabel = (label: React.ReactNode, tooltip?: React.ReactNode, wrapperClassName?: string) => {
@@ -290,6 +295,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     dataTestid,
     onSubmit,
     onCancel,
+    normalizeValues,
     layout = 'vertical',
     ...formProps
   },
@@ -336,7 +342,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
   React.useEffect(() => {
     dependencies.forEach((dependency) => {
-      if (!dependency.optionsMap || dependency.resetOnSourceChange === false) return;
+      if (!dependency.resetOnSourceChange) return;
 
       const sourceKey = `${dependency.source}->${dependency.target}`;
       const previousValue = previousSourceValuesRef.current[sourceKey];
@@ -351,30 +357,39 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     });
   }, [dependencies, form, values]);
 
+  const applyNormalize = React.useCallback(
+    (nextValues: Record<string, unknown>) => {
+      const normalizedValues = normalizeValues?.(nextValues, form);
+      return (normalizedValues ?? nextValues) as Record<string, unknown>;
+    },
+    [form, normalizeValues],
+  );
+
   React.useImperativeHandle(
     ref,
     () => ({
       form,
-      getValues: () => form.getFieldsValue(true),
+      getValues: () => applyNormalize(form.getFieldsValue(true) as Record<string, unknown>),
       setValues: (nextValues) => form.setFieldsValue(nextValues),
       resetFields: () => form.resetFields(),
-      validate: async () => (await form.validateFields()) as Record<string, unknown>,
+      validate: async () =>
+        applyNormalize((await form.validateFields()) as Record<string, unknown>),
     }),
-    [form],
+    [applyNormalize, form],
   );
 
   const handleSubmit = async () => {
     const nextValues = (await form.validateFields()) as Record<string, unknown>;
-    onSubmit?.(nextValues, form);
+    onSubmit?.(applyNormalize(nextValues), form);
   };
 
   const handleFinish = (nextValues: Record<string, unknown>) => {
-    onSubmit?.(nextValues, form);
+    onSubmit?.(applyNormalize(nextValues), form);
   };
 
   const handleCancel = () => {
     form.resetFields();
-    onCancel?.(form.getFieldsValue(true), form);
+    onCancel?.(applyNormalize(form.getFieldsValue(true) as Record<string, unknown>), form);
   };
 
   const handleFormKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
