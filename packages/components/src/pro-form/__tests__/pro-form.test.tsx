@@ -192,6 +192,60 @@ describe('ProForm', () => {
     });
   });
 
+  it('clears dependency target on the first source change when source starts undefined', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        initialValues={{ template: 'flow' }}
+        onSubmit={onSubmit}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            resetOnSourceChange: true,
+            optionsMap: {
+              simple: [
+                { label: '基础模板', value: 'basic' },
+                { label: '审批模板', value: 'approval' },
+              ],
+              advanced: [
+                { label: '流程编排模板', value: 'flow' },
+                { label: '风控模板', value: 'risk' },
+              ],
+            },
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select', placeholder: '请选择模板' },
+        ]}
+      />,
+    );
+
+    fireEvent.mouseDown(screen.getAllByRole('combobox')[0]);
+    fireEvent.click(screen.getByText('简单模式'));
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: 'simple',
+          template: undefined,
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
   it('supports ref methods for values and validation', async () => {
     const ref = React.createRef<ProFormRef>();
 
@@ -220,6 +274,101 @@ describe('ProForm', () => {
     ref.current?.resetFields();
     await waitFor(() => {
       expect(ref.current?.getValues().name).toBeUndefined();
+    });
+  });
+
+  it('applies resetOnSourceChange when source is updated through ref.setValues', async () => {
+    const ref = React.createRef<ProFormRef>();
+
+    render(
+      <ProForm
+        ref={ref}
+        initialValues={{ mode: 'advanced', template: 'flow' }}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            resetOnSourceChange: true,
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select' },
+        ]}
+      />,
+    );
+
+    ref.current?.setValues({ mode: 'simple' });
+
+    await waitFor(() => {
+      expect(ref.current?.getValues()).toEqual(
+        expect.objectContaining({
+          mode: 'simple',
+          template: undefined,
+        }),
+      );
+    });
+  });
+
+  it('clears dependency source cache when ref.resetFields is called', async () => {
+    const ref = React.createRef<ProFormRef>();
+
+    render(
+      <ProForm
+        ref={ref}
+        initialValues={{ template: 'flow' }}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            resetOnSourceChange: true,
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select' },
+        ]}
+      />,
+    );
+
+    ref.current?.setValues({ mode: 'simple' });
+
+    await waitFor(() => {
+      expect(ref.current?.getValues()).toEqual(
+        expect.objectContaining({
+          mode: 'simple',
+          template: undefined,
+        }),
+      );
+    });
+
+    ref.current?.resetFields();
+    ref.current?.setValues({ template: 'flow' });
+    ref.current?.setValues({ mode: 'simple' });
+
+    await waitFor(() => {
+      expect(ref.current?.getValues()).toEqual(
+        expect.objectContaining({
+          mode: 'simple',
+          template: undefined,
+        }),
+      );
     });
   });
 
@@ -478,18 +627,54 @@ describe('ProForm', () => {
     expect(screen.getByText('样式字段').closest('.ant-form-item')).toHaveStyle({ width: '360px' });
   });
 
+  it('does not apply root style to the inner form when formStyle is omitted', () => {
+    const { container } = render(
+      <ProForm
+        dataTestid="style-scope"
+        style={{ width: 640 }}
+        fields={[{ name: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('style-scope--container')).toHaveStyle({ width: '640px' });
+    expect(container.querySelector('form.ant-form')).not.toHaveStyle({ width: '640px' });
+  });
+
   it('supports built-in date, time and dateRange field types', () => {
     const { container } = render(
       <ProForm
         fields={[
           { name: 'scheduleDate', label: '计划日期', type: 'date' },
           { name: 'scheduleTime', label: '计划时间', type: 'time' },
-          { name: 'activeRange', label: '生效区间', type: 'dateRange' },
+          { name: 'activeRange', label: '生效区间', type: 'dateRange', placeholder: '请选择生效区间' },
         ]}
       />,
     );
 
     expect(container.querySelectorAll('.ant-picker').length).toBe(3);
+    expect(screen.getAllByPlaceholderText('请选择生效区间')).toHaveLength(2);
+  });
+
+  it('prefers explicit dateRange placeholder from componentProps', () => {
+    render(
+      <ProForm
+        fields={[
+          {
+            name: 'activeRange',
+            label: '生效区间',
+            type: 'dateRange',
+            placeholder: '字段占位符',
+            componentProps: {
+              placeholder: ['开始日期', '结束日期'],
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('开始日期')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('结束日期')).toBeInTheDocument();
+    expect(screen.queryByPlaceholderText('字段占位符')).not.toBeInTheDocument();
   });
 
   it('supports readonly mode at form level', () => {

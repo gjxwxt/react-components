@@ -274,6 +274,8 @@ const formatReadonlyValue = (
   return String(value);
 };
 
+const INITIAL_SOURCE_VALUE = Symbol('initial-source-value');
+
 const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   {
     fields,
@@ -297,6 +299,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     onCancel,
     normalizeValues,
     layout = 'vertical',
+    onValuesChange,
     ...formProps
   },
   ref,
@@ -340,22 +343,6 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   }, [dependencies, values]);
 
   const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
-  React.useEffect(() => {
-    dependencies.forEach((dependency) => {
-      if (!dependency.resetOnSourceChange) return;
-
-      const sourceKey = `${dependency.source}->${dependency.target}`;
-      const previousValue = previousSourceValuesRef.current[sourceKey];
-      const currentValue = values[dependency.source];
-
-      // Reset target value only after source truly changes, avoiding initial mount wipe.
-      if (previousValue !== undefined && previousValue !== currentValue) {
-        form.setFieldValue(dependency.target, undefined);
-      }
-
-      previousSourceValuesRef.current[sourceKey] = currentValue;
-    });
-  }, [dependencies, form, values]);
 
   const applyNormalize = React.useCallback(
     (nextValues: Record<string, unknown>) => {
@@ -365,17 +352,57 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     [form, normalizeValues],
   );
 
+  // resetFields/cancel must drop the dependency cache, otherwise the next
+  // selection may be compared against a stale pre-reset source value.
+  const clearSourceValueCache = React.useCallback(() => {
+    previousSourceValuesRef.current = {};
+  }, []);
+
+  const applyDependencyResets = React.useCallback(
+    (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
+      dependencies.forEach((dependency) => {
+        if (!dependency.resetOnSourceChange || !(dependency.source in changedValues)) return;
+
+        const sourceKey = `${dependency.source}->${dependency.target}`;
+        const previousValue = previousSourceValuesRef.current[sourceKey] ?? INITIAL_SOURCE_VALUE;
+        const currentValue = allValues[dependency.source];
+
+        const shouldReset =
+          previousValue === INITIAL_SOURCE_VALUE
+            ? currentValue !== undefined
+            : previousValue !== currentValue;
+
+        // First user/programmatic assignment away from "unset" should still
+        // clear the target, but the initial mount should not.
+        if (shouldReset) {
+          form.setFieldValue(dependency.target, undefined);
+        }
+
+        previousSourceValuesRef.current[sourceKey] = currentValue;
+      });
+    },
+    [dependencies, form],
+  );
+
   React.useImperativeHandle(
     ref,
     () => ({
       form,
       getValues: () => applyNormalize(form.getFieldsValue(true) as Record<string, unknown>),
-      setValues: (nextValues) => form.setFieldsValue(nextValues),
-      resetFields: () => form.resetFields(),
+      setValues: (nextValues) => {
+        form.setFieldsValue(nextValues);
+        // antd does not fire onValuesChange for setFieldsValue, so imperative
+        // writes need to reuse the same dependency reset pipeline explicitly.
+        applyDependencyResets(nextValues, form.getFieldsValue(true) as Record<string, unknown>);
+      },
+      resetFields: () => {
+        clearSourceValueCache();
+        form.resetFields();
+      },
       validate: async () =>
         applyNormalize((await form.validateFields()) as Record<string, unknown>),
     }),
-    [applyNormalize, form],
+    [applyDependencyResets, applyNormalize, clearSourceValueCache, form],
   );
 
   const handleSubmit = async () => {
@@ -388,9 +415,18 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   };
 
   const handleCancel = () => {
+    clearSourceValueCache();
     form.resetFields();
     onCancel?.(applyNormalize(form.getFieldsValue(true) as Record<string, unknown>), form);
   };
+
+  const handleValuesChange = React.useCallback((
+    changedValues: Record<string, unknown>,
+    allValues: Record<string, unknown>,
+  ) => {
+    applyDependencyResets(changedValues, allValues);
+    onValuesChange?.(changedValues, allValues);
+  }, [applyDependencyResets, onValuesChange]);
 
   const handleFormKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
     if (
@@ -445,7 +481,6 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       return React.createElement(resolvedComponent, {
         ...inputLikeProps,
         ...(options ? { options } : {}),
-        ...(fieldReadonly ? { disabled: true, readOnly: true } : {}),
       });
     }
 
@@ -470,7 +505,20 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (field.type === 'dateRange') {
-      return <DatePicker.RangePicker {...componentProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      const hasExplicitPlaceholder =
+        componentProps.placeholder !== undefined && componentProps.placeholder !== null;
+      const rangePlaceholder =
+        field.placeholder && !hasExplicitPlaceholder
+          ? { placeholder: [field.placeholder, field.placeholder] as [string, string] }
+          : {};
+
+      return (
+        <DatePicker.RangePicker
+          {...componentProps}
+          {...rangePlaceholder}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
 
     if (field.type === 'switch') {
@@ -499,14 +547,14 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
   const footer = mergedShowFootButton
     ? (
-        <div
-          className={cx('cvicse-pro-form-footer', footerClassName)}
-          style={footerStyle}
-          data-testid={createTestId(scope, 'footer')}
-        >
-          {footerContent}
-        </div>
-      )
+      <div
+        className={cx('cvicse-pro-form-footer', footerClassName)}
+        style={footerStyle}
+        data-testid={createTestId(scope, 'footer')}
+      >
+        {footerContent}
+      </div>
+    )
     : null;
 
   const renderedFields = fields.map((field) => {
@@ -544,9 +592,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         form={form}
         initialValues={initialValues}
         layout={layout}
-        style={formStyle ?? style}
+        style={formStyle}
         onFinish={handleFinish}
         onKeyDown={handleFormKeyDown}
+        onValuesChange={handleValuesChange}
         {...formProps}
       >
         {useGridLayout ? (

@@ -151,3 +151,4 @@ await ref.current?.validate();
 1. 80% 场景优先使用 `type + componentProps`。
 2. 复杂定制优先使用 `render`，并在 `render` 内显式处理校验与交互。
 3. 联动逻辑统一通过 `dependencies` 描述，减少业务层 `useEffect` 面条代码。
+4. `dateRange` 可直接使用 `placeholder`，会同时应用到开始/结束输入框；若需分别指定文案，请改用 `componentProps.placeholder` 传入字符串数组。
