@@ -119,6 +119,12 @@
 4. `showFootButton`：如果对话框底部已经统一放按钮，建议关闭表单自带底部按钮，避免双底部。
 5. `componentRegistry`：需要接入自定义字段时使用。
 
+补充说明：
+
+1. `resetOnSourceChange` 默认关闭；开启后，用户交互和 `ref.setValues` 改写 source 字段都会触发同一套目标字段清空逻辑。
+2. `ref.resetFields()` 与取消操作都会回到 `initialValues`，同时清空联动缓存，避免重置后再次选择相同 source 值时漏清目标字段。
+3. `dateRange` 支持直接用字段级 `placeholder`，会自动同时作用于开始/结束输入框；若需要分别指定文案，请通过 `componentProps.placeholder` 传入字符串数组。
+
 ## 6. 标准示例代码
 
 以下示例体现推荐分层：
@@ -297,6 +303,7 @@ export const FormDialogTemplate = () => {
 1. 先用 `ProForm` 的 stories 理解字段配置、联动、只读态和 ref 校验能力。
 2. 再用 `ProDialog` 的 stories 理解弹层开关、尺寸和滚动边界。
 3. 最后将二者按本文档的页面容器模式组合起来。
+4. 特别关注 `依赖联动`、`normalizeValues 契约`、`Ref 控制` 三个 story，它们已经覆盖 `resetOnSourceChange`、程序化回填和重置行为。
 
 ## 9. 什么时候换成 ProDrawer
 

@@ -357,7 +357,7 @@ export const Dependencies: Story = {
         <Alert
           type="info"
           showIcon
-          message="dependency 默认只联动 options/hidden，不会自动清空目标字段。只有显式开启 resetOnSourceChange，切换 source 时才会清空目标值。"
+          message="dependency 默认只联动 options/hidden，不会自动清空目标字段。只有显式开启 resetOnSourceChange 时，切换 source 才会清空目标值；这个规则对用户交互和 ref.setValues 都生效。"
         />
         <Space>
           <ProButton onClick={() => ref.current?.setValues({ mode: 'simple' })}>
@@ -747,7 +747,7 @@ export const NormalizeValuesContract: Story = {
         <Alert
           type="info"
           showIcon
-          message="normalizeValues 作用于提交和 Ref 读取。表单里可以保留原始输入，但 onSubmit 和 ref.getValues() 读到的都是归一化后的值。"
+          message="normalizeValues 作用于提交和 Ref 读取。表单里可以保留原始输入，但 onSubmit 和 ref.getValues() 读到的都是归一化后的值；resetFields 会回到 initialValues。"
         />
         <Space>
           <ProButton
@@ -833,6 +833,11 @@ export const RefControl: Story = {
           </ProButton>
           <ProButton onClick={() => ref.current?.resetFields()}>重置</ProButton>
         </Space>
+        <Alert
+          type="info"
+          showIcon
+          message="Ref.setValues 可用于程序化回填，Ref.resetFields 会回到 initialValues；若字段配置了 resetOnSourceChange，命令式改写 source 字段时也会触发相同的联动清空。"
+        />
         <ProForm ref={ref} fields={baseFields} />
       </div>
     );
