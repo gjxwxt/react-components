@@ -23,8 +23,9 @@
 ## 4. 测试标识约定（新增）
 
 1. Story 参数与示例代码统一主推 `dataTestid`。
-2. 组件不再接受 `'data-testid'` 作为 props 入参。
-3. 在 Docs 文案中明确：组件最终输出的 DOM 属性仍是标准 `data-testid`。
+2. 若组件为兼容迁移保留 `'data-testid'` 直传能力，Story 文案需明确它只是兼容路径，不应替代 `dataTestid` 主轨。
+3. 显式传入 `'data-testid'` 时，应覆盖 `dataTestid` 派生值。
+4. 在 Docs 文案中明确：组件最终输出的 DOM 属性仍是标准 `data-testid`。
 
 ## 5. 提交前检查
 

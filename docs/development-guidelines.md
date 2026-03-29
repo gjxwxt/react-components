@@ -73,8 +73,9 @@
 ## 7.1 测试标识字段约定（新增）
 
 1. 组件入参统一主推 `dataTestid`。
-2. 组件接口不再暴露 `'data-testid'` 入参。
-3. 组件最终渲染到 DOM 的测试属性统一为标准 `data-testid`。
+2. 若存在迁移兼容诉求，可额外兼容显式 `'data-testid'`，但文档与示例仍以 `dataTestid` 为主轨。
+3. 显式传入 `'data-testid'` 时，优先级应高于 `dataTestid` 派生值。
+4. 组件最终渲染到 DOM 的测试属性统一为标准 `data-testid`。
 
 ## 8. 文档同步要求
 
