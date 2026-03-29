@@ -9,18 +9,33 @@ import { useStyles } from './style';
 const DEFAULT_DIALOG_MAX_WIDTH = 720;
 const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';
 
+type InternalProDialogProps = ProDialogProps & {
+  'data-testid'?: string;
+};
+
 export interface ProDialogProps
   extends Omit<ModalProps, 'visible' | 'title' | 'width' | 'onCancel' | 'footer'> {
+  /** 对话框显示状态 */
   dialogVisible?: boolean;
+  /** 对话框标题 */
   title?: React.ReactNode;
+  /** 对话框宽度 */
   width?: number | string;
+  /** 是否显示底部按钮区 */
   showFootButton?: boolean;
+  /** 内容区最大高度，超出后内部滚动 */
   maxHeight?: number | string;
+  /** 是否挂载到 body */
   appendToBody?: boolean;
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 自定义底部区域 */
   operation?: React.ReactNode;
+  /** 关闭图标 / 遮罩关闭回调 */
   onClose?: () => void;
+  /** 确认按钮回调 */
   onSubmit?: () => void;
+  /** 取消按钮回调，不传时回退到 onClose */
   onCancel?: () => void;
 }
 
@@ -38,29 +53,33 @@ function resolveMaxHeight(maxHeight: ProDialogProps['maxHeight']): string {
   return `${value}px`;
 }
 
-export const ProDialog: React.FC<ProDialogProps> = (props) => {
+export const ProDialog: React.FC<ProDialogProps> = (rawProps) => {
   const locale = useLocale('ProDialog');
+  const props = rawProps as InternalProDialogProps;
   const {
-  dialogVisible = false,
-  title = 'title',
-  width,
-  showFootButton = true,
-  maxHeight = 300,
-  appendToBody = true,
-  dataTestid,
-  operation,
-  onClose,
-  onSubmit,
-  onCancel,
-  children,
-  style,
-  okText,
-  cancelText,
-  ...rest
+    'data-testid': explicitTestId,
+    dialogVisible = false,
+    title,
+    width,
+    showFootButton = true,
+    maxHeight = 300,
+    appendToBody = true,
+    dataTestid,
+    operation,
+    onClose,
+    onSubmit,
+    onCancel,
+    children,
+    style,
+    okText,
+    cancelText,
+    ...rest
   } = props;
   const { styles } = useStyles();
   const scope = dataTestid ?? 'pro-dialog';
   const bodyMaxHeight = resolveMaxHeight(maxHeight);
+  const rootTestId = explicitTestId ?? createTestId(scope, 'dialog');
+  const cancelHandler = onCancel ?? onClose;
 
   const resolvedWidth = width ?? DEFAULT_DIALOG_WIDTH;
   const resolvedStyle =
@@ -74,7 +93,7 @@ export const ProDialog: React.FC<ProDialogProps> = (props) => {
           <Button type="primary" onClick={onSubmit} data-testid={createTestId(scope, 'submit-button')}>
             {okText ?? locale.okText}
           </Button>
-          <Button onClick={onCancel} data-testid={createTestId(scope, 'cancel-button')}>
+          <Button onClick={cancelHandler} data-testid={createTestId(scope, 'cancel-button')}>
             {cancelText ?? locale.cancelText}
           </Button>
         </>
@@ -82,7 +101,7 @@ export const ProDialog: React.FC<ProDialogProps> = (props) => {
     : null;
 
   return (
-    <div data-testid={createTestId(scope, 'dialog')}>
+    <div data-testid={rootTestId}>
       <Modal
         open={dialogVisible}
         title={title}

@@ -184,7 +184,6 @@ export const 海量数据虚拟滚动压测: Story = {
             showSearch={{ placeholder: '在 8000 个节点中搜索' }}
             style={{ padding: 8 }}
             treeHeight={400}
-            virtual
           />
         </ProCard>
       </div>

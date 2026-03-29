@@ -9,12 +9,23 @@ describe('SvgIcon', () => {
   afterEach(cleanup);
 
   it('renders icon classes and style', () => {
-    render(<SvgIcon name="home" prefix="c-iconfont" iconStyle={{ fontSize: 18 }} />);
+    render(<SvgIcon name="home" prefix="c-iconfont" className="extra-icon" iconStyle={{ fontSize: 18 }} />);
 
     const icon = screen.getByTestId('svg-icon--icon');
+    expect(icon.tagName).toBe('SPAN');
     expect(icon).toHaveClass('c-iconfont');
     expect(icon).toHaveClass('c-iconfont-home');
+    expect(icon).toHaveClass('extra-icon');
     expect(icon).toHaveStyle({ fontSize: '18px' });
+    expect(icon).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('supports accessible icon labels when the icon is not decorative', () => {
+    render(<SvgIcon name="warning" ariaLabel="告警图标" />);
+
+    const icon = screen.getByLabelText('告警图标');
+    expect(icon).toHaveAttribute('role', 'img');
+    expect(icon).not.toHaveAttribute('aria-hidden');
   });
 });
 

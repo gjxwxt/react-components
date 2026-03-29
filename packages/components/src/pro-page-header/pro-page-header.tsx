@@ -5,6 +5,10 @@ import { createTestId } from '@cvicse/utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
+type InternalProPageHeaderProps = ProPageHeaderProps & {
+  'data-testid'?: string;
+};
+
 export interface ProPageHeaderProps {
   /** 页面顶部的标题内容 */
   title?: React.ReactNode;
@@ -18,28 +22,31 @@ export interface ProPageHeaderProps {
   onBack?: () => void;
 }
 
-export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>(({
-  title,
-  subTitle,
-  extra,
-  dataTestid,
-  onBack,
-}, ref) => {
+export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>((rawProps, ref) => {
+  const props = rawProps as InternalProPageHeaderProps;
+  const {
+    title,
+    subTitle,
+    extra,
+    dataTestid,
+    onBack,
+  } = props;
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-page-header';
+  const testId = props['data-testid'] ?? createTestId(scope, 'page-header');
 
   return (
     <div
       ref={ref}
       className={cx('cvicse-pro-page-header', styles.root)}
-      data-testid={createTestId(scope, 'page-header')}
+      data-testid={testId}
     >
       <div className={styles.left}>
         {onBack && (
           <ProButton
             type="text"
             size="small"
-            aria-label="Back"
+            aria-label="返回"
             onClick={onBack}
             icon={<ArrowLeftOutlined />}
             data-testid={createTestId(scope, 'back-button')}
@@ -50,7 +57,7 @@ export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps
           {subTitle && <div className={styles.subTitle}>{subTitle}</div>}
         </div>
       </div>
-      {extra ? <div>{extra}</div> : null}
+      {extra ? <div data-testid={createTestId(scope, 'extra')}>{extra}</div> : null}
     </div>
   );
 });

@@ -19,10 +19,17 @@ describe('ProPageHeader', () => {
     const onBack = vi.fn();
     render(<ProPageHeader title="资产中心" onBack={onBack} />);
 
-    const backButton = screen.getByLabelText(/back/i);
+    const backButton = screen.getByLabelText('返回');
     expect(backButton).toHaveClass('ant-btn');
     fireEvent.click(backButton);
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports extra area and explicit data-testid', () => {
+    render(<ProPageHeader title="资产中心" extra={<span>操作区</span>} data-testid="asset-header" />);
+
+    expect(screen.getByTestId('asset-header')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-page-header--extra')).toHaveTextContent('操作区');
   });
 });
 

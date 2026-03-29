@@ -43,5 +43,18 @@ describe('Grid', () => {
       gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
     });
   });
-});
 
+  it('supports rowGap and columnGap overrides', () => {
+    render(
+      <Grid gap={12} rowGap={20} columnGap="24px" data-testid="axis-grid">
+        <div>item</div>
+      </Grid>,
+    );
+
+    expect(screen.getByTestId('axis-grid')).toHaveStyle({
+      gap: '12px',
+      rowGap: '20px',
+      columnGap: '24px',
+    });
+  });
+});

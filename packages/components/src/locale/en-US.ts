@@ -67,6 +67,10 @@ const enUS: ProComponentsLocale = {
   ProTree: {
     searchText: 'Search',
   },
-};
+  
+  ProSelect: {
+    emptyText: 'No Data',
+  },
+}
 
 export default enUS;

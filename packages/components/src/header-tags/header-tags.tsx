@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
@@ -7,7 +7,7 @@ import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
-export type HeaderTagsCommand = 'closeOtherstabs' | 'closeLefttabs' | 'closeRighttabs' | 'closeAlltabs';
+export type HeaderTagsCommand = 'closeOtherTabs' | 'closeLeftTabs' | 'closeRightTabs' | 'closeAllTabs';
 
 export interface HeaderTagRoute {
   /** 路由路径（唯一标识） */
@@ -21,9 +21,9 @@ export interface HeaderTagRoute {
 }
 
 export interface HeaderTagsProps {
-  /** 路由页签数据（受控模式） */
+  /** 路由页签数据；不传时组件内部维护 */
   routes?: HeaderTagRoute[];
-  /** 当前激活的页签路径（受控模式） */
+  /** 当前激活的页签路径；不传时组件内部维护 */
   activePath?: string;
   /** 图标组件映射字典，通过路由的 icon 字段匹配 */
   iconMap?: Record<string, React.ReactNode | React.ComponentType>;
@@ -33,7 +33,7 @@ export interface HeaderTagsProps {
   onTabClick?: (path: string) => void;
   /** 页签数据发生变化时的回调（如关闭、新增页签） */
   onRoutesChange?: (routes: HeaderTagRoute[]) => void;
-  /** 执行下拉菜单右键指令（如关闭其他、关闭右侧）时的回调 */
+  /** 执行下拉菜单指令（如关闭其他、关闭右侧）时的回调 */
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
   /** 附加的 CSS 类名 */
   className?: string;
@@ -60,10 +60,41 @@ function getIconNode(
   return null;
 }
 
+function resolveAdjacentPath(previousRoutes: HeaderTagRoute[], nextRoutes: HeaderTagRoute[], targetPath: string): string {
+  if (!nextRoutes.length) {
+    return '';
+  }
+
+  if (nextRoutes.some((item) => item.path === targetPath)) {
+    return targetPath;
+  }
+
+  const targetIndex = previousRoutes.findIndex((item) => item.path === targetPath);
+  if (targetIndex < 0) {
+    return nextRoutes[0]?.path ?? '';
+  }
+
+  for (let index = targetIndex - 1; index >= 0; index -= 1) {
+    const fallbackPath = previousRoutes[index]?.path;
+    if (fallbackPath && nextRoutes.some((item) => item.path === fallbackPath)) {
+      return fallbackPath;
+    }
+  }
+
+  for (let index = targetIndex + 1; index < previousRoutes.length; index += 1) {
+    const fallbackPath = previousRoutes[index]?.path;
+    if (fallbackPath && nextRoutes.some((item) => item.path === fallbackPath)) {
+      return fallbackPath;
+    }
+  }
+
+  return nextRoutes[0]?.path ?? '';
+}
+
 export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
   (
     {
-      routes = [],
+      routes,
       activePath,
       iconMap,
       dataTestid,
@@ -77,74 +108,114 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     const { styles, cx } = useStyles();
     const locale = useLocale('HeaderTags');
     const scope = dataTestid ?? 'header-tags';
-    const [tabsData, setTabsData] = useState<HeaderTagRoute[]>(routes);
-    const [currentPath, setCurrentPath] = useState<string>(activePath ?? routes[0]?.path ?? '');
+    const [innerRoutes, setInnerRoutes] = useState<HeaderTagRoute[]>(routes ?? []);
+    const [innerCurrentPath, setInnerCurrentPath] = useState<string>(activePath ?? routes?.[0]?.path ?? '');
+    const mergedRoutes = routes ?? innerRoutes;
+    const isRoutesControlled = routes !== undefined;
+    const isActiveControlled = activePath !== undefined;
+    const currentPath = isActiveControlled ? activePath : innerCurrentPath;
+    const currentPathRef = useRef(currentPath);
 
     useEffect(() => {
-      setTabsData(routes);
-    }, [routes]);
+      currentPathRef.current = currentPath;
+    }, [currentPath]);
 
     useEffect(() => {
-      if (activePath) {
-        setCurrentPath(activePath);
-      } else if (!tabsData.find((item) => item.path === currentPath)) {
-        setCurrentPath(tabsData[0]?.path ?? '');
-      }
-    }, [activePath, currentPath, tabsData]);
-
-    const notifyRoutes = (nextRoutes: HeaderTagRoute[]) => {
-      setTabsData(nextRoutes);
-      onRoutesChange?.(nextRoutes);
-    };
-
-    const setNextPath = (nextRoutes: HeaderTagRoute[]) => {
-      const nextPath = nextRoutes[0]?.path ?? '';
-      setCurrentPath(nextPath);
-      if (nextPath) {
-        onTabClick?.(nextPath);
-      }
-    };
-
-    const closeByCommand = (command: HeaderTagsCommand) => {
-      const currentIndex = tabsData.findIndex((item) => item.path === currentPath);
-      let nextRoutes = tabsData;
-
-      if (command === 'closeOtherstabs') {
-        nextRoutes = tabsData.filter((item) => item.affix || item.path === currentPath);
-      }
-      if (command === 'closeLefttabs') {
-        nextRoutes = tabsData.filter((item, index) => item.affix || index >= currentIndex);
-      }
-      if (command === 'closeRighttabs') {
-        nextRoutes = tabsData.filter((item, index) => item.affix || index <= currentIndex);
-      }
-      if (command === 'closeAlltabs') {
-        nextRoutes = tabsData.filter((item) => item.affix);
-      }
-
-      notifyRoutes(nextRoutes);
-      onCommand?.(command, nextRoutes);
-
-      if (!nextRoutes.find((item) => item.path === currentPath)) {
-        setNextPath(nextRoutes);
-      }
-    };
-
-    const handleRemove: TabsProps['onEdit'] = (targetKey, action) => {
-      if (action !== 'remove') {
+      if (isActiveControlled) {
         return;
       }
-      const targetPath = String(targetKey);
-      const nextRoutes = tabsData.filter((item) => item.path !== targetPath || item.affix);
-      notifyRoutes(nextRoutes);
-      if (targetPath === currentPath) {
-        setNextPath(nextRoutes);
+
+      if (!mergedRoutes.length) {
+        if (currentPathRef.current) {
+          setInnerCurrentPath('');
+        }
+        return;
       }
-    };
+
+      if (!currentPathRef.current || !mergedRoutes.some((item) => item.path === currentPathRef.current)) {
+        setInnerCurrentPath(mergedRoutes[0]?.path ?? '');
+      }
+    }, [isActiveControlled, mergedRoutes]);
+
+    const applyRoutesChange = useCallback(
+      (nextRoutes: HeaderTagRoute[]) => {
+        if (!isRoutesControlled) {
+          setInnerRoutes(nextRoutes);
+        }
+        onRoutesChange?.(nextRoutes);
+      },
+      [isRoutesControlled, onRoutesChange],
+    );
+
+    const applyActivePath = useCallback(
+      (nextPath: string) => {
+        if (!isActiveControlled) {
+          setInnerCurrentPath(nextPath);
+        }
+        if (nextPath) {
+          onTabClick?.(nextPath);
+        }
+      },
+      [isActiveControlled, onTabClick],
+    );
+
+    const closeByCommand = useCallback(
+      (command: HeaderTagsCommand) => {
+        const currentIndex = mergedRoutes.findIndex((item) => item.path === currentPath);
+        let nextRoutes = mergedRoutes;
+
+        if (command === 'closeOtherTabs') {
+          nextRoutes = mergedRoutes.filter((item) => item.affix || item.path === currentPath);
+        }
+        if (command === 'closeLeftTabs') {
+          nextRoutes = mergedRoutes.filter((item, index) => item.affix || index >= currentIndex);
+        }
+        if (command === 'closeRightTabs') {
+          nextRoutes = mergedRoutes.filter((item, index) => item.affix || index <= currentIndex);
+        }
+        if (command === 'closeAllTabs') {
+          nextRoutes = mergedRoutes.filter((item) => item.affix);
+        }
+
+        const nextPath = resolveAdjacentPath(mergedRoutes, nextRoutes, currentPath);
+        onCommand?.(command, nextRoutes);
+        applyRoutesChange(nextRoutes);
+
+        if (nextPath !== currentPath) {
+          applyActivePath(nextPath);
+        }
+      },
+      [applyActivePath, applyRoutesChange, currentPath, mergedRoutes, onCommand],
+    );
+
+    const handleRemove = useCallback(
+      (targetKey: string | React.MouseEvent<Element> | React.KeyboardEvent<Element>, action: 'add' | 'remove') => {
+        if (action !== 'remove') {
+          return;
+        }
+
+        const targetPath = String(targetKey);
+        const nextRoutes = mergedRoutes.filter((item) => item.path !== targetPath || item.affix);
+        const nextPath = resolveAdjacentPath(mergedRoutes, nextRoutes, targetPath);
+
+        applyRoutesChange(nextRoutes);
+        if (targetPath === currentPath) {
+          applyActivePath(nextPath);
+        }
+      },
+      [applyActivePath, applyRoutesChange, currentPath, mergedRoutes],
+    ) as TabsProps['onEdit'];
+
+    const handleTabChange = useCallback(
+      (nextPath: string) => {
+        applyActivePath(nextPath);
+      },
+      [applyActivePath],
+    );
 
     const items = useMemo<TabsProps['items']>(
       () =>
-        tabsData.map((item, index) => ({
+        mergedRoutes.map((item, index) => ({
           key: item.path,
           label: (
             <span
@@ -157,29 +228,29 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           ),
           closable: !item.affix,
         })),
-      [cx, iconMap, scope, styles, tabsData],
+      [cx, iconMap, mergedRoutes, scope, styles],
     );
 
     const menuItems = useMemo<MenuProps['items']>(
       () => [
         {
-          key: 'closeOtherstabs',
+          key: 'closeOtherTabs',
           label: <span data-testid={createTestId(scope, 'close-others')}>{locale.closeOthers}</span>,
         },
         {
-          key: 'closeLefttabs',
+          key: 'closeLeftTabs',
           label: <span data-testid={createTestId(scope, 'close-left')}>{locale.closeLeft}</span>,
         },
         {
-          key: 'closeRighttabs',
+          key: 'closeRightTabs',
           label: <span data-testid={createTestId(scope, 'close-right')}>{locale.closeRight}</span>,
         },
         {
-          key: 'closeAlltabs',
+          key: 'closeAllTabs',
           label: <span data-testid={createTestId(scope, 'close-all')}>{locale.closeAll}</span>,
         },
       ],
-      [scope],
+      [locale, scope],
     );
 
     return (
@@ -193,10 +264,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           hideAdd
           type="editable-card"
           activeKey={currentPath}
-          onChange={(key) => {
-            setCurrentPath(key);
-            onTabClick?.(key);
-          }}
+          onChange={handleTabChange}
           onEdit={handleRemove}
           items={items}
           data-testid={createTestId(scope, 'tabs')}

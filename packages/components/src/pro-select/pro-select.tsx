@@ -1,44 +1,334 @@
-import React from 'react';
-import { Select } from 'antd';
+import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
+import type { DefaultOptionType, LabeledValue, RefSelectProps } from 'antd/es/select';
 import { createTestId } from '@cvicse/utils';
+import { useLocale } from '../locale';
 import { useStyles } from './style';
 
+type ProSelectRef = HTMLSpanElement | RefSelectProps;
+type SelectOption = DefaultOptionType;
+type SelectOptions = NonNullable<SelectProps['options']>;
+type ResolvedFieldNames = {
+  label: string;
+  value: string;
+  options: string;
+};
+type InternalProps = ProSelectProps & { 'data-testid'?: string };
+
+const EMPTY_OPTIONS: SelectOptions = [];
+const READONLY_EMPTY_TEXT = '-';
+const DEFAULT_FIELD_NAMES: ResolvedFieldNames = {
+  label: 'label',
+  value: 'value',
+  options: 'options',
+};
+
 export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'> {
+  /**
+   * 下拉框模式，屏蔽了 combobox 外部不可用模式
+   * @default undefined
+   */
+  mode?: 'multiple' | 'tags';
+  /**
+   * 只读模式，仅显示文本标签
+   * 开启时 ref 指向外层 span，Select 实例方法不可用
+   * @default false
+   */
+  readonly?: boolean;
+  /**
+   * 远程搜索函数，返回 options 数组。开启后内置 debounce 逻辑
+   */
+  onRemoteSearch?: (keyword: string) => Promise<SelectProps['options']>;
+  /**
+   * 远程搜索防抖延迟（毫秒）
+   * @default 300
+   */
+  searchDebounce?: number;
+  /**
+   * 自动开启虚拟滚动的数量阈值
+   * @default 100
+   */
+  virtualThreshold?: number;
+  /**
+   * 远程搜索发生错误时的回调
+   */
+  onSearchError?: (error: unknown) => void;
   /** 测试钩子 ID */
   dataTestid?: string;
-  /** 附加的 CSS 类名 */
-  className?: string;
-  /** 内联样式表 */
-  style?: React.CSSProperties;
-  /** 下拉框模式，屏蔽了 tags 外部不可用模式 */
-  mode?: 'multiple' | 'tags' | undefined;
-  /** 是否支持清除 */
-  allowClear?: boolean;
-  /** 下拉选项数据源 */
-  options?: SelectProps['options'];
+  /** 只读态宿主元素隐藏控制 */
+  hidden?: boolean;
 }
 
-export const ProSelect: React.FC<ProSelectProps> = ({
-  className,
-  dataTestid,
-  options = [],
-  getPopupContainer,
-  ...restProps
-}) => {
+const defaultGetPopupContainer = (triggerNode: HTMLElement) =>
+  triggerNode.parentElement ?? document.body;
+
+function getMergedFieldNames(fieldNames?: SelectProps['fieldNames']): ResolvedFieldNames {
+  return {
+    ...DEFAULT_FIELD_NAMES,
+    ...(fieldNames ?? {}),
+  };
+}
+
+function isLabeledValue(value: unknown): value is LabeledValue {
+  return value !== null && value !== undefined && typeof value === 'object' && 'value' in value;
+}
+
+function isOptionGroup(option: SelectOption, fieldNames: ResolvedFieldNames): boolean {
+  const optionRecord = option as Record<string, unknown>;
+  return Array.isArray(optionRecord[fieldNames.options]);
+}
+
+function getOptionChildren(option: SelectOption, fieldNames: ResolvedFieldNames): SelectOption[] {
+  const optionRecord = option as Record<string, unknown>;
+  const children = optionRecord[fieldNames.options];
+  return Array.isArray(children) ? (children as SelectOption[]) : EMPTY_OPTIONS;
+}
+
+function getOptionValue(option: SelectOption, fieldNames: ResolvedFieldNames): unknown {
+  return (option as Record<string, unknown>)[fieldNames.value];
+}
+
+function getOptionLabel(option: SelectOption, fieldNames: ResolvedFieldNames): React.ReactNode | undefined {
+  return (option as Record<string, unknown>)[fieldNames.label] as React.ReactNode | undefined;
+}
+
+function findOptionLabel(
+  options: SelectOptions,
+  rawValue: unknown,
+  fieldNames: ResolvedFieldNames,
+): React.ReactNode | undefined {
+  for (const option of options) {
+    if (!option) {
+      continue;
+    }
+
+    if (isOptionGroup(option, fieldNames)) {
+      const nestedLabel = findOptionLabel(getOptionChildren(option, fieldNames), rawValue, fieldNames);
+      if (nestedLabel !== undefined) {
+        return nestedLabel;
+      }
+      continue;
+    }
+
+    if (getOptionValue(option, fieldNames) === rawValue) {
+      return getOptionLabel(option, fieldNames);
+    }
+  }
+
+  return undefined;
+}
+
+function resolveReadonlyItemLabel(
+  item: unknown,
+  options: SelectOptions,
+  fieldNames: ResolvedFieldNames,
+): React.ReactNode {
+  if (isLabeledValue(item) && item.label !== undefined && item.label !== null) {
+    return item.label;
+  }
+
+  const rawValue = isLabeledValue(item) ? item.value : item;
+  const optionLabel = findOptionLabel(options, rawValue, fieldNames);
+  if (optionLabel !== undefined && optionLabel !== null) {
+    return optionLabel;
+  }
+
+  return rawValue ?? READONLY_EMPTY_TEXT;
+}
+
+function renderReadonlyValue(
+  value: SelectProps['value'],
+  options: SelectOptions,
+  fieldNames: ResolvedFieldNames,
+): React.ReactNode {
+  if (value === undefined || value === null) {
+    return READONLY_EMPTY_TEXT;
+  }
+
+  const items = Array.isArray(value) ? value : [value];
+  const labels = items.map((item) => resolveReadonlyItemLabel(item, options, fieldNames));
+
+  return labels.map((label, index) => {
+    const item = items[index];
+    const rawValue = isLabeledValue(item) ? item.value : item;
+    const key = `${String(rawValue ?? 'empty')}-${index}`;
+    return (
+      <React.Fragment key={key}>
+        {label}
+        {index < labels.length - 1 ? ', ' : null}
+      </React.Fragment>
+    );
+  });
+}
+
+export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref) => {
+  const props = rawProps as InternalProps;
+  const {
+    className,
+    dataTestid,
+    options: propsOptions,
+    getPopupContainer,
+    mode,
+    readonly = false,
+    onRemoteSearch,
+    searchDebounce = 300,
+    virtualThreshold = 100,
+    value,
+    loading: propsLoading,
+    onSearch: propsOnSearch,
+    notFoundContent: propsNotFoundContent,
+    virtual: propsVirtual,
+    filterOption: propsFilterOption,
+    showSearch: propsShowSearch,
+    onSearchError,
+    fieldNames,
+    style,
+    id,
+    hidden,
+    title,
+    ...restProps
+  } = props;
+
   const { styles, cx } = useStyles();
+  const locale = useLocale('ProSelect');
+  const mergedFieldNames = useMemo(() => getMergedFieldNames(fieldNames), [fieldNames]);
+  const [remoteOptions, setRemoteOptions] = useState<SelectProps['options']>(undefined);
+  const [loading, setLoading] = useState(false);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(true);
+  const searchVersionRef = useRef(0);
+
+  const clearPendingSearch = useCallback((invalidateInFlight: boolean) => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    if (invalidateInFlight) {
+      searchVersionRef.current += 1;
+    }
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      clearPendingSearch(true);
+    };
+  }, [clearPendingSearch]);
+
+  useEffect(() => {
+    if (!onRemoteSearch) {
+      clearPendingSearch(true);
+      setRemoteOptions(undefined);
+      setLoading(false);
+    }
+  }, [clearPendingSearch, onRemoteSearch]);
+
   const mergedClassName = cx(className, styles.root);
-  const testId = createTestId(dataTestid ?? 'pro-select', 'select');
-  const mergedGetPopupContainer =
-    getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
+  const testId = props['data-testid'] ?? createTestId(dataTestid ?? 'pro-select', 'select');
+  const mergedGetPopupContainer = getPopupContainer ?? defaultGetPopupContainer;
+  const mergedOptions = (onRemoteSearch ? remoteOptions ?? propsOptions : propsOptions) ?? EMPTY_OPTIONS;
+  const searchEnabled = Boolean(onRemoteSearch || propsShowSearch);
+  const shouldVirtual = useMemo(
+    () => mergedOptions.length > virtualThreshold,
+    [mergedOptions, virtualThreshold],
+  );
+
+  const handleSearch = useCallback(
+    (keyword: string) => {
+      propsOnSearch?.(keyword);
+
+      if (!onRemoteSearch) {
+        return;
+      }
+
+      clearPendingSearch(false);
+
+      if (!keyword) {
+        clearPendingSearch(true);
+        if (mountedRef.current) {
+          setRemoteOptions(undefined);
+          setLoading(false);
+        }
+        return;
+      }
+
+      searchTimerRef.current = setTimeout(async () => {
+        searchTimerRef.current = null;
+        const currentVersion = searchVersionRef.current + 1;
+        searchVersionRef.current = currentVersion;
+
+        if (mountedRef.current) {
+          setLoading(true);
+        }
+
+        try {
+          const results = await onRemoteSearch(keyword);
+          if (mountedRef.current && currentVersion === searchVersionRef.current) {
+            setRemoteOptions(results);
+          }
+        } catch (error) {
+          if (mountedRef.current && currentVersion === searchVersionRef.current) {
+            onSearchError?.(error);
+          }
+        } finally {
+          if (mountedRef.current && currentVersion === searchVersionRef.current) {
+            setLoading(false);
+          }
+        }
+      }, searchDebounce);
+    },
+    [clearPendingSearch, onRemoteSearch, onSearchError, propsOnSearch, searchDebounce],
+  );
+
+  if (readonly) {
+    return (
+      <span
+        ref={ref as React.Ref<HTMLSpanElement>}
+        id={id}
+        hidden={hidden}
+        title={title}
+        className={mergedClassName}
+        style={style}
+        data-testid={testId}
+        aria-readonly="true"
+      >
+        {renderReadonlyValue(value, mergedOptions, mergedFieldNames)}
+      </span>
+    );
+  }
 
   return (
     <Select
+      ref={ref as React.Ref<RefSelectProps>}
+      id={id}
+      title={title}
       className={mergedClassName || undefined}
+      style={style}
       data-testid={testId}
-      options={options}
+      options={mergedOptions}
       getPopupContainer={mergedGetPopupContainer}
+      mode={mode}
+      onSearch={searchEnabled ? handleSearch : undefined}
+      filterOption={onRemoteSearch ? false : propsFilterOption}
+      showSearch={onRemoteSearch ? true : propsShowSearch}
+      loading={loading || propsLoading}
+      notFoundContent={
+        loading ? (
+          <Spin size="small" />
+        ) : propsNotFoundContent !== undefined ? (
+          propsNotFoundContent
+        ) : (
+          locale.emptyText
+        )
+      }
+      virtual={propsVirtual ?? shouldVirtual}
+      value={value}
+      fieldNames={fieldNames}
       {...restProps}
     />
   );
-};
+});
+
+ProSelect.displayName = 'ProSelect';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProSteps } from '..';
 
@@ -58,6 +58,39 @@ describe('ProSteps', () => {
     expect(horizontal.className).toContain('custom-steps');
     expect(horizontal.className).not.toContain('ishorizontal');
     expect(horizontal.className).not.toBe(normalClassName);
+  });
+
+  it('supports vertical direction and explicit data-testid', () => {
+    render(
+      <ProSteps
+        data-testid="asset-steps"
+        direction="vertical"
+        items={[{ title: '开始' }, { title: '进行中' }]}
+      />,
+    );
+
+    const steps = screen.getByTestId('asset-steps');
+    expect(steps.className).toContain('ant-steps-vertical');
+  });
+
+  it('warns when deprecated steps is used and when direction is overridden by isHorizontal', () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    render(
+      <ProSteps
+        steps={[{ title: '开始' }, { title: '进行中' }]}
+        items={[{ title: '开始' }, { title: '进行中' }]}
+        isHorizontal
+        direction="vertical"
+      />,
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(3);
+    expect(warnSpy.mock.calls[0][0]).toContain('`steps`');
+    expect(warnSpy.mock.calls[1][0]).toContain('`steps`');
+    expect(warnSpy.mock.calls[2][0]).toContain('`direction`');
+
+    warnSpy.mockRestore();
   });
 });
 

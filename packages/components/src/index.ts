@@ -1,4 +1,3 @@
-export * from './ready-badge';
 export * from './pro-button';
 export * from './pro-card';
 export * from './pro-dialog';

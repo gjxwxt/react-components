@@ -70,6 +70,11 @@ export interface SideBarLocale {
   title: string;
 }
 
+// ─── ProSelect ─────────────────────────────────────────────
+export interface ProSelectLocale {
+  emptyText: string;
+}
+
 // ─── ProTree ───────────────────────────────────────────────
 export interface ProTreeLocale {
   searchText: string;
@@ -97,4 +102,5 @@ export interface ProComponentsLocale {
   HeaderTags: HeaderTagsLocale;
   SideBar: SideBarLocale;
   ProTree: ProTreeLocale;
+  ProSelect: ProSelectLocale;
 }

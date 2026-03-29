@@ -56,6 +56,7 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(({
 }, ref) => {
   const { styles: s } = useStyles();
   const scope = dataTestid ?? 'pro-card';
+  const shouldShowActions = showActions && actions.length > 0;
 
   const menu = {
     items: actions.map((action, index) => ({
@@ -66,8 +67,8 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(({
   };
 
   return (
-    <div ref={ref} className={s.hoverCardWrapper}>
-      {showActions ? (
+    <div ref={ref} className={s.hoverCardWrapper} data-testid={createTestId(scope, 'card')}>
+      {shouldShowActions ? (
         <div className={s.cardActions}>
           <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
             <ProButton

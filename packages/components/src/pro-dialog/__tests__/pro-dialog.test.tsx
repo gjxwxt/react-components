@@ -21,6 +21,17 @@ describe('ProDialog', () => {
     expect(screen.getByText('Body Content')).toBeInTheDocument();
   });
 
+  it('does not render a placeholder title when title is omitted', () => {
+    render(
+      <ProDialog dialogVisible appendToBody={false}>
+        Body
+      </ProDialog>,
+    );
+
+    expect(screen.queryByText('title')).toBeNull();
+    expect(screen.getByText('Body')).toBeInTheDocument();
+  });
+
   it('hides footer buttons when showFootButton is false', () => {
     render(
       <ProDialog dialogVisible appendToBody={false} showFootButton={false}>
@@ -68,6 +79,19 @@ describe('ProDialog', () => {
 
     expect(screen.getByTestId('user-dialog--dialog')).toBeInTheDocument();
     expect(screen.getByTestId('user-dialog--body')).toBeInTheDocument();
+  });
+
+  it('lets cancel button fall back to onClose and supports explicit data-testid', () => {
+    const onClose = vi.fn();
+    render(
+      <ProDialog dialogVisible appendToBody={false} onClose={onClose} data-testid="explicit-dialog">
+        Body
+      </ProDialog>,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-dialog--cancel-button'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('explicit-dialog')).toBeInTheDocument();
   });
 
   it('applies default responsive width with max width when width is not provided', () => {

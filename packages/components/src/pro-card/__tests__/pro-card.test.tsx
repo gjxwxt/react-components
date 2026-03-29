@@ -23,6 +23,11 @@ describe('ProCard', () => {
     expect(screen.queryByTestId('pro-card-dropdown-trigger--button')).toBeNull();
   });
 
+  it('hides actions when action list is empty', () => {
+    render(<ProCard showActions actions={[]}>Body</ProCard>);
+    expect(screen.queryByTestId('pro-card-dropdown-trigger--button')).toBeNull();
+  });
+
   it('shows actions and triggers command callback', () => {
     const onActionClick = vi.fn();
 
@@ -43,6 +48,11 @@ describe('ProCard', () => {
     fireEvent.click(screen.getByTestId('asset-card--dropdown-item-0'));
 
     expect(onActionClick).toHaveBeenCalledWith('edit');
+  });
+
+  it('exposes a stable root test id', () => {
+    render(<ProCard dataTestid="asset-card">Body</ProCard>);
+    expect(screen.getByTestId('asset-card--card')).toBeInTheDocument();
   });
 });
 

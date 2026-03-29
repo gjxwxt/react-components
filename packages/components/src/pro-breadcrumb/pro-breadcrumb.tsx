@@ -8,6 +8,8 @@ export interface ProBreadCrumbItem {
   path: string;
   /** 面包屑项的显示名称 */
   name: string;
+  /** 自定义点击回调 */
+  onClick?: () => void;
 }
 
 export interface ProBreadCrumbProps {
@@ -21,6 +23,32 @@ export interface ProBreadCrumbProps {
   dataTestid?: string;
 }
 
+function renderBreadcrumbItem(
+  item: ProBreadCrumbItem,
+  index: number,
+  total: number,
+  scope: string,
+): React.ReactNode {
+  if (index < total - 1) {
+    return (
+      <a
+        href={item.path}
+        onClick={(event) => {
+          if (item.onClick) {
+            event.preventDefault();
+            item.onClick();
+          }
+        }}
+        data-testid={createTestId(scope, `breadcrumb-text-${index}`)}
+      >
+        {item.name}
+      </a>
+    );
+  }
+
+  return <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>;
+}
+
 export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps>(({
   separator = '/',
   separatorIcon,
@@ -31,7 +59,7 @@ export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps
   const finalSeparator = separatorIcon ?? separator;
   const items = data.map((item, index) => ({
     key: item.path,
-    title: <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>,
+    title: renderBreadcrumbItem(item, index, data.length, scope),
   }));
 
   return (

@@ -10,21 +10,36 @@ export interface SvgIconProps {
   prefix?: string;
   /** 图标自定义样式 */
   iconStyle?: CSSProperties;
+  /** 附加类名 */
+  className?: string;
+  /** 为非装饰性图标提供可访问名称 */
+  ariaLabel?: string;
   /** 测试钩子 ID */
   dataTestid?: string;
 }
 
-export const SvgIcon = React.forwardRef<HTMLDivElement, SvgIconProps>(({
+export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(({
   name,
   prefix = 'icon',
   iconStyle = {},
+  className,
+  ariaLabel,
   dataTestid,
 }, ref) => {
   const scope = dataTestid ?? 'svg-icon';
-  const className = `${prefix} ${prefix}-${name}`;
+  const mergedClassName = [prefix, `${prefix}-${name}`, className].filter(Boolean).join(' ');
 
-  return <div ref={ref} className={className} style={iconStyle} data-testid={createTestId(scope, 'icon')} />;
+  return (
+    <span
+      ref={ref}
+      className={mergedClassName}
+      style={iconStyle}
+      data-testid={createTestId(scope, 'icon')}
+      aria-hidden={ariaLabel ? undefined : 'true'}
+      aria-label={ariaLabel}
+      role={ariaLabel ? 'img' : undefined}
+    />
+  );
 });
 
 SvgIcon.displayName = 'SvgIcon';
-

@@ -1,7 +1,7 @@
 ﻿import React from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProBreadCrumb } from '..';
 
@@ -20,6 +20,26 @@ describe('ProBreadCrumb', () => {
 
     expect(screen.getByText('首页')).toBeInTheDocument();
     expect(screen.getByText('详情')).toBeInTheDocument();
+  });
+
+  it('renders intermediate items as links and supports click handlers', () => {
+    const onHomeClick = vi.fn();
+    render(
+      <ProBreadCrumb
+        data={[
+          { path: '/', name: '首页', onClick: onHomeClick },
+          { path: '/detail', name: '详情' },
+        ]}
+      />,
+    );
+
+    const home = screen.getByText('首页');
+    expect(home.tagName).toBe('A');
+    fireEvent.click(home);
+    expect(onHomeClick).toHaveBeenCalledTimes(1);
+
+    const detail = screen.getByText('详情');
+    expect(detail.tagName).toBe('SPAN');
   });
 });
 

@@ -58,6 +58,11 @@ describe('ProButton', () => {
     expect(screen.getByTestId('order-list--button')).toBeInTheDocument();
   });
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<ProButton dataTestid="legacy-id" data-testid="explicit-id">Submit</ProButton>);
+    expect(screen.getByTestId('explicit-id')).toBeInTheDocument();
+  });
+
   it('emits click through onClick', () => {
     const onClick = vi.fn();
     render(<ProButton onClick={onClick}>Submit</ProButton>);

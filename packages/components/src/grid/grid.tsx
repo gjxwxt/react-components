@@ -3,11 +3,19 @@ import React from 'react';
 import { createTestId } from '@cvicse/utils';
 import { useStyles } from './style';
 
+type InternalGridProps = GridProps & {
+  'data-testid'?: string;
+};
+
 export interface GridProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
   /** 指定网格的列数，不传则根据 minColumnWidth 自动响应式布局 */
   columns?: number;
   /** 网格之间的间距，支持数字(px)或字符串(如 "10px 20px") */
   gap?: number | string;
+  /** 行间距，优先级高于 gap */
+  rowGap?: number | string;
+  /** 列间距，优先级高于 gap */
+  columnGap?: number | string;
   /** 在未指定 columns 的自动模式下，每列的最小宽度约束 */
   minColumnWidth?: number;
   /** 测试钩子 ID */
@@ -19,6 +27,11 @@ function resolveGap(gap: GridProps['gap']): string | number {
   return gap ?? 12;
 }
 
+function resolveAxisGap(axisGap: GridProps['rowGap'], fallbackGap: string | number): string | number {
+  if (typeof axisGap === 'number') return `${axisGap}px`;
+  return axisGap ?? fallbackGap;
+}
+
 function resolveTemplateColumns(columns: GridProps['columns'], minColumnWidth: number): string {
   if (typeof columns === 'number' && columns > 0) {
     return `repeat(${columns}, minmax(0, 1fr))`;
@@ -26,18 +39,23 @@ function resolveTemplateColumns(columns: GridProps['columns'], minColumnWidth: n
   return `repeat(auto-fit, minmax(${minColumnWidth}px, 1fr))`;
 }
 
-export const Grid = React.forwardRef<HTMLDivElement, GridProps>(({
-  columns,
-  gap = 12,
-  minColumnWidth = 240,
-  className,
-  style,
-  dataTestid,
-  children,
-  ...restProps
-}, ref) => {
+export const Grid = React.forwardRef<HTMLDivElement, GridProps>((rawProps, ref) => {
+  const props = rawProps as InternalGridProps;
+  const {
+    columns,
+    gap = 12,
+    rowGap,
+    columnGap,
+    minColumnWidth = 240,
+    className,
+    style,
+    dataTestid,
+    children,
+    ...restProps
+  } = props;
   const { styles, cx } = useStyles();
-  const testId = createTestId(dataTestid ?? 'grid', 'layout');
+  const testId = props['data-testid'] ?? createTestId(dataTestid ?? 'grid', 'layout');
+  const baseGap = resolveGap(gap);
 
   return (
     <div
@@ -46,7 +64,9 @@ export const Grid = React.forwardRef<HTMLDivElement, GridProps>(({
       data-testid={testId}
       style={{
         display: 'grid',
-        gap: resolveGap(gap),
+        gap: baseGap,
+        rowGap: resolveAxisGap(rowGap, baseGap),
+        columnGap: resolveAxisGap(columnGap, baseGap),
         gridTemplateColumns: resolveTemplateColumns(columns, minColumnWidth),
         ...style,
       }}

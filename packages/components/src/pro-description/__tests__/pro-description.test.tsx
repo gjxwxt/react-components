@@ -55,5 +55,18 @@ describe('ProDescription', () => {
 
     expect(screen.getByTestId('status-render')).toHaveTextContent('RUNNING');
   });
+
+  it('supports nested prop paths and explicit data-testid', () => {
+    render(
+      <ProDescription
+        data-testid="asset-description"
+        data={{ owner: { profile: { name: '张三' } } }}
+        schema={[{ label: '负责人', prop: 'owner.profile.name' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('asset-description')).toBeInTheDocument();
+    expect(screen.getByText('张三')).toBeInTheDocument();
+  });
 });
 

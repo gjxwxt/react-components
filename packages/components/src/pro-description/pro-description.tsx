@@ -4,6 +4,10 @@ import type { DescriptionsProps } from 'antd';
 
 import { createTestId } from '@cvicse/utils';
 
+type InternalProDescriptionProps = ProDescriptionProps & {
+  'data-testid'?: string;
+};
+
 export interface ProDescriptionSchemaItem {
   /** 描述项的标签文案 */
   label?: React.ReactNode;
@@ -26,19 +30,36 @@ export interface ProDescriptionProps extends Omit<DescriptionsProps, 'children'>
   dataTestid?: string;
 }
 
-export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionProps>(({
-  data,
-  schema,
-  dataTestid,
-  ...rest
-}, ref) => {
+function resolveDataByPath(data: Record<string, unknown>, path?: string): unknown {
+  if (!path) {
+    return undefined;
+  }
+
+  // 支持 a.b.c 形式的嵌套字段读取，减少业务方为简单取值额外编写 render 的成本。
+  return path.split('.').reduce<unknown>((current, key) => {
+    if (current && typeof current === 'object' && key in (current as Record<string, unknown>)) {
+      return (current as Record<string, unknown>)[key];
+    }
+    return undefined;
+  }, data);
+}
+
+export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionProps>((rawProps, ref) => {
+  const props = rawProps as InternalProDescriptionProps;
+  const {
+    data,
+    schema,
+    dataTestid,
+    ...rest
+  } = props;
   const scope = dataTestid ?? 'pro-description';
+  const testId = props['data-testid'] ?? createTestId(scope, 'descriptions');
 
   return (
     <div ref={ref}>
-      <Descriptions {...rest} data-testid={createTestId(scope, 'descriptions')}>
+      <Descriptions {...rest} data-testid={testId}>
       {schema.map((item, index) => {
-        const value = item.prop ? data[item.prop] : undefined;
+        const value = resolveDataByPath(data, item.prop);
         const content =
           item.render?.(value, data) ??
           (value === undefined || value === null || value === '' ? item.default ?? '-' : value);
@@ -60,4 +81,3 @@ export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionPro
 });
 
 ProDescription.displayName = 'ProDescription';
-

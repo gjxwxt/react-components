@@ -12,8 +12,14 @@ describe('ProAlert', () => {
     const onClose = vi.fn();
     render(<ProAlert message="提示" closable onClose={onClose} />);
 
+    expect(screen.getByTestId('pro-alert--root')).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/close/i));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<ProAlert message="提示" dataTestid="legacy-alert" data-testid="explicit-alert" />);
+    expect(screen.getByTestId('explicit-alert')).toBeInTheDocument();
   });
 });
 

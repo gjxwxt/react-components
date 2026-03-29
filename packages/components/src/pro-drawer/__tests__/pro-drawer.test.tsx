@@ -31,6 +31,16 @@ describe('ProDrawer', () => {
     expect(screen.getByTestId('custom-drawer--drawer')).toBeInTheDocument();
   });
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(
+      <ProDrawer drawerVisible title="抽屉标题" dataTestid="legacy-drawer" data-testid="explicit-drawer" getContainer={false}>
+        内容
+      </ProDrawer>,
+    );
+
+    expect(screen.getByTestId('explicit-drawer')).toBeInTheDocument();
+  });
+
   it('expands parent drawer size when nested drawer is opened', async () => {
     render(
       <ProDrawer drawerVisible title="外层抽屉" width={400} getContainer={false}>
@@ -46,6 +56,58 @@ describe('ProDrawer', () => {
     await waitFor(() => {
       const outerWidth = (drawers[0] as HTMLElement).style.width;
       expect(outerWidth).toBe('500px');
+      });
+  });
+
+  it('converts percentage autoWidth into px increment when parent drawer uses px width', async () => {
+    render(
+      <ProDrawer drawerVisible title="外层抽屉" width={400} getContainer={false}>
+        <ProDrawer drawerVisible title="内层抽屉" width="50%" autoWidth="10%" getContainer={false}>
+          内容
+        </ProDrawer>
+      </ProDrawer>,
+    );
+
+    const drawers = document.querySelectorAll('.ant-drawer');
+    expect(drawers.length).toBeGreaterThan(1);
+
+    await waitFor(() => {
+      const outerWidth = (drawers[0] as HTMLElement).style.width;
+      expect(outerWidth).toBe('440px');
+    });
+  });
+
+  it('expands parent drawer size in default portal mode', async () => {
+    render(
+      <ProDrawer drawerVisible title="外层抽屉" width={400}>
+        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100}>
+          内容
+        </ProDrawer>
+      </ProDrawer>,
+    );
+
+    await waitFor(() => {
+      const drawers = document.body.querySelectorAll('.ant-drawer');
+      expect(drawers.length).toBeGreaterThan(1);
+      expect((drawers[0] as HTMLElement).style.width).toBe('500px');
+    });
+  });
+
+  it('preserves semantic units when parent drawer uses percentage size and increment uses px', async () => {
+    render(
+      <ProDrawer drawerVisible title="外层抽屉" width="60%" getContainer={false}>
+        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
+          内容
+        </ProDrawer>
+      </ProDrawer>,
+    );
+
+    const drawers = document.querySelectorAll('.ant-drawer');
+    expect(drawers.length).toBeGreaterThan(1);
+
+    await waitFor(() => {
+      const outerWidth = (drawers[0] as HTMLElement).style.width;
+      expect(outerWidth).toBe('calc(60% + 100px)');
     });
   });
 });

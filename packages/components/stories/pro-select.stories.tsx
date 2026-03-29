@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
+import type { SelectProps } from 'antd';
 import { ProSelect } from '../src/pro-select';
 
 const meta = {
@@ -118,6 +119,83 @@ export const Searchable: Story = {
         />
         <span style={{ color: '#666', fontSize: 12 }}>当前搜索词：{keyword || '（空）'}</span>
       </div>
+    );
+  },
+};
+
+export const ReadonlyMode: Story = {
+  name: '只读模式',
+  render: () => {
+    return (
+      <div style={{ display: 'flex', gap: 16, flexDirection: 'column' }}>
+        <div>
+          <h4>单选只读:</h4>
+          <ProSelect
+            readonly
+            value="jack"
+            options={options}
+            style={{ width: 200 }}
+          />
+        </div>
+        <div>
+          <h4>多选只读:</h4>
+          <ProSelect
+            readonly
+            mode="multiple"
+            value={['jack', 'lucy']}
+            options={options}
+            style={{ width: 300 }}
+          />
+        </div>
+      </div>
+    );
+  },
+};
+
+export const RemoteSearchMode: Story = {
+  name: '远程搜索模式 (防抖)',
+  render: () => {
+    const fetchUserList = async (username: string) => {
+      console.log('fetching user', username);
+      return new Promise<SelectProps['options']>((resolve) => {
+        setTimeout(() => {
+          resolve([
+            { label: `${username} - 结果 1`, value: `${username}_1` },
+            { label: `${username} - 结果 2`, value: `${username}_2` },
+            { label: `${username} - 结果 3`, value: `${username}_3` },
+          ]);
+        }, 800);
+      });
+    };
+
+    return (
+      <ProSelect
+        onRemoteSearch={fetchUserList}
+        placeholder="输入关键字进行远程搜索"
+        style={{ width: 300 }}
+        options={[
+          { value: 'recommended1', label: '默认推荐选项 A' },
+          { value: 'recommended2', label: '默认推荐选项 B' },
+        ]}
+      />
+    );
+  },
+};
+
+export const VirtualScroll: Story = {
+  name: '大数据自动开启虚拟滚动',
+  render: () => {
+    const largeOptions = Array.from({ length: 150 }).map((_, i) => ({
+      value: i,
+      label: `大数据级连 - 选项 ${i}`,
+    }));
+
+    return (
+      <ProSelect
+        options={largeOptions}
+        placeholder="默认 100 条以上开启虚拟滚动"
+        style={{ width: 300 }}
+      />
     );
   },
 };

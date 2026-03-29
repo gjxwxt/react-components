@@ -67,6 +67,10 @@ const zhCN: ProComponentsLocale = {
   ProTree: {
     searchText: '搜索',
   },
-};
+ 
+  ProSelect: {
+    emptyText: '暂无数据',
+  },
+}
 
 export default zhCN;

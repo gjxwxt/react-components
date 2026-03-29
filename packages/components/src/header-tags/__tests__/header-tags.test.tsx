@@ -46,6 +46,45 @@ describe('HeaderTags', () => {
 
     expect(onTabClick).toHaveBeenCalledWith('/home');
   });
+
+  it('prefers the adjacent previous tab when closing the active tab', () => {
+    const onTabClick = vi.fn();
+    const onRoutesChange = vi.fn();
+    render(
+      <HeaderTags
+        routes={routes}
+        activePath="/detail"
+        onTabClick={onTabClick}
+        onRoutesChange={onRoutesChange}
+      />,
+    );
+
+    const closeButtons = document.querySelectorAll('.ant-tabs-tab-remove');
+    fireEvent.click(closeButtons[1] as Element);
+
+    expect(onRoutesChange).toHaveBeenCalledWith([
+      { path: '/home', title: '首页', affix: true },
+      { path: '/assets', title: '资产中心' },
+    ]);
+    expect(onTabClick).toHaveBeenCalledWith('/assets');
+  });
+
+  it('fires onCommand before onRoutesChange', () => {
+    const events: string[] = [];
+    render(
+      <HeaderTags
+        routes={routes}
+        activePath="/assets"
+        onCommand={() => events.push('command')}
+        onRoutesChange={() => events.push('routes')}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('header-tags-more-trigger--button'));
+    fireEvent.click(screen.getByTestId('header-tags--close-others'));
+
+    expect(events).toEqual(['command', 'routes']);
+  });
 });
 
 
