@@ -41,7 +41,7 @@ React 组件库当前主要短板：
 ### 4.1 第一优先级
 
 1. 持续强化 `ProTable / ProForm / DynamicForm` 三个标杆组件。
-2. 完成 `SearchForm / BatchUpload / ProECharts / SideBar / ProNavigation` 第二梯队成熟度拉齐，并将树形页面主线收口到 `ProTree`。
+2. 基于已经完成收口的 `SearchForm / BatchUpload / ProECharts / SideBar / ProNavigation / ProTree`，继续沉淀模板、边界说明和推广资料。
 3. 沉淀企业级标准组合模板，而不是只维护单组件文档。
 
 ### 4.2 第二优先级
