@@ -20,6 +20,10 @@ export interface ProPageHeaderProps {
   dataTestid?: string;
   /** 点击标题左侧返回箭头的回调，不传则不显示返回箭头 */
   onBack?: () => void;
+  /** 附加到根容器的 CSS 类名 */
+  className?: string;
+  /** 根容器内联样式 */
+  style?: React.CSSProperties;
 }
 
 export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>((rawProps, ref) => {
@@ -30,6 +34,8 @@ export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps
     extra,
     dataTestid,
     onBack,
+    className,
+    style,
   } = props;
   const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-page-header';
@@ -38,7 +44,8 @@ export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps
   return (
     <div
       ref={ref}
-      className={cx('cvicse-pro-page-header', styles.root)}
+      className={cx('cvicse-pro-page-header', styles.root, className)}
+      style={style}
       data-testid={testId}
     >
       <div className={styles.left}>

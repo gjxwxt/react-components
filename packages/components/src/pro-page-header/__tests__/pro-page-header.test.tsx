@@ -31,5 +31,14 @@ describe('ProPageHeader', () => {
     expect(screen.getByTestId('asset-header')).toBeInTheDocument();
     expect(screen.getByTestId('pro-page-header--extra')).toHaveTextContent('操作区');
   });
+
+  it('forwards className and style to the root container', () => {
+    render(<ProPageHeader title="资产中心" className="custom-page-header" style={{ marginBottom: 24 }} />);
+
+    expect(screen.getByTestId('pro-page-header--page-header')).toHaveClass('custom-page-header');
+    expect(screen.getByTestId('pro-page-header--page-header')).toHaveStyle({
+      marginBottom: '24px',
+    });
+  });
 });
 
