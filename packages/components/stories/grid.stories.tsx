@@ -22,7 +22,7 @@ export const Basic: Story = {
     columns: 3,
     gap: 12,
     children: ['A', 'B', 'C', 'D', 'E', 'F'].map((item) => (
-      <ProCard key={item} header={`Card-${item}`}>
+      <ProCard key={item} header={`卡片-${item}`}>
         {item}
       </ProCard>
     )),
@@ -35,7 +35,7 @@ export const AutoFit: Story = {
     minColumnWidth: 220,
     gap: 16,
     children: ['1', '2', '3', '4'].map((item) => (
-      <ProCard key={item} header={`Auto-${item}`}>
+      <ProCard key={item} header={`自适应-${item}`}>
         响应式网格项 {item}
       </ProCard>
     )),

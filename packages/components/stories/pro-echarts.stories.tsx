@@ -143,12 +143,14 @@ export const 经营看板: Story = {
 };
 
 export const Basic: Story = {
+  name: '基础折线图',
   args: {
     option: baseOption,
   },
 };
 
 export const Bar: Story = {
+  name: '柱状图',
   args: {
     option: {
       tooltip: { trigger: 'axis' },
@@ -160,6 +162,7 @@ export const Bar: Story = {
 };
 
 export const EmptyState: Story = {
+  name: '空状态',
   args: {
     option: { series: [] },
   },
@@ -167,6 +170,7 @@ export const EmptyState: Story = {
 };
 
 export const WatchResizeOff: Story = {
+  name: '关闭自动监听尺寸',
   args: {
     option: baseOption,
     watchResize: false,
@@ -174,6 +178,7 @@ export const WatchResizeOff: Story = {
 };
 
 export const WithRefResize: Story = {
+  name: 'Ref 手动触发重绘',
   args: {
     option: baseOption,
   },
@@ -195,6 +200,7 @@ export const WithRefResize: Story = {
 };
 
 export const WithEvents: Story = {
+  name: '事件回调',
   args: {
     option: baseOption,
   },
@@ -203,7 +209,7 @@ export const WithEvents: Story = {
       option={baseOption}
       onEvents={{
         click: () => {
-          window.alert('Chart clicked');
+          window.alert('图表被点击了');
         },
       }}
     />
