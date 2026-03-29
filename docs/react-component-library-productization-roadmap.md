@@ -82,9 +82,8 @@
 ### 4.4 基础设施能力
 
 1. `ProConfigProvider`
-2. `ReadyBadge`
-3. `charts` 子路径导出
-4. `@cvicse/utils / @cvicse/style-base / @cvicse/icons` 公共包体系
+2. `charts` 子路径导出
+3. `@cvicse/utils / @cvicse/style-base / @cvicse/icons` 公共包体系
 
 ## 5. 近期执行重点
 
