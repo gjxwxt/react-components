@@ -231,6 +231,8 @@ export interface SideBarProps {
   style?: React.CSSProperties;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
   /** 附加的 CSS 类名 */
   className?: string;
 }
@@ -276,12 +278,14 @@ export const SideBar: React.FC<SideBarProps> = ({
   menuBackgroundColor,
   style,
   dataTestid,
+  ['data-testid']: explicitDataTestid,
   className,
 }) => {
   const { styles, cx } = useStyles();
   const locale = useLocale('SideBar');
   const mergedTitle = title ?? locale.title;
-  const testId = createTestId(dataTestid ?? 'side-bar', 'container');
+  // 与组件库统一测试协议保持一致，显式 data-testid 优先覆盖 scope 派生值。
+  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
   const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed);
   const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? getFirstSelectableKey(items));

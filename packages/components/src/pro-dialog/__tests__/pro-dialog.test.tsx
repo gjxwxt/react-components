@@ -105,5 +105,15 @@ describe('ProDialog', () => {
     expect(modal).not.toBeNull();
     expect(modal).toHaveStyle({ maxWidth: '720px' });
   });
+
+  it('respects string maxHeight values without coercing them to pixels', () => {
+    render(
+      <ProDialog dialogVisible appendToBody={false} maxHeight="50vh">
+        Body
+      </ProDialog>,
+    );
+
+    expect(screen.getByTestId('pro-dialog--body')).toHaveStyle({ maxHeight: '50vh' });
+  });
 });
 

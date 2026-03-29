@@ -364,7 +364,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     );
   };
 
-  const testId = dataTestid ?? explicitDataTestid ?? 'search-form';
+  // 统一与组件库其余组件的约定：显式传入 data-testid 时优先级最高。
+  const testId = explicitDataTestid ?? dataTestid ?? 'search-form';
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const renderedFields = React.useMemo(

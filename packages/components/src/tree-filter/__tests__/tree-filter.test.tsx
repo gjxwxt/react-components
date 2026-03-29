@@ -43,5 +43,11 @@ describe('TreeFilter', () => {
     render(<TreeFilter treeData={treeData} value="security" />);
     expect(screen.getByText('安全域')).toBeInTheDocument();
   });
-});
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<TreeFilter treeData={treeData} data-testid="explicit-tree-filter" dataTestid="legacy-tree-filter" />);
+
+    expect(screen.getByTestId('explicit-tree-filter')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-tree-filter--select')).not.toBeInTheDocument();
+  });
+});

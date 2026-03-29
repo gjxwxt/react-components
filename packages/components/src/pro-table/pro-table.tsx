@@ -89,6 +89,8 @@ export interface ProTableProps<T extends object = Record<string, unknown>>
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 export const ProTable = <T extends object = Record<string, unknown>>({
@@ -114,6 +116,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   rowKey = 'id',
   loading = false,
   dataTestid,
+  ['data-testid']: explicitDataTestid,
   className,
   rowSelection,
   ...rest
@@ -123,7 +126,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const mergedRefreshText = refreshText ?? locale.refreshText;
   const mergedColumnSettingText = columnSettingText ?? locale.columnSettingText;
   const scope = dataTestid ?? 'pro-table';
-  const testId = createTestId(scope, 'table');
+  // 对齐组件库统一约定：显式 data-testid 优先，其次才是 dataTestid scope 派生值。
+  const testId = explicitDataTestid ?? createTestId(scope, 'table');
   const [current, setCurrent] = React.useState(
     pagination && pagination.current ? pagination.current : 1,
   );

@@ -40,8 +40,13 @@ export interface ProDialogProps
 }
 
 function resolveMaxHeight(maxHeight: ProDialogProps['maxHeight']): string {
+  if (typeof maxHeight === 'string') {
+    return maxHeight.trim() || '300px';
+  }
+
   const value = Number(maxHeight ?? 300);
 
+  // 数字型 maxHeight 仍然保持保护上限，避免业务直接把内容区撑到不可控高度。
   if (value > 500) {
     return '500px';
   }

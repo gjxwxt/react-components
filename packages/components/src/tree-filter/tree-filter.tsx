@@ -13,6 +13,8 @@ export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'dat
   treeData: NonNullable<TreeSelectProps['treeData']>;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 /**
@@ -22,6 +24,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
   treeData,
   className,
   dataTestid,
+  ['data-testid']: explicitDataTestid,
   allowClear = true,
   treeDefaultExpandAll = true,
   style,
@@ -30,7 +33,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(styles.defaultMinWidth, className, styles.root);
-  const testId = createTestId(dataTestid ?? 'tree-filter', 'select');
+  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'tree-filter', 'select');
   const mergedGetPopupContainer =
     getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
 

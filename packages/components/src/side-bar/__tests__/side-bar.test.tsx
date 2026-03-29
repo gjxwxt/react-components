@@ -33,6 +33,13 @@ describe('SideBar', () => {
     expect(screen.getByText('流程引擎')).toBeInTheDocument();
   });
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<SideBar title="场景导航" items={items} data-testid="explicit-sidebar" dataTestid="legacy-sidebar" />);
+
+    expect(screen.getByTestId('explicit-sidebar')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-sidebar--container')).not.toBeInTheDocument();
+  });
+
   it('calls onSelect when clicking menu item', () => {
     const onSelect = vi.fn();
     render(<SideBar title="场景导航" items={items} onSelect={onSelect} />);

@@ -36,6 +36,20 @@ describe('ProTable', () => {
     expect(screen.getByText('任务B')).toBeInTheDocument();
   });
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        data-testid="explicit-table"
+        dataTestid="legacy-table"
+      />,
+    );
+
+    expect(screen.getByTestId('explicit-table')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-table')).not.toBeInTheDocument();
+  });
+
   it('supports search and toolbar slots', () => {
     render(
       <ProTable<DemoRow>

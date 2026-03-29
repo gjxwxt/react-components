@@ -16,6 +16,13 @@ describe('BatchUpload', () => {
     expect(screen.getByText('点击或拖拽文件到此区域上传')).toBeInTheDocument();
   });
 
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<BatchUpload data-testid="explicit-upload" dataTestid="legacy-upload" />);
+
+    expect(screen.getByTestId('explicit-upload')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-upload--uploader')).not.toBeInTheDocument();
+  });
+
   it('supports custom dragText and dragHintText', () => {
     render(<BatchUpload dragText="上传文件" dragHintText="仅支持 CSV" />);
     expect(screen.getByText('上传文件')).toBeInTheDocument();
