@@ -15,15 +15,15 @@ const meta = {
     mode: {
       control: 'select',
       options: ['multiple', 'tags', undefined],
-      description: 'The mode of the select',
+      description: '选择器模式',
     },
     allowClear: {
       control: 'boolean',
-      description: 'Show clear button',
+      description: '是否显示清空按钮',
     },
     placeholder: {
       control: 'text',
-      description: 'Placeholder of select',
+      description: '占位提示文案',
     },
     showSearch: {
       control: 'boolean',
@@ -36,16 +36,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const options = [
-  { value: 'jack', label: 'Jack' },
-  { value: 'lucy', label: 'Lucy' },
-  { value: 'Yiminghe', label: 'yiminghe' },
+  { value: 'zhangsan', label: '张三' },
+  { value: 'lisi', label: '李四' },
+  { value: 'wangwu', label: '王五' },
 ];
 
 export const Basic: Story = {
   name: '基础用法',
   args: {
     options,
-    placeholder: 'Please select a value',
+    placeholder: '请选择一项',
     style: { width: 200 },
   },
 };
@@ -55,7 +55,7 @@ export const Multiple: Story = {
   args: {
     mode: 'multiple',
     options,
-    placeholder: 'Please select multiple values',
+    placeholder: '请选择多项',
     style: { width: '100%' },
   },
 };
@@ -65,7 +65,7 @@ export const Clearable: Story = {
   args: {
     allowClear: true,
     options,
-    placeholder: 'Select a value to clear',
+    placeholder: '选择后可清空',
     style: { width: 200 },
   },
 };
@@ -91,10 +91,10 @@ export const EdgeCases: Story = {
     allowClear: true,
     options: [
       ...options,
-      { value: 'very-long-option', label: 'This is a very long option label for layout stress test' },
-      { value: 'disabled-option', label: 'Disabled Option', disabled: true },
+      { value: 'very-long-option', label: '这是一个用于测试布局稳定性的超长选项文案示例' },
+      { value: 'disabled-option', label: '禁用选项', disabled: true },
     ],
-    placeholder: 'Stress test option rendering',
+    placeholder: '用于验证选项渲染边界',
     style: { width: 320 },
   },
 };
@@ -129,20 +129,20 @@ export const ReadonlyMode: Story = {
     return (
       <div style={{ display: 'flex', gap: 16, flexDirection: 'column' }}>
         <div>
-          <h4>单选只读:</h4>
+          <h4>单选只读：</h4>
           <ProSelect
             readonly
-            value="jack"
+            value="zhangsan"
             options={options}
             style={{ width: 200 }}
           />
         </div>
         <div>
-          <h4>多选只读:</h4>
+          <h4>多选只读：</h4>
           <ProSelect
             readonly
             mode="multiple"
-            value={['jack', 'lucy']}
+            value={['zhangsan', 'lisi']}
             options={options}
             style={{ width: 300 }}
           />
@@ -156,7 +156,7 @@ export const RemoteSearchMode: Story = {
   name: '远程搜索模式 (防抖)',
   render: () => {
     const fetchUserList = async (username: string) => {
-      console.log('fetching user', username);
+      console.log('搜索用户', username);
       return new Promise<SelectProps['options']>((resolve) => {
         setTimeout(() => {
           resolve([
@@ -174,8 +174,8 @@ export const RemoteSearchMode: Story = {
         placeholder="输入关键字进行远程搜索"
         style={{ width: 300 }}
         options={[
-          { value: 'recommended1', label: '默认推荐选项 A' },
-          { value: 'recommended2', label: '默认推荐选项 B' },
+          { value: 'recommended1', label: '默认推荐成员 A' },
+          { value: 'recommended2', label: '默认推荐成员 B' },
         ]}
       />
     );

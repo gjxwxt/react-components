@@ -324,6 +324,9 @@ React 当前已经不是空架子，至少完成了三件关键事情。
 18. `Grid / ProAlert / ProDescription / ProDialog / ProDrawer / ProPageHeader / ProSteps / ProSelect`
    - 统一把运行时已经支持的显式 `data-testid` 能力补回到公开 props 类型里，让 IDE 提示、文档契约和真实行为重新对齐。
    - 这类工作几乎不改变运行时，但对推广前很重要，因为组件库一旦进入多团队使用阶段，“类型里写没写清楚”本身就是组件可信度的一部分。
+19. `BatchUpload / ProECharts` README
+   - 同步修正了接入文档里对 `data-testid` 的过期描述，不再误导业务方以为这两个组件只能接受 `dataTestid`。
+   - 这类修正说明推广前除了代码和类型，README 这种“接入第一触点”也必须跟真实实现保持一致，否则会平白放大协作成本。
 
 这轮补充再次验证了一个结论：推广前的组件治理，真正该做的不是一味加能力，而是把逻辑 bug、类型安全、默认语义和示例契约一起收紧，让组件在业务侧更可信。
 

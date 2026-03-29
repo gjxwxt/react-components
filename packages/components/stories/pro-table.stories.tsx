@@ -42,7 +42,7 @@ export const Basic: Story = {
   args: {
     columns,
     dataSource,
-    headerExtra: <strong>ProTable Basic</strong>,
+    headerExtra: <strong>任务列表</strong>,
     pagination: { current: 1, pageSize: 10, total: dataSource.length },
   },
 };
@@ -61,7 +61,7 @@ export const ControlledPagination: Story = {
       <ProTable<Row>
         columns={columns}
         dataSource={dataSource}
-        headerExtra={<strong>Controlled Pagination</strong>}
+        headerExtra={<strong>受控分页示例</strong>}
         pagination={{ current, pageSize, total: dataSource.length }}
         onPageChange={(page, size) => {
           setCurrent(page);
@@ -94,7 +94,7 @@ export const ControlledVisibleColumns: Story = {
         columns={columns}
         dataSource={dataSource}
         headerExtra={
-          <strong>Controlled Visible Columns: {visibleColumnKeys.join(', ')}</strong>
+          <strong>当前可见列：{visibleColumnKeys.join('、')}</strong>
         }
         showColumnSetting
         visibleColumnKeys={visibleColumnKeys}
@@ -155,7 +155,7 @@ export const SearchToolbarAndPersistence: Story = {
         <ProTable<Row>
           columns={columns}
           dataSource={filteredRows}
-          headerExtra={<strong>Search + Toolbar + Persistence</strong>}
+          headerExtra={<strong>查询区、工具栏与列配置联动</strong>}
           search={<Tag color="blue">当前关键词：{keyword || '无'}</Tag>}
           toolbar={
             <Space>
@@ -260,9 +260,9 @@ export const EdgeCases: Story = {
         render: (_, row) => `${row.name} - this is a long text used for layout stress test in edge cases.`,
       },
     ],
-    dataSource,
-    showRefresh: true,
-    showColumnSetting: true,
-    pagination: { current: 1, pageSize: 2, total: dataSource.length, showSizeChanger: true },
-  },
-};
+        dataSource,
+        showRefresh: true,
+        showColumnSetting: true,
+        pagination: { current: 1, pageSize: 2, total: dataSource.length, showSizeChanger: true },
+      },
+    };
