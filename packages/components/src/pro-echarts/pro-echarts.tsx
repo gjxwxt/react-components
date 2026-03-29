@@ -23,6 +23,8 @@ export interface ProEChartsProps extends Omit<BaseProps, 'option' | 'data-testid
   watchResize?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 const hasDatasetSource = (option: EChartsOption): boolean => {
@@ -74,6 +76,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
     empty,
     watchResize = true,
     dataTestid,
+    ['data-testid']: explicitDataTestid,
     ...restProps
   },
   ref,
@@ -82,7 +85,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
   const locale = useLocale('ProECharts');
   const echartsRef = React.useRef<EChartsReact | null>(null);
   const resizeTimerRef = React.useRef<number | null>(null);
-  const testId = createTestId(dataTestid ?? 'pro-echarts', 'chart');
+  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-echarts', 'chart');
   const isEmpty = !hasSeriesData(option);
 
   const resize = React.useCallback(() => {

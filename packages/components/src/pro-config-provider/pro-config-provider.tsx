@@ -4,7 +4,7 @@ import type { ConfigProviderProps } from 'antd';
 import { StyleProvider } from 'antd-style';
 
 import { GlobalStyle } from '../style/global';
-import type { ProComponentsLocale } from '../locale/types';
+import type { DeepPartial, ProComponentsLocale } from '../locale/types';
 import { zhCN, localeMap, type ProLocaleKey } from '../locale';
 import { ProComponentsConfigContext, type ProComponentRegistry } from './context';
 
@@ -32,7 +32,7 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
    * <ProConfigProvider locale={{ ...zhCN, ProForm: { okText: '保存' } }}>
    * ```
    */
-  locale?: ProLocaleKey | Partial<ProComponentsLocale>;
+  locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
 }
 
 export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
@@ -45,16 +45,20 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   // 解析 locale，如果是字符串则映射到内置对象，否则保持原样（对象或 undefined）
   const resolvedLocale = React.useMemo(() => {
     if (typeof locale === 'string') {
-      return (localeMap[locale as ProLocaleKey] ?? zhCN) as Partial<ProComponentsLocale>;
+      return (localeMap[locale as ProLocaleKey] ?? zhCN) as DeepPartial<ProComponentsLocale>;
     }
     return locale;
   }, [locale]);
 
   // 从解析后的语言包中提取 antd locale；未配置时 fallback 到 zh-CN 的 antd locale
   const antdLocale = resolvedLocale?.antd ?? zhCN.antd;
+  const contextValue = React.useMemo(
+    () => ({ componentRegistry, locale: resolvedLocale }),
+    [componentRegistry, resolvedLocale],
+  );
 
   return (
-    <ProComponentsConfigContext.Provider value={{ componentRegistry, locale: resolvedLocale }}>
+    <ProComponentsConfigContext.Provider value={contextValue}>
       <ConfigProvider {...rest} locale={antdLocale}>
         <StyleProvider {...styleProviderProps}>
           <GlobalStyle />

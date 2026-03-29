@@ -362,6 +362,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
       dependencies.forEach((dependency) => {
         if (!dependency.resetOnSourceChange || !(dependency.source in changedValues)) return;
+        if (dependency.target in changedValues) return;
 
         const sourceKey = `${dependency.source}->${dependency.target}`;
         const previousValue = previousSourceValuesRef.current[sourceKey] ?? INITIAL_SOURCE_VALUE;

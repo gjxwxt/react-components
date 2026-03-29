@@ -266,6 +266,97 @@ describe('DynamicForm', () => {
     });
   });
 
+  it('does not clear dependency target by default when only optionsMap is configured', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <DynamicForm
+        defaultValue={[{ mode: 'advanced', template: 'flow' }]}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            optionsMap: {
+              simple: [{ label: '基础模板', value: 'basic' }],
+              advanced: [{ label: '流程模板', value: 'flow' }],
+            },
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select' },
+        ]}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.mouseDown(screen.getAllByRole('combobox')[0]);
+    fireEvent.click(screen.getByText('简单模式'));
+    fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        [{ mode: 'simple', template: 'flow' }],
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('keeps remaining row dependency values when removing an earlier row', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <DynamicForm
+        defaultValue={[
+          { mode: 'simple', template: 'basic' },
+          { mode: 'advanced', template: 'flow' },
+        ]}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            optionsMap: {
+              simple: [{ label: '基础模板', value: 'basic' }],
+              advanced: [{ label: '流程模板', value: 'flow' }],
+            },
+            resetOnSourceChange: true,
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select' },
+        ]}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('dynamic-form-remove-row-0-button--button'));
+    fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        [{ mode: 'advanced', template: 'flow' }],
+        expect.any(Object),
+      );
+    });
+  });
+
   it('supports ref methods and columns/colSpan layout', async () => {
     const ref = React.createRef<import('..').DynamicFormRef>();
 

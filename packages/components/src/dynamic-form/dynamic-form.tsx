@@ -166,6 +166,21 @@ const formatReadonlyValue = (
   return String(value);
 };
 
+const buildDependencySourceCache = (
+  rows: RowValues[],
+  dependencies: ProFormDependency[],
+) => {
+  const nextCache: Record<string, unknown> = {};
+
+  rows.forEach((rowValues, rowIndex) => {
+    dependencies.forEach((dependency) => {
+      nextCache[`${rowIndex}:${dependency.source}->${dependency.target}`] = rowValues?.[dependency.source];
+    });
+  });
+
+  return nextCache;
+};
+
 const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFormProps> = (
   {
     fields,
@@ -212,10 +227,20 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     [componentRegistry, componentsConfig.componentRegistry],
   );
 
+  const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
+  const skipNextDependencyResetRef = React.useRef(true);
+
+  const markNextDependencySyncAsSilent = React.useCallback(() => {
+    // 结构性同步（受控值覆盖、增删行、reset、命令式 setValues）应以外部值为准，
+    // 这里只重建依赖缓存，不把它误判成“用户改了 source，需要清空 target”。
+    skipNextDependencyResetRef.current = true;
+  }, []);
+
   React.useEffect(() => {
     if (!isControlled) return;
+    markNextDependencySyncAsSilent();
     form.setFieldsValue({ rows: normalizeRows(value, safeMinRows, safeMaxRows) });
-  }, [form, isControlled, safeMaxRows, safeMinRows, value]);
+  }, [form, isControlled, markNextDependencySyncAsSilent, safeMaxRows, safeMinRows, value]);
 
   const initialRows = React.useMemo(
     () => getInitialRows(value, defaultValue, safeMinRows, safeMaxRows),
@@ -226,46 +251,52 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
     onChange?.(currentRows, form);
   };
-
-  const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
   React.useEffect(() => {
+    const shouldSkipDependencyReset = skipNextDependencyResetRef.current;
+    const nextSourceCache = buildDependencySourceCache(rows, dependencies);
+
     rows.forEach((rowValues, rowIndex) => {
       dependencies.forEach((dependency) => {
-        if (!dependency.optionsMap || dependency.resetOnSourceChange === false) return;
-        // Scope dependency reset by row index, so one row's source change
-        // never clears another row's target value.
+        if (!dependency.optionsMap || dependency.resetOnSourceChange !== true || shouldSkipDependencyReset) {
+          return;
+        }
+
+        // 依赖缓存按行索引隔离，确保每一行的 source 变化只影响当前行 target。
         const sourceKey = `${rowIndex}:${dependency.source}->${dependency.target}`;
         const previousValue = previousSourceValuesRef.current[sourceKey];
         const currentValue = rowValues?.[dependency.source];
         if (previousValue !== undefined && previousValue !== currentValue) {
           form.setFieldValue(['rows', rowIndex, dependency.target], undefined);
         }
-        previousSourceValuesRef.current[sourceKey] = currentValue;
       });
     });
+    previousSourceValuesRef.current = nextSourceCache;
+    skipNextDependencyResetRef.current = false;
   }, [dependencies, form, rows]);
 
   const addRow = React.useCallback(
     (initialRow?: RowValues) => {
       const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
       if (currentRows.length >= safeMaxRows) return;
+      markNextDependencySyncAsSilent();
       form.setFieldValue('rows', [...currentRows, initialRow ?? {}]);
       onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
     },
-    [form, onChange, safeMaxRows],
+    [form, markNextDependencySyncAsSilent, onChange, safeMaxRows],
   );
 
   const removeRow = React.useCallback(
     (index: number) => {
       const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
       if (currentRows.length <= safeMinRows) return;
+      markNextDependencySyncAsSilent();
       form.setFieldValue(
         'rows',
         currentRows.filter((_, rowIndex) => rowIndex !== index),
       );
       onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
     },
-    [form, onChange, safeMinRows],
+    [form, markNextDependencySyncAsSilent, onChange, safeMinRows],
   );
 
   React.useImperativeHandle(
@@ -273,9 +304,14 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     () => ({
       form,
       getValues: () => (form.getFieldValue('rows') ?? []) as RowValues[],
-      setValues: (nextRows) =>
-        form.setFieldValue('rows', normalizeRows(nextRows, safeMinRows, safeMaxRows)),
-      resetFields: () => form.resetFields(),
+      setValues: (nextRows) => {
+        markNextDependencySyncAsSilent();
+        form.setFieldValue('rows', normalizeRows(nextRows, safeMinRows, safeMaxRows));
+      },
+      resetFields: () => {
+        markNextDependencySyncAsSilent();
+        form.resetFields();
+      },
       validate: async () => {
         const values = (await form.validateFields()) as { rows?: RowValues[] };
         return values.rows ?? [];
@@ -283,7 +319,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
       addRow,
       removeRow,
     }),
-    [addRow, form, removeRow, safeMaxRows, safeMinRows],
+    [addRow, form, markNextDependencySyncAsSilent, removeRow, safeMaxRows, safeMinRows],
   );
 
   const handleSubmit = async () => {

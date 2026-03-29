@@ -154,7 +154,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
   const summary = React.useMemo<BatchUploadSummary | null>(
     () => (showSummary && mergedFileList.length > 0 ? buildSummary(mergedFileList, locale.uploadError) : null),
-    [showSummary, mergedFileList],
+    [showSummary, mergedFileList, locale.uploadError],
   );
 
   const failedFiles = React.useMemo(
@@ -169,7 +169,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     (nextFileList: UploadFile[]) => {
       onComplete?.(buildSummary(nextFileList, locale.uploadError));
     },
-    [onComplete],
+    [onComplete, locale.uploadError],
   );
 
   const updateFileList = React.useCallback(
@@ -207,6 +207,15 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     [emitComplete, setUploadingState],
   );
 
+  const isLatestSubmit = React.useCallback((submitId: number, controller: AbortController) => {
+    // 取消上传后，业务侧 Promise 仍可能晚到 resolve/reject，这里统一拦截旧批次回写。
+    return (
+      activeSubmitIdRef.current === submitId &&
+      abortControllerRef.current === controller &&
+      !controller.signal.aborted
+    );
+  }, []);
+
   const setFileStatus: BatchUploadSubmitContext['setFileStatus'] = React.useCallback(
     (uid, status, errorMessage) => {
       // 使用 ref 读取最新 fileList，避免异步逐条回写时的 stale closure 问题
@@ -227,7 +236,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       });
       updateFileList(nextFileList);
     },
-    [updateFileList],
+    [locale.uploadError, updateFileList],
   );
 
   const applySubmitResults = React.useCallback(
@@ -254,7 +263,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
       });
       updateFileList(nextFileList);
     },
-    [updateFileList],
+    [locale.uploadError, updateFileList],
   );
 
   const handleSubmitUpload = async () => {
@@ -274,29 +283,41 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
         signal: controller.signal,
         setFileStatus,
       });
+      if (!isLatestSubmit(submitId, controller)) {
+        return;
+      }
       if (Array.isArray(results)) {
         applySubmitResults(results);
       }
     } catch (error) {
-      if (!controller.signal.aborted) {
-        const message = (error as { message?: string } | undefined)?.message ?? locale.uploadError;
-        // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
-        const nextFileList = fileListRef.current.map((file) => {
-          if (file.status === 'done') return file;
-          return {
-            ...file,
-            status: 'error' as const,
-            error: { message } as Error,
-          };
-        });
-        updateFileList(nextFileList);
+      if (!isLatestSubmit(submitId, controller)) {
+        return;
       }
+      const message = (error as { message?: string } | undefined)?.message ?? locale.uploadError;
+      // 只把尚未成功（非 done）的文件标为 error，保留已成功文件的状态
+      const nextFileList = fileListRef.current.map((file) => {
+        if (file.status === 'done') return file;
+        return {
+          ...file,
+          status: 'error' as const,
+          error: { message } as Error,
+        };
+      });
+      updateFileList(nextFileList);
     } finally {
       if (abortControllerRef.current === controller) {
         finalizeSubmit(submitId);
       }
     }
   };
+
+  React.useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      activeSubmitIdRef.current = null;
+    };
+  }, []);
 
   const handleCancelUpload = () => {
     if (abortControllerRef.current && activeSubmitIdRef.current !== null) {

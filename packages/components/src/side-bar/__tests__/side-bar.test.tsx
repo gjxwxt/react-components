@@ -92,6 +92,22 @@ describe('SideBar', () => {
     expect(screen.getByText('分组子项').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
   });
 
+  it('skips disabled items when resolving the first selectable menu key', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        dataTestid="sidebar"
+        items={[
+          { key: 'disabled-dashboard', label: '禁用工作台', disabled: true },
+          { key: 'workflow', label: '流程引擎' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('禁用工作台').closest('.ant-menu-item')).not.toHaveClass('ant-menu-item-selected');
+  });
+
   it('supports controlled open keys', () => {
     const onOpenChange = vi.fn();
     render(

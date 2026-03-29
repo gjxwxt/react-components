@@ -66,6 +66,7 @@ const zhCN: ProComponentsLocale = {
 
   ProTree: {
     searchText: '搜索',
+    actionText: '操作',
   },
  
   ProSelect: {

@@ -1,5 +1,15 @@
 import type { Locale as AntdLocale } from 'antd/es/locale';
 
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends (...args: never[]) => unknown
+    ? T[K]
+    : T[K] extends Array<infer U>
+      ? Array<DeepPartial<U>>
+      : T[K] extends object
+        ? DeepPartial<T[K]>
+        : T[K];
+};
+
 // ─── ProForm ───────────────────────────────────────────────
 export interface ProFormLocale {
   okText: string;
@@ -78,6 +88,7 @@ export interface ProSelectLocale {
 // ─── ProTree ───────────────────────────────────────────────
 export interface ProTreeLocale {
   searchText: string;
+  actionText: string;
 }
 
 // ─── Root ──────────────────────────────────────────────────

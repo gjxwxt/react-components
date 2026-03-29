@@ -61,6 +61,18 @@ describe('ProECharts', () => {
     expect(screen.getByText('暂无数据')).toBeInTheDocument();
   });
 
+  it('keeps explicit data-testid in empty state and non-empty state', () => {
+    const { rerender } = render(<ProECharts option={{}} data-testid="chart-explicit" />);
+
+    expect(screen.getByTestId('chart-explicit')).toBeInTheDocument();
+
+    rerender(
+      <ProECharts option={{ series: [{ type: 'line', data: [1, 2, 3] }] }} data-testid="chart-explicit" />,
+    );
+
+    expect(screen.getByTestId('chart-explicit')).toBeInTheDocument();
+  });
+
   it('treats series with empty data arrays as empty state', () => {
     render(
       <ProECharts

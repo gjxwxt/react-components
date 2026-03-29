@@ -318,6 +318,47 @@ describe('ProForm', () => {
     });
   });
 
+  it('keeps explicit target values when ref.setValues updates source and target together', async () => {
+    const ref = React.createRef<ProFormRef>();
+
+    render(
+      <ProForm
+        ref={ref}
+        initialValues={{ mode: 'advanced', template: 'flow' }}
+        dependencies={[
+          {
+            source: 'mode',
+            target: 'template',
+            resetOnSourceChange: true,
+          },
+        ]}
+        fields={[
+          {
+            name: 'mode',
+            label: '模式',
+            type: 'select',
+            options: [
+              { label: '简单模式', value: 'simple' },
+              { label: '高级模式', value: 'advanced' },
+            ],
+          },
+          { name: 'template', label: '模板', type: 'select' },
+        ]}
+      />,
+    );
+
+    ref.current?.setValues({ mode: 'simple', template: 'basic' });
+
+    await waitFor(() => {
+      expect(ref.current?.getValues()).toEqual(
+        expect.objectContaining({
+          mode: 'simple',
+          template: 'basic',
+        }),
+      );
+    });
+  });
+
   it('clears dependency source cache when ref.resetFields is called', async () => {
     const ref = React.createRef<ProFormRef>();
 

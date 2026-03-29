@@ -102,6 +102,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
 
     const element = bodyRef.current;
     if (!element) return;
+    if (typeof ResizeObserver === 'undefined') return;
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -194,8 +195,8 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
           <span
             className={styles.customAction}
             role="group"
-            aria-label={`${rawTitle} ${locale.searchText || '操作'}`}
-            data-testid={`${rawTitle} 操作`}
+            aria-label={`${rawTitle} ${locale.actionText}`}
+            data-testid={createTestId(scope, `node-${nodeData.key}-actions`)}
             onClick={(e) => {
               e.stopPropagation();
             }}

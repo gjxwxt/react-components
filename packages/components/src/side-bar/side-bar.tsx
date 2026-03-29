@@ -141,7 +141,7 @@ const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string =
       if (childKey) return childKey;
     }
 
-    if ('key' in item && item.key) return String(item.key);
+    if ('key' in item && item.key && !('disabled' in item && item.disabled)) return String(item.key);
   }
 
   return '';
@@ -158,7 +158,7 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
       continue;
     }
 
-    if ('key' in item && item.key && String(item.key) === targetKey) {
+    if ('key' in item && item.key && String(item.key) === targetKey && !('disabled' in item && item.disabled)) {
       return true;
     }
 

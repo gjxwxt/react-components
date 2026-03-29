@@ -102,6 +102,43 @@ function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
   }));
 }
 
+function getFirstNavigationKey(data: ProNavigationMenuItem[]): string {
+  for (const item of data) {
+    if (item.disabled) {
+      continue;
+    }
+
+    if (item.children?.length) {
+      const childKey = getFirstNavigationKey(item.children);
+      if (childKey) {
+        return childKey;
+      }
+    }
+
+    return item.url;
+  }
+
+  return '';
+}
+
+function hasNavigationKey(data: ProNavigationMenuItem[], targetKey: string): boolean {
+  for (const item of data) {
+    if (item.disabled) {
+      continue;
+    }
+
+    if (item.url === targetKey) {
+      return true;
+    }
+
+    if (item.children?.length && hasNavigationKey(item.children, targetKey)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export const ProNavigation: React.FC<ProNavigationProps> = ({
   data = [],
   userName = '',
@@ -139,6 +176,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     ...buttonConfig,
   };
   const [innerActiveKey, setInnerActiveKey] = React.useState(defaultActiveKey);
+  const firstNavigationKey = useMemo(() => getFirstNavigationKey(data), [data]);
 
   const selectedKeys = useMemo(() => {
     const mergedActiveKey = isActiveControlled ? activeKey : innerActiveKey;
@@ -155,6 +193,22 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     },
     [isActiveControlled, onSelect],
   );
+
+  React.useEffect(() => {
+    if (isActiveControlled) {
+      return;
+    }
+
+    if (innerActiveKey && hasNavigationKey(data, innerActiveKey)) {
+      return;
+    }
+
+    if (innerActiveKey === firstNavigationKey) {
+      return;
+    }
+
+    setInnerActiveKey(firstNavigationKey || undefined);
+  }, [data, firstNavigationKey, innerActiveKey, isActiveControlled]);
 
   const toggleFullScreen = () => {
     if (onFullScreen) {

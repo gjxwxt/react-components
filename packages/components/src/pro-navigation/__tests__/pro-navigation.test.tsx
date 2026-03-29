@@ -88,6 +88,33 @@ describe('ProNavigation', () => {
     expect(screen.getByText('资产中心').closest('li')).toHaveClass('ant-menu-item-selected');
   });
 
+  it('falls back to the first menu item when uncontrolled active key becomes invalid after data changes', () => {
+    const { rerender } = render(
+      <ProNavigation
+        defaultActiveKey="/assets"
+        data={[
+          { title: '首页', url: '/home' },
+          { title: '资产中心', url: '/assets' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('资产中心').closest('li')).toHaveClass('ant-menu-item-selected');
+
+    rerender(
+      <ProNavigation
+        defaultActiveKey="/assets"
+        data={[
+          { title: '工作台', url: '/dashboard' },
+          { title: '配置中心', url: '/settings' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('工作台').closest('li')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('配置中心').closest('li')).not.toHaveClass('ant-menu-item-selected');
+  });
+
   it('separates switch and logout actions', () => {
     const onSwitch = vi.fn();
     const onLogout = vi.fn();

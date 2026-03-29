@@ -6,6 +6,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import '../../__tests__/setup';
 
 import { BatchUpload } from '..';
+import { ProConfigProvider } from '../..';
 
 describe('BatchUpload', () => {
   afterEach(cleanup);
@@ -238,6 +239,61 @@ describe('BatchUpload', () => {
       uid: '1',
       status: 'done',
       error: undefined,
+    });
+  });
+
+  it('ignores late submit results after the user cancels upload', async () => {
+    const onFileListChange = vi.fn();
+    const onComplete = vi.fn();
+    let resolveSubmit: ((value: Array<{ uid: string; status: 'done' }>) => void) | undefined;
+    const onSubmitUpload = vi.fn().mockImplementation(
+      () =>
+        new Promise<Array<{ uid: string; status: 'done' }>>((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+
+    render(
+      <BatchUpload
+        defaultFileList={[{ uid: '1', name: 'late.csv', status: 'error', error: { message: '旧错误' } as Error }]}
+        onSubmitUpload={onSubmitUpload}
+        onFileListChange={onFileListChange}
+        onComplete={onComplete}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
+    await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole('button', { name: '取消上传' }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    const callCountAfterCancel = onFileListChange.mock.calls.length;
+
+    resolveSubmit?.([{ uid: '1', status: 'done' }]);
+
+    await waitFor(() => {
+      expect(onFileListChange).toHaveBeenCalledTimes(callCountAfterCancel);
+    });
+  });
+
+  it('refreshes summary fallback error text after locale changes', async () => {
+    const fileList: UploadFile[] = [{ uid: '1', name: 'locale.csv', status: 'error' }];
+    const { rerender } = render(
+      <ProConfigProvider locale="zh-CN">
+        <BatchUpload defaultFileList={fileList} />
+      </ProConfigProvider>,
+    );
+
+    expect(screen.getByText('locale.csv：上传失败')).toBeInTheDocument();
+
+    rerender(
+      <ProConfigProvider locale="en-US">
+        <BatchUpload defaultFileList={fileList} />
+      </ProConfigProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('locale.csv：Upload failed')).toBeInTheDocument();
     });
   });
 });
