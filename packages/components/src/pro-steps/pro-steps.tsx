@@ -30,6 +30,8 @@ export interface ProStepsProps extends Omit<StepsProps, 'items'> {
   responsive?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 function assignForwardedRef(ref: React.ForwardedRef<HTMLDivElement>, value: unknown): void {

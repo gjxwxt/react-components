@@ -20,6 +20,8 @@ export interface GridProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'd
   minColumnWidth?: number;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 function resolveGap(gap: GridProps['gap']): string | number {

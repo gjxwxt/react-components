@@ -15,6 +15,8 @@ export interface ProDrawerProps extends Omit<DrawerProps, 'open'> {
   autoWidth?: string | number;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 type InlineStyleSnapshot = {

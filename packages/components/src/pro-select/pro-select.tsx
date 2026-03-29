@@ -56,6 +56,8 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
   onSearchError?: (error: unknown) => void;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
   /** 只读态宿主元素隐藏控制 */
   hidden?: boolean;
 }

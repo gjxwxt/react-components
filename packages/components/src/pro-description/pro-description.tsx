@@ -28,6 +28,8 @@ export interface ProDescriptionProps extends Omit<DescriptionsProps, 'children'>
   schema: ProDescriptionSchemaItem[];
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 function resolveDataByPath(data: Record<string, unknown>, path?: string): unknown {

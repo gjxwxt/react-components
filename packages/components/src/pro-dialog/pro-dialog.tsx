@@ -29,6 +29,8 @@ export interface ProDialogProps
   appendToBody?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
   /** 自定义底部区域 */
   operation?: React.ReactNode;
   /** 关闭图标 / 遮罩关闭回调 */
