@@ -533,3 +533,4 @@ React 组件库当前已经完成“能不能做”的问题，正在面对“�
 4. `docs/release-strategy.md`
 5. `docs/history/vue-to-react-mapping.md`
 6. `docs/history/vue-element-plus-secondary-development-analysis.md`
+7. `docs/推广前总评与分层结论.md`
