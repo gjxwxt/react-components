@@ -41,5 +41,24 @@ describe('ProBreadCrumb', () => {
     const detail = screen.getByText('详情');
     expect(detail.tagName).toBe('SPAN');
   });
+
+  it('supports explicit data-testid and root container styling props', () => {
+    render(
+      <ProBreadCrumb
+        data-testid="explicit-breadcrumb"
+        className="custom-breadcrumb"
+        style={{ marginBottom: 16 }}
+        data={[
+          { path: '/', name: '首页' },
+          { path: '/detail', name: '详情' },
+        ]}
+      />,
+    );
+
+    const breadcrumb = screen.getByTestId('explicit-breadcrumb');
+    expect(breadcrumb).toBeInTheDocument();
+    expect(breadcrumb.parentElement).toHaveClass('custom-breadcrumb');
+    expect(breadcrumb.parentElement).toHaveStyle({ marginBottom: '16px' });
+  });
 });
 

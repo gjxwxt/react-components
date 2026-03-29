@@ -16,6 +16,8 @@ export interface SvgIconProps {
   ariaLabel?: string;
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
 }
 
 export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(({
@@ -25,6 +27,7 @@ export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(({
   className,
   ariaLabel,
   dataTestid,
+  ['data-testid']: explicitDataTestid,
 }, ref) => {
   const scope = dataTestid ?? 'svg-icon';
   const mergedClassName = [prefix, `${prefix}-${name}`, className].filter(Boolean).join(' ');
@@ -34,7 +37,7 @@ export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(({
       ref={ref}
       className={mergedClassName}
       style={iconStyle}
-      data-testid={createTestId(scope, 'icon')}
+      data-testid={explicitDataTestid ?? createTestId(scope, 'icon')}
       aria-hidden={ariaLabel ? undefined : 'true'}
       aria-label={ariaLabel}
       role={ariaLabel ? 'img' : undefined}

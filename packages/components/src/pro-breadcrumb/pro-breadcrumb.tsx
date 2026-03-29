@@ -21,6 +21,12 @@ export interface ProBreadCrumbProps {
   data?: ProBreadCrumbItem[];
   /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
+  /** 根容器附加类名 */
+  className?: string;
+  /** 根容器内联样式 */
+  style?: React.CSSProperties;
 }
 
 function renderBreadcrumbItem(
@@ -54,6 +60,9 @@ export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps
   separatorIcon,
   data = [],
   dataTestid,
+  ['data-testid']: explicitDataTestid,
+  className,
+  style,
 }, ref) => {
   const scope = dataTestid ?? 'pro-breadcrumb';
   const finalSeparator = separatorIcon ?? separator;
@@ -63,11 +72,11 @@ export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps
   }));
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className={className} style={style}>
       <Breadcrumb
         separator={finalSeparator}
         items={items}
-        data-testid={createTestId(scope, 'breadcrumb')}
+        data-testid={explicitDataTestid ?? createTestId(scope, 'breadcrumb')}
       />
     </div>
   );

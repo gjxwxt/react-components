@@ -27,6 +27,13 @@ describe('SvgIcon', () => {
     expect(icon).toHaveAttribute('role', 'img');
     expect(icon).not.toHaveAttribute('aria-hidden');
   });
+
+  it('prefers explicit data-testid over dataTestid', () => {
+    render(<SvgIcon name="home" data-testid="explicit-icon" dataTestid="legacy-icon" />);
+
+    expect(screen.getByTestId('explicit-icon')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-icon--icon')).not.toBeInTheDocument();
+  });
 });
 
 
