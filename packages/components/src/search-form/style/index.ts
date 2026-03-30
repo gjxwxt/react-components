@@ -2,13 +2,23 @@ import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ css, token }) => ({
   root: css`
+    --cvicse-search-form-columns: 1;
+    --cvicse-search-form-field-min-width: 160px;
+    --cvicse-search-form-field-max-width: 320px;
+    --cvicse-search-form-actions-min-width: 176px;
+    --cvicse-search-form-label-width: auto;
+    --cvicse-search-form-label-align: right;
+    --cvicse-search-form-label-justify: flex-end;
+    --cvicse-search-form-row-gap: ${token.marginLG}px;
+    --cvicse-search-form-column-gap: ${token.marginXL}px;
+
     .ant-form {
       width: 100%;
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      row-gap: ${token.marginLG}px;
-      column-gap: ${token.marginXL}px;
+      row-gap: var(--cvicse-search-form-row-gap);
+      column-gap: var(--cvicse-search-form-column-gap);
     }
   `,
   fieldsWrap: css`
@@ -18,20 +28,23 @@ export const useStyles = createStyles(({ css, token }) => ({
     flex: 1 1 0;
     display: flex;
     flex-wrap: wrap;
-    row-gap: ${token.marginLG}px;
-    column-gap: ${token.marginXL}px;
+    row-gap: var(--cvicse-search-form-row-gap);
+    column-gap: var(--cvicse-search-form-column-gap);
   `,
   fieldsWrapColumns: css`
     width: 100%;
     display: grid;
     grid-template-columns: repeat(var(--cvicse-search-form-columns), minmax(0, 1fr));
-    gap: ${token.marginLG}px ${token.marginXL}px;
+    gap: var(--cvicse-search-form-row-gap) var(--cvicse-search-form-column-gap);
     align-items: start;
   `,
   fieldItem: css`
-    margin-inline-end: 0 !important;
-    margin-bottom: 0 !important;
     min-width: 0;
+
+    && {
+      margin-inline-end: 0;
+      margin-bottom: 0;
+    }
 
     .ant-form-item-row {
       display: grid;
@@ -108,9 +121,12 @@ export const useStyles = createStyles(({ css, token }) => ({
     justify-content: flex-end;
   `,
   actionItem: css`
-    margin-inline-end: 0 !important;
-    margin-bottom: 0 !important;
     width: 100%;
+
+    && {
+      margin-inline-end: 0;
+      margin-bottom: 0;
+    }
 
     .ant-form-item-row,
     .ant-form-item-control,
@@ -127,7 +143,10 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   actionSpace: css`
     width: 100%;
-    gap: ${token.marginSM}px !important;
+
+    && {
+      gap: ${token.marginSM}px;
+    }
   `,
   actionSpaceLeft: css`
     justify-content: flex-start;

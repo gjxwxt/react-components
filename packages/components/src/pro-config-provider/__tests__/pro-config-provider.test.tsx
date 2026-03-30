@@ -59,6 +59,19 @@ describe('ProConfigProvider', () => {
 
     expect(screen.getByText('has-registry')).toBeInTheDocument();
   });
+
+  it('injects global css variables through the provider theme entry', () => {
+    render(
+      <ProConfigProvider
+        cssVariables={{ '--cvicse-color-primary': '#0052cc', '--cvicse-border-radius-lg': '18px' }}
+      >
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle).not.toBeNull();
+    expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #0052cc;');
+    expect(themeStyle?.textContent).toContain('--cvicse-border-radius-lg: 18px;');
+  });
 });
-
-

@@ -10,7 +10,10 @@ export const useStyles = createStyles(({ css, token }) => ({
   tabs: css`
     flex: 1;
     min-width: 0;
-    margin-bottom: 0 !important;
+
+    && {
+      margin-bottom: 0;
+    }
 
     .ant-tabs-nav {
       margin-bottom: 0;

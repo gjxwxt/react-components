@@ -1,71 +1,130 @@
 :root {
-  --cv-color-primary: #1171ff;
-  --cv-color-primary-light-3: #3688ff;
-  --cv-color-primary-dark-2: #0553d2;
-  --cv-color-primary-light-5: #69acff;
-  --cv-color-primary-light-7: #8fc3ff;
-  --cv-color-primary-light-8: #badbff;
-  --cv-color-primary-light-9: #eaf3ff;
+  /* Public design tokens: consumers should override this layer first. */
+  --cvicse-color-primary: #1171ff;
+  --cvicse-color-primary-light-3: #3688ff;
+  --cvicse-color-primary-dark-2: #0553d2;
+  --cvicse-color-primary-light-5: #69acff;
+  --cvicse-color-primary-light-7: #8fc3ff;
+  --cvicse-color-primary-light-8: #badbff;
+  --cvicse-color-primary-light-9: #eaf3ff;
 
-  --cv-color-success: #59c523;
-  --cv-color-success-light-3: #78d14c;
-  --cv-color-success-dark-2: #48a619;
-  --cv-color-success-light-5: #8ed16d;
-  --cv-color-success-light-7: #afe594;
-  --cv-color-success-light-8: #dff2d5;
-  --cv-color-success-light-9: #f1fceb;
+  --cvicse-color-success: #59c523;
+  --cvicse-color-success-light-3: #78d14c;
+  --cvicse-color-success-dark-2: #48a619;
+  --cvicse-color-success-light-5: #8ed16d;
+  --cvicse-color-success-light-7: #afe594;
+  --cvicse-color-success-light-8: #dff2d5;
+  --cvicse-color-success-light-9: #f1fceb;
 
-  --cv-color-warning: #ef9918;
-  --cv-color-warning-light-3: #faba5b;
-  --cv-color-warning-dark-2: #d68813;
-  --cv-color-warning-light-5: #f2c98c;
-  --cv-color-warning-light-7: #fbdcac;
-  --cv-color-warning-light-8: #ffeed6;
-  --cv-color-warning-light-9: #fffaf1;
+  --cvicse-color-warning: #ef9918;
+  --cvicse-color-warning-light-3: #faba5b;
+  --cvicse-color-warning-dark-2: #d68813;
+  --cvicse-color-warning-light-5: #f2c98c;
+  --cvicse-color-warning-light-7: #fbdcac;
+  --cvicse-color-warning-light-8: #ffeed6;
+  --cvicse-color-warning-light-9: #fffaf1;
 
-  --cv-color-danger: #ee3838;
-  --cv-color-danger-light-3: #fe6262;
-  --cv-color-danger-dark-2: #d23434;
-  --cv-color-danger-light-5: #ffa9a9;
-  --cv-color-danger-light-7: #ffb9b9;
-  --cv-color-danger-light-8: #fde0e0;
-  --cv-color-danger-light-9: #fff1f1;
+  --cvicse-color-danger: #ee3838;
+  --cvicse-color-danger-light-3: #fe6262;
+  --cvicse-color-danger-dark-2: #d23434;
+  --cvicse-color-danger-light-5: #ffa9a9;
+  --cvicse-color-danger-light-7: #ffb9b9;
+  --cvicse-color-danger-light-8: #fde0e0;
+  --cvicse-color-danger-light-9: #fff1f1;
 
-  --cv-color-error: #ee3838;
-  --cv-color-error-light-3: #fe6262;
-  --cv-color-error-dark-2: #d23434;
-  --cv-color-error-light-5: #ffa9a9;
-  --cv-color-error-light-7: #ffb9b9;
-  --cv-color-error-light-8: #fde0e0;
-  --cv-color-error-light-9: #fff1f1;
+  --cvicse-color-error: var(--cvicse-color-danger);
+  --cvicse-color-error-light-3: var(--cvicse-color-danger-light-3);
+  --cvicse-color-error-dark-2: var(--cvicse-color-danger-dark-2);
+  --cvicse-color-error-light-5: var(--cvicse-color-danger-light-5);
+  --cvicse-color-error-light-7: var(--cvicse-color-danger-light-7);
+  --cvicse-color-error-light-8: var(--cvicse-color-danger-light-8);
+  --cvicse-color-error-light-9: var(--cvicse-color-danger-light-9);
 
-  --cv-text-color-primary: #33383d;
-  --cv-text-color-regular: #64696e;
-  --cv-text-color-secondary: #94999e;
-  --cv-text-color-placeholder: #dadfe4;
-  --cv-text-color-disabled: #c5cacf;
+  --cvicse-text-color-primary: #33383d;
+  --cvicse-text-color-regular: #64696e;
+  --cvicse-text-color-secondary: #94999e;
+  --cvicse-text-color-placeholder: #dadfe4;
+  --cvicse-text-color-disabled: #c5cacf;
 
-  --cv-border-color: #d4dce7;
-  --cv-border-color-light: #dbe3ee;
-  --cv-border-color-lighter: #e2eaf6;
-  --cv-border-color-extra-light: #e9f1fc;
-  --cv-border-color-dark: #cdd5e0;
-  --cv-border-color-darker: #c7cdd8;
+  --cvicse-border-color: #d4dce7;
+  --cvicse-border-color-light: #dbe3ee;
+  --cvicse-border-color-lighter: #e2eaf6;
+  --cvicse-border-color-extra-light: #e9f1fc;
+  --cvicse-border-color-dark: #cdd5e0;
+  --cvicse-border-color-darker: #c7cdd8;
 
-  --cv-fill-color: #e8eef5;
-  --cv-fill-color-light: #ecf2fa;
-  --cv-fill-color-lighter: #f0f5fa;
-  --cv-fill-color-extra-light: #f0f7ff;
-  --cv-fill-color-dark: #e3e9f1;
-  --cv-fill-color-darker: #dde4ec;
-  --cv-fill-color-blank: #ffffff;
+  --cvicse-fill-color: #e8eef5;
+  --cvicse-fill-color-light: #ecf2fa;
+  --cvicse-fill-color-lighter: #f0f5fa;
+  --cvicse-fill-color-extra-light: #f0f7ff;
+  --cvicse-fill-color-dark: #e3e9f1;
+  --cvicse-fill-color-darker: #dde4ec;
+  --cvicse-fill-color-blank: #ffffff;
 
-  --cv-box-shadow-darker: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
+  --cvicse-box-shadow-darker: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
     0 3px 6px -4px rgba(0, 0, 0, 0.12);
-  --cv-font-family: 'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+  --cvicse-font-family: 'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
+
+  /* Legacy aliases kept for compatibility while the new public surface stabilizes. */
+  --cv-color-primary: var(--cvicse-color-primary);
+  --cv-color-primary-light-3: var(--cvicse-color-primary-light-3);
+  --cv-color-primary-dark-2: var(--cvicse-color-primary-dark-2);
+  --cv-color-primary-light-5: var(--cvicse-color-primary-light-5);
+  --cv-color-primary-light-7: var(--cvicse-color-primary-light-7);
+  --cv-color-primary-light-8: var(--cvicse-color-primary-light-8);
+  --cv-color-primary-light-9: var(--cvicse-color-primary-light-9);
+  --cv-color-success: var(--cvicse-color-success);
+  --cv-color-success-light-3: var(--cvicse-color-success-light-3);
+  --cv-color-success-dark-2: var(--cvicse-color-success-dark-2);
+  --cv-color-success-light-5: var(--cvicse-color-success-light-5);
+  --cv-color-success-light-7: var(--cvicse-color-success-light-7);
+  --cv-color-success-light-8: var(--cvicse-color-success-light-8);
+  --cv-color-success-light-9: var(--cvicse-color-success-light-9);
+  --cv-color-warning: var(--cvicse-color-warning);
+  --cv-color-warning-light-3: var(--cvicse-color-warning-light-3);
+  --cv-color-warning-dark-2: var(--cvicse-color-warning-dark-2);
+  --cv-color-warning-light-5: var(--cvicse-color-warning-light-5);
+  --cv-color-warning-light-7: var(--cvicse-color-warning-light-7);
+  --cv-color-warning-light-8: var(--cvicse-color-warning-light-8);
+  --cv-color-warning-light-9: var(--cvicse-color-warning-light-9);
+  --cv-color-danger: var(--cvicse-color-danger);
+  --cv-color-danger-light-3: var(--cvicse-color-danger-light-3);
+  --cv-color-danger-dark-2: var(--cvicse-color-danger-dark-2);
+  --cv-color-danger-light-5: var(--cvicse-color-danger-light-5);
+  --cv-color-danger-light-7: var(--cvicse-color-danger-light-7);
+  --cv-color-danger-light-8: var(--cvicse-color-danger-light-8);
+  --cv-color-danger-light-9: var(--cvicse-color-danger-light-9);
+  --cv-color-error: var(--cvicse-color-error);
+  --cv-color-error-light-3: var(--cvicse-color-error-light-3);
+  --cv-color-error-dark-2: var(--cvicse-color-error-dark-2);
+  --cv-color-error-light-5: var(--cvicse-color-error-light-5);
+  --cv-color-error-light-7: var(--cvicse-color-error-light-7);
+  --cv-color-error-light-8: var(--cvicse-color-error-light-8);
+  --cv-color-error-light-9: var(--cvicse-color-error-light-9);
+  --cv-text-color-primary: var(--cvicse-text-color-primary);
+  --cv-text-color-regular: var(--cvicse-text-color-regular);
+  --cv-text-color-secondary: var(--cvicse-text-color-secondary);
+  --cv-text-color-placeholder: var(--cvicse-text-color-placeholder);
+  --cv-text-color-disabled: var(--cvicse-text-color-disabled);
+  --cv-border-color: var(--cvicse-border-color);
+  --cv-border-color-light: var(--cvicse-border-color-light);
+  --cv-border-color-lighter: var(--cvicse-border-color-lighter);
+  --cv-border-color-extra-light: var(--cvicse-border-color-extra-light);
+  --cv-border-color-dark: var(--cvicse-border-color-dark);
+  --cv-border-color-darker: var(--cvicse-border-color-darker);
+  --cv-fill-color: var(--cvicse-fill-color);
+  --cv-fill-color-light: var(--cvicse-fill-color-light);
+  --cv-fill-color-lighter: var(--cvicse-fill-color-lighter);
+  --cv-fill-color-extra-light: var(--cvicse-fill-color-extra-light);
+  --cv-fill-color-dark: var(--cvicse-fill-color-dark);
+  --cv-fill-color-darker: var(--cvicse-fill-color-darker);
+  --cv-fill-color-blank: var(--cvicse-fill-color-blank);
+  --cv-box-shadow-darker: var(--cvicse-box-shadow-darker);
+  --cv-font-family: var(--cvicse-font-family);
 }
 
 body {
-  font-family: var(--cv-font-family);
+  font-family: var(--cvicse-font-family);
+  color: var(--cvicse-text-color-primary);
 }

@@ -11,6 +11,8 @@ import { ProComponentsConfigContext, type ProComponentRegistry } from './context
 export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
   /** 透传给 antd-style StyleProvider 的全局样式属性配置 */
   styleProviderProps?: Omit<ComponentProps<typeof StyleProvider>, 'children'>;
+  /** 组件库统一的全局 CSS 变量入口，适用于主题色、圆角、间距等设计 Token 覆盖 */
+  cssVariables?: Record<`--${string}`, string | number>;
   /** 全局业务组件注册表，提供给 ProForm、SearchForm 等组件默认的渲染类型映射能力 */
   componentRegistry?: ProComponentRegistry;
   /**
@@ -35,9 +37,20 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
   locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
 }
 
+const serializeCssVariables = (cssVariables?: ProConfigProviderProps['cssVariables']) => {
+  if (!cssVariables || Object.keys(cssVariables).length === 0) return '';
+
+  const declarations = Object.entries(cssVariables)
+    .map(([name, value]) => `  ${name}: ${String(value)};`)
+    .join('\n');
+
+  return `:root {\n${declarations}\n}`;
+};
+
 export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   children,
   styleProviderProps,
+  cssVariables,
   componentRegistry,
   locale,
   ...rest
@@ -56,11 +69,18 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
     () => ({ componentRegistry, locale: resolvedLocale }),
     [componentRegistry, resolvedLocale],
   );
+  const globalCssVariablesText = React.useMemo(
+    () => serializeCssVariables(cssVariables),
+    [cssVariables],
+  );
 
   return (
     <ProComponentsConfigContext.Provider value={contextValue}>
       <ConfigProvider {...rest} locale={antdLocale}>
         <StyleProvider {...styleProviderProps}>
+          {globalCssVariablesText ? (
+            <style data-cvicse-theme-vars>{globalCssVariablesText}</style>
+          ) : null}
           <GlobalStyle />
           {children}
         </StyleProvider>

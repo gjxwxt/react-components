@@ -29,21 +29,21 @@ export interface SideBarThemeTokens {
 }
 
 const brandPreset: SideBarThemeTokens = {
-  sidebarBg: '#ffffff',
-  sidebarBorderColor: '#d9e6ff',
-  headerTextColor: '#1f2329',
-  menuTextColor: '#2f3a4a',
-  menuHoverBg: '#dce9ff',
-  menuHoverTextColor: '#1e5fe6',
-  menuSelectedBg: '#1f6feb',
-  menuSelectedTextColor: '#ffffff',
-  menuSelectedBarColor: '#8cc0ff',
+  sidebarBg: 'var(--cvicse-fill-color-blank, #ffffff)',
+  sidebarBorderColor: 'var(--cvicse-color-primary-light-8, #badbff)',
+  headerTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
+  menuTextColor: 'var(--cvicse-text-color-primary, #2f3a4a)',
+  menuHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
+  menuHoverTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  menuSelectedBg: 'var(--cvicse-color-primary, #1171ff)',
+  menuSelectedTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuSelectedBarColor: 'var(--cvicse-color-primary-light-5, #69acff)',
   menuParentOpenBg: 'rgba(31, 111, 235, 0.1)',
-  menuParentOpenTextColor: '#2e6bdd',
-  menuDisabledBgColor: '#eaf3ff',
-  menuDisabledTextColor: '#a9b3c7',
-  footerToggleTextColor: '#1e5fe6',
-  footerToggleHoverBg: '#e8f1ff',
+  menuParentOpenTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
+  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #a9b3c7)',
+  footerToggleTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  footerToggleHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
 };
 
 const darkPreset: SideBarThemeTokens = {
@@ -65,56 +65,56 @@ const darkPreset: SideBarThemeTokens = {
 };
 
 const lightPreset: SideBarThemeTokens = {
-  sidebarBg: '#ffffff',
-  sidebarBorderColor: '#e9ecef',
-  headerTextColor: '#1f2329',
-  menuTextColor: '#1f2329',
+  sidebarBg: 'var(--cvicse-fill-color-blank, #ffffff)',
+  sidebarBorderColor: 'var(--cvicse-border-color-extra-light, #e9ecef)',
+  headerTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
+  menuTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
   menuHoverBg: '#f1f4f8',
-  menuHoverTextColor: '#1f2329',
-  menuSelectedBg: '#e8f1ff',
-  menuSelectedTextColor: '#1f6feb',
-  menuSelectedBarColor: '#1f6feb',
+  menuHoverTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
+  menuSelectedBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
+  menuSelectedTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  menuSelectedBarColor: 'var(--cvicse-color-primary, #1171ff)',
   menuParentOpenBg: '#f4f8ff',
   menuParentOpenTextColor: '#42526e',
   menuDisabledBgColor: '#f1f4f8',
-  menuDisabledTextColor: '#b7bdc9',
-  footerToggleTextColor: '#1f2329',
+  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #b7bdc9)',
+  footerToggleTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
   footerToggleHoverBg: '#f1f4f8',
 };
 
 const solidBrandPreset: SideBarThemeTokens = {
-  sidebarBg: '#1171ff',
-  sidebarBorderColor: '#1171ff',
-  headerTextColor: '#ffffff',
-  menuTextColor: '#ffffff',
-  menuHoverBg: '#ffffff',
-  menuHoverTextColor: '#1171ff',
-  menuSelectedBg: '#ffffff',
-  menuSelectedTextColor: '#1171ff',
-  menuSelectedBarColor: '#1171ff',
+  sidebarBg: 'var(--cvicse-color-primary, #1171ff)',
+  sidebarBorderColor: 'var(--cvicse-color-primary, #1171ff)',
+  headerTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuHoverBg: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuHoverTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  menuSelectedBg: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuSelectedTextColor: 'var(--cvicse-color-primary, #1171ff)',
+  menuSelectedBarColor: 'var(--cvicse-color-primary, #1171ff)',
   menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
-  menuParentOpenTextColor: '#ffffff',
-  menuDisabledTextColor: '#c5c9cf',
-  menuDisabledBgColor: '#eaf3ff',
-  footerToggleTextColor: '#ffffff',
+  menuParentOpenTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuDisabledTextColor: 'var(--cvicse-text-color-disabled, #c5c9cf)',
+  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
+  footerToggleTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
   footerToggleHoverBg: 'rgba(255, 255, 255, 0.16)',
 };
 
 const defaultPreset: SideBarThemeTokens = {
-  sidebarBg: '#1171ff',
-  sidebarBorderColor: '#1171ff',
-  headerTextColor: '#ffffff',
-  menuTextColor: '#ffffff',
-  menuHoverBg: '#eaf3ff',
+  sidebarBg: 'var(--cvicse-color-primary, #1171ff)',
+  sidebarBorderColor: 'var(--cvicse-color-primary, #1171ff)',
+  headerTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
   menuHoverTextColor: '#0050b3',
   menuSelectedBg: '#f0f5ff',
   menuSelectedTextColor: '#237cff',
   menuSelectedBarColor: '#237cff',
   menuParentOpenBg: '#237cff',
-  menuParentOpenTextColor: '#ffffff',
-  menuDisabledBgColor: '#eaf3ff',
-  menuDisabledTextColor: '#8c8c8c',
-  footerToggleTextColor: '#ffffff',
+  menuParentOpenTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
+  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
+  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #8c8c8c)',
+  footerToggleTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
   footerToggleHoverBg: 'rgba(255,255,255,0.16)',
 };
 
@@ -141,7 +141,8 @@ const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string =
       if (childKey) return childKey;
     }
 
-    if ('key' in item && item.key && !('disabled' in item && item.disabled)) return String(item.key);
+    if ('key' in item && item.key && !('disabled' in item && item.disabled))
+      return String(item.key);
   }
 
   return '';
@@ -158,7 +159,12 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
       continue;
     }
 
-    if ('key' in item && item.key && String(item.key) === targetKey && !('disabled' in item && item.disabled)) {
+    if (
+      'key' in item &&
+      item.key &&
+      String(item.key) === targetKey &&
+      !('disabled' in item && item.disabled)
+    ) {
       return true;
     }
 
@@ -175,7 +181,13 @@ const mapPopupMenuItems = (
   popupClassName: string,
 ): NonNullable<MenuProps['items']> =>
   items.map((item) => {
-    if (!item || item.type === 'divider' || item.type === 'group' || !('children' in item) || !item.children) {
+    if (
+      !item ||
+      item.type === 'divider' ||
+      item.type === 'group' ||
+      !('children' in item) ||
+      !item.children
+    ) {
       return item;
     }
 
@@ -194,7 +206,17 @@ export interface SideBarProps {
   /** 导航菜单项数据，透传给 antd Menu */
   items: NonNullable<MenuProps['items']>;
   /** 传递给内部 antd Menu 的额外属性 */
-  menuProps?: Omit<MenuProps, 'items' | 'selectedKeys' | 'onSelect' | 'inlineCollapsed' | 'mode' | 'openKeys' | 'defaultOpenKeys' | 'onOpenChange'>;
+  menuProps?: Omit<
+    MenuProps,
+    | 'items'
+    | 'selectedKeys'
+    | 'onSelect'
+    | 'inlineCollapsed'
+    | 'mode'
+    | 'openKeys'
+    | 'defaultOpenKeys'
+    | 'onOpenChange'
+  >;
   /** 当前选中的菜单项 key（受控模式） */
   selectedKey?: string;
   /** 默认选中的菜单项 key（非受控模式） */
@@ -288,14 +310,20 @@ export const SideBar: React.FC<SideBarProps> = ({
   const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
   const [innerCollapsed, setInnerCollapsed] = React.useState(defaultCollapsed);
-  const [innerSelectedKey, setInnerSelectedKey] = React.useState(defaultSelectedKey ?? getFirstSelectableKey(items));
+  const [innerSelectedKey, setInnerSelectedKey] = React.useState(
+    defaultSelectedKey ?? getFirstSelectableKey(items),
+  );
   const isOpenControlled = Array.isArray(openKeys);
   const [innerOpenKeys, setInnerOpenKeys] = React.useState<string[]>(defaultOpenKeys ?? []);
-  const popupThemeIdRef = React.useRef(`cvicse-side-bar-popup-${Math.random().toString(36).slice(2, 10)}`);
+  const popupThemeIdRef = React.useRef(
+    `cvicse-side-bar-popup-${Math.random().toString(36).slice(2, 10)}`,
+  );
 
   const mergedCollapsed = isCollapsedControlled ? collapsed : innerCollapsed;
   const isSelectedControlled = selectedKey !== undefined;
-  const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(Boolean);
+  const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(
+    Boolean,
+  );
   const mergedOpenKeys = isOpenControlled ? openKeys : innerOpenKeys;
   const popupThemeClassName = popupThemeIdRef.current;
   const headerTestId = createTestId(dataTestid ?? 'side-bar', 'header');
@@ -322,8 +350,8 @@ export const SideBar: React.FC<SideBarProps> = ({
     () => `
       .${popupThemeClassName} {
         ${Object.entries(sidebarVariables)
-        .map(([key, value]) => `${key}: ${value};`)
-        .join('\n')}
+          .map(([key, value]) => `${key}: ${value};`)
+          .join('\n')}
       }
     `,
     [popupThemeClassName, sidebarVariables],
@@ -400,9 +428,15 @@ export const SideBar: React.FC<SideBarProps> = ({
         } as React.CSSProperties
       }
     >
-
       <style>{popupThemeStyleText}</style>
-      <div className={cx('cvicse-side-bar-header', styles.header, mergedCollapsed && styles.headerCollapsed)} data-testid={headerTestId}>
+      <div
+        className={cx(
+          'cvicse-side-bar-header',
+          styles.header,
+          mergedCollapsed && styles.headerCollapsed,
+        )}
+        data-testid={headerTestId}
+      >
         {headerRender ? (
           headerRender({ collapsed: mergedCollapsed })
         ) : (
@@ -419,7 +453,14 @@ export const SideBar: React.FC<SideBarProps> = ({
         )}
       </div>
 
-      <div className={cx('cvicse-side-bar-menu', styles.menuWrap, mergedCollapsed && styles.menuWrapCollapsed)} data-testid={menuTestId}>
+      <div
+        className={cx(
+          'cvicse-side-bar-menu',
+          styles.menuWrap,
+          mergedCollapsed && styles.menuWrapCollapsed,
+        )}
+        data-testid={menuTestId}
+      >
         <ConfigProvider theme={menuThemeConfig}>
           <Menu
             mode="inline"
@@ -438,7 +479,14 @@ export const SideBar: React.FC<SideBarProps> = ({
         </ConfigProvider>
       </div>
 
-      <div className={cx('cvicse-side-bar-footer', styles.footer, mergedCollapsed && styles.footerCollapsed)} data-testid={footerTestId}>
+      <div
+        className={cx(
+          'cvicse-side-bar-footer',
+          styles.footer,
+          mergedCollapsed && styles.footerCollapsed,
+        )}
+        data-testid={footerTestId}
+      >
         {footerRender ? (
           footerRender({ collapsed: mergedCollapsed, toggle: handleToggle })
         ) : (
