@@ -1,0 +1,52 @@
+stages:
+  - verify
+  - release
+
+default:
+  image: node:20
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@10.32.1 --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install --frozen-lockfile
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+    paths:
+      - .pnpm-store
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+verify:
+  stage: verify
+  script:
+    - pnpm gate:static
+    - pnpm api:check
+    - pnpm build
+    - pnpm storybook:build
+    - pnpm changeset:check
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+release:
+  stage: release
+  script:
+    - pnpm release:check
+    - pnpm release:version
+    - pnpm release:publish
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: false
+  artifacts:
+    when: always
+    paths:
+      - .changeset
+      - packages/components/etc/api
+      - packages/components/storybook-static

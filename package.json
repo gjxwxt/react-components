@@ -8,6 +8,8 @@
     "build": "pnpm -r build",
     "clean": "pnpm -r exec node -e \"const fs=require('fs');['dist','storybook-static'].forEach((d)=>fs.rmSync(d,{recursive:true,force:true}));\"",
     "changeset": "changeset",
+    "changeset:status": "changeset status",
+    "changeset:check": "node ./scripts/check-changeset.mjs",
     "changeset:version": "changeset version",
     "changeset:publish": "changeset publish",
     "storybook": "pnpm --filter @cvicse/components storybook",
@@ -22,22 +24,36 @@
     "typecheck": "pnpm -r typecheck",
     "gate:static": "pnpm lint && pnpm typecheck && pnpm test",
     "check": "pnpm gate:static",
-    "release": "pnpm check && pnpm build && pnpm changeset:publish",
+    "release:check": "pnpm gate:static && pnpm api:check && pnpm build && pnpm storybook:build && pnpm changeset:check",
+    "release:version": "pnpm changeset:version",
+    "release:publish": "pnpm changeset:publish",
+    "release": "pnpm release:check && pnpm release:publish",
     "ci": "pnpm gate:static && pnpm build",
     "api:check": "pnpm --filter @cvicse/components api:check",
     "api:baseline": "pnpm --filter @cvicse/components api:baseline",
     "observe:nonfunctional": "node ./scripts/observe-nonfunctional.mjs",
-    "observe:nonfunctional:check": "node ./scripts/check-nonfunctional.mjs"
+    "observe:nonfunctional:check": "node ./scripts/check-nonfunctional.mjs",
+    "prepare": "husky",
+    "lint-staged": "lint-staged"
   },
   "devDependencies": {
     "@changesets/cli": "^2.29.5",
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
     "@microsoft/api-extractor": "^7.57.7",
     "@types/node": "^22.13.10",
     "@typescript-eslint/eslint-plugin": "^8.28.0",
     "@typescript-eslint/parser": "^8.28.0",
     "eslint": "^9.22.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.1.5",
     "prettier": "^3.5.3",
     "typescript": "^5.8.2",
     "vitest": "^3.0.8"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }
