@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useRef } from 'react';
 import { Drawer } from 'antd';
 import type { DrawerProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 type InternalProDrawerProps = ProDrawerProps & {
   'data-testid'?: string;
@@ -145,7 +145,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
     }
 
     const axis = resolveSizeAxis(placement);
-    let parentDrawer: HTMLElement | null = null;
+    let parentContentWrapper: HTMLElement | null = null;
     let frameId = 0;
     let attemptCount = 0;
 
@@ -159,28 +159,32 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
         return;
       }
 
-      parentDrawer = resolvedParentDrawer;
-      const parentContentWrapper = parentDrawer.querySelector('.ant-drawer-content-wrapper') as HTMLElement | null;
+      parentContentWrapper = resolvedParentDrawer.querySelector(
+        '.ant-drawer-content-wrapper',
+      ) as HTMLElement | null;
+      if (!parentContentWrapper) {
+        return;
+      }
+
       parentStyleRef.current = {
-        value: parentDrawer.style.getPropertyValue(axis),
-        priority: parentDrawer.style.getPropertyPriority(axis),
+        value: parentContentWrapper.style.getPropertyValue(axis),
+        priority: parentContentWrapper.style.getPropertyPriority(axis),
       };
 
       const originalSize = parentStyleRef.current.value;
-      const wrapperSize = parentContentWrapper
-        ? parentContentWrapper.style[axis] || window.getComputedStyle(parentContentWrapper).getPropertyValue(axis)
-        : '';
+      const wrapperSize =
+        parentContentWrapper.style[axis] ||
+        window.getComputedStyle(parentContentWrapper).getPropertyValue(axis);
 
-      const currentParentSizeText =
-        originalSize || wrapperSize || window.getComputedStyle(parentDrawer).getPropertyValue(axis);
+      const currentParentSizeText = originalSize || wrapperSize;
       // 内层抽屉打开后，临时放大父抽屉尺寸，避免内容区被裁切。
-      // 这里始终沿用父抽屉当前的单位体系，防止 px/% 混算后出现异常尺寸。
+      // 只操作 content wrapper，避免误伤根节点导致蒙层与定位容器一起偏移。
       const nextSize = resolveIncrementSize(currentParentSizeText, autoWidth);
       if (!nextSize) {
         return;
       }
 
-      parentDrawer.style.setProperty(axis, nextSize, 'important');
+      parentContentWrapper.style.setProperty(axis, nextSize, 'important');
     };
 
     applyParentExpansion();
@@ -191,14 +195,14 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
       }
 
       const styleSnapshot = parentStyleRef.current;
-      if (!styleSnapshot || !parentDrawer) {
+      if (!styleSnapshot || !parentContentWrapper) {
         return;
       }
 
       if (styleSnapshot.value) {
-        parentDrawer.style.setProperty(axis, styleSnapshot.value, styleSnapshot.priority);
+        parentContentWrapper.style.setProperty(axis, styleSnapshot.value, styleSnapshot.priority);
       } else {
-        parentDrawer.style.removeProperty(axis);
+        parentContentWrapper.style.removeProperty(axis);
       }
     };
   }, [autoWidth, drawerVisible, parentInstanceClass, placement]);

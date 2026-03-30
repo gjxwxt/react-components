@@ -33,7 +33,13 @@ describe('ProDrawer', () => {
 
   it('prefers explicit data-testid over dataTestid', () => {
     render(
-      <ProDrawer drawerVisible title="抽屉标题" dataTestid="legacy-drawer" data-testid="explicit-drawer" getContainer={false}>
+      <ProDrawer
+        drawerVisible
+        title="抽屉标题"
+        dataTestid="legacy-drawer"
+        data-testid="explicit-drawer"
+        getContainer={false}
+      >
         内容
       </ProDrawer>,
     );
@@ -54,9 +60,13 @@ describe('ProDrawer', () => {
     expect(drawers.length).toBeGreaterThan(1);
 
     await waitFor(() => {
-      const outerWidth = (drawers[0] as HTMLElement).style.width;
-      expect(outerWidth).toBe('500px');
-      });
+      const outerDrawer = drawers[0] as HTMLElement;
+      const outerWrapper = outerDrawer.querySelector(
+        '.ant-drawer-content-wrapper',
+      ) as HTMLElement | null;
+      expect(outerDrawer.style.width).toBe('');
+      expect(outerWrapper?.style.width).toBe('500px');
+    });
   });
 
   it('converts percentage autoWidth into px increment when parent drawer uses px width', async () => {
@@ -72,8 +82,12 @@ describe('ProDrawer', () => {
     expect(drawers.length).toBeGreaterThan(1);
 
     await waitFor(() => {
-      const outerWidth = (drawers[0] as HTMLElement).style.width;
-      expect(outerWidth).toBe('440px');
+      const outerDrawer = drawers[0] as HTMLElement;
+      const outerWrapper = outerDrawer.querySelector(
+        '.ant-drawer-content-wrapper',
+      ) as HTMLElement | null;
+      expect(outerDrawer.style.width).toBe('');
+      expect(outerWrapper?.style.width).toBe('440px');
     });
   });
 
@@ -89,7 +103,12 @@ describe('ProDrawer', () => {
     await waitFor(() => {
       const drawers = document.body.querySelectorAll('.ant-drawer');
       expect(drawers.length).toBeGreaterThan(1);
-      expect((drawers[0] as HTMLElement).style.width).toBe('500px');
+      const outerDrawer = drawers[0] as HTMLElement;
+      const outerWrapper = outerDrawer.querySelector(
+        '.ant-drawer-content-wrapper',
+      ) as HTMLElement | null;
+      expect(outerDrawer.style.width).toBe('');
+      expect(outerWrapper?.style.width).toBe('500px');
     });
   });
 
@@ -106,9 +125,12 @@ describe('ProDrawer', () => {
     expect(drawers.length).toBeGreaterThan(1);
 
     await waitFor(() => {
-      const outerWidth = (drawers[0] as HTMLElement).style.width;
-      expect(outerWidth).toBe('calc(60% + 100px)');
+      const outerDrawer = drawers[0] as HTMLElement;
+      const outerWrapper = outerDrawer.querySelector(
+        '.ant-drawer-content-wrapper',
+      ) as HTMLElement | null;
+      expect(outerDrawer.style.width).toBe('');
+      expect(outerWrapper?.style.width).toBe('calc(60% + 100px)');
     });
   });
 });
-
