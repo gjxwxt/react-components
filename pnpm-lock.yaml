@@ -52,7 +52,7 @@ importers:
       '@ant-design/icons':
         specifier: ^5.6.1
         version: 5.6.1(react-dom@16.14.0(react@16.14.0))(react@16.14.0)
-      '@cvicse/components':
+      '@cvicse/react-components':
         specifier: workspace:*
         version: link:../../packages/components
       '@cvicse/icons':
@@ -98,7 +98,7 @@ importers:
       '@cvicse/style-base':
         specifier: workspace:*
         version: link:../style-base
-      '@cvicse/utils':
+      '@cvicse/react-utils':
         specifier: workspace:*
         version: link:../utils
       antd-style:

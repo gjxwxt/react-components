@@ -4,7 +4,7 @@
     "outDir": "dist",
     "rootDir": "src",
     "paths": {
-      "@cvicse/utils": ["packages/utils/dist/index.d.ts"]
+      "@cvicse/react-utils": ["packages/utils/dist/index.d.ts"]
     }
   },
   "include": ["src"]

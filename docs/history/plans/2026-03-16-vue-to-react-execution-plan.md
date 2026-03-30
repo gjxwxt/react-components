@@ -1,4 +1,4 @@
-﻿## Vue -> React 组件库执行计划（校准版）
+## Vue -> React 组件库执行计划（校准版）
 
 更新时间：2026-03-18
 
@@ -22,6 +22,7 @@
 状态：已完成
 
 交付：
+
 1. Monorepo 结构与 workspace 配置
 2. CI（lint/typecheck/test/build）
 3. Storybook、Vitest、发布流程
@@ -33,7 +34,8 @@
 状态：已完成（按多包协同方案）
 
 交付：
-1. `@cvicse/utils`
+
+1. `@cvicse/react-utils`
 2. `@cvicse/style-base`
 3. `@cvicse/icons`
 4. `@cvicse/config-react`（Vite/Storybook alias 基线）
@@ -45,6 +47,7 @@
 状态：已完成（Pilot + Batch-1 + Batch-2）
 
 已完成批次：
+
 1. Pilot：`ProButton / ProCard / ProDialog`
 2. Batch-1：`ProAlert / ProDrawer / ProEllipsis / ProBreadCrumb / ProSteps`
 3. Batch-2：`HeaderTags / ProPageHeader / SvgIcon / ProDescription / ProNavigation`
@@ -56,6 +59,7 @@
 状态：进行中（Batch-3 已完成，Batch-4 启动）
 
 计划范围：
+
 1. Batch-3：`TreeFilter / Grid`（已完成）
 2. Batch-4：`ProECharts / BatchUpload / SideBar`（已完成 MVP）
 
@@ -66,6 +70,7 @@
 状态：未开始
 
 范围：
+
 1. `ProTable`
 2. `ProForm`
 3. `DynamicForm`

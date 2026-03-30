@@ -9,12 +9,14 @@
 ## 2. 命令
 
 1. 在仓库根目录执行：
+
 - `pnpm gen:component <ComponentName>`
 - `pnpm gen:component <ComponentName> -- --kind atomic`
 - `pnpm gen:component <ComponentName> -- --dry-run`
 
 2. 直接在组件包执行：
-- `pnpm --filter @cvicse/components gen:component <ComponentName>`
+
+- `pnpm --filter @cvicse/react-components gen:component <ComponentName>`
 
 ## 3. 生成内容
 
@@ -43,9 +45,10 @@
 1. 该脚手架只生成“结构与基线能力”，不自动解析 Vue SFC。
 2. 复杂组件迁移仍需人工完成领域逻辑与行为对齐。
 3. 生成后必须执行门禁：
-- `pnpm --filter @cvicse/components lint`
-- `pnpm --filter @cvicse/components typecheck`
-- `pnpm --filter @cvicse/components test`
+
+- `pnpm --filter @cvicse/react-components lint`
+- `pnpm --filter @cvicse/react-components typecheck`
+- `pnpm --filter @cvicse/react-components test`
 
 ## 6. 后续演进
 
@@ -58,12 +61,19 @@
 模板中的迁移 TODO 必须使用统一格式：
 
 1. 格式：
+
 - `MIGRATION_TODO[<category>][<priority>][<disposition>]: <action>`
+
 2. category：
+
 - `slot` / `directive` / `side-effect` / `compatibility` / `a11y` / `style-scope` / `layering` / `scroll-lock` / `state-model`
+
 3. priority：
+
 - `P0` / `P1` / `P2`
+
 4. disposition：
+
 - `BLOCKER` / `WARN`
 
 示例：
@@ -74,4 +84,4 @@
 
 校验命令：
 
-1. `pnpm --filter @cvicse/components migration:todo:check`
+1. `pnpm --filter @cvicse/react-components migration:todo:check`

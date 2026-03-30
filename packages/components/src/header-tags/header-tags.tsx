@@ -2,12 +2,16 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
-export type HeaderTagsCommand = 'closeOtherTabs' | 'closeLeftTabs' | 'closeRightTabs' | 'closeAllTabs';
+export type HeaderTagsCommand =
+  | 'closeOtherTabs'
+  | 'closeLeftTabs'
+  | 'closeRightTabs'
+  | 'closeAllTabs';
 
 export interface HeaderTagRoute {
   /** 路由路径（唯一标识） */
@@ -60,7 +64,11 @@ function getIconNode(
   return null;
 }
 
-function resolveAdjacentPath(previousRoutes: HeaderTagRoute[], nextRoutes: HeaderTagRoute[], targetPath: string): string {
+function resolveAdjacentPath(
+  previousRoutes: HeaderTagRoute[],
+  nextRoutes: HeaderTagRoute[],
+  targetPath: string,
+): string {
   if (!nextRoutes.length) {
     return '';
   }
@@ -93,23 +101,16 @@ function resolveAdjacentPath(previousRoutes: HeaderTagRoute[], nextRoutes: Heade
 
 export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
   (
-    {
-      routes,
-      activePath,
-      iconMap,
-      dataTestid,
-      onTabClick,
-      onRoutesChange,
-      onCommand,
-      className,
-    },
+    { routes, activePath, iconMap, dataTestid, onTabClick, onRoutesChange, onCommand, className },
     ref,
   ) => {
     const { styles, cx } = useStyles();
     const locale = useLocale('HeaderTags');
     const scope = dataTestid ?? 'header-tags';
     const [innerRoutes, setInnerRoutes] = useState<HeaderTagRoute[]>(routes ?? []);
-    const [innerCurrentPath, setInnerCurrentPath] = useState<string>(activePath ?? routes?.[0]?.path ?? '');
+    const [innerCurrentPath, setInnerCurrentPath] = useState<string>(
+      activePath ?? routes?.[0]?.path ?? '',
+    );
     const mergedRoutes = routes ?? innerRoutes;
     const isRoutesControlled = routes !== undefined;
     const isActiveControlled = activePath !== undefined;
@@ -132,7 +133,10 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         return;
       }
 
-      if (!currentPathRef.current || !mergedRoutes.some((item) => item.path === currentPathRef.current)) {
+      if (
+        !currentPathRef.current ||
+        !mergedRoutes.some((item) => item.path === currentPathRef.current)
+      ) {
         setInnerCurrentPath(mergedRoutes[0]?.path ?? '');
       }
     }, [isActiveControlled, mergedRoutes]);
@@ -189,7 +193,10 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     );
 
     const handleRemove = useCallback(
-      (targetKey: string | React.MouseEvent<Element> | React.KeyboardEvent<Element>, action: 'add' | 'remove') => {
+      (
+        targetKey: string | React.MouseEvent<Element> | React.KeyboardEvent<Element>,
+        action: 'add' | 'remove',
+      ) => {
         if (action !== 'remove') {
           return;
         }
@@ -235,7 +242,9 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       () => [
         {
           key: 'closeOtherTabs',
-          label: <span data-testid={createTestId(scope, 'close-others')}>{locale.closeOthers}</span>,
+          label: (
+            <span data-testid={createTestId(scope, 'close-others')}>{locale.closeOthers}</span>
+          ),
         },
         {
           key: 'closeLeftTabs',

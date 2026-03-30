@@ -72,7 +72,14 @@ import React from 'react';
 import { Space, Tag } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 
-import { ProButton, ProCard, ProPageHeader, ProTable, SearchForm, ProTree } from '@cvicse/components';
+import {
+  ProButton,
+  ProCard,
+  ProPageHeader,
+  ProTable,
+  SearchForm,
+  ProTree,
+} from '@cvicse/react-components';
 
 type Row = {
   id: string;
@@ -105,11 +112,16 @@ export const TreeTableTemplate = () => {
   const [queryValues, setQueryValues] = React.useState<Record<string, unknown>>({});
 
   const filteredRows = React.useMemo(() => {
-    const keyword = String(queryValues.keyword ?? '').trim().toLowerCase();
+    const keyword = String(queryValues.keyword ?? '')
+      .trim()
+      .toLowerCase();
 
     return rows.filter((item) => {
       const matchTree = item.domain === treeValue;
-      const matchKeyword = !keyword || item.name.toLowerCase().includes(keyword) || item.owner.toLowerCase().includes(keyword);
+      const matchKeyword =
+        !keyword ||
+        item.name.toLowerCase().includes(keyword) ||
+        item.owner.toLowerCase().includes(keyword);
       return matchTree && matchKeyword;
     });
   }, [queryValues, treeValue]);
@@ -121,14 +133,14 @@ export const TreeTableTemplate = () => {
       <div style={{ display: 'grid', gridTemplateColumns: '280px minmax(0, 1fr)', gap: 16 }}>
         <ProCard header="业务域筛选" shadow="never" bodyStyle={{ padding: 0 }}>
           {/* Tip: ProTree 内置 ResizeObserver，确保其父容器（如 ProCard body）按需占据高度即可实现高性能虚拟滚动 */}
-          <ProTree 
-            treeData={treeData} 
-            selectedKeys={[treeValue]} 
+          <ProTree
+            treeData={treeData}
+            selectedKeys={[treeValue]}
             onSelect={(keys) => setTreeValue(String(keys[0] || ''))}
             showSearch={{ placeholder: '检索业务域' }}
             toolbar={<ProButton type="text" icon={<ReloadOutlined />} />}
             defaultExpandAll
-            style={{ height: '100%', padding: '0 8px 8px' }} 
+            style={{ height: '100%', padding: '0 8px 8px' }}
           />
         </ProCard>
 
@@ -137,7 +149,12 @@ export const TreeTableTemplate = () => {
             <SearchForm
               showFootButton={false}
               fields={[
-                { type: 'text', name: 'keyword', label: '关键词', placeholder: '任务名称 / 负责人' },
+                {
+                  type: 'text',
+                  name: 'keyword',
+                  label: '关键词',
+                  placeholder: '任务名称 / 负责人',
+                },
               ]}
               onSearch={(values) => setQueryValues(values)}
               onReset={(values) => setQueryValues(values)}

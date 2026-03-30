@@ -2,11 +2,11 @@
 
 ## 二开价值
 
-| 业务痛点 | ProECharts 处理方式 |
-| --- | --- |
-| 窗口 resize 不适配 | 内置 200ms 防抖 resize 监听 |
-| 无数据时页面空白 | `option.series` 为空时自动渲染空态，可自定义 `empty` |
-| 需要命令式操作图表 | 通过 `ref` 暴露 `getInstance()` / `resize()` |
+| 业务痛点           | ProECharts 处理方式                                  |
+| ------------------ | ---------------------------------------------------- |
+| 窗口 resize 不适配 | 内置 200ms 防抖 resize 监听                          |
+| 无数据时页面空白   | `option.series` 为空时自动渲染空态，可自定义 `empty` |
+| 需要命令式操作图表 | 通过 `ref` 暴露 `getInstance()` / `resize()`         |
 
 ## 测试标识约定
 
@@ -17,7 +17,7 @@
 ## 安装
 
 ```bash
-pnpm add @cvicse/components
+pnpm add @cvicse/react-components
 ```
 
 `echarts` 与 `echarts-for-react` 已作为组件库直接依赖，无需额外安装。
@@ -25,7 +25,7 @@ pnpm add @cvicse/components
 ## 最小接入示例
 
 ```tsx
-import { ProECharts } from '@cvicse/components/pro-echarts';
+import { ProECharts } from '@cvicse/react-components/pro-echarts';
 
 <ProECharts option={{ series: [{ type: 'line', data: [1, 2, 3] }] }} />;
 ```
@@ -45,7 +45,7 @@ const chartRef = React.useRef<ProEChartsRef>(null);
 
 chartRef.current?.resize();
 
-<ProECharts ref={chartRef} option={option} />
+<ProECharts ref={chartRef} option={option} />;
 ```
 
 ### 关闭自动 resize 监听

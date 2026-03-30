@@ -4,7 +4,7 @@
 
 ## 1. 适用范围
 
-本门禁适用于 `@cvicse/components` 的组件开发、增强、重构与版本发布流程。
+本门禁适用于 `@cvicse/react-components` 的组件开发、增强、重构与版本发布流程。
 
 ## 2. Definition of Done（DoD）
 
@@ -35,9 +35,9 @@
 
 ### 2.5 工程质量
 
-1. 通过 `pnpm --filter @cvicse/components lint`
-2. 通过 `pnpm --filter @cvicse/components typecheck`
-3. 通过 `pnpm --filter @cvicse/components test`
+1. 通过 `pnpm --filter @cvicse/react-components lint`
+2. 通过 `pnpm --filter @cvicse/react-components typecheck`
+3. 通过 `pnpm --filter @cvicse/react-components test`
 4. 通过 `pnpm api:check`
 5. 通过 `pnpm gate:static`
 

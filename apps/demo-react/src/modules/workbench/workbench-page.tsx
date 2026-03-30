@@ -1,5 +1,11 @@
-﻿import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import { BellOutlined, DashboardOutlined, DatabaseOutlined, DeploymentUnitOutlined, SettingOutlined } from '@ant-design/icons';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import {
+  BellOutlined,
+  DashboardOutlined,
+  DatabaseOutlined,
+  DeploymentUnitOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 
 import {
   BatchUpload,
@@ -17,13 +23,12 @@ import {
   ProPageHeader,
   ProSteps,
   ProTable,
-  ReadyBadge,
   SearchForm,
   SvgIcon,
   TreeFilter,
   type HeaderTagRoute,
   type ProTableColumn,
-} from '@cvicse/components';
+} from '@cvicse/react-components';
 
 import {
   INITIAL_TABS,
@@ -39,25 +44,50 @@ import {
 import type { UploadFile } from 'antd/es/upload/interface';
 
 const resolveIconUrl = (relativePath: string) => new URL(relativePath, import.meta.url).href;
-const cloudIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/cloud-queue.svg');
-const databaseIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ipaas/database.svg');
-const gatewayIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/device-hub.svg');
-const mqIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/mq/nodeon.svg');
-const shieldIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/lock.svg');
-const workflowIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/timeline.svg');
-const umpAddIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/add.svg');
-const umpAllIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/all.svg');
-const umpBugIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/bug.svg');
-const umpDashboardIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/dashboard.svg');
-const umpSearchIconUrl = resolveIconUrl('../../../../../packages/components/stories/resources/svg/project-inner/ump/search.svg');
+const cloudIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/cloud-queue.svg',
+);
+const databaseIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ipaas/database.svg',
+);
+const gatewayIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/device-hub.svg',
+);
+const mqIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/mq/nodeon.svg',
+);
+const shieldIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/lock.svg',
+);
+const workflowIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/timeline.svg',
+);
+const umpAddIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/add.svg',
+);
+const umpAllIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/all.svg',
+);
+const umpBugIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/bug.svg',
+);
+const umpDashboardIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/dashboard.svg',
+);
+const umpSearchIconUrl = resolveIconUrl(
+  '../../../../../packages/components/stories/resources/svg/project-inner/ump/search.svg',
+);
 
 const LazyProECharts = React.lazy(async () => {
-  const module = await import('@cvicse/components/charts');
+  const module = await import('@cvicse/react-components/charts');
   return { default: module.ProECharts };
 });
 
 const WorkbenchPage: React.FC = () => {
-  const searchInitialValues = useMemo(() => ({ keyword: '', status: 'all' as const, priority: 'all' as const }), []);
+  const searchInitialValues = useMemo(
+    () => ({ keyword: '', status: 'all' as const, priority: 'all' as const }),
+    [],
+  );
   const [tasks, setTasks] = useState<TaskRecord[]>(TASKS);
   const [tabs, setTabs] = useState<HeaderTagRoute[]>(INITIAL_TABS);
   const [activePath, setActivePath] = useState('/dashboard');
@@ -78,7 +108,10 @@ const WorkbenchPage: React.FC = () => {
   ]);
   const [drawerTaskId, setDrawerTaskId] = useState<string | null>(null);
   const [innerDrawerOpen, setInnerDrawerOpen] = useState(false);
-  const [alert, setAlert] = useState<{ type: 'success' | 'error' | 'warning'; message: string } | null>({
+  const [alert, setAlert] = useState<{
+    type: 'success' | 'error' | 'warning';
+    message: string;
+  } | null>({
     type: 'warning',
     message: '当前为演练工作台，所有动作均为模拟执行。',
   });
@@ -113,7 +146,8 @@ const WorkbenchPage: React.FC = () => {
   const filteredTasks = useMemo(() => {
     const normalized = keyword.trim().toLowerCase();
     return tasks.filter((task) => {
-      const byActiveTabModule = activeMeta.moduleFilter === 'all' || task.module === activeMeta.moduleFilter;
+      const byActiveTabModule =
+        activeMeta.moduleFilter === 'all' || task.module === activeMeta.moduleFilter;
       const byTreeModule = treeModuleFilter === 'all' || task.module === treeModuleFilter;
       const byStatus = statusFilter === 'all' || task.status === statusFilter;
       const byPriority = priorityFilter === 'all' || task.priority === priorityFilter;
@@ -198,13 +232,19 @@ const WorkbenchPage: React.FC = () => {
       const failed = Math.random() < 0.2;
       if (failed) {
         setAlert({ type: 'error', message: `操作失败：${label}，请重试。` });
-        setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] ${label} 执行失败。`, ...prev]);
+        setAuditTrail((prev) => [
+          `[${new Date().toLocaleTimeString()}] ${label} 执行失败。`,
+          ...prev,
+        ]);
         setPendingAction('');
         return;
       }
       mutate();
       setAlert({ type: 'success', message: `操作成功：${label}` });
-      setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] ${label} 执行成功。`, ...prev]);
+      setAuditTrail((prev) => [
+        `[${new Date().toLocaleTimeString()}] ${label} 执行成功。`,
+        ...prev,
+      ]);
       setPendingAction('');
     }, 520);
   };
@@ -232,7 +272,11 @@ const WorkbenchPage: React.FC = () => {
           setTasks((prev) =>
             prev.map((task) =>
               selectedIds.includes(task.id)
-                ? { ...task, status: nextStatus(task.status), progress: Math.min(task.progress + 1, 3) }
+                ? {
+                    ...task,
+                    status: nextStatus(task.status),
+                    progress: Math.min(task.progress + 1, 3),
+                  }
                 : task,
             ),
           );
@@ -249,7 +293,9 @@ const WorkbenchPage: React.FC = () => {
     withAsyncGuard('批量升级优先级', () => {
       setTasks((prev) =>
         prev.map((task) =>
-          selectedIds.includes(task.id) ? { ...task, priority: task.priority === 'P2' ? 'P1' : 'P0' } : task,
+          selectedIds.includes(task.id)
+            ? { ...task, priority: task.priority === 'P2' ? 'P1' : 'P0' }
+            : task,
         ),
       );
     });
@@ -271,8 +317,18 @@ const WorkbenchPage: React.FC = () => {
         ),
       },
       { key: 'owner', title: '负责人', dataIndex: 'owner' },
-      { key: 'module', title: '业务域', dataIndex: 'module', render: (value) => moduleLabel(value as TaskRecord['module']) },
-      { key: 'status', title: '状态', dataIndex: 'status', render: (value) => statusLabel(value as TaskStatus) },
+      {
+        key: 'module',
+        title: '业务域',
+        dataIndex: 'module',
+        render: (value) => moduleLabel(value as TaskRecord['module']),
+      },
+      {
+        key: 'status',
+        title: '状态',
+        dataIndex: 'status',
+        render: (value) => statusLabel(value as TaskStatus),
+      },
       { key: 'priority', title: '优先级', dataIndex: 'priority' },
       { key: 'updatedAt', title: '更新时间', dataIndex: 'updatedAt' },
       {
@@ -291,7 +347,11 @@ const WorkbenchPage: React.FC = () => {
                   setTasks((prev) =>
                     prev.map((item) =>
                       item.id === record.id
-                        ? { ...item, status: nextStatus(item.status), progress: Math.min(item.progress + 1, 3) }
+                        ? {
+                            ...item,
+                            status: nextStatus(item.status),
+                            progress: Math.min(item.progress + 1, 3),
+                          }
                         : item,
                     ),
                   );
@@ -312,8 +372,16 @@ const WorkbenchPage: React.FC = () => {
         { label: '任务编号', prop: 'id' },
         { label: '负责人', prop: 'owner' },
         { label: '优先级', prop: 'priority' },
-        { label: '状态', prop: 'status', render: (value: unknown) => statusLabel(value as TaskStatus) },
-        { label: '业务域', prop: 'module', render: (value: unknown) => moduleLabel(value as TaskRecord['module']) },
+        {
+          label: '状态',
+          prop: 'status',
+          render: (value: unknown) => statusLabel(value as TaskStatus),
+        },
+        {
+          label: '业务域',
+          prop: 'module',
+          render: (value: unknown) => moduleLabel(value as TaskRecord['module']),
+        },
         { label: '更新时间', prop: 'updatedAt' },
       ]
     : [];
@@ -363,7 +431,10 @@ const WorkbenchPage: React.FC = () => {
           onRoutesChange={(routes) => setTabs(routes)}
           onCommand={(command, routes) => {
             setTabs(routes);
-            setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] 执行标签命令：${command}`, ...prev]);
+            setAuditTrail((prev) => [
+              `[${new Date().toLocaleTimeString()}] 执行标签命令：${command}`,
+              ...prev,
+            ]);
           }}
         />
       </div>
@@ -375,8 +446,11 @@ const WorkbenchPage: React.FC = () => {
           onBack={() => openTab('/dashboard')}
           extra={
             <div className="header-extra">
-              <ReadyBadge label="Demo Ready" />
-              <ProButton dashed onClick={() => setAlert({ type: 'warning', message: '已切换至安全演练视图。' })}>
+              <span className="demo-ready-badge">Demo Ready</span>
+              <ProButton
+                dashed
+                onClick={() => setAlert({ type: 'warning', message: '已切换至安全演练视图。' })}
+              >
                 切换演练模式
               </ProButton>
             </div>
@@ -387,7 +461,13 @@ const WorkbenchPage: React.FC = () => {
 
       {alert ? (
         <div className="alert-wrap">
-          <ProAlert showIcon closable type={alert.type} message={alert.message} onClose={() => setAlert(null)} />
+          <ProAlert
+            showIcon
+            closable
+            type={alert.type}
+            message={alert.message}
+            onClose={() => setAlert(null)}
+          />
         </div>
       ) : null}
 
@@ -410,18 +490,34 @@ const WorkbenchPage: React.FC = () => {
         </ProCard>
         <ProCard header="组件能力探针" shadow="always">
           <div className="probe-row">
-            <SvgIcon name="success" iconStyle={{ width: 24, height: 24, border: '1px dashed #2f54eb' }} />
-            <SvgIcon name="warning" iconStyle={{ width: 24, height: 24, border: '1px dashed #faad14' }} />
-            <SvgIcon name="danger" iconStyle={{ width: 24, height: 24, border: '1px dashed #f5222d' }} />
+            <SvgIcon
+              name="success"
+              iconStyle={{ width: 24, height: 24, border: '1px dashed #2f54eb' }}
+            />
+            <SvgIcon
+              name="warning"
+              iconStyle={{ width: 24, height: 24, border: '1px dashed #faad14' }}
+            />
+            <SvgIcon
+              name="danger"
+              iconStyle={{ width: 24, height: 24, border: '1px dashed #f5222d' }}
+            />
           </div>
         </ProCard>
         <ProCard header="任务状态分布" shadow="always">
-          <Suspense fallback={<div style={{ height: 220, display: 'flex', alignItems: 'center' }}>图表加载中...</div>}>
+          <Suspense
+            fallback={
+              <div style={{ height: 220, display: 'flex', alignItems: 'center' }}>
+                图表加载中...
+              </div>
+            }
+          >
             <LazyProECharts
               option={statusChartOption}
               style={{ height: 220 }}
               onEvents={{
-                click: () => setAlert({ type: 'success', message: '已触发状态分布图联动（演示模式）。' }),
+                click: () =>
+                  setAlert({ type: 'success', message: '已触发状态分布图联动（演示模式）。' }),
               }}
             />
           </Suspense>
@@ -447,9 +543,15 @@ const WorkbenchPage: React.FC = () => {
               ]);
 
               const results = files.map((file) => {
-                const isRejected = file.name.toLowerCase().includes('fail') || file.name.toLowerCase().includes('error');
+                const isRejected =
+                  file.name.toLowerCase().includes('fail') ||
+                  file.name.toLowerCase().includes('error');
                 return isRejected
-                  ? { uid: file.uid, status: 'error' as const, errorMessage: '文件校验失败：字段格式不合法' }
+                  ? {
+                      uid: file.uid,
+                      status: 'error' as const,
+                      errorMessage: '文件校验失败：字段格式不合法',
+                    }
                   : { uid: file.uid, status: 'done' as const };
               });
               return results;
@@ -501,8 +603,12 @@ const WorkbenchPage: React.FC = () => {
             initialValues={searchInitialValues}
             onSearch={(values) => {
               setKeyword((values.keyword as string) || '');
-              setStatusFilter(((values.status as TaskStatus | 'all') || 'all') as 'all' | TaskStatus);
-              setPriorityFilter(((values.priority as TaskPriority | 'all') || 'all') as 'all' | TaskPriority);
+              setStatusFilter(
+                ((values.status as TaskStatus | 'all') || 'all') as 'all' | TaskStatus,
+              );
+              setPriorityFilter(
+                ((values.priority as TaskPriority | 'all') || 'all') as 'all' | TaskPriority,
+              );
               setTablePageable((prev) => ({ ...prev, current: 1 }));
             }}
             onReset={() => {
@@ -513,7 +619,12 @@ const WorkbenchPage: React.FC = () => {
               setTablePageable((prev) => ({ ...prev, current: 1 }));
             }}
             fields={[
-              { type: 'text', name: 'keyword', label: '关键字', placeholder: '任务标题 / 编号 / 负责人' },
+              {
+                type: 'text',
+                name: 'keyword',
+                label: '关键字',
+                placeholder: '任务标题 / 编号 / 负责人',
+              },
               {
                 type: 'select',
                 name: 'status',
@@ -573,7 +684,10 @@ const WorkbenchPage: React.FC = () => {
               showSizeChanger: true,
             }}
             onRefresh={() => {
-              setAuditTrail((prev) => [`[${new Date().toLocaleTimeString()}] ProTable 手动刷新数据。`, ...prev]);
+              setAuditTrail((prev) => [
+                `[${new Date().toLocaleTimeString()}] ProTable 手动刷新数据。`,
+                ...prev,
+              ]);
               setAlert({ type: 'success', message: 'ProTable 数据刷新完成。' });
             }}
             onPageChange={(current, pageSize) => setTablePageable({ current, pageSize })}
@@ -615,8 +729,15 @@ const WorkbenchPage: React.FC = () => {
       >
         {activeTask ? (
           <div className="drawer-content">
-            <ProDescription data={activeTask as unknown as Record<string, unknown>} schema={taskDescriptionSchema} column={2} />
-            <ProSteps current={Math.min(activeTask.progress, 3)} steps={[{ title: '草稿' }, { title: '审核' }, { title: '执行' }, { title: '完成' }]} />
+            <ProDescription
+              data={activeTask as unknown as Record<string, unknown>}
+              schema={taskDescriptionSchema}
+              column={2}
+            />
+            <ProSteps
+              current={Math.min(activeTask.progress, 3)}
+              steps={[{ title: '草稿' }, { title: '审核' }, { title: '执行' }, { title: '完成' }]}
+            />
             <div className="drawer-actions">
               <ProButton
                 type="primary"
@@ -630,7 +751,11 @@ const WorkbenchPage: React.FC = () => {
                         setTasks((prev) =>
                           prev.map((item) =>
                             item.id === activeTask.id
-                              ? { ...item, status: nextStatus(item.status), progress: Math.min(item.progress + 1, 3) }
+                              ? {
+                                  ...item,
+                                  status: nextStatus(item.status),
+                                  progress: Math.min(item.progress + 1, 3),
+                                }
                               : item,
                           ),
                         );
@@ -646,7 +771,12 @@ const WorkbenchPage: React.FC = () => {
         ) : null}
       </ProDrawer>
 
-      <ProDrawer drawerVisible={innerDrawerOpen && activeTask !== null} title="执行轨迹" width={320} onClose={() => setInnerDrawerOpen(false)}>
+      <ProDrawer
+        drawerVisible={innerDrawerOpen && activeTask !== null}
+        title="执行轨迹"
+        width={320}
+        onClose={() => setInnerDrawerOpen(false)}
+      >
         {activeTask ? (
           <ul className="trace-list">
             <li>创建任务：{activeTask.updatedAt}</li>

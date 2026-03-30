@@ -6,8 +6,10 @@
 
 1. 确认页面依赖组件属于已迁移批次（参考映射手册）。
 2. 替换包引用：
+
 - Vue 侧：`@cvicse/components`（Vue）
-- React 侧：`@cvicse/components`（React Monorepo 版本）
+- React 侧：`@cvicse/react-components`（React Monorepo 版本）
+
 3. 按组件 API 对照替换 props 与事件。
 4. 补充页面级回归：交互、视觉、测试标识。
 5. 提交前执行：`pnpm check` 与 `pnpm storybook:build`。
@@ -70,4 +72,3 @@ React 采用 `schema + data`：
 1. 替换组件清单。
 2. 二开能力对照（已还原/已替代/未还原）。
 3. 回归验证结果（测试、Storybook 或页面截图）。
-

@@ -1,76 +1,76 @@
 {
-    "name": "@cvicse/components",
-    "version": "0.1.0",
-    "main": "dist/index.js",
-    "types": "dist/index.d.ts",
-    "exports": {
-        ".": {
-            "types": "./dist/index.d.ts",
-            "import": "./dist/index.js"
-        },
-        "./charts": {
-            "types": "./dist/charts/index.d.ts",
-            "import": "./dist/charts/index.js"
-        },
-        "./pro-echarts": {
-            "types": "./dist/pro-echarts/index.d.ts",
-            "import": "./dist/pro-echarts/index.js"
-        }
+  "name": "@cvicse/react-components",
+  "version": "0.1.0",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "files": [
-        "dist"
-    ],
-    "sideEffects": false,
-    "scripts": {
-        "build": "pnpm --filter @cvicse/utils build && tsc -p tsconfig.build.json",
-        "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
-        "api:extractor": "api-extractor run --config ./api-extractor.json",
-        "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",
-        "api:baseline": "pnpm build && api-extractor run --local --config ./api-extractor.json && node ./scripts/check-api-whitelist.mjs",
-        "build-storybook": "storybook build",
-        "generate:icon-resources": "node ./scripts/generate-icon-resource-data.mjs",
-        "gen:component": "node ./scripts/generate-component.mjs",
-        "lint": "eslint \"src/**/*.{ts,tsx}\" \"stories/**/*.{ts,tsx}\"",
-        "start": "pnpm storybook",
-        "prestorybook": "pnpm generate:icon-resources",
-        "prebuild-storybook": "pnpm generate:icon-resources",
-        "storybook": "storybook dev -p 6006",
-        "test": "pnpm --filter @cvicse/utils build && vitest run --environment jsdom",
-        "test:watch": "pnpm --filter @cvicse/utils build && vitest --environment jsdom",
-        "typecheck": "tsc -p tsconfig.json --noEmit"
+    "./charts": {
+      "types": "./dist/charts/index.d.ts",
+      "import": "./dist/charts/index.js"
     },
-    "devDependencies": {
-        "@ant-design/icons": "^5.6.1",
-        "@babel/preset-react": "^7.28.5",
-        "@babel/preset-typescript": "^7.28.5",
-        "@cvicse/config-react": "workspace:*",
-        "@cvicse/icons": "workspace:*",
-        "@storybook/addon-essentials": "^7.6.20",
-        "@storybook/blocks": "^7.6.20",
-        "@storybook/react": "^7.6.20",
-        "@storybook/react-vite": "^7.6.20",
-        "@testing-library/jest-dom": "^6.6.3",
-        "@testing-library/react": "^12.1.5",
-        "@types/react": "^16.14.66",
-        "@types/react-dom": "^16.9.25",
-        "antd": "^5.29.2",
-        "jsdom": "^26.0.0",
-        "react": "^16.14.0",
-        "react-dom": "^16.14.0",
-        "storybook": "^7.6.20",
-        "vite": "^4.5.5"
-    },
-    "peerDependencies": {
-        "@ant-design/icons": "^5.6.1",
-        "antd": "^5.29.2",
-        "react": "^16.14.0",
-        "react-dom": "^16.14.0"
-    },
-    "dependencies": {
-        "@cvicse/style-base": "workspace:*",
-        "@cvicse/utils": "workspace:*",
-        "antd-style": "^4.1.0",
-        "echarts": "^5.6.0",
-        "echarts-for-react": "^3.0.2"
+    "./pro-echarts": {
+      "types": "./dist/pro-echarts/index.d.ts",
+      "import": "./dist/pro-echarts/index.js"
     }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json",
+    "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
+    "api:extractor": "api-extractor run --config ./api-extractor.json",
+    "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",
+    "api:baseline": "pnpm build && api-extractor run --local --config ./api-extractor.json && node ./scripts/check-api-whitelist.mjs",
+    "build-storybook": "storybook build",
+    "generate:icon-resources": "node ./scripts/generate-icon-resource-data.mjs",
+    "gen:component": "node ./scripts/generate-component.mjs",
+    "lint": "eslint \"src/**/*.{ts,tsx}\" \"stories/**/*.{ts,tsx}\"",
+    "start": "pnpm storybook",
+    "prestorybook": "pnpm generate:icon-resources",
+    "prebuild-storybook": "pnpm generate:icon-resources",
+    "storybook": "storybook dev -p 6006",
+    "test": "pnpm --filter @cvicse/react-utils build && vitest run --environment jsdom",
+    "test:watch": "pnpm --filter @cvicse/react-utils build && vitest --environment jsdom",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@ant-design/icons": "^5.6.1",
+    "@babel/preset-react": "^7.28.5",
+    "@babel/preset-typescript": "^7.28.5",
+    "@cvicse/config-react": "workspace:*",
+    "@cvicse/icons": "workspace:*",
+    "@storybook/addon-essentials": "^7.6.20",
+    "@storybook/blocks": "^7.6.20",
+    "@storybook/react": "^7.6.20",
+    "@storybook/react-vite": "^7.6.20",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^12.1.5",
+    "@types/react": "^16.14.66",
+    "@types/react-dom": "^16.9.25",
+    "antd": "^5.29.2",
+    "jsdom": "^26.0.0",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0",
+    "storybook": "^7.6.20",
+    "vite": "^4.5.5"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^5.6.1",
+    "antd": "^5.29.2",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0"
+  },
+  "dependencies": {
+    "@cvicse/style-base": "workspace:*",
+    "@cvicse/react-utils": "workspace:*",
+    "antd-style": "^4.1.0",
+    "echarts": "^5.6.0",
+    "echarts-for-react": "^3.0.2"
+  }
 }

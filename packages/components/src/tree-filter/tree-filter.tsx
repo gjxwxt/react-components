@@ -2,7 +2,7 @@ import React from 'react';
 import { TreeSelect } from 'antd';
 import type { TreeSelectProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useStyles } from './style';
 
 /**

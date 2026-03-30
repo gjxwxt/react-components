@@ -106,6 +106,7 @@
 3. `width`：根据表单复杂度调整，轻量场景可保持默认或中等宽度。
 4. `maxHeight`：建议设置，避免内容过多时弹层失控。
 5. `showFootButton`：
+
 - 若按钮由 `ProDialog` 承担，保持默认。
 - 若按钮完全由 `ProForm.operation` 承担，则可关闭。
 
@@ -132,9 +133,9 @@
 ```tsx
 import React from 'react';
 
-import { ProButton } from '@cvicse/components';
-import { ProDialog } from '@cvicse/components';
-import { ProForm, type ProFormRef } from '@cvicse/components';
+import { ProButton } from '@cvicse/react-components';
+import { ProDialog } from '@cvicse/react-components';
+import { ProForm, type ProFormRef } from '@cvicse/react-components';
 
 type TaskRecord = {
   id?: string;
@@ -193,7 +194,9 @@ export const FormDialogTemplate = () => {
 
   return (
     <div style={{ display: 'flex', gap: 8 }}>
-      <ProButton type="primary" onClick={openCreate}>新增</ProButton>
+      <ProButton type="primary" onClick={openCreate}>
+        新增
+      </ProButton>
       <ProButton onClick={openEdit}>编辑</ProButton>
       <ProButton onClick={openView}>查看</ProButton>
 
@@ -288,6 +291,7 @@ export const FormDialogTemplate = () => {
 当前可直接参考以下已有场景：
 
 1. `packages/components/stories/pro-form.stories.tsx`
+
 - `基础用法`
 - `表单校验`
 - `依赖联动`
@@ -295,6 +299,7 @@ export const FormDialogTemplate = () => {
 - `Ref 控制`
 
 2. `packages/components/stories/pro-dialog.stories.tsx`
+
 - `点击打开`
 - `超过最大高度滚动`
 

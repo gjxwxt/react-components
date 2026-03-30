@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert } from 'antd';
 import type { AlertProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 type InternalProAlertProps = ProAlertProps & {
   'data-testid'?: string;
@@ -29,5 +29,3 @@ export const ProAlert = React.forwardRef<HTMLDivElement, ProAlertProps>((rawProp
 });
 
 ProAlert.displayName = 'ProAlert';
-
-

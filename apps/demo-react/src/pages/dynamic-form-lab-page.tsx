@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Alert, Space, Tag } from 'antd';
 import {
   DynamicForm,
@@ -9,7 +9,7 @@ import {
   ProConfigProvider,
   type DynamicFormRef,
   type ProDescriptionSchemaItem,
-} from '@cvicse/components';
+} from '@cvicse/react-components';
 
 type RowValues = Record<string, unknown>;
 
@@ -43,7 +43,10 @@ const resultSchema: ProDescriptionSchemaItem[] = [
 const getSummary = (rows: RowValues[]) => {
   if (!rows.length) return '暂无任务';
   return rows
-    .map((row, index) => `${index + 1}. ${String(row.taskName ?? '-')}/${String(row.mode ?? '-')}/${String(row.template ?? '-')}`)
+    .map(
+      (row, index) =>
+        `${index + 1}. ${String(row.taskName ?? '-')}/${String(row.mode ?? '-')}/${String(row.template ?? '-')}`,
+    )
     .join(' | ');
 };
 
@@ -70,7 +73,9 @@ const DynamicFormLabPage: React.FC = () => {
   });
 
   const updateReport = (rows: RowValues[]) => {
-    const owners = Array.from(new Set(rows.map((row) => String(row.owner ?? '-')).filter((owner) => owner !== '-')));
+    const owners = Array.from(
+      new Set(rows.map((row) => String(row.owner ?? '-')).filter((owner) => owner !== '-')),
+    );
     const highPriority = rows.filter((row) => row.priority === 'P0').length;
 
     setReport({
@@ -91,7 +96,11 @@ const DynamicFormLabPage: React.FC = () => {
         style={{ marginBottom: 12 }}
       />
 
-      <ProCard header="主场景：任务批量编排（企业级动态表单）" shadow="always" style={{ marginBottom: 12 }}>
+      <ProCard
+        header="主场景：任务批量编排（企业级动态表单）"
+        shadow="always"
+        style={{ marginBottom: 12 }}
+      >
         <Space wrap style={{ marginBottom: 12 }}>
           <ProButton
             onClick={() => {

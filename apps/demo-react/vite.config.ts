@@ -9,15 +9,15 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@cvicse\/components\/(.+)$/,
+        find: /^@cvicse\/react-components\/(.+)$/,
         replacement: path.resolve(workspaceRoot, 'packages/components/src/$1/index.ts'),
       },
       {
-        find: '@cvicse/components',
+        find: '@cvicse/react-components',
         replacement: path.resolve(workspaceRoot, 'packages/components/src/index.ts'),
       },
       {
-        find: '@cvicse/utils',
+        find: '@cvicse/react-utils',
         replacement: path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
       },
       {
@@ -41,9 +41,9 @@ export default defineConfig({
   },
   optimizeDeps: {
     exclude: [
-      '@cvicse/components',
-      '@cvicse/components/charts',
-      '@cvicse/utils',
+      '@cvicse/react-components',
+      '@cvicse/react-components/charts',
+      '@cvicse/react-utils',
       '@cvicse/icons',
       '@cvicse/style-base',
     ],
@@ -52,7 +52,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
-          if (id.includes('echarts') || id.includes('zrender') || id.includes('echarts-for-react')) {
+          if (
+            id.includes('echarts') ||
+            id.includes('zrender') ||
+            id.includes('echarts-for-react')
+          ) {
             return 'charts-vendor';
           }
           return undefined;

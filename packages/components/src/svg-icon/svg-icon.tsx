@@ -1,7 +1,7 @@
 import React from 'react';
 import type { CSSProperties } from 'react';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 export interface SvgIconProps {
   /** 图标名称，对应 svg 资源的 name */
@@ -20,29 +20,34 @@ export interface SvgIconProps {
   'data-testid'?: string;
 }
 
-export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(({
-  name,
-  prefix = 'icon',
-  iconStyle = {},
-  className,
-  ariaLabel,
-  dataTestid,
-  ['data-testid']: explicitDataTestid,
-}, ref) => {
-  const scope = dataTestid ?? 'svg-icon';
-  const mergedClassName = [prefix, `${prefix}-${name}`, className].filter(Boolean).join(' ');
+export const SvgIcon = React.forwardRef<HTMLSpanElement, SvgIconProps>(
+  (
+    {
+      name,
+      prefix = 'icon',
+      iconStyle = {},
+      className,
+      ariaLabel,
+      dataTestid,
+      ['data-testid']: explicitDataTestid,
+    },
+    ref,
+  ) => {
+    const scope = dataTestid ?? 'svg-icon';
+    const mergedClassName = [prefix, `${prefix}-${name}`, className].filter(Boolean).join(' ');
 
-  return (
-    <span
-      ref={ref}
-      className={mergedClassName}
-      style={iconStyle}
-      data-testid={explicitDataTestid ?? createTestId(scope, 'icon')}
-      aria-hidden={ariaLabel ? undefined : 'true'}
-      aria-label={ariaLabel}
-      role={ariaLabel ? 'img' : undefined}
-    />
-  );
-});
+    return (
+      <span
+        ref={ref}
+        className={mergedClassName}
+        style={iconStyle}
+        data-testid={explicitDataTestid ?? createTestId(scope, 'icon')}
+        aria-hidden={ariaLabel ? undefined : 'true'}
+        aria-label={ariaLabel}
+        role={ariaLabel ? 'img' : undefined}
+      />
+    );
+  },
+);
 
 SvgIcon.displayName = 'SvgIcon';

@@ -4,8 +4,8 @@
 
 当前仓库为 `pnpm workspace` 单仓多包结构，核心包如下：
 
-1. `@cvicse/components`：React 组件库主包（antd 二开组件 + stories + tests）
-2. `@cvicse/utils`：公共工具包（已完成 `core/react-adapter` 分层）
+1. `@cvicse/react-components`：React 组件库主包（antd 二开组件 + stories + tests）
+2. `@cvicse/react-utils`：公共工具包（已完成 `core/react-adapter` 分层）
 3. `@cvicse/style-base`：基础样式包（normalize、tokens、fonts、antd bridge）
 4. `@cvicse/icons`：图标资源包（antd 图标二次导出 + 业务 SVG 具名导出）
 
@@ -18,7 +18,7 @@
 
 ## 2. 模块关系评估
 
-### 2.1 `@cvicse/components`
+### 2.1 `@cvicse/react-components`
 
 优点：
 
@@ -31,7 +31,7 @@
 1. `src/utils` 目录已清空，需持续防止重复工具回流。
 2. `pro-drawer`、`pro-steps` 等仍有 antd 废弃 API 告警（不影响当前运行，但有升级风险）。
 
-### 2.2 `@cvicse/utils`
+### 2.2 `@cvicse/react-utils`
 
 优点：
 

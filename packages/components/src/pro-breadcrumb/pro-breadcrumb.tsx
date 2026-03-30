@@ -1,7 +1,7 @@
 import React from 'react';
 import { Breadcrumb } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 export interface ProBreadCrumbItem {
   /** 面包屑项的路由路径（唯一标识） */
@@ -55,33 +55,36 @@ function renderBreadcrumbItem(
   return <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>;
 }
 
-export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps>(({
-  separator = '/',
-  separatorIcon,
-  data = [],
-  dataTestid,
-  ['data-testid']: explicitDataTestid,
-  className,
-  style,
-}, ref) => {
-  const scope = dataTestid ?? 'pro-breadcrumb';
-  const finalSeparator = separatorIcon ?? separator;
-  const items = data.map((item, index) => ({
-    key: item.path,
-    title: renderBreadcrumbItem(item, index, data.length, scope),
-  }));
+export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps>(
+  (
+    {
+      separator = '/',
+      separatorIcon,
+      data = [],
+      dataTestid,
+      ['data-testid']: explicitDataTestid,
+      className,
+      style,
+    },
+    ref,
+  ) => {
+    const scope = dataTestid ?? 'pro-breadcrumb';
+    const finalSeparator = separatorIcon ?? separator;
+    const items = data.map((item, index) => ({
+      key: item.path,
+      title: renderBreadcrumbItem(item, index, data.length, scope),
+    }));
 
-  return (
-    <div ref={ref} className={className} style={style}>
-      <Breadcrumb
-        separator={finalSeparator}
-        items={items}
-        data-testid={explicitDataTestid ?? createTestId(scope, 'breadcrumb')}
-      />
-    </div>
-  );
-});
+    return (
+      <div ref={ref} className={className} style={style}>
+        <Breadcrumb
+          separator={finalSeparator}
+          items={items}
+          data-testid={explicitDataTestid ?? createTestId(scope, 'breadcrumb')}
+        />
+      </div>
+    );
+  },
+);
 
 ProBreadCrumb.displayName = 'ProBreadCrumb';
-
-

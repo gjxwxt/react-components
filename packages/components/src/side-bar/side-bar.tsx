@@ -3,7 +3,7 @@ import { ConfigProvider, Menu } from 'antd';
 import type { MenuProps, ThemeConfig } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';

@@ -78,7 +78,10 @@ function collectAssetMetrics(distAssetsDir) {
   const totalCssBytes = assets.filter((x) => x.type === 'css').reduce((sum, x) => sum + x.bytes, 0);
   const entryJsBytes = assets.filter((x) => x.isEntryJs).reduce((sum, x) => sum + x.bytes, 0);
   const asyncJsBytes = assets.filter((x) => x.isAsyncJs).reduce((sum, x) => sum + x.bytes, 0);
-  const largestAsset = assets.reduce((prev, curr) => (curr.bytes > prev.bytes ? curr : prev), assets[0] ?? null);
+  const largestAsset = assets.reduce(
+    (prev, curr) => (curr.bytes > prev.bytes ? curr : prev),
+    assets[0] ?? null,
+  );
 
   return { totalJsBytes, totalCssBytes, entryJsBytes, asyncJsBytes, largestAsset, assets };
 }
@@ -103,7 +106,7 @@ function main() {
   const bundleMetrics = collectAssetMetrics(demoDistAssetsDir);
 
   console.log('==> Running components tests for a11y warning baseline...');
-  const componentTest = run('pnpm', ['--filter', '@cvicse/components', 'test']);
+  const componentTest = run('pnpm', ['--filter', '@cvicse/react-components', 'test']);
   if (componentTest.status !== 0) {
     console.error(componentTest.output);
     process.exit(componentTest.status);
@@ -116,7 +119,7 @@ function main() {
     generatedAt: new Date().toISOString(),
     source: {
       demoBuildCommand: 'pnpm --filter @cvicse/demo-react build',
-      componentTestCommand: 'pnpm --filter @cvicse/components test',
+      componentTestCommand: 'pnpm --filter @cvicse/react-components test',
     },
     bundle: {
       totalJsBytes: bundleMetrics.totalJsBytes,
@@ -189,7 +192,9 @@ function main() {
   writeUtf8(mdPath, md);
   writeUtf8(latestMdPath, md);
 
-  console.log(`Non-functional baseline generated:\n- ${jsonPath}\n- ${mdPath}\n- ${latestJsonPath}\n- ${latestMdPath}`);
+  console.log(
+    `Non-functional baseline generated:\n- ${jsonPath}\n- ${mdPath}\n- ${latestJsonPath}\n- ${latestMdPath}`,
+  );
 }
 
 main();

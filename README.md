@@ -65,17 +65,10 @@
 ## 包体积约定
 
 1. 重组件优先通过子路径引入，避免主入口体积膨胀。
-2. 图表组件建议使用：`@cvicse/components/charts` 或 `@cvicse/components/pro-echarts`
+2. 图表组件建议使用：`@cvicse/react-components/charts` 或 `@cvicse/react-components/pro-echarts`
 
 ## 原子优先规则
 
 1. 复合组件禁止直接使用原生交互控件（`button / input / select / textarea`）。
 2. 复合组件优先复用组件库原子层，不得绕过原子层直接散落使用底层控件。
 3. 如复合组件需求超出现有原子层能力，必须先补齐原子组件能力，再进入复合组件开发。
-
-
-
-
-
-
-

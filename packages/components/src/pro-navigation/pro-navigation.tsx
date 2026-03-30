@@ -13,7 +13,7 @@ import {
 } from '@ant-design/icons';
 import type { MenuProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
@@ -216,7 +216,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       return;
     }
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => { });
+      document.documentElement.requestFullscreen().catch(() => {});
       return;
     }
     document.exitFullscreen?.();
@@ -229,16 +229,31 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       style={{ '--cvicse-pro-navigation-bg': headerBgColor } as React.CSSProperties}
     >
       <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
-        <Menu mode="horizontal" selectedKeys={selectedKeys} onSelect={handleMenuSelect} items={items} />
+        <Menu
+          mode="horizontal"
+          selectedKeys={selectedKeys}
+          onSelect={handleMenuSelect}
+          items={items}
+        />
       </div>
       <div className={styles.actions} data-testid={createTestId(scope, 'actions')}>
         {config.showAlertButton && (
-          <ProButton type="text" size="small" onClick={onAlert} dataTestid={createTestId(scope, 'action-alert')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onAlert}
+            dataTestid={createTestId(scope, 'action-alert')}
+          >
             <AlertOutlined />
           </ProButton>
         )}
         {config.showHouseButton && (
-          <ProButton type="text" size="small" onClick={onHouse} dataTestid={createTestId(scope, 'action-house')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onHouse}
+            dataTestid={createTestId(scope, 'action-house')}
+          >
             <HomeOutlined />
           </ProButton>
         )}
@@ -253,7 +268,12 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           </ProButton>
         )}
         {config.showBellButton && (
-          <ProButton type="text" size="small" onClick={onBell} dataTestid={createTestId(scope, 'action-bell')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onBell}
+            dataTestid={createTestId(scope, 'action-bell')}
+          >
             <BellOutlined />
           </ProButton>
         )}
@@ -293,12 +313,22 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           </ProButton>
         )}
         {config.showSwitchButton && (
-          <ProButton type="text" size="small" onClick={onSwitch} dataTestid={createTestId(scope, 'action-switch')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onSwitch}
+            dataTestid={createTestId(scope, 'action-switch')}
+          >
             <AppstoreOutlined />
           </ProButton>
         )}
         {config.showLogoutButton && (
-          <ProButton type="text" size="small" onClick={onLogout} dataTestid={createTestId(scope, 'action-logout')}>
+          <ProButton
+            type="text"
+            size="small"
+            onClick={onLogout}
+            dataTestid={createTestId(scope, 'action-logout')}
+          >
             <LogoutOutlined />
           </ProButton>
         )}

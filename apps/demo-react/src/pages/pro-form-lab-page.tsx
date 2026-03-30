@@ -8,7 +8,7 @@ import {
   ProForm,
   type ProDescriptionSchemaItem,
   type ProFormRef,
-} from '@cvicse/components';
+} from '@cvicse/react-components';
 
 type FormResult = Record<string, unknown>;
 
@@ -62,7 +62,11 @@ const ProFormLabPage: React.FC = () => {
         style={{ marginBottom: 12 }}
       />
 
-      <ProCard header="主场景：依赖联动 + 日期时间 + ref 控制" shadow="always" style={{ marginBottom: 12 }}>
+      <ProCard
+        header="主场景：依赖联动 + 日期时间 + ref 控制"
+        shadow="always"
+        style={{ marginBottom: 12 }}
+      >
         <Space style={{ marginBottom: 10 }} wrap>
           <ProButton
             onClick={() => {
@@ -221,8 +225,22 @@ const ProFormLabPage: React.FC = () => {
                 };
 
                 return (
-                  <div style={{ border: '1px solid #d9e6ff', borderRadius: 10, padding: 12, background: '#f7faff' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                  <div
+                    style={{
+                      border: '1px solid #d9e6ff',
+                      borderRadius: 10,
+                      padding: 12,
+                      background: '#f7faff',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: 8,
+                      }}
+                    >
                       <div style={{ fontWeight: 600 }}>企业审批策略面板</div>
                       <Tag color={strategy.autoEscalate ? 'blue' : 'default'}>
                         {strategy.autoEscalate ? '自动升级已开启' : '自动升级已关闭'}
@@ -230,10 +248,16 @@ const ProFormLabPage: React.FC = () => {
                     </div>
                     <Space direction="vertical" size={8} style={{ width: '100%' }}>
                       <Space>
-                        <ProButton type={strategy.level === 'strict' ? 'primary' : 'default'} onClick={() => updateStrategy({ level: 'strict' })}>
+                        <ProButton
+                          type={strategy.level === 'strict' ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ level: 'strict' })}
+                        >
                           严格
                         </ProButton>
-                        <ProButton type={strategy.level === 'normal' ? 'primary' : 'default'} onClick={() => updateStrategy({ level: 'normal' })}>
+                        <ProButton
+                          type={strategy.level === 'normal' ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ level: 'normal' })}
+                        >
                           标准
                         </ProButton>
                         <ProButton
@@ -244,17 +268,29 @@ const ProFormLabPage: React.FC = () => {
                         </ProButton>
                       </Space>
                       <Space>
-                        <ProButton type={strategy.timeoutMinutes === 15 ? 'primary' : 'default'} onClick={() => updateStrategy({ timeoutMinutes: 15 })}>
+                        <ProButton
+                          type={strategy.timeoutMinutes === 15 ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ timeoutMinutes: 15 })}
+                        >
                           15 分钟
                         </ProButton>
-                        <ProButton type={strategy.timeoutMinutes === 30 ? 'primary' : 'default'} onClick={() => updateStrategy({ timeoutMinutes: 30 })}>
+                        <ProButton
+                          type={strategy.timeoutMinutes === 30 ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ timeoutMinutes: 30 })}
+                        >
                           30 分钟
                         </ProButton>
-                        <ProButton type={strategy.timeoutMinutes === 60 ? 'primary' : 'default'} onClick={() => updateStrategy({ timeoutMinutes: 60 })}>
+                        <ProButton
+                          type={strategy.timeoutMinutes === 60 ? 'primary' : 'default'}
+                          onClick={() => updateStrategy({ timeoutMinutes: 60 })}
+                        >
                           60 分钟
                         </ProButton>
                       </Space>
-                      <ProButton type={strategy.autoEscalate ? 'primary' : 'default'} onClick={() => updateStrategy({ autoEscalate: !strategy.autoEscalate })}>
+                      <ProButton
+                        type={strategy.autoEscalate ? 'primary' : 'default'}
+                        onClick={() => updateStrategy({ autoEscalate: !strategy.autoEscalate })}
+                      >
                         {strategy.autoEscalate ? '关闭自动升级' : '开启自动升级'}
                       </ProButton>
                       <Alert
@@ -321,7 +357,12 @@ const ProFormLabPage: React.FC = () => {
           <ProForm
             layout="inline"
             fields={[
-              { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务名称 / 编号 / 负责人' },
+              {
+                name: 'keyword',
+                label: '关键词',
+                type: 'input',
+                placeholder: '任务名称 / 编号 / 负责人',
+              },
               {
                 name: 'searchStatus',
                 label: '状态',
@@ -367,8 +408,13 @@ const ProFormLabPage: React.FC = () => {
           ]}
           operation={
             <Space>
-              <ProButton onClick={() => setOperationHint('已触发：保存草稿（自定义按钮）')}>保存草稿</ProButton>
-              <ProButton type="primary" onClick={() => setOperationHint('已触发：提交审批（自定义按钮）')}>
+              <ProButton onClick={() => setOperationHint('已触发：保存草稿（自定义按钮）')}>
+                保存草稿
+              </ProButton>
+              <ProButton
+                type="primary"
+                onClick={() => setOperationHint('已触发：提交审批（自定义按钮）')}
+              >
                 提交审批
               </ProButton>
             </Space>

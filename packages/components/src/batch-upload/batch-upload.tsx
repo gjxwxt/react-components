@@ -2,7 +2,7 @@ import React from 'react';
 import { Alert, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
@@ -29,7 +29,10 @@ export interface BatchUploadSummary {
   errors: Array<{ uid: string; name: string; message: string }>;
 }
 
-export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList' | 'data-testid'> {
+export interface BatchUploadProps extends Omit<
+  UploadProps,
+  'onChange' | 'fileList' | 'data-testid'
+> {
   /** 当前选中的文件列表（受控模式） */
   fileList?: UploadFile[];
   /** 默认选中的文件列表（非受控模式） */
@@ -157,7 +160,10 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
   const summary = React.useMemo<BatchUploadSummary | null>(
-    () => (showSummary && mergedFileList.length > 0 ? buildSummary(mergedFileList, locale.uploadError) : null),
+    () =>
+      showSummary && mergedFileList.length > 0
+        ? buildSummary(mergedFileList, locale.uploadError)
+        : null,
     [showSummary, mergedFileList, locale.uploadError],
   );
 

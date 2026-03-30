@@ -7,12 +7,14 @@ export interface WorkspaceAliasOptions {
 export function createWorkspaceAliases(options: WorkspaceAliasOptions): Record<string, string> {
   const { workspaceRoot } = options;
   return {
-    '@cvicse/utils': path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
+    '@cvicse/react-utils': path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
     '@cvicse/style-base': path.resolve(workspaceRoot, 'packages/style-base/index.css'),
   };
 }
 
-function createWorkspaceRegexAliases(options: WorkspaceAliasOptions): Array<{ find: RegExp; replacement: string }> {
+function createWorkspaceRegexAliases(
+  options: WorkspaceAliasOptions,
+): Array<{ find: RegExp; replacement: string }> {
   const { workspaceRoot } = options;
   return [
     {
@@ -40,7 +42,10 @@ export function withWorkspaceAliasesForVite(
     ? [...baseAlias, ...aliasEntries]
     : [
         ...(typeof baseAlias === 'object' && baseAlias !== null
-          ? Object.entries(baseAlias as Record<string, string>).map(([find, replacement]) => ({ find, replacement }))
+          ? Object.entries(baseAlias as Record<string, string>).map(([find, replacement]) => ({
+              find,
+              replacement,
+            }))
           : []),
         ...aliasEntries,
       ];

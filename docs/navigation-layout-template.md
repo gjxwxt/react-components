@@ -68,7 +68,13 @@ import React from 'react';
 import { DashboardOutlined, DeploymentUnitOutlined, SettingOutlined } from '@ant-design/icons';
 import { Space, Tag } from 'antd';
 
-import { ProButton, ProCard, ProNavigation, ProPageHeader, SideBar } from '@cvicse/components';
+import {
+  ProButton,
+  ProCard,
+  ProNavigation,
+  ProPageHeader,
+  SideBar,
+} from '@cvicse/react-components';
 
 const sideItems = [
   { key: 'dashboard', icon: <DashboardOutlined />, label: '总览工作台' },
@@ -103,7 +109,14 @@ export const NavigationLayoutTemplate = () => {
   const [activeKey, setActiveKey] = React.useState('/assets/overview');
 
   return (
-    <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr', minHeight: '100vh', background: '#f5f7fa' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateRows: 'auto 1fr',
+        minHeight: '100vh',
+        background: '#f5f7fa',
+      }}
+    >
       <ProNavigation
         data={topNav}
         activeKey={activeKey}
@@ -119,7 +132,12 @@ export const NavigationLayoutTemplate = () => {
         onSelect={({ key }) => setActiveKey(String(key))}
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)` }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`,
+        }}
+      >
         <SideBar
           title="资源中心"
           icon={<DashboardOutlined />}
@@ -143,7 +161,9 @@ export const NavigationLayoutTemplate = () => {
             }
           />
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}
+          >
             <ProCard header="流程概览">当前左侧导航：{selectedKey}</ProCard>
             <ProCard header="待处理任务">12 条待处理流程任务</ProCard>
             <ProCard header="风险提醒">2 条流程配置告警</ProCard>

@@ -3,7 +3,7 @@ import { DatePicker, Form, Input, InputNumber, Select, Switch, TimePicker, Toolt
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
 import { useLocale } from '../locale/useLocale';
@@ -162,7 +162,11 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
   ) => Record<string, unknown>;
 }
 
-const renderLabel = (label: React.ReactNode, tooltip?: React.ReactNode, wrapperClassName?: string) => {
+const renderLabel = (
+  label: React.ReactNode,
+  tooltip?: React.ReactNode,
+  wrapperClassName?: string,
+) => {
   if (!tooltip) return label;
   return (
     <span className={wrapperClassName}>
@@ -421,13 +425,13 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     onCancel?.(applyNormalize(form.getFieldsValue(true) as Record<string, unknown>), form);
   };
 
-  const handleValuesChange = React.useCallback((
-    changedValues: Record<string, unknown>,
-    allValues: Record<string, unknown>,
-  ) => {
-    applyDependencyResets(changedValues, allValues);
-    onValuesChange?.(changedValues, allValues);
-  }, [applyDependencyResets, onValuesChange]);
+  const handleValuesChange = React.useCallback(
+    (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
+      applyDependencyResets(changedValues, allValues);
+      onValuesChange?.(changedValues, allValues);
+    },
+    [applyDependencyResets, onValuesChange],
+  );
 
   const handleFormKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
     if (
@@ -494,15 +498,30 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (field.type === 'number') {
-      return <InputNumber {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <InputNumber
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
 
     if (field.type === 'date') {
-      return <DatePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <DatePicker
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
 
     if (field.type === 'time') {
-      return <TimePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <TimePicker
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
 
     if (field.type === 'dateRange') {
@@ -537,7 +556,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
   const footerContent = operation ?? (
     <div className={styles.footerButtons}>
-      <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
+      <ProButton
+        type="primary"
+        onClick={handleSubmit}
+        dataTestid={createTestId(scope, 'submit-button')}
+      >
         {mergedSubmitText}
       </ProButton>
       <ProButton onClick={handleCancel} dataTestid={createTestId(scope, 'cancel-button')}>
@@ -546,17 +569,15 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     </div>
   );
 
-  const footer = mergedShowFootButton
-    ? (
-      <div
-        className={cx('cvicse-pro-form-footer', footerClassName)}
-        style={footerStyle}
-        data-testid={createTestId(scope, 'footer')}
-      >
-        {footerContent}
-      </div>
-    )
-    : null;
+  const footer = mergedShowFootButton ? (
+    <div
+      className={cx('cvicse-pro-form-footer', footerClassName)}
+      style={footerStyle}
+      data-testid={createTestId(scope, 'footer')}
+    >
+      {footerContent}
+    </div>
+  ) : null;
 
   const renderedFields = fields.map((field) => {
     const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
@@ -565,13 +586,19 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     const fieldReadonly = readonly || Boolean(field.readonly);
     const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
-    const clampedColSpan = useGridLayout ? Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns) : 1;
+    const clampedColSpan = useGridLayout
+      ? Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns)
+      : 1;
 
     return (
       <Form.Item
         key={field.name}
         name={field.name}
-        label={renderLabel(field.label, field.tooltip, cx('cvicse-pro-form-label-wrap', styles.labelWrap))}
+        label={renderLabel(
+          field.label,
+          field.tooltip,
+          cx('cvicse-pro-form-label-wrap', styles.labelWrap),
+        )}
         valuePropName={valuePropName}
         className={cx(styles.item, field.formItemProps?.className)}
         {...field.formItemProps}
@@ -588,7 +615,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   });
 
   return (
-    <div className={cx('cvicse-pro-form', styles.root)} style={style} data-testid={createTestId(scope, 'container')}>
+    <div
+      className={cx('cvicse-pro-form', styles.root)}
+      style={style}
+      data-testid={createTestId(scope, 'container')}
+    >
       <Form
         form={form}
         initialValues={initialValues}
@@ -600,7 +631,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         {...formProps}
       >
         {useGridLayout ? (
-          <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}>
+          <div
+            className={styles.grid}
+            style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}
+          >
             {renderedFields}
             {footer ? (
               <Form.Item className={styles.operation} style={{ gridColumn: '1 / -1' }}>

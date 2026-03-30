@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useStyles } from './style';
 
 type InternalGridProps = GridProps & {
@@ -29,7 +29,10 @@ function resolveGap(gap: GridProps['gap']): string | number {
   return gap ?? 12;
 }
 
-function resolveAxisGap(axisGap: GridProps['rowGap'], fallbackGap: string | number): string | number {
+function resolveAxisGap(
+  axisGap: GridProps['rowGap'],
+  fallbackGap: string | number,
+): string | number {
   if (typeof axisGap === 'number') return `${axisGap}px`;
   return axisGap ?? fallbackGap;
 }

@@ -2,7 +2,7 @@ import React from 'react';
 import { Button, Modal } from 'antd';
 import type { ModalProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 
@@ -13,8 +13,10 @@ type InternalProDialogProps = ProDialogProps & {
   'data-testid'?: string;
 };
 
-export interface ProDialogProps
-  extends Omit<ModalProps, 'visible' | 'title' | 'width' | 'onCancel' | 'footer'> {
+export interface ProDialogProps extends Omit<
+  ModalProps,
+  'visible' | 'title' | 'width' | 'onCancel' | 'footer'
+> {
   /** 对话框显示状态 */
   dialogVisible?: boolean;
   /** 对话框标题 */
@@ -90,21 +92,23 @@ export const ProDialog: React.FC<ProDialogProps> = (rawProps) => {
 
   const resolvedWidth = width ?? DEFAULT_DIALOG_WIDTH;
   const resolvedStyle =
-    width === undefined
-      ? { ...(style ?? {}), maxWidth: `${DEFAULT_DIALOG_MAX_WIDTH}px` }
-      : style;
+    width === undefined ? { ...(style ?? {}), maxWidth: `${DEFAULT_DIALOG_MAX_WIDTH}px` } : style;
 
   const footer = showFootButton
-    ? operation ?? (
+    ? (operation ?? (
         <>
-          <Button type="primary" onClick={onSubmit} data-testid={createTestId(scope, 'submit-button')}>
+          <Button
+            type="primary"
+            onClick={onSubmit}
+            data-testid={createTestId(scope, 'submit-button')}
+          >
             {okText ?? locale.okText}
           </Button>
           <Button onClick={cancelHandler} data-testid={createTestId(scope, 'cancel-button')}>
             {cancelText ?? locale.cancelText}
           </Button>
         </>
-      )
+      ))
     : null;
 
   return (
@@ -132,5 +136,3 @@ export const ProDialog: React.FC<ProDialogProps> = (rawProps) => {
     </div>
   );
 };
-
-

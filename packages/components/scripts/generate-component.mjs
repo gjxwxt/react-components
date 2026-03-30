@@ -12,12 +12,12 @@ const srcIndexPath = path.join(srcRoot, 'index.ts');
 function printUsage() {
   console.log(`
 Usage:
-  pnpm --filter @cvicse/components gen:component <ComponentName> [--kind atomic|composite] [--dry-run]
+  pnpm --filter @cvicse/react-components gen:component <ComponentName> [--kind atomic|composite] [--dry-run]
 
 Examples:
-  pnpm --filter @cvicse/components gen:component ProGrid
-  pnpm --filter @cvicse/components gen:component Grid --kind composite
-  pnpm --filter @cvicse/components gen:component ProBatchUpload --dry-run
+  pnpm --filter @cvicse/react-components gen:component ProGrid
+  pnpm --filter @cvicse/react-components gen:component Grid --kind composite
+  pnpm --filter @cvicse/react-components gen:component ProBatchUpload --dry-run
 `);
 }
 
@@ -116,7 +116,7 @@ function buildTemplates(componentName, moduleName, kind) {
 
   const componentTsx = `import React from 'react';
 import { ProButton } from '../pro-button';
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 import { useStyles } from './style';
 
@@ -402,7 +402,11 @@ function main() {
   writeFile(path.join(componentDir, `${moduleName}.tsx`), templates.componentTsx, parsed.dryRun);
   writeFile(path.join(componentDir, 'index.ts'), templates.indexTs, parsed.dryRun);
   writeFile(path.join(componentDir, 'style', 'index.ts'), templates.styleTs, parsed.dryRun);
-  writeFile(path.join(componentDir, '__tests__', `${moduleName}.test.tsx`), templates.testTsx, parsed.dryRun);
+  writeFile(
+    path.join(componentDir, '__tests__', `${moduleName}.test.tsx`),
+    templates.testTsx,
+    parsed.dryRun,
+  );
   writeFile(path.join(storiesRoot, `${moduleName}.stories.tsx`), templates.storyTsx, parsed.dryRun);
   updateRootIndex(moduleName, parsed.dryRun);
 

@@ -5,7 +5,7 @@
     "moduleResolution": "Bundler",
     "baseUrl": ".",
     "paths": {
-      "@cvicse/utils": ["packages/utils/src/index.ts"],
+      "@cvicse/react-utils": ["packages/utils/src/index.ts"],
       "@cvicse/icons": ["packages/icons/src/index.ts"],
       "@cvicse/style-base": ["packages/style-base/index.css"],
       "@cvicse/config-react": ["packages/config-react/src/index.ts"]

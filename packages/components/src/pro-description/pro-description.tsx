@@ -2,7 +2,7 @@ import React from 'react';
 import { Descriptions } from 'antd';
 import type { DescriptionsProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 
 type InternalProDescriptionProps = ProDescriptionProps & {
   'data-testid'?: string;
@@ -46,40 +46,39 @@ function resolveDataByPath(data: Record<string, unknown>, path?: string): unknow
   }, data);
 }
 
-export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionProps>((rawProps, ref) => {
-  const props = rawProps as InternalProDescriptionProps;
-  const {
-    data,
-    schema,
-    dataTestid,
-    ...rest
-  } = props;
-  const scope = dataTestid ?? 'pro-description';
-  const testId = props['data-testid'] ?? createTestId(scope, 'descriptions');
+export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionProps>(
+  (rawProps, ref) => {
+    const props = rawProps as InternalProDescriptionProps;
+    const { data, schema, dataTestid, ...rest } = props;
+    const scope = dataTestid ?? 'pro-description';
+    const testId = props['data-testid'] ?? createTestId(scope, 'descriptions');
 
-  return (
-    <div ref={ref}>
-      <Descriptions {...rest} data-testid={testId}>
-      {schema.map((item, index) => {
-        const value = resolveDataByPath(data, item.prop);
-        const content =
-          item.render?.(value, data) ??
-          (value === undefined || value === null || value === '' ? item.default ?? '-' : value);
+    return (
+      <div ref={ref}>
+        <Descriptions {...rest} data-testid={testId}>
+          {schema.map((item, index) => {
+            const value = resolveDataByPath(data, item.prop);
+            const content =
+              item.render?.(value, data) ??
+              (value === undefined || value === null || value === ''
+                ? (item.default ?? '-')
+                : value);
 
-        return (
-          <Descriptions.Item
-            key={`${item.prop ?? 'item'}-${index}`}
-            label={item.label}
-            span={item.span}
-            data-testid={createTestId(scope, `item-${index}`)}
-          >
-            {content}
-          </Descriptions.Item>
-        );
-      })}
-      </Descriptions>
-    </div>
-  );
-});
+            return (
+              <Descriptions.Item
+                key={`${item.prop ?? 'item'}-${index}`}
+                label={item.label}
+                span={item.span}
+                data-testid={createTestId(scope, `item-${index}`)}
+              >
+                {content}
+              </Descriptions.Item>
+            );
+          })}
+        </Descriptions>
+      </div>
+    );
+  },
+);
 
 ProDescription.displayName = 'ProDescription';

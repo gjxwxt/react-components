@@ -29,8 +29,9 @@
 
 ## 5. 提交前检查
 
-1. `pnpm --filter @cvicse/components build-storybook` 必须通过。
+1. `pnpm --filter @cvicse/react-components build-storybook` 必须通过。
 2. 抽查 Docs 页确认：
+
 - 示例可交互；
 - 代码块可复制；
 - 参数口径与组件 Props 一致（尤其是测试标识字段）。

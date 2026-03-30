@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from 'antd';
 import type { ButtonProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useStyles } from './style';
 
 type InternalProButtonProps = ProButtonProps & {
@@ -16,20 +16,30 @@ export interface ProButtonProps extends Omit<ButtonProps, 'data-testid'> {
   dataTestid?: string;
 }
 
-export const ProButton = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ProButtonProps>((rawProps, ref) => {
-  const {
-    dashed = false,
-    dataTestid,
-    className,
-    style,
-    ...rest
-  } = rawProps as InternalProButtonProps;
-  const { styles, cx } = useStyles();
-  // Keep the wrapper visually identical to antd Button while reserving one library-specific style hook.
-  const mergedClassName = cx(className, dashed && styles.dashed);
-  const testId = rawProps['data-testid'] ?? createTestId(dataTestid ?? 'pro-button', 'button');
+export const ProButton = React.forwardRef<HTMLButtonElement | HTMLAnchorElement, ProButtonProps>(
+  (rawProps, ref) => {
+    const {
+      dashed = false,
+      dataTestid,
+      className,
+      style,
+      ...rest
+    } = rawProps as InternalProButtonProps;
+    const { styles, cx } = useStyles();
+    // Keep the wrapper visually identical to antd Button while reserving one library-specific style hook.
+    const mergedClassName = cx(className, dashed && styles.dashed);
+    const testId = rawProps['data-testid'] ?? createTestId(dataTestid ?? 'pro-button', 'button');
 
-  return <Button ref={ref} {...rest} className={mergedClassName || undefined} style={style} data-testid={testId} />;
-});
+    return (
+      <Button
+        ref={ref}
+        {...rest}
+        className={mergedClassName || undefined}
+        style={style}
+        data-testid={testId}
+      />
+    );
+  },
+);
 
 ProButton.displayName = 'ProButton';

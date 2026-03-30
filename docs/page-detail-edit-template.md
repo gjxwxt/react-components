@@ -77,10 +77,10 @@
 import React from 'react';
 import { Space } from 'antd';
 
-import { ProButton } from '@cvicse/components';
-import { ProDescription } from '@cvicse/components';
-import { ProForm, type ProFormRef } from '@cvicse/components';
-import { ProPageHeader } from '@cvicse/components';
+import { ProButton } from '@cvicse/react-components';
+import { ProDescription } from '@cvicse/react-components';
+import { ProForm, type ProFormRef } from '@cvicse/react-components';
+import { ProPageHeader } from '@cvicse/react-components';
 
 type AssetDetail = {
   id: string;
@@ -246,12 +246,15 @@ export const DetailEditTemplate = () => {
 当前可直接参考以下已有场景：
 
 1. `packages/components/stories/pro-page-header.stories.tsx`
+
 - `基础示例`
 
 2. `packages/components/stories/pro-description.stories.tsx`
+
 - `基础示例`
 
 3. `packages/components/stories/pro-form.stories.tsx`
+
 - `基础用法`
 - `表单校验`
 - `依赖联动`

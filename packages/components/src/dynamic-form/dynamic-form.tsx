@@ -2,12 +2,9 @@ import React from 'react';
 import { DatePicker, Form, Input, InputNumber, Select, Space, Switch, TimePicker } from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
-import {
-  ProComponentsConfigContext,
-  type ProComponentRegistry,
-} from '../pro-config-provider';
+import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
 import { useLocale } from '../locale/useLocale';
 import type { ProFormDependency, ProFormField } from '../pro-form';
 import { useStyles } from './style';
@@ -36,18 +33,17 @@ export interface DynamicFormRef {
   removeRow: (index: number) => void;
 }
 
-export interface DynamicFormProps
-  extends Omit<
-    FormProps,
-    | 'form'
-    | 'onFinish'
-    | 'onValuesChange'
-    | 'value'
-    | 'defaultValue'
-    | 'initialValues'
-    | 'onChange'
-    | 'readonly'
-  > {
+export interface DynamicFormProps extends Omit<
+  FormProps,
+  | 'form'
+  | 'onFinish'
+  | 'onValuesChange'
+  | 'value'
+  | 'defaultValue'
+  | 'initialValues'
+  | 'onChange'
+  | 'readonly'
+> {
   /** 表单列控件配置数组，决定每列展示什么类型的输入组件 */
   fields: ProFormField[];
   /** 表单字段间的联动规则配置 */
@@ -114,9 +110,16 @@ const resolveDependencyHidden = (
 };
 
 const isDateLike = (value: unknown): value is { format: (format: string) => string } =>
-  Boolean(value && typeof value === 'object' && typeof (value as { format?: unknown }).format === 'function');
+  Boolean(
+    value &&
+    typeof value === 'object' &&
+    typeof (value as { format?: unknown }).format === 'function',
+  );
 
-const findOptionLabel = (options: SelectProps['options'], value: unknown): React.ReactNode | undefined => {
+const findOptionLabel = (
+  options: SelectProps['options'],
+  value: unknown,
+): React.ReactNode | undefined => {
   if (!options || options.length === 0) return undefined;
 
   for (const option of options) {
@@ -166,15 +169,13 @@ const formatReadonlyValue = (
   return String(value);
 };
 
-const buildDependencySourceCache = (
-  rows: RowValues[],
-  dependencies: ProFormDependency[],
-) => {
+const buildDependencySourceCache = (rows: RowValues[], dependencies: ProFormDependency[]) => {
   const nextCache: Record<string, unknown> = {};
 
   rows.forEach((rowValues, rowIndex) => {
     dependencies.forEach((dependency) => {
-      nextCache[`${rowIndex}:${dependency.source}->${dependency.target}`] = rowValues?.[dependency.source];
+      nextCache[`${rowIndex}:${dependency.source}->${dependency.target}`] =
+        rowValues?.[dependency.source];
     });
   });
 
@@ -257,7 +258,11 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
     rows.forEach((rowValues, rowIndex) => {
       dependencies.forEach((dependency) => {
-        if (!dependency.optionsMap || dependency.resetOnSourceChange !== true || shouldSkipDependencyReset) {
+        if (
+          !dependency.optionsMap ||
+          dependency.resetOnSourceChange !== true ||
+          shouldSkipDependencyReset
+        ) {
           return;
         }
 
@@ -349,7 +354,11 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     }
 
     if (fieldReadonly) {
-      return <span className={styles.readonlyValue}>{formatReadonlyValue(field, rowValues[field.name], options)}</span>;
+      return (
+        <span className={styles.readonlyValue}>
+          {formatReadonlyValue(field, rowValues[field.name], options)}
+        </span>
+      );
     }
 
     const componentProps = field.componentProps ?? {};
@@ -371,17 +380,37 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     if (field.type === 'textarea') return <Input.TextArea rows={3} {...inputLikeProps} />;
     if (field.type === 'select') return <Select options={options} allowClear {...inputLikeProps} />;
     if (field.type === 'number') {
-      return <InputNumber {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <InputNumber
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
     if (field.type === 'switch') return <Switch {...componentProps} />;
     if (field.type === 'date') {
-      return <DatePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <DatePicker
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
     if (field.type === 'time') {
-      return <TimePicker {...inputLikeProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <TimePicker
+          {...inputLikeProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
     if (field.type === 'dateRange') {
-      return <DatePicker.RangePicker {...componentProps} className={cx(styles.fullWidthControl, componentClassName)} />;
+      return (
+        <DatePicker.RangePicker
+          {...componentProps}
+          className={cx(styles.fullWidthControl, componentClassName)}
+        />
+      );
     }
     return <Input {...inputLikeProps} />;
   };
@@ -433,22 +462,33 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                 const rowValues = rows[rowIndex] ?? {};
                 const dependencyResult = getRowDependencyResult(rowValues);
                 return (
-                  <div key={listField.key} className={styles.row} data-testid={createTestId(scope, `row-${rowIndex}`)}>
+                  <div
+                    key={listField.key}
+                    className={styles.row}
+                    data-testid={createTestId(scope, `row-${rowIndex}`)}
+                  >
                     <div
                       className={styles.rowFields}
                       style={
-                        { '--cvicse-dynamic-form-columns': normalizedColumns } as React.CSSProperties
+                        {
+                          '--cvicse-dynamic-form-columns': normalizedColumns,
+                        } as React.CSSProperties
                       }
                     >
                       {fields.map((field) => {
                         const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
-                        const fieldHiddenBySelf = resolveHidden(field.hidden as HiddenResolver | undefined, rowValues);
+                        const fieldHiddenBySelf = resolveHidden(
+                          field.hidden as HiddenResolver | undefined,
+                          rowValues,
+                        );
                         const hidden = fieldHiddenByDependency ?? fieldHiddenBySelf;
                         if (hidden) return null;
 
                         const fieldReadonly = readonly || Boolean(field.readonly);
-                        const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
-                        const options = dependencyResult.optionsMap.get(field.name) ?? field.options;
+                        const valuePropName =
+                          field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
+                        const options =
+                          dependencyResult.optionsMap.get(field.name) ?? field.options;
 
                         return (
                           <Form.Item
@@ -456,7 +496,13 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                             name={[listField.name, field.name]}
                             label={field.label}
                             valuePropName={valuePropName}
-                            rules={(field.formItemProps as Omit<FormItemProps, 'name' | 'label'> | undefined)?.rules}
+                            rules={
+                              (
+                                field.formItemProps as
+                                  | Omit<FormItemProps, 'name' | 'label'>
+                                  | undefined
+                              )?.rules
+                            }
                             style={buildItemStyle(field)}
                             className={field.formItemProps?.className}
                           >
@@ -489,7 +535,11 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                   >
                     {mergedAddText}
                   </ProButton>
-                  <ProButton type="primary" onClick={handleSubmit} dataTestid={createTestId(scope, 'submit-button')}>
+                  <ProButton
+                    type="primary"
+                    onClick={handleSubmit}
+                    dataTestid={createTestId(scope, 'submit-button')}
+                  >
                     {mergedSubmitText}
                   </ProButton>
                 </Space>

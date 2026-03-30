@@ -3,7 +3,7 @@ import { Card, Dropdown } from 'antd';
 import { MoreOutlined } from '@ant-design/icons';
 import type { CardProps } from 'antd';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
@@ -29,7 +29,10 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
   shadow?: 'always' | 'hover' | 'never';
 }
 
-function resolveCardStyle(shadow: ProCardProps['shadow'], style?: React.CSSProperties): React.CSSProperties {
+function resolveCardStyle(
+  shadow: ProCardProps['shadow'],
+  style?: React.CSSProperties,
+): React.CSSProperties {
   if (shadow === 'never') {
     return { boxShadow: 'none', ...style };
   }
@@ -41,57 +44,64 @@ function resolveCardStyle(shadow: ProCardProps['shadow'], style?: React.CSSPrope
   return style ?? {};
 }
 
-export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(({
-  showActions = false,
-  actions = [],
-  header,
-  dataTestid,
-  onActionClick,
-  shadow = 'hover',
-  bodyStyle = { padding: '16px' },
-  styles,
-  style,
-  children,
-  ...rest
-}, ref) => {
-  const { styles: s } = useStyles();
-  const scope = dataTestid ?? 'pro-card';
-  const shouldShowActions = showActions && actions.length > 0;
+export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
+  (
+    {
+      showActions = false,
+      actions = [],
+      header,
+      dataTestid,
+      onActionClick,
+      shadow = 'hover',
+      bodyStyle = { padding: '16px' },
+      styles,
+      style,
+      children,
+      ...rest
+    },
+    ref,
+  ) => {
+    const { styles: s } = useStyles();
+    const scope = dataTestid ?? 'pro-card';
+    const shouldShowActions = showActions && actions.length > 0;
 
-  const menu = {
-    items: actions.map((action, index) => ({
-      key: action.command,
-      label: <span data-testid={createTestId(scope, `dropdown-item-${index}`)}>{action.label}</span>,
-    })),
-    onClick: ({ key }: { key: string }) => onActionClick?.(key),
-  };
+    const menu = {
+      items: actions.map((action, index) => ({
+        key: action.command,
+        label: (
+          <span data-testid={createTestId(scope, `dropdown-item-${index}`)}>{action.label}</span>
+        ),
+      })),
+      onClick: ({ key }: { key: string }) => onActionClick?.(key),
+    };
 
-  return (
-    <div ref={ref} className={s.hoverCardWrapper} data-testid={createTestId(scope, 'card')}>
-      {shouldShowActions ? (
-        <div className={s.cardActions}>
-          <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
-            <ProButton
-              type="text"
-              size="small"
-              className={s.actionTrigger}
-              icon={<MoreOutlined />}
-              dataTestid={createTestId(scope, 'dropdown-trigger')}
-            />
-          </Dropdown>
-        </div>
-      ) : null}
+    return (
+      <div ref={ref} className={s.hoverCardWrapper} data-testid={createTestId(scope, 'card')}>
+        {shouldShowActions ? (
+          <div className={s.cardActions}>
+            <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
+              <ProButton
+                type="text"
+                size="small"
+                className={s.actionTrigger}
+                icon={<MoreOutlined />}
+                dataTestid={createTestId(scope, 'dropdown-trigger')}
+              />
+            </Dropdown>
+          </div>
+        ) : null}
 
-      <Card
-        {...rest}
-        title={header}
-        styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
-        style={resolveCardStyle(shadow, style)}
-      >
-        {children}
-      </Card>
-    </div>
-  );
-});
+        <Card
+          {...rest}
+          title={header}
+          styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
+          style={resolveCardStyle(shadow, style)}
+        >
+          {children}
+        </Card>
+      </div>
+    );
+  },
+);
 
 ProCard.displayName = 'ProCard';

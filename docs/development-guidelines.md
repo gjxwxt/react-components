@@ -6,8 +6,8 @@
 
 本规范适用于以下 workspace 包：
 
-1. `@cvicse/components`
-2. `@cvicse/utils`
+1. `@cvicse/react-components`
+2. `@cvicse/react-utils`
 3. `@cvicse/style-base`
 4. `@cvicse/icons`
 5. `@cvicse/config-react`
@@ -29,7 +29,7 @@
 
 ## 4. 包依赖与导入规范
 
-1. 公共工具统一从 `@cvicse/utils` 导入。
+1. 公共工具统一从 `@cvicse/react-utils` 导入。
 2. 基础样式统一从 `@cvicse/style-base` 导入。
 3. 图标统一从 `@cvicse/icons` 具名导入。
 4. 禁止跨包深层相对路径（如 `../../../../utils/src/...`）。
@@ -48,8 +48,8 @@
 1. 功能或行为变更默认采用 TDD（先测后改）。
 2. 合并前至少通过：
 
-- `pnpm --filter @cvicse/components typecheck`
-- `pnpm --filter @cvicse/components test`
+- `pnpm --filter @cvicse/react-components typecheck`
+- `pnpm --filter @cvicse/react-components test`
 - `pnpm --filter @cvicse/demo-react build`
 
 3. warning 若暂不处理，需在变更说明中标注原因与后续计划。
@@ -128,9 +128,11 @@
 6. 全局 utility 类统一使用 `cvicse-` 前缀，禁止裸写无前缀状态类（如 `.is-*`、`.active-*`）。
 7. 组件专属样式禁止继续写入全局文件（如 `styles/global.css`），应收敛到对应组件 `style/index.ts`。
 8. 如需跨组件复用样式逻辑，统一收敛到：
+
 - `src/styles/tokens.ts`（token 扩展）
 - `src/styles/mixins.ts`（样式函数）
 - 禁止在业务组件目录横向导入其他组件的 `style/index.ts`。
+
 9. 若项目引入 SSR，应用入口必须配置 `antd-style` 的 `StyleProvider` 做样式提取；`createStyles` 的组件写法保持不变。
 
 ### 11.1 TS 约束建议
@@ -222,14 +224,17 @@
 ## 13. 国际化 (I18n) 开发规范
 
 ### 13.1 核心原则
+
 1. **零硬编码**：源码中禁止直接出现中文纯文本词条，必须收敛到 `locale` 模块。
 2. **单一来源**：组件内统一通过 `useLocale` 获取驱动文案，不自行维护副本。
 3. **Props 优先**：如果组件暴露了文案类 Props（如 `okText`），必须优先使用 Props 值，无值时再回退到 `locale`。
 
 ### 13.2 实施步骤
+
 1. **定义词条**：在 `packages/components/src/locale/` 下同步更新 `zh-CN.ts` 和 `en-US.ts`。
 2. **具名导入**：词条 Key 建议与组件文件夹名称一致（如 `ProTable`）。
 3. **消费方式**：使用具名消费 `const locale = useLocale('ComponentName')`。
 
 ### 13.3 兼容性要求
+
 1. 必须确保在不包裹 `ProConfigProvider` 的情况下，组件默认回退到 `zh-CN`。

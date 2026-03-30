@@ -83,7 +83,7 @@
 
 1. `ProConfigProvider`
 2. `charts` 子路径导出
-3. `@cvicse/utils / @cvicse/style-base / @cvicse/icons` 公共包体系
+3. `@cvicse/react-utils / @cvicse/style-base / @cvicse/icons` 公共包体系
 
 ## 5. 近期执行重点
 

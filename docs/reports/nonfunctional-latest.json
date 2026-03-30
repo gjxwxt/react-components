@@ -2,7 +2,7 @@
   "generatedAt": "2026-03-23T01:35:31.841Z",
   "source": {
     "demoBuildCommand": "pnpm --filter @cvicse/demo-react build",
-    "componentTestCommand": "pnpm --filter @cvicse/components test"
+    "componentTestCommand": "pnpm --filter @cvicse/react-components test"
   },
   "bundle": {
     "totalJsBytes": 2464420,

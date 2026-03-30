@@ -9,17 +9,20 @@ import ProFormLabPage from './pages/pro-form-lab-page';
 import ProTableLabPage from './pages/pro-table-lab-page';
 import RegressionPage from './pages/regression-page';
 
-import { ProConfigProvider } from '@cvicse/components';
+import { ProConfigProvider } from '@cvicse/react-components';
 import { DemoI18nContext, demoTexts, type DemoLocaleKey } from './i18n';
 
 const App: React.FC = () => {
   const [locale, setLocale] = React.useState<DemoLocaleKey>('zh-CN');
-  
-  const i18nValue = React.useMemo(() => ({
-    locale,
-    setLocale,
-    t: demoTexts[locale],
-  }), [locale]);
+
+  const i18nValue = React.useMemo(
+    () => ({
+      locale,
+      setLocale,
+      t: demoTexts[locale],
+    }),
+    [locale],
+  );
 
   return (
     <DemoI18nContext.Provider value={i18nValue}>

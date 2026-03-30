@@ -66,7 +66,7 @@
     - `ProDrawer`：嵌套时父级尺寸联动）
   - 关键视觉行为需有“脱离全局样式仍生效”的回归测试（例如 `ProButton dashed`）
 - Storybook：
-  - 构建通过：`pnpm --filter @cvicse/components build-storybook`
+  - 构建通过：`pnpm --filter @cvicse/react-components build-storybook`
   - 关键 story 在 Docs 与 Canvas 均可正常展示
 
 ## 7.1 二开能力专项门槛（新增）

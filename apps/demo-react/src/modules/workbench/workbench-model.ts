@@ -1,4 +1,4 @@
-﻿import type { HeaderTagRoute } from '@cvicse/components';
+import type { HeaderTagRoute } from '@cvicse/react-components';
 
 export type TaskStatus = 'draft' | 'review' | 'running' | 'blocked' | 'done';
 export type TaskPriority = 'P0' | 'P1' | 'P2';
@@ -171,4 +171,3 @@ export function moduleLabel(module: TaskModule): string {
   if (module === 'data') return '数据';
   return '流程';
 }
-

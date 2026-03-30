@@ -4,7 +4,7 @@ import type { PaginationProps, TableColumnsType, TableProps } from 'antd';
 import type { TableRowSelection } from 'antd/es/table/interface';
 import { ReloadOutlined, SettingOutlined } from '@ant-design/icons';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
@@ -47,8 +47,10 @@ export interface ProTableBatchAction<T extends object = Record<string, unknown>>
   onClick: (context: ProTableBatchActionContext<T>) => void;
 }
 
-export interface ProTableProps<T extends object = Record<string, unknown>>
-  extends Omit<TableProps<T>, 'columns' | 'dataSource' | 'pagination' | 'data-testid'> {
+export interface ProTableProps<T extends object = Record<string, unknown>> extends Omit<
+  TableProps<T>,
+  'columns' | 'dataSource' | 'pagination' | 'data-testid'
+> {
   /** 表格列配置 */
   columns: ProTableColumn<T>[];
   /** 表格数据源 */
@@ -176,9 +178,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   );
 
   const mergedVisibleKeys = React.useMemo(() => {
-    const sourceKeys = isVisibleKeysControlled ? visibleColumnKeys ?? [] : innerVisibleKeys;
+    const sourceKeys = isVisibleKeysControlled ? (visibleColumnKeys ?? []) : innerVisibleKeys;
     return normalizeVisibleKeys(sourceKeys.filter((key) => allColumnKeysSet.has(key)));
-  }, [allColumnKeysSet, innerVisibleKeys, isVisibleKeysControlled, normalizeVisibleKeys, visibleColumnKeys]);
+  }, [
+    allColumnKeysSet,
+    innerVisibleKeys,
+    isVisibleKeysControlled,
+    normalizeVisibleKeys,
+    visibleColumnKeys,
+  ]);
   const mergedSelectedRowKeys = React.useMemo(
     () =>
       rowSelection?.selectedRowKeys !== undefined
@@ -325,7 +333,9 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const clearSelection = React.useCallback(() => {
     setInnerSelectedRowKeys([]);
     // Fire rowSelection.onChange as a real clear event to keep controlled callers in sync.
-    rowSelection?.onChange?.([], [], { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2]);
+    rowSelection?.onChange?.([], [], { type: 'none' } as Parameters<
+      NonNullable<TableRowSelection<T>['onChange']>
+    >[2]);
   }, [rowSelection]);
 
   React.useEffect(() => {
@@ -343,11 +353,9 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     }
 
     setInnerSelectedRowKeys(nextSelectedRowKeys);
-    rowSelection.onChange?.(
-      nextSelectedRowKeys,
-      selectedRowsForContext,
-      { type: 'none' } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2],
-    );
+    rowSelection.onChange?.(nextSelectedRowKeys, selectedRowsForContext, {
+      type: 'none',
+    } as Parameters<NonNullable<TableRowSelection<T>['onChange']>>[2]);
   }, [innerSelectedRowKeys, rowSelection, selectedRowKeysForContext, selectedRowsForContext]);
 
   const batchActionContext = React.useMemo<ProTableBatchActionContext<T>>(
@@ -424,7 +432,9 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           {showRefresh ? (
             <ProButton
               icon={<ReloadOutlined />}
-              aria-label={typeof mergedRefreshText === 'string' ? mergedRefreshText : locale.refreshText}
+              aria-label={
+                typeof mergedRefreshText === 'string' ? mergedRefreshText : locale.refreshText
+              }
               onClick={handleRefresh}
               dataTestid={createTestId(scope, 'refresh')}
             >
@@ -432,13 +442,22 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             </ProButton>
           ) : null}
           {showColumnSetting ? (
-            <Dropdown open={columnSettingOpen} onOpenChange={setColumnSettingOpen} trigger={['click']} popupRender={() => settingOverlay}>
+            <Dropdown
+              open={columnSettingOpen}
+              onOpenChange={setColumnSettingOpen}
+              trigger={['click']}
+              popupRender={() => settingOverlay}
+            >
               <ProButton
                 icon={<SettingOutlined />}
                 aria-haspopup="dialog"
                 aria-controls={settingPanelId}
                 aria-expanded={columnSettingOpen}
-                aria-label={typeof mergedColumnSettingText === 'string' ? mergedColumnSettingText : locale.columnSettingText}
+                aria-label={
+                  typeof mergedColumnSettingText === 'string'
+                    ? mergedColumnSettingText
+                    : locale.columnSettingText
+                }
                 dataTestid={createTestId(scope, 'column-setting-trigger')}
               >
                 {mergedColumnSettingText}
@@ -474,4 +493,3 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     </section>
   );
 };
-

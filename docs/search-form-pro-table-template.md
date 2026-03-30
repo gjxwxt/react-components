@@ -102,9 +102,9 @@
 import React from 'react';
 import { Space, Tag } from 'antd';
 
-import { ProButton } from '@cvicse/components';
-import { SearchForm } from '@cvicse/components';
-import { ProTable } from '@cvicse/components';
+import { ProButton } from '@cvicse/react-components';
+import { SearchForm } from '@cvicse/react-components';
+import { ProTable } from '@cvicse/react-components';
 
 type Row = {
   id: string;
@@ -125,7 +125,9 @@ export const SearchTableTemplate = () => {
   const [pageSize, setPageSize] = React.useState(10);
 
   const filteredRows = React.useMemo(() => {
-    const keyword = String(queryValues.keyword ?? '').trim().toLowerCase();
+    const keyword = String(queryValues.keyword ?? '')
+      .trim()
+      .toLowerCase();
     if (!keyword) return mockRows;
     return mockRows.filter((item) => {
       return (
@@ -142,7 +144,12 @@ export const SearchTableTemplate = () => {
         collapsible
         stripEmptyValues
         fields={[
-          { type: 'text', name: 'keyword', label: '关键词', placeholder: '任务编号 / 名称 / 负责人' },
+          {
+            type: 'text',
+            name: 'keyword',
+            label: '关键词',
+            placeholder: '任务编号 / 名称 / 负责人',
+          },
           {
             type: 'select',
             name: 'status',
@@ -242,11 +249,13 @@ export const SearchTableTemplate = () => {
 当前可直接参考以下已有场景：
 
 1. `packages/components/stories/pro-table.stories.tsx`
+
 - `SearchToolbarAndPersistence`
 - `ControlledPagination`
 - `ControlledVisibleColumns`
 
 2. `packages/components/stories/search-form.stories.tsx`
+
 - `展开收起与标准化`
 - `Ref联动`
 - `日期查询`

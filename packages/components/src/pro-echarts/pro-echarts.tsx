@@ -3,7 +3,7 @@ import ReactECharts from 'echarts-for-react';
 import type EChartsReact from 'echarts-for-react';
 import type { EChartsOption, EChartsType } from 'echarts';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
 

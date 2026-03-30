@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Space, Tag } from 'antd';
 
 import {
@@ -13,7 +13,7 @@ import {
   type ProFormRef,
   type ProTableBatchAction,
   type ProTableColumn,
-} from '@cvicse/components';
+} from '@cvicse/react-components';
 
 type Priority = 'P0' | 'P1' | 'P2';
 type Status = 'ready' | 'running' | 'done';
@@ -35,12 +35,60 @@ const statusText: Record<Status, string> = {
 };
 
 const seedRows: TableRow[] = [
-  { id: 'PT-001', name: '批量任务收敛', owner: '陈舟', priority: 'P1', status: 'running', module: 'ops', updatedAt: '2026-03-20 09:20' },
-  { id: 'PT-002', name: '风控规则回归', owner: '杨璇', priority: 'P0', status: 'ready', module: 'security', updatedAt: '2026-03-20 09:35' },
-  { id: 'PT-003', name: '数据同步巡检', owner: '李宇', priority: 'P2', status: 'done', module: 'data', updatedAt: '2026-03-20 08:58' },
-  { id: 'PT-004', name: '权限矩阵审计', owner: '王维', priority: 'P1', status: 'running', module: 'security', updatedAt: '2026-03-20 10:08' },
-  { id: 'PT-005', name: '监控告警清理', owner: '陈舟', priority: 'P2', status: 'ready', module: 'ops', updatedAt: '2026-03-20 10:12' },
-  { id: 'PT-006', name: '归档数据校验', owner: '刘宁', priority: 'P0', status: 'done', module: 'data', updatedAt: '2026-03-20 10:18' },
+  {
+    id: 'PT-001',
+    name: '批量任务收敛',
+    owner: '陈舟',
+    priority: 'P1',
+    status: 'running',
+    module: 'ops',
+    updatedAt: '2026-03-20 09:20',
+  },
+  {
+    id: 'PT-002',
+    name: '风控规则回归',
+    owner: '杨璇',
+    priority: 'P0',
+    status: 'ready',
+    module: 'security',
+    updatedAt: '2026-03-20 09:35',
+  },
+  {
+    id: 'PT-003',
+    name: '数据同步巡检',
+    owner: '李宇',
+    priority: 'P2',
+    status: 'done',
+    module: 'data',
+    updatedAt: '2026-03-20 08:58',
+  },
+  {
+    id: 'PT-004',
+    name: '权限矩阵审计',
+    owner: '王维',
+    priority: 'P1',
+    status: 'running',
+    module: 'security',
+    updatedAt: '2026-03-20 10:08',
+  },
+  {
+    id: 'PT-005',
+    name: '监控告警清理',
+    owner: '陈舟',
+    priority: 'P2',
+    status: 'ready',
+    module: 'ops',
+    updatedAt: '2026-03-20 10:12',
+  },
+  {
+    id: 'PT-006',
+    name: '归档数据校验',
+    owner: '刘宁',
+    priority: 'P0',
+    status: 'done',
+    module: 'data',
+    updatedAt: '2026-03-20 10:18',
+  },
 ];
 
 const toNow = () => {
@@ -54,8 +102,21 @@ const ProTableLabPage: React.FC = () => {
   const [rows, setRows] = React.useState<TableRow[]>(seedRows);
   const [selectedKeys, setSelectedKeys] = React.useState<React.Key[]>([]);
   const [tablePage, setTablePage] = React.useState({ current: 1, pageSize: 4 });
-  const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>(['id', 'name', 'owner', 'priority', 'status', 'module', 'updatedAt']);
-  const [filters, setFilters] = React.useState({ keyword: '', status: 'all', priority: 'all', owner: '' });
+  const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
+    'id',
+    'name',
+    'owner',
+    'priority',
+    'status',
+    'module',
+    'updatedAt',
+  ]);
+  const [filters, setFilters] = React.useState({
+    keyword: '',
+    status: 'all',
+    priority: 'all',
+    owner: '',
+  });
   const [auditLog, setAuditLog] = React.useState<string[]>(['[09:20] ProTable Lab 初始化完成。']);
 
   const handleQuerySubmit = React.useCallback((values: Record<string, unknown>) => {
@@ -98,10 +159,19 @@ const ProTableLabPage: React.FC = () => {
               onClick={() => {
                 setRows((prev) =>
                   prev.map((item) =>
-                    item.id === row.id ? { ...item, status: item.status === 'ready' ? 'running' : 'done', updatedAt: toNow() } : item,
+                    item.id === row.id
+                      ? {
+                          ...item,
+                          status: item.status === 'ready' ? 'running' : 'done',
+                          updatedAt: toNow(),
+                        }
+                      : item,
                   ),
                 );
-                setAuditLog((prev) => [`[${new Date().toLocaleTimeString()}] 单任务推进 ${row.id}`, ...prev]);
+                setAuditLog((prev) => [
+                  `[${new Date().toLocaleTimeString()}] 单任务推进 ${row.id}`,
+                  ...prev,
+                ]);
               }}
             >
               推进
@@ -189,7 +259,12 @@ const ProTableLabPage: React.FC = () => {
           onSubmit={handleQuerySubmit}
           initialValues={{ keyword: '', status: 'all', priority: 'all', owner: '' }}
           fields={[
-            { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务编号 / 名称 / 负责人' },
+            {
+              name: 'keyword',
+              label: '关键词',
+              type: 'input',
+              placeholder: '任务编号 / 名称 / 负责人',
+            },
             {
               name: 'status',
               label: '状态',
@@ -256,7 +331,10 @@ const ProTableLabPage: React.FC = () => {
           columnPersistenceKey="demo-pro-table-lab-visible-columns"
           onVisibleColumnKeysChange={(keys) => {
             setVisibleColumnKeys(keys);
-            setAuditLog((prev) => [`[${new Date().toLocaleTimeString()}] 列设置变更: ${keys.join(', ')}`, ...prev]);
+            setAuditLog((prev) => [
+              `[${new Date().toLocaleTimeString()}] 列设置变更: ${keys.join(', ')}`,
+              ...prev,
+            ]);
           }}
           rowSelection={{
             selectedRowKeys: selectedKeys,
@@ -308,10 +386,10 @@ const ProTableLabPage: React.FC = () => {
                     prev.map((item) =>
                       selectedKeys.includes(item.id)
                         ? {
-                          ...item,
-                          priority: item.priority === 'P2' ? 'P1' : 'P0',
-                          updatedAt: toNow(),
-                        }
+                            ...item,
+                            priority: item.priority === 'P2' ? 'P1' : 'P0',
+                            updatedAt: toNow(),
+                          }
                         : item,
                     ),
                   );
@@ -327,10 +405,7 @@ const ProTableLabPage: React.FC = () => {
             >
               确认升级
             </ProButton>
-            <ProButton
-              disabled={batchSubmitting}
-              onClick={() => setBatchDialogVisible(false)}
-            >
+            <ProButton disabled={batchSubmitting} onClick={() => setBatchDialogVisible(false)}>
               取消
             </ProButton>
           </Space>

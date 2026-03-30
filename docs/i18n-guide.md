@@ -1,6 +1,6 @@
 # 国际化 (I18n) 指南
 
-`@cvicse/components` 内置了国际化支持，允许开发者轻松切换组件库的语言环境。同时，我们也提供了与 Ant Design 国际化方案无缝衔接的能力。
+`@cvicse/react-components` 内置了国际化支持，允许开发者轻松切换组件库的语言环境。同时，我们也提供了与 Ant Design 国际化方案无缝衔接的能力。
 
 ## 1. 业务方快速上手
 
@@ -9,7 +9,7 @@
 业务方只需在应用的根节点包裹 `ProConfigProvider`，直接传入语言 Key 字符串（如 `'zh-CN'` 或 `'en-US'`）即可。组件库会自动映射内部文案，并同步驱动底层的 Ant Design 组件。
 
 ```tsx
-import { ProConfigProvider } from '@cvicse/components';
+import { ProConfigProvider } from '@cvicse/react-components';
 
 const App = () => {
   // 只需要传递字符串，组件库内部会自动完成映射
@@ -26,7 +26,7 @@ const App = () => {
 如果你需要局部覆盖文案，可以导入对应的语言包对象进行扩展。
 
 ```tsx
-import { ProConfigProvider, zhCN } from '@cvicse/components';
+import { ProConfigProvider, zhCN } from '@cvicse/react-components';
 
 const myLocale = {
   ...zhCN,
@@ -38,7 +38,7 @@ const myLocale = {
 
 <ProConfigProvider locale={myLocale}>
   <App />
-</ProConfigProvider>
+</ProConfigProvider>;
 ```
 
 ### 1.3 动态切换语言
@@ -55,10 +55,11 @@ const myLocale = {
 ## 2. 支持的语言
 
 目前支持以下语言 Key (`ProLocaleKey`)：
+
 - `'zh-CN'` (默认，简体中文)
 - `'en-US'` (英文)
 
-导入路径：`import { zhCN, enUS, type ProLocaleKey } from '@cvicse/components';`
+导入路径：`import { zhCN, enUS, type ProLocaleKey } from '@cvicse/react-components';`
 
 ---
 
@@ -73,14 +74,14 @@ const myLocale = {
 ### 3.2 词条注册
 
 1. **添加词条**：在 `packages/components/src/locale/zh-CN.ts` 和 `en-US.ts` 中注册你的组件词条。
-   
+
    ```ts
    // zh-CN.ts
    export default {
      MyComponent: {
        okText: '确定',
-     }
-   }
+     },
+   };
    ```
 
 2. **导出词条**：确保在 `packages/components/src/locale/index.ts` 中已包含该词条。
@@ -96,12 +97,13 @@ const MyComponent = () => {
   const locale = useLocale('MyComponent');
 
   return <button>{locale.okText}</button>;
-}
+};
 ```
 
 ### 3.4 优先级规则
 
 组件内部应遵循以下优先级：
+
 1. `props` 传入的属性 (最高优先级)
 2. `ProConfigProvider` 全局配置的 `locale`
 3. 默认文案 (zh-CN)

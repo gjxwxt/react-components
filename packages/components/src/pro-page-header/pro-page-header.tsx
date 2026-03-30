@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
@@ -28,47 +28,41 @@ export interface ProPageHeaderProps {
   style?: React.CSSProperties;
 }
 
-export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>((rawProps, ref) => {
-  const props = rawProps as InternalProPageHeaderProps;
-  const {
-    title,
-    subTitle,
-    extra,
-    dataTestid,
-    onBack,
-    className,
-    style,
-  } = props;
-  const { styles, cx } = useStyles();
-  const scope = dataTestid ?? 'pro-page-header';
-  const testId = props['data-testid'] ?? createTestId(scope, 'page-header');
+export const ProPageHeader = React.forwardRef<HTMLDivElement, ProPageHeaderProps>(
+  (rawProps, ref) => {
+    const props = rawProps as InternalProPageHeaderProps;
+    const { title, subTitle, extra, dataTestid, onBack, className, style } = props;
+    const { styles, cx } = useStyles();
+    const scope = dataTestid ?? 'pro-page-header';
+    const testId = props['data-testid'] ?? createTestId(scope, 'page-header');
 
-  return (
-    <div
-      ref={ref}
-      className={cx('cvicse-pro-page-header', styles.root, className)}
-      style={style}
-      data-testid={testId}
-    >
-      <div className={styles.left}>
-        {onBack && (
-          <ProButton
-            type="text"
-            size="small"
-            aria-label="返回"
-            onClick={onBack}
-            icon={<ArrowLeftOutlined />}
-            data-testid={createTestId(scope, 'back-button')}
-          />
-        )}
-        <div className={styles.titleWrap}>
-          {title && <div className={styles.title}>{title}</div>}
-          {subTitle && <div className={styles.subTitle}>{subTitle}</div>}
+    return (
+      <div
+        ref={ref}
+        className={cx('cvicse-pro-page-header', styles.root, className)}
+        style={style}
+        data-testid={testId}
+      >
+        <div className={styles.left}>
+          {onBack && (
+            <ProButton
+              type="text"
+              size="small"
+              aria-label="返回"
+              onClick={onBack}
+              icon={<ArrowLeftOutlined />}
+              data-testid={createTestId(scope, 'back-button')}
+            />
+          )}
+          <div className={styles.titleWrap}>
+            {title && <div className={styles.title}>{title}</div>}
+            {subTitle && <div className={styles.subTitle}>{subTitle}</div>}
+          </div>
         </div>
+        {extra ? <div data-testid={createTestId(scope, 'extra')}>{extra}</div> : null}
       </div>
-      {extra ? <div data-testid={createTestId(scope, 'extra')}>{extra}</div> : null}
-    </div>
-  );
-});
+    );
+  },
+);
 
 ProPageHeader.displayName = 'ProPageHeader';

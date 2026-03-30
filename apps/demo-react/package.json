@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "@cvicse/demo-react",
   "version": "0.1.0",
   "private": true,
@@ -13,7 +13,7 @@
     "qa:dynamic-form": "pnpm dlx @playwright/test test --config=qa/playwright.config.cjs"
   },
   "dependencies": {
-    "@cvicse/components": "workspace:*",
+    "@cvicse/react-components": "workspace:*",
     "@cvicse/icons": "workspace:*",
     "@cvicse/style-base": "workspace:*",
     "@ant-design/icons": "^5.6.1",

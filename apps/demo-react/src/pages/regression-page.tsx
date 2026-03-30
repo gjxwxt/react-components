@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Input, Select } from 'antd';
 
 import {
@@ -11,7 +11,7 @@ import {
   SearchForm,
   type ProDescriptionSchemaItem,
   type ProTableColumn,
-} from '@cvicse/components';
+} from '@cvicse/react-components';
 
 type RegressionStatus = 'ready' | 'running' | 'done';
 type RegressionPriority = 'P0' | 'P1' | 'P2';
@@ -83,17 +83,21 @@ const RegressionPage: React.FC = () => {
   const [ownerFilter, setOwnerFilter] = React.useState<'all' | string>('all');
   const [viewRow, setViewRow] = React.useState<RegressionRow | null>(null);
   const [editRowId, setEditRowId] = React.useState<string | null>(null);
-  const [editDraft, setEditDraft] = React.useState<Pick<RegressionRow, 'name' | 'owner' | 'priority' | 'status' | 'description'>>({
+  const [editDraft, setEditDraft] = React.useState<
+    Pick<RegressionRow, 'name' | 'owner' | 'priority' | 'status' | 'description'>
+  >({
     name: '',
     owner: '',
     priority: 'P1',
     status: 'ready',
     description: '',
   });
-  const [alert, setAlert] = React.useState<{ type: 'success' | 'warning'; message: string } | null>({
-    type: 'success',
-    message: '回归任务清单已加载，可进行查看和编辑演练。',
-  });
+  const [alert, setAlert] = React.useState<{ type: 'success' | 'warning'; message: string } | null>(
+    {
+      type: 'success',
+      message: '回归任务清单已加载，可进行查看和编辑演练。',
+    },
+  );
 
   const owners = React.useMemo(() => Array.from(new Set(rows.map((row) => row.owner))), [rows]);
 
@@ -116,9 +120,17 @@ const RegressionPage: React.FC = () => {
     { label: '任务名称', prop: 'name' },
     { label: '负责人', prop: 'owner' },
     { label: '优先级', prop: 'priority' },
-    { label: '状态', prop: 'status', render: (value: unknown) => statusText[value as RegressionStatus] },
+    {
+      label: '状态',
+      prop: 'status',
+      render: (value: unknown) => statusText[value as RegressionStatus],
+    },
     { label: '更新时间', prop: 'updatedAt' },
-    { label: '标签', prop: 'tags', render: (value: unknown) => (Array.isArray(value) ? value.join(' / ') : '-') },
+    {
+      label: '标签',
+      prop: 'tags',
+      render: (value: unknown) => (Array.isArray(value) ? value.join(' / ') : '-'),
+    },
     { label: '说明', prop: 'description', span: 2 },
   ];
 
@@ -128,7 +140,12 @@ const RegressionPage: React.FC = () => {
       { key: 'name', title: '任务名称', dataIndex: 'name' },
       { key: 'owner', title: '负责人', dataIndex: 'owner' },
       { key: 'priority', title: '优先级', dataIndex: 'priority' },
-      { key: 'status', title: '状态', dataIndex: 'status', render: (value: unknown) => statusText[value as RegressionStatus] },
+      {
+        key: 'status',
+        title: '状态',
+        dataIndex: 'status',
+        render: (value: unknown) => statusText[value as RegressionStatus],
+      },
       { key: 'updatedAt', title: '更新时间', dataIndex: 'updatedAt' },
       {
         key: 'action',
@@ -182,13 +199,27 @@ const RegressionPage: React.FC = () => {
 
   return (
     <div className="page">
-      {alert ? <ProAlert showIcon type={alert.type} message={alert.message} closable onClose={() => setAlert(null)} style={{ marginBottom: 12 }} /> : null}
+      {alert ? (
+        <ProAlert
+          showIcon
+          type={alert.type}
+          message={alert.message}
+          closable
+          onClose={() => setAlert(null)}
+          style={{ marginBottom: 12 }}
+        />
+      ) : null}
 
       <ProCard header="回归查询" shadow="always" style={{ marginBottom: 12 }}>
         <SearchForm
           initialValues={{ keyword: '', status: 'all', owner: 'all' }}
           fields={[
-            { type: 'text', name: 'keyword', label: '关键字', placeholder: '任务名称 / 编号 / 负责人' },
+            {
+              type: 'text',
+              name: 'keyword',
+              label: '关键字',
+              placeholder: '任务名称 / 编号 / 负责人',
+            },
             {
               type: 'select',
               name: 'status',
@@ -204,7 +235,10 @@ const RegressionPage: React.FC = () => {
               type: 'select',
               name: 'owner',
               label: '负责人',
-              options: [{ label: '全部', value: 'all' }, ...owners.map((owner) => ({ label: owner, value: owner }))],
+              options: [
+                { label: '全部', value: 'all' },
+                ...owners.map((owner) => ({ label: owner, value: owner })),
+              ],
             },
           ]}
           onSearch={(values) => {
@@ -239,7 +273,11 @@ const RegressionPage: React.FC = () => {
       >
         {viewRow ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <ProDescription data={viewRow as unknown as Record<string, unknown>} schema={descriptionSchema} column={2} />
+            <ProDescription
+              data={viewRow as unknown as Record<string, unknown>}
+              schema={descriptionSchema}
+              column={2}
+            />
             <ProCard header="处理记录" shadow="never">
               <ul style={{ margin: 0, paddingLeft: 18 }}>
                 {viewRow.records.map((record, index) => (
@@ -261,17 +299,25 @@ const RegressionPage: React.FC = () => {
         <div style={{ display: 'grid', gap: 10 }}>
           <label>
             任务名称
-            <Input value={editDraft.name} onChange={(event) => setEditDraft((prev) => ({ ...prev, name: event.target.value }))} />
+            <Input
+              value={editDraft.name}
+              onChange={(event) => setEditDraft((prev) => ({ ...prev, name: event.target.value }))}
+            />
           </label>
           <label>
             负责人
-            <Input value={editDraft.owner} onChange={(event) => setEditDraft((prev) => ({ ...prev, owner: event.target.value }))} />
+            <Input
+              value={editDraft.owner}
+              onChange={(event) => setEditDraft((prev) => ({ ...prev, owner: event.target.value }))}
+            />
           </label>
           <label>
             优先级
             <Select
               value={editDraft.priority}
-              onChange={(value) => setEditDraft((prev) => ({ ...prev, priority: value as RegressionPriority }))}
+              onChange={(value) =>
+                setEditDraft((prev) => ({ ...prev, priority: value as RegressionPriority }))
+              }
               options={[
                 { label: 'P0', value: 'P0' },
                 { label: 'P1', value: 'P1' },
@@ -283,7 +329,9 @@ const RegressionPage: React.FC = () => {
             状态
             <Select
               value={editDraft.status}
-              onChange={(value) => setEditDraft((prev) => ({ ...prev, status: value as RegressionStatus }))}
+              onChange={(value) =>
+                setEditDraft((prev) => ({ ...prev, status: value as RegressionStatus }))
+              }
               options={[
                 { label: '待执行', value: 'ready' },
                 { label: '执行中', value: 'running' },
@@ -296,7 +344,9 @@ const RegressionPage: React.FC = () => {
             <Input.TextArea
               rows={4}
               value={editDraft.description}
-              onChange={(event) => setEditDraft((prev) => ({ ...prev, description: event.target.value }))}
+              onChange={(event) =>
+                setEditDraft((prev) => ({ ...prev, description: event.target.value }))
+              }
             />
           </label>
         </div>

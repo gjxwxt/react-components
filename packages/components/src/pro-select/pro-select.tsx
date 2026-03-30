@@ -2,7 +2,7 @@ import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } 
 import { Select, Spin } from 'antd';
 import type { SelectProps } from 'antd';
 import type { DefaultOptionType, LabeledValue, RefSelectProps } from 'antd/es/select';
-import { createTestId } from '@cvicse/utils';
+import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale';
 import { useStyles } from './style';
 
@@ -91,7 +91,10 @@ function getOptionValue(option: SelectOption, fieldNames: ResolvedFieldNames): u
   return (option as Record<string, unknown>)[fieldNames.value];
 }
 
-function getOptionLabel(option: SelectOption, fieldNames: ResolvedFieldNames): React.ReactNode | undefined {
+function getOptionLabel(
+  option: SelectOption,
+  fieldNames: ResolvedFieldNames,
+): React.ReactNode | undefined {
   return (option as Record<string, unknown>)[fieldNames.label] as React.ReactNode | undefined;
 }
 
@@ -106,7 +109,11 @@ function findOptionLabel(
     }
 
     if (isOptionGroup(option, fieldNames)) {
-      const nestedLabel = findOptionLabel(getOptionChildren(option, fieldNames), rawValue, fieldNames);
+      const nestedLabel = findOptionLabel(
+        getOptionChildren(option, fieldNames),
+        rawValue,
+        fieldNames,
+      );
       if (nestedLabel !== undefined) {
         return nestedLabel;
       }
@@ -230,7 +237,8 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
   const mergedClassName = cx(className, styles.root);
   const testId = props['data-testid'] ?? createTestId(dataTestid ?? 'pro-select', 'select');
   const mergedGetPopupContainer = getPopupContainer ?? defaultGetPopupContainer;
-  const mergedOptions = (onRemoteSearch ? remoteOptions ?? propsOptions : propsOptions) ?? EMPTY_OPTIONS;
+  const mergedOptions =
+    (onRemoteSearch ? (remoteOptions ?? propsOptions) : propsOptions) ?? EMPTY_OPTIONS;
   const searchEnabled = Boolean(onRemoteSearch || propsShowSearch);
   const shouldVirtual = useMemo(
     () => mergedOptions.length > virtualThreshold,
