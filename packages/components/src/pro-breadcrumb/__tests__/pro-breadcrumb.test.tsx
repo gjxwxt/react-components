@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -60,5 +60,32 @@ describe('ProBreadCrumb', () => {
     expect(breadcrumb.parentElement).toHaveClass('custom-breadcrumb');
     expect(breadcrumb.parentElement).toHaveStyle({ marginBottom: '16px' });
   });
-});
 
+  it('supports item-level className, style, and maxWidth', () => {
+    const { container } = render(
+      <ProBreadCrumb
+        data={[
+          {
+            path: '/',
+            name: '首页',
+            className: 'home-item',
+            style: { fontWeight: 'bold' },
+          },
+          {
+            path: '/long',
+            name: '长文本',
+            maxWidth: 100,
+          },
+        ]}
+      />,
+    );
+
+    const home = container.querySelector('.home-item');
+    expect(home).toBeInTheDocument();
+    expect(home).toHaveStyle({ fontWeight: 'bold' });
+
+    // ProEllipsis container has a data-testid pro-ellipsis--text
+    const ellipsisContainer = screen.getByTestId('pro-ellipsis--text');
+    expect(ellipsisContainer).toHaveStyle({ width: '100px' });
+  });
+});

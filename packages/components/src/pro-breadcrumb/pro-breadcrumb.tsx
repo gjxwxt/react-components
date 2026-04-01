@@ -3,11 +3,22 @@ import { Breadcrumb } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
 
+import { ProEllipsis } from '../pro-ellipsis';
+
 export interface ProBreadCrumbItem {
   /** 面包屑项的路由路径（唯一标识） */
   path: string;
   /** 面包屑项的显示名称 */
-  name: string;
+  name: React.ReactNode;
+  /**
+   * 文本最大显示宽度
+   * 传入后超出部分自动显示省略号并配合 Tooltip 展示
+   */
+  maxWidth?: number | string;
+  /** 个性化类名 */
+  className?: string;
+  /** 个性化样式 */
+  style?: React.CSSProperties;
   /** 自定义点击回调 */
   onClick?: () => void;
 }
@@ -35,24 +46,44 @@ function renderBreadcrumbItem(
   total: number,
   scope: string,
 ): React.ReactNode {
+  const { name, maxWidth, className, style, path, onClick } = item;
+
+  const content = maxWidth ? (
+    <ProEllipsis width={maxWidth} title={name}>
+      {name}
+    </ProEllipsis>
+  ) : (
+    name
+  );
+
   if (index < total - 1) {
     return (
       <a
-        href={item.path}
+        href={path}
+        className={className}
+        style={style}
         onClick={(event) => {
-          if (item.onClick) {
+          if (onClick) {
             event.preventDefault();
-            item.onClick();
+            onClick();
           }
         }}
         data-testid={createTestId(scope, `breadcrumb-text-${index}`)}
       >
-        {item.name}
+        {content}
       </a>
     );
   }
 
-  return <span data-testid={createTestId(scope, `breadcrumb-text-${index}`)}>{item.name}</span>;
+  return (
+    <span
+      className={className}
+      style={style}
+      data-testid={createTestId(scope, `breadcrumb-text-${index}`)}
+    >
+      {content}
+    </span>
+  );
 }
 
 export const ProBreadCrumb = React.forwardRef<HTMLDivElement, ProBreadCrumbProps>(

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -85,6 +85,95 @@ describe('HeaderTags', () => {
 
     expect(events).toEqual(['command', 'routes']);
   });
+
+  it('supports uncontrolled mode with default routes', () => {
+    render(<HeaderTags defaultRoutes={routes} defaultActivePath="/assets" />);
+
+    fireEvent.click(screen.getByTestId('header-tags-more-trigger--button'));
+    fireEvent.click(screen.getByTestId('header-tags--close-others'));
+
+    expect(screen.queryByText('详情页')).not.toBeInTheDocument();
+  });
+
+  it('supports context menu on tabs', async () => {
+    render(<HeaderTags routes={routes} activePath="/assets" />);
+
+    const tabTitle = screen.getByText('资产中心');
+    fireEvent.contextMenu(tabTitle);
+
+    // In JSDOM with antd Dropdown, we wait for the menu to appear.
+    const closeOthersLink = await screen.findByTestId('header-tags--close-others');
+    expect(closeOthersLink).toBeInTheDocument();
+  });
+
+  it('supports custom renderMore', () => {
+    render(
+      <HeaderTags
+        routes={routes}
+        activePath="/assets"
+        renderMore={({ defaultNode }) => (
+          <div data-testid="custom-more">
+            Custom More
+            {defaultNode}
+          </div>
+        )}
+      />,
+    );
+
+    expect(screen.getByTestId('custom-more')).toBeInTheDocument();
+    expect(screen.getByText('Custom More')).toBeInTheDocument();
+    expect(screen.getByTestId('header-tags-more-trigger--button')).toBeInTheDocument();
+  });
+
+  it('supports icon as React node or component on routes', () => {
+    const IconComponent = () => <span data-testid="component-icon">C</span>;
+    render(
+      <HeaderTags
+        routes={[
+          { path: '/node', title: '节点图标', icon: <span data-testid="node-icon">N</span> },
+          { path: '/component', title: '组件图标', icon: IconComponent },
+        ]}
+        activePath="/node"
+      />,
+    );
+
+    expect(screen.getByTestId('node-icon')).toBeInTheDocument();
+    expect(screen.getByTestId('component-icon')).toBeInTheDocument();
+  });
+
+  it('applies max width style to long tab title', () => {
+    render(
+      <HeaderTags
+        routes={[
+          { path: '/normal', title: '普通页签' },
+          { path: '/long', title: '这是一个非常非常非常长的页签标题用于验证最大宽度' },
+        ]}
+        tabMaxWidth={120}
+        activePath="/normal"
+      />,
+    );
+
+    expect(screen.getByTestId('header-tags--tab-title-1')).toHaveStyle({ maxWidth: '120px' });
+  });
+
+  it('renders scroll operation buttons in buttons mode', () => {
+    const manyRoutes = Array.from({ length: 12 }, (_, index) => ({
+      path: `/route-${index}`,
+      title: `页签 ${index + 1}`,
+    }));
+
+    render(<HeaderTags routes={manyRoutes} activePath="/route-1" overflowMode="buttons" />);
+
+    expect(screen.getByTestId('header-tags-scroll-prev--button')).toBeInTheDocument();
+    expect(screen.getByTestId('header-tags-scroll-next--button')).toBeInTheDocument();
+  });
+
+  it('marks close icon visibility mode on container', () => {
+    render(<HeaderTags routes={routes} activePath="/assets" closeIconVisibility="hover" />);
+
+    expect(screen.getByTestId('header-tags--container')).toHaveAttribute(
+      'data-close-icon-visibility',
+      'hover',
+    );
+  });
 });
-
-

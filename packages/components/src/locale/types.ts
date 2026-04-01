@@ -80,6 +80,8 @@ export interface HeaderTagsLocale {
   closeRight: string;
   closeAll: string;
   moreActions: string;
+  scrollPrev: string;
+  scrollNext: string;
 }
 
 // ─── SideBar ───────────────────────────────────────────────

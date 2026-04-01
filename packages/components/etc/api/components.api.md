@@ -210,9 +210,12 @@ export interface GridProps extends Omit<React_2.HTMLAttributes<HTMLDivElement>, 
 }
 
 // @public (undocumented)
+export type HeaderTagIcon = React_2.ReactNode | React_2.ComponentType;
+
+// @public (undocumented)
 export interface HeaderTagRoute {
   affix?: boolean;
-  icon?: string;
+  icon?: HeaderTagIcon;
   path: string;
   title: string;
 }
@@ -241,18 +244,33 @@ export interface HeaderTagsLocale {
   closeRight: string;
   // (undocumented)
   moreActions: string;
+  // (undocumented)
+  scrollNext: string;
+  // (undocumented)
+  scrollPrev: string;
 }
 
 // @public (undocumented)
 export interface HeaderTagsProps {
   activePath?: string;
   className?: string;
+  closeIconVisibility?: 'always' | 'hover';
   dataTestid?: string;
-  iconMap?: Record<string, React_2.ReactNode | React_2.ComponentType>;
+  defaultActivePath?: string;
+  defaultRoutes?: HeaderTagRoute[];
+  enableContextMenu?: boolean;
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
   onRoutesChange?: (routes: HeaderTagRoute[]) => void;
   onTabClick?: (path: string) => void;
+  overflowMode?: 'native' | 'buttons';
+  overflowStep?: number;
+  renderMore?: (nodes: {
+    menuItems: MenuProps['items'];
+    closeByCommand: (command: HeaderTagsCommand) => void;
+    defaultNode: React_2.ReactNode;
+  }) => React_2.ReactNode;
   routes?: HeaderTagRoute[];
+  tabMaxWidth?: number | string;
 }
 
 // @public (undocumented)
@@ -279,9 +297,12 @@ export const ProBreadCrumb: React_2.ForwardRefExoticComponent<
 
 // @public (undocumented)
 export interface ProBreadCrumbItem {
-  name: string;
+  className?: string;
+  maxWidth?: number | string;
+  name: React_2.ReactNode;
   onClick?: () => void;
   path: string;
+  style?: React_2.CSSProperties;
 }
 
 // @public (undocumented)

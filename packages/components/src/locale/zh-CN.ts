@@ -64,6 +64,8 @@ const zhCN: ProComponentsLocale = {
     closeRight: '关闭右侧',
     closeAll: '关闭全部',
     moreActions: '更多操作',
+    scrollPrev: '向左滚动标签',
+    scrollNext: '向右滚动标签',
   },
 
   SideBar: {

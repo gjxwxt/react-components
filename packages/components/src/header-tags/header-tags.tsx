@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
@@ -13,13 +14,15 @@ export type HeaderTagsCommand =
   | 'closeRightTabs'
   | 'closeAllTabs';
 
+export type HeaderTagIcon = React.ReactNode | React.ComponentType;
+
 export interface HeaderTagRoute {
   /** 路由路径（唯一标识） */
   path: string;
   /** 页签标题 */
   title: string;
-  /** 页签图标标识（对应 iconMap 中的 key） */
-  icon?: string;
+  /** 页签图标，支持 React 节点 / 图标组件 */
+  icon?: HeaderTagIcon;
   /** 是否固定在左侧不可关闭 */
   affix?: boolean;
 }
@@ -27,10 +30,20 @@ export interface HeaderTagRoute {
 export interface HeaderTagsProps {
   /** 路由页签数据；不传时组件内部维护 */
   routes?: HeaderTagRoute[];
+  /** 非受控模式下的初始路由页签 */
+  defaultRoutes?: HeaderTagRoute[];
   /** 当前激活的页签路径；不传时组件内部维护 */
   activePath?: string;
-  /** 图标组件映射字典，通过路由的 icon 字段匹配 */
-  iconMap?: Record<string, React.ReactNode | React.ComponentType>;
+  /** 非受控模式下的初始激活页签 */
+  defaultActivePath?: string;
+  /** 页签标题最大宽度，默认 220 */
+  tabMaxWidth?: number | string;
+  /** 关闭按钮展示策略，默认 always */
+  closeIconVisibility?: 'always' | 'hover';
+  /** 横向溢出处理模式，默认 native */
+  overflowMode?: 'native' | 'buttons';
+  /** 两侧滚动按钮每次滚动距离，默认 160 */
+  overflowStep?: number;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 页签被点击时的回调 */
@@ -41,23 +54,43 @@ export interface HeaderTagsProps {
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
   /** 附加的 CSS 类名 */
   className?: string;
+  /** 是否开启右键菜单；默认 true */
+  enableContextMenu?: boolean;
+  /** 自定义渲染更多操作区域 */
+  renderMore?: (nodes: {
+    /** 默认的菜单项配置 */
+    menuItems: MenuProps['items'];
+    /** 默认的操作执行函数 */
+    closeByCommand: (command: HeaderTagsCommand) => void;
+    /** 默认的按钮节点 */
+    defaultNode: React.ReactNode;
+  }) => React.ReactNode;
 }
 
-function getIconNode(
-  icon: HeaderTagRoute['icon'],
-  iconMap: HeaderTagsProps['iconMap'],
-): React.ReactNode {
-  if (!icon || !iconMap?.[icon]) {
+function toCssSize(value?: number | string): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  return typeof value === 'number' ? `${value}px` : value;
+}
+
+function createSafeTabKey(path: string): string {
+  return `tab-${Array.from(path)
+    .map((char) => char.charCodeAt(0).toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
+function getIconNode(icon: HeaderTagRoute['icon']): React.ReactNode {
+  if (!icon) {
     return null;
   }
 
-  const mappedIcon = iconMap[icon];
-  if (React.isValidElement(mappedIcon)) {
-    return mappedIcon;
+  if (React.isValidElement(icon)) {
+    return icon;
   }
 
-  if (typeof mappedIcon === 'function') {
-    const IconComponent = mappedIcon as React.ComponentType;
+  if (typeof icon === 'function') {
+    const IconComponent = icon as React.ComponentType;
     return <IconComponent />;
   }
 
@@ -101,21 +134,56 @@ function resolveAdjacentPath(
 
 export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
   (
-    { routes, activePath, iconMap, dataTestid, onTabClick, onRoutesChange, onCommand, className },
+    {
+      routes,
+      defaultRoutes,
+      activePath,
+      defaultActivePath,
+      tabMaxWidth = 220,
+      closeIconVisibility = 'always',
+      overflowMode = 'native',
+      overflowStep = 160,
+      dataTestid,
+      onTabClick,
+      onRoutesChange,
+      onCommand,
+      className,
+      enableContextMenu = true,
+      renderMore,
+    },
     ref,
   ) => {
     const { styles, cx } = useStyles();
     const locale = useLocale('HeaderTags');
     const scope = dataTestid ?? 'header-tags';
-    const [innerRoutes, setInnerRoutes] = useState<HeaderTagRoute[]>(routes ?? []);
+    const [innerRoutes, setInnerRoutes] = useState<HeaderTagRoute[]>(routes ?? defaultRoutes ?? []);
     const [innerCurrentPath, setInnerCurrentPath] = useState<string>(
-      activePath ?? routes?.[0]?.path ?? '',
+      activePath ?? defaultActivePath ?? routes?.[0]?.path ?? defaultRoutes?.[0]?.path ?? '',
     );
     const mergedRoutes = routes ?? innerRoutes;
     const isRoutesControlled = routes !== undefined;
     const isActiveControlled = activePath !== undefined;
     const currentPath = isActiveControlled ? activePath : innerCurrentPath;
     const currentPathRef = useRef(currentPath);
+    const tabsHostRef = useRef<HTMLDivElement>(null);
+    const [canScrollPrev, setCanScrollPrev] = useState(false);
+    const [canScrollNext, setCanScrollNext] = useState(false);
+    const tabTitleMaxWidth = useMemo(() => toCssSize(tabMaxWidth), [tabMaxWidth]);
+
+    const tabKeyEntries = useMemo(
+      () => mergedRoutes.map((item) => ({ path: item.path, key: createSafeTabKey(item.path) })),
+      [mergedRoutes],
+    );
+    const pathToKey = useMemo(
+      () => new Map(tabKeyEntries.map((item) => [item.path, item.key])),
+      [tabKeyEntries],
+    );
+    const keyToPath = useMemo(
+      () => new Map(tabKeyEntries.map((item) => [item.key, item.path])),
+      [tabKeyEntries],
+    );
+    const activeKey =
+      pathToKey.get(currentPath) ?? pathToKey.get(mergedRoutes[0]?.path ?? '') ?? undefined;
 
     useEffect(() => {
       currentPathRef.current = currentPath;
@@ -164,12 +232,13 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     );
 
     const closeByCommand = useCallback(
-      (command: HeaderTagsCommand) => {
-        const currentIndex = mergedRoutes.findIndex((item) => item.path === currentPath);
+      (command: HeaderTagsCommand, refPath?: string) => {
+        const referencePath = refPath ?? currentPath;
+        const currentIndex = mergedRoutes.findIndex((item) => item.path === referencePath);
         let nextRoutes = mergedRoutes;
 
         if (command === 'closeOtherTabs') {
-          nextRoutes = mergedRoutes.filter((item) => item.affix || item.path === currentPath);
+          nextRoutes = mergedRoutes.filter((item) => item.affix || item.path === referencePath);
         }
         if (command === 'closeLeftTabs') {
           nextRoutes = mergedRoutes.filter((item, index) => item.affix || index >= currentIndex);
@@ -181,7 +250,11 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           nextRoutes = mergedRoutes.filter((item) => item.affix);
         }
 
-        const nextPath = resolveAdjacentPath(mergedRoutes, nextRoutes, currentPath);
+        const preferredPath =
+          nextRoutes.some((item) => item.path === currentPath) && !refPath
+            ? currentPath
+            : referencePath;
+        const nextPath = resolveAdjacentPath(mergedRoutes, nextRoutes, preferredPath);
         onCommand?.(command, nextRoutes);
         applyRoutesChange(nextRoutes);
 
@@ -201,7 +274,10 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           return;
         }
 
-        const targetPath = String(targetKey);
+        const targetPath = keyToPath.get(String(targetKey));
+        if (!targetPath) {
+          return;
+        }
         const nextRoutes = mergedRoutes.filter((item) => item.path !== targetPath || item.affix);
         const nextPath = resolveAdjacentPath(mergedRoutes, nextRoutes, targetPath);
 
@@ -214,28 +290,14 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     ) as TabsProps['onEdit'];
 
     const handleTabChange = useCallback(
-      (nextPath: string) => {
+      (nextKey: string) => {
+        const nextPath = keyToPath.get(nextKey);
+        if (!nextPath) {
+          return;
+        }
         applyActivePath(nextPath);
       },
-      [applyActivePath],
-    );
-
-    const items = useMemo<TabsProps['items']>(
-      () =>
-        mergedRoutes.map((item, index) => ({
-          key: item.path,
-          label: (
-            <span
-              className={styles.tabLabel}
-              data-testid={createTestId(scope, `tab-label-${index}`)}
-            >
-              {getIconNode(item.icon, iconMap)}
-              <span className={cx(item.icon && styles.tabLabelWithIcon)}>{item.title}</span>
-            </span>
-          ),
-          closable: !item.affix,
-        })),
-      [cx, iconMap, mergedRoutes, scope, styles],
+      [applyActivePath, keyToPath],
     );
 
     const menuItems = useMemo<MenuProps['items']>(
@@ -262,33 +324,193 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       [locale, scope],
     );
 
+    const readNavWrap = useCallback(
+      () => tabsHostRef.current?.querySelector<HTMLElement>('.ant-tabs-nav-wrap') ?? null,
+      [],
+    );
+
+    const syncScrollButtonsState = useCallback(() => {
+      if (overflowMode !== 'buttons') {
+        setCanScrollPrev(false);
+        setCanScrollNext(false);
+        return;
+      }
+
+      const navWrap = readNavWrap();
+      if (!navWrap) {
+        setCanScrollPrev(false);
+        setCanScrollNext(false);
+        return;
+      }
+
+      const { scrollLeft, clientWidth, scrollWidth } = navWrap;
+      const threshold = 1;
+      setCanScrollPrev(scrollLeft > threshold);
+      setCanScrollNext(scrollLeft + clientWidth < scrollWidth - threshold);
+    }, [overflowMode, readNavWrap]);
+
+    const scrollTabsBy = useCallback(
+      (delta: number) => {
+        const navWrap = readNavWrap();
+        if (!navWrap) {
+          return;
+        }
+
+        if (typeof navWrap.scrollBy === 'function') {
+          navWrap.scrollBy({ left: delta, behavior: 'smooth' });
+        } else {
+          navWrap.scrollLeft += delta;
+        }
+
+        window.requestAnimationFrame(syncScrollButtonsState);
+      },
+      [readNavWrap, syncScrollButtonsState],
+    );
+
+    useEffect(() => {
+      const raf = window.requestAnimationFrame(syncScrollButtonsState);
+      if (overflowMode !== 'buttons') {
+        return () => window.cancelAnimationFrame(raf);
+      }
+
+      const navWrap = readNavWrap();
+      if (!navWrap) {
+        return () => window.cancelAnimationFrame(raf);
+      }
+
+      const handleScroll = () => syncScrollButtonsState();
+      navWrap.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener('resize', handleScroll);
+
+      return () => {
+        window.cancelAnimationFrame(raf);
+        navWrap.removeEventListener('scroll', handleScroll);
+        window.removeEventListener('resize', handleScroll);
+      };
+    }, [mergedRoutes, currentPath, overflowMode, readNavWrap, syncScrollButtonsState]);
+
+    const items = useMemo<TabsProps['items']>(
+      () =>
+        mergedRoutes.map((item, index) => {
+          const tabKey = pathToKey.get(item.path) ?? createSafeTabKey(item.path);
+          const label = (
+            <span
+              className={styles.tabLabel}
+              data-testid={createTestId(scope, `tab-label-${index}`)}
+            >
+              {getIconNode(item.icon)}
+              <span
+                className={cx(styles.tabTitle, item.icon ? styles.tabLabelWithIcon : undefined)}
+                data-testid={createTestId(scope, `tab-title-${index}`)}
+                style={tabTitleMaxWidth ? { maxWidth: tabTitleMaxWidth } : undefined}
+                title={item.title}
+              >
+                {item.title}
+              </span>
+            </span>
+          );
+
+          return {
+            key: tabKey,
+            label: enableContextMenu ? (
+              <Dropdown
+                trigger={['contextMenu']}
+                menu={{
+                  items: menuItems,
+                  onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand, item.path),
+                }}
+              >
+                {label}
+              </Dropdown>
+            ) : (
+              label
+            ),
+            closable: !item.affix,
+          };
+        }),
+      [
+        cx,
+        enableContextMenu,
+        menuItems,
+        mergedRoutes,
+        pathToKey,
+        scope,
+        styles,
+        tabTitleMaxWidth,
+        closeByCommand,
+      ],
+    );
+
+    const defaultMoreNode = (
+      <Dropdown
+        trigger={['click']}
+        menu={{
+          items: menuItems,
+          onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
+        }}
+      >
+        <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
+          {locale.moreActions}
+        </ProButton>
+      </Dropdown>
+    );
+
+    const scrollButtonsNode =
+      overflowMode === 'buttons' ? (
+        <div className={styles.scrollActions}>
+          <ProButton
+            type="text"
+            size="small"
+            icon={<LeftOutlined />}
+            aria-label={locale.scrollPrev}
+            disabled={!canScrollPrev}
+            onClick={() => scrollTabsBy(-Math.abs(overflowStep))}
+            dataTestid={createTestId(scope, 'scroll-prev')}
+          />
+          <ProButton
+            type="text"
+            size="small"
+            icon={<RightOutlined />}
+            aria-label={locale.scrollNext}
+            disabled={!canScrollNext}
+            onClick={() => scrollTabsBy(Math.abs(overflowStep))}
+            dataTestid={createTestId(scope, 'scroll-next')}
+          />
+        </div>
+      ) : null;
+
     return (
       <div
         ref={ref}
         className={cx(styles.root, className)}
         data-testid={createTestId(scope, 'container')}
+        data-close-icon-visibility={closeIconVisibility}
+        data-overflow-mode={overflowMode}
       >
-        <Tabs
-          className={styles.tabs}
-          hideAdd
-          type="editable-card"
-          activeKey={currentPath}
-          onChange={handleTabChange}
-          onEdit={handleRemove}
-          items={items}
-          data-testid={createTestId(scope, 'tabs')}
-        />
-        <Dropdown
-          trigger={['click']}
-          menu={{
-            items: menuItems,
-            onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand),
-          }}
-        >
-          <ProButton type="text" size="small" dataTestid={createTestId(scope, 'more-trigger')}>
-            {locale.moreActions}
-          </ProButton>
-        </Dropdown>
+        <div ref={tabsHostRef} className={styles.tabsHost}>
+          <Tabs
+            className={cx(
+              styles.tabs,
+              overflowMode === 'buttons' && styles.tabsWithScrollButtons,
+              closeIconVisibility === 'hover' && styles.tabsCloseIconOnHover,
+            )}
+            hideAdd
+            type="editable-card"
+            activeKey={activeKey}
+            onChange={handleTabChange}
+            onEdit={handleRemove}
+            items={items}
+            data-testid={createTestId(scope, 'tabs')}
+          />
+        </div>
+        {scrollButtonsNode}
+        {renderMore
+          ? renderMore({
+              menuItems,
+              closeByCommand: (cmd) => closeByCommand(cmd),
+              defaultNode: defaultMoreNode,
+            })
+          : defaultMoreNode}
       </div>
     );
   },

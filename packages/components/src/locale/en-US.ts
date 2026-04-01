@@ -64,6 +64,8 @@ const enUS: ProComponentsLocale = {
     closeRight: 'Close Right',
     closeAll: 'Close All',
     moreActions: 'More',
+    scrollPrev: 'Scroll tabs to the left',
+    scrollNext: 'Scroll tabs to the right',
   },
 
   SideBar: {
