@@ -1,6 +1,7 @@
 ﻿import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { Form } from 'antd';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
@@ -274,6 +275,43 @@ describe('ProForm', () => {
     ref.current?.resetFields();
     await waitFor(() => {
       expect(ref.current?.getValues().name).toBeUndefined();
+    });
+  });
+
+  it('supports using an externally provided antd form instance', async () => {
+    const onSubmit = vi.fn();
+    let externalForm: ReturnType<typeof Form.useForm>[0] | undefined;
+
+    const TestComponent = () => {
+      const [form] = Form.useForm();
+      externalForm = form;
+
+      return (
+        <ProForm
+          form={form}
+          onSubmit={onSubmit}
+          fields={[
+            {
+              name: 'name',
+              label: '任务名称',
+              type: 'input',
+              placeholder: '请输入任务名称',
+            },
+          ]}
+        />
+      );
+    };
+
+    render(<TestComponent />);
+
+    externalForm?.setFieldValue('name', '外部表单实例');
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ name: '外部表单实例' }),
+        externalForm,
+      );
     });
   });
 
@@ -586,7 +624,9 @@ describe('ProForm', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('按 Enter 提交'), { target: { value: '流程改造' } });
+    fireEvent.change(screen.getByPlaceholderText('按 Enter 提交'), {
+      target: { value: '流程改造' },
+    });
     fireEvent.keyDown(screen.getByPlaceholderText('按 Enter 提交'), { key: 'Enter' });
 
     await waitFor(() => {
@@ -617,7 +657,9 @@ describe('ProForm', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('禁用 Enter 提交'), { target: { value: '流程改造' } });
+    fireEvent.change(screen.getByPlaceholderText('禁用 Enter 提交'), {
+      target: { value: '流程改造' },
+    });
     fireEvent.keyDown(screen.getByPlaceholderText('禁用 Enter 提交'), { key: 'Enter' });
 
     await waitFor(() => {
@@ -687,7 +729,12 @@ describe('ProForm', () => {
         fields={[
           { name: 'scheduleDate', label: '计划日期', type: 'date' },
           { name: 'scheduleTime', label: '计划时间', type: 'time' },
-          { name: 'activeRange', label: '生效区间', type: 'dateRange', placeholder: '请选择生效区间' },
+          {
+            name: 'activeRange',
+            label: '生效区间',
+            type: 'dateRange',
+            placeholder: '请选择生效区间',
+          },
         ]}
       />,
     );
@@ -792,7 +839,9 @@ describe('ProForm', () => {
 
     const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
     const ownerItem = screen.getByText('负责人').closest('.ant-form-item');
-    const operationItem = screen.getByTestId('pro-form-submit-button--button').closest('.ant-form-item');
+    const operationItem = screen
+      .getByTestId('pro-form-submit-button--button')
+      .closest('.ant-form-item');
 
     expect(nameItem).toHaveStyle({ gridColumn: 'span 2' });
     expect(ownerItem).toHaveStyle({ gridColumn: 'span 1' });
@@ -816,11 +865,7 @@ describe('ProForm', () => {
   });
 
   it('uses left aligned footer by default', () => {
-    render(
-      <ProForm
-        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
-      />,
-    );
+    render(<ProForm fields={[{ name: 'keyword', label: '关键词', type: 'input' }]} />);
 
     expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ justifyContent: 'flex-start' });
   });
@@ -874,7 +919,9 @@ describe('ProForm', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('请输入关键词'), { target: { value: '流程任务' } });
+    fireEvent.change(screen.getByPlaceholderText('请输入关键词'), {
+      target: { value: '流程任务' },
+    });
     fireEvent.keyDown(screen.getByPlaceholderText('请输入关键词'), { key: 'Enter', code: 'Enter' });
 
     await waitFor(() => {

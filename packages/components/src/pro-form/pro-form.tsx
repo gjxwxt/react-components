@@ -119,7 +119,7 @@ export interface ProFormRef {
 /**
  * ProForm 表单组件属性
  */
-export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
+export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
   /** 结构化的字段定义数组，将依此顺序自动渲染表单项 */
   fields: ProFormField[];
   /** 复杂的源、目标字段之间的联动规则配置数组 */
@@ -304,6 +304,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     normalizeValues,
     layout = 'vertical',
     onValuesChange,
+    form: propsForm,
     ...formProps
   },
   ref,
@@ -313,7 +314,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const mergedSubmitText = submitText ?? locale.okText;
   const mergedCancelText = cancelText ?? locale.cancelText;
-  const [form] = Form.useForm();
+  const [localForm] = Form.useForm();
+  const form = propsForm || localForm;
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const scope = dataTestid ?? 'pro-form';
   const mergedComponentRegistry = React.useMemo(
