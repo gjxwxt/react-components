@@ -8,6 +8,8 @@ import { useStyles } from './style';
 
 const DEFAULT_DIALOG_MAX_WIDTH = 720;
 const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';
+const DEFAULT_DIALOG_MAX_HEIGHT = 300;
+const DIALOG_MAX_HEIGHT_LIMIT = 500;
 
 type InternalProDialogProps = ProDialogProps & {
   'data-testid'?: string;
@@ -55,16 +57,16 @@ export interface ProDialogProps extends Omit<
 
 function resolveMaxHeight(maxHeight: ProDialogProps['maxHeight']): string {
   if (typeof maxHeight === 'string') {
-    return maxHeight.trim() || '300px';
+    return maxHeight.trim() || `${DEFAULT_DIALOG_MAX_HEIGHT}px`;
   }
 
-  const value = Number(maxHeight ?? 300);
+  const value = Number(maxHeight ?? DEFAULT_DIALOG_MAX_HEIGHT);
 
   if (value < 1 || Number.isNaN(value)) {
-    return '300px';
+    return `${DEFAULT_DIALOG_MAX_HEIGHT}px`;
   }
 
-  return `${value}px`;
+  return `${Math.min(value, DIALOG_MAX_HEIGHT_LIMIT)}px`;
 }
 
 type ProDialogComponent = React.FC<ProDialogProps> & {
@@ -86,7 +88,7 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
     title,
     width,
     showFootButton = true,
-    maxHeight = 300,
+    maxHeight = DEFAULT_DIALOG_MAX_HEIGHT,
     appendToBody = true,
     dataTestid,
     operation,

@@ -306,18 +306,18 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
 
   // 映射 items，剔除 React 不识别的自定义属性
   const mappedItems: StepsProps['items'] = useMemo(
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     () =>
-      items.map(
-        (
-          { panel: _panel, beforeNext: _beforeNext, beforeLeave: _beforeLeave, ...rest },
-          index,
-        ) => ({
+      items.map(({ panel, beforeNext, beforeLeave, ...rest }, index) => {
+        void panel;
+        void beforeNext;
+        void beforeLeave;
+
+        return {
           ...rest,
           disabled:
             rest.disabled ?? (!allowJump && index !== current && stepsProps.type !== 'navigation'),
-        }),
-      ),
+        };
+      }),
     [items, current, allowJump, stepsProps.type],
   );
 
