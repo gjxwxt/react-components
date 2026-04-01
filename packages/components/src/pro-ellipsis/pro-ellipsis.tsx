@@ -6,7 +6,7 @@ import { createTestId } from '@cvicse/react-utils';
 
 export interface ProEllipsisProps extends Omit<TooltipProps, 'title'> {
   /** 文本容器宽度 */
-  width?: string;
+  width?: string | number;
   /** 最大显示行数 */
   lineClamp?: number;
   /** Tooltip 展示文案，不传时回退为 children */
@@ -32,7 +32,7 @@ function resolveSafeLineClamp(lineClamp: number): number {
 }
 
 function resolveEllipsisStyle(
-  width: string,
+  width: string | number,
   safeLineClamp: number,
   style: React.CSSProperties | undefined,
 ): React.CSSProperties {
@@ -81,7 +81,6 @@ export const ProEllipsis = React.forwardRef<HTMLDivElement, ProEllipsisProps>(
     const textRef = useRef<HTMLDivElement | null>(null);
     const [isEllipsis, setIsEllipsis] = useState(false);
 
-    // Lazy-measure overflow only when the user is about to inspect the content.
     const handleMouseEnter = () => {
       if (!textRef.current) {
         setIsEllipsis(false);
@@ -89,11 +88,58 @@ export const ProEllipsis = React.forwardRef<HTMLDivElement, ProEllipsisProps>(
       }
 
       const node = textRef.current;
-      const overflowByHeight = node.scrollHeight > node.clientHeight;
-      const overflowByWidth = node.scrollWidth > node.clientWidth;
-      // 这里仍采用滚动尺寸做轻量检测；多行截断在极端 flex 布局下可能出现误判，
-      // 若后续业务里频繁出现漏判，再升级为 clone 节点测量方案。
-      setIsEllipsis(overflowByHeight || overflowByWidth);
+
+      // 使用 Clone 节点方案进行精确测量，避免 scrollWidth / scrollHeight 在极端情况下或特定字体加载时的误判
+      const clone = node.cloneNode(true) as HTMLDivElement;
+
+      // 脱离文档流并重置截断相关样式使其自然展开
+      clone.style.position = 'absolute';
+      clone.style.visibility = 'hidden';
+      clone.style.pointerEvents = 'none';
+      clone.style.left = '0';
+      clone.style.top = '0';
+      clone.style.margin = '0';
+      clone.style.display = 'block';
+      clone.style.webkitLineClamp = 'unset';
+      clone.style.textOverflow = 'unset';
+      clone.style.overflow = 'visible';
+
+      if (safeLineClamp === 1) {
+        clone.style.width = 'auto';
+        clone.style.whiteSpace = 'nowrap';
+      } else {
+        clone.style.width = `${node.clientWidth}px`;
+        clone.style.height = 'auto';
+        clone.style.whiteSpace = 'normal';
+      }
+
+      // 将节点挂载到原节点的父级，确保严格继承外部可能影响字体的可继承样式
+      const parent = node.parentNode;
+      if (!parent) {
+        setIsEllipsis(false);
+        return;
+      }
+
+      parent.appendChild(clone);
+
+      let isOverflow = false;
+      try {
+        const cloneRect = clone.getBoundingClientRect();
+        const nodeRect = node.getBoundingClientRect();
+
+        if (safeLineClamp === 1) {
+          // 利用 +0.5 消除可能的亚像素（sub-pixel）渲染测量误差
+          isOverflow = cloneRect.width > nodeRect.width + 0.5;
+        } else {
+          isOverflow = cloneRect.height > nodeRect.height + 0.5;
+        }
+      } finally {
+        if (parent.contains(clone)) {
+          parent.removeChild(clone);
+        }
+      }
+
+      setIsEllipsis(isOverflow);
     };
 
     return (
@@ -109,6 +155,7 @@ export const ProEllipsis = React.forwardRef<HTMLDivElement, ProEllipsisProps>(
           }}
           data-testid={createTestId(scope, 'text')}
           data-ellipsis={isEllipsis ? 'true' : undefined}
+          tabIndex={0}
           onMouseEnter={handleMouseEnter}
           onFocus={handleMouseEnter}
           className={className}

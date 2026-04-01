@@ -1,7 +1,7 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProEllipsis } from '..';
 
@@ -10,7 +10,12 @@ describe('ProEllipsis', () => {
 
   it('renders text and tooltip title', () => {
     render(
-      <ProEllipsis title="完整文本" width="120px" className="custom-ellipsis" style={{ color: 'rgb(255, 0, 0)' }}>
+      <ProEllipsis
+        title="完整文本"
+        width="120px"
+        className="custom-ellipsis"
+        style={{ color: 'rgb(255, 0, 0)' }}
+      >
         这是一段很长的文案
       </ProEllipsis>,
     );
@@ -32,30 +37,61 @@ describe('ProEllipsis', () => {
     );
 
     const text = screen.getByTestId('pro-ellipsis--text');
+    const getRectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
 
-    Object.defineProperty(text, 'scrollWidth', { configurable: true, value: 200 });
-    Object.defineProperty(text, 'clientWidth', { configurable: true, value: 120 });
+    getRectSpy.mockImplementation(function (this: HTMLElement) {
+      if (this.style.position === 'absolute') return { width: 200, height: 20 } as DOMRect;
+      return { width: 120, height: 20 } as DOMRect;
+    });
     fireEvent.mouseEnter(text);
     expect(text).toHaveAttribute('data-ellipsis', 'true');
 
-    Object.defineProperty(text, 'scrollWidth', { configurable: true, value: 100 });
-    Object.defineProperty(text, 'clientWidth', { configurable: true, value: 120 });
-    Object.defineProperty(text, 'scrollHeight', { configurable: true, value: 20 });
-    Object.defineProperty(text, 'clientHeight', { configurable: true, value: 20 });
+    getRectSpy.mockImplementation(function (this: HTMLElement) {
+      if (this.style.position === 'absolute') return { width: 100, height: 20 } as DOMRect;
+      return { width: 120, height: 20 } as DOMRect;
+    });
     fireEvent.mouseEnter(text);
     expect(text).not.toHaveAttribute('data-ellipsis');
+
+    getRectSpy.mockRestore();
   });
 
   it('keeps explicit falsey title values instead of falling back to children', () => {
     render(<ProEllipsis title={false}>原始文本</ProEllipsis>);
 
     const text = screen.getByTestId('pro-ellipsis--text');
-    Object.defineProperty(text, 'scrollWidth', { configurable: true, value: 200 });
-    Object.defineProperty(text, 'clientWidth', { configurable: true, value: 120 });
+    const getRectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.style.position === 'absolute') return { width: 200, height: 20 } as DOMRect;
+        return { width: 120, height: 20 } as DOMRect;
+      });
     fireEvent.mouseEnter(text);
 
     expect(text).toHaveAttribute('data-ellipsis', 'true');
     expect(text).toHaveStyle({ whiteSpace: 'nowrap' });
+
+    getRectSpy.mockRestore();
+  });
+
+  it('supports keyboard navigation via tabIndex and triggers check on focus', () => {
+    render(<ProEllipsis width="120px">键盘聚焦测试</ProEllipsis>);
+    const text = screen.getByTestId('pro-ellipsis--text');
+
+    // Verify tabIndex exists for a11y
+    expect(text).toHaveAttribute('tabIndex', '0');
+
+    const getRectSpy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.style.position === 'absolute') return { width: 200, height: 20 } as DOMRect;
+        return { width: 120, height: 20 } as DOMRect;
+      });
+
+    fireEvent.focus(text);
+    expect(text).toHaveAttribute('data-ellipsis', 'true');
+
+    getRectSpy.mockRestore();
   });
 
   it('uses multi-line ellipsis styles when lineClamp is greater than one', () => {
@@ -81,5 +117,3 @@ describe('ProEllipsis', () => {
     expect(text).toHaveStyle({ whiteSpace: 'nowrap' });
   });
 });
-
-
