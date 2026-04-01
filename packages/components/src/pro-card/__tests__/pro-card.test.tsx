@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -24,30 +24,49 @@ describe('ProCard', () => {
   });
 
   it('hides actions when action list is empty', () => {
-    render(<ProCard showActions actions={[]}>Body</ProCard>);
-    expect(screen.queryByTestId('pro-card-dropdown-trigger--button')).toBeNull();
-  });
-
-  it('shows actions and triggers command callback', () => {
-    const onActionClick = vi.fn();
-
     render(
-      <ProCard
-        showActions
-        dataTestid="asset-card"
-        actions={[{ label: 'Edit', command: 'edit' }]}
-        onActionClick={onActionClick}
-      >
+      <ProCard showActions actions={[]}>
         Body
       </ProCard>,
     );
+    expect(screen.queryByTestId('pro-card-dropdown-trigger--button')).toBeNull();
+  });
 
-    const trigger = screen.getByTestId('asset-card-dropdown-trigger--button');
-    expect(trigger).toHaveClass('ant-btn');
+  it('triggers item-level onClick when provided', () => {
+    const itemClick = vi.fn();
+    render(
+      <ProCard
+        showActions
+        dataTestid="card-item-click"
+        actions={[{ label: 'Delete', onClick: itemClick }]}
+      />,
+    );
+
+    const trigger = screen.getByTestId('card-item-click-dropdown-trigger--button');
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByTestId('asset-card--dropdown-item-0'));
+    fireEvent.click(screen.getByTestId('card-item-click--dropdown-item-0'));
 
-    expect(onActionClick).toHaveBeenCalledWith('edit');
+    expect(itemClick).toHaveBeenCalled();
+  });
+
+  it('renders actions using label node or render function', () => {
+    render(
+      <ProCard
+        showActions
+        dataTestid="render-test"
+        actions={[
+          { label: <span title="label-node">Node Label</span> },
+          { render: () => <span title="render-func">Func Render</span> },
+        ]}
+      />,
+    );
+
+    const trigger = screen.getByTestId('render-test-dropdown-trigger--button');
+    fireEvent.click(trigger);
+
+    // We check for presence in document (Antd portal)
+    expect(screen.getByTitle('label-node')).toBeInTheDocument();
+    expect(screen.getByTitle('render-func')).toBeInTheDocument();
   });
 
   it('exposes a stable root test id', () => {
@@ -55,5 +74,3 @@ describe('ProCard', () => {
     expect(screen.getByTestId('asset-card--card')).toBeInTheDocument();
   });
 });
-
-

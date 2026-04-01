@@ -7,11 +7,20 @@ import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
+/**
+ * 卡片操作项
+ * @property label - 显示文案
+ * @property onClick - 点击回调
+ */
 export interface CardAction {
   /** 操作项显示的文案 */
-  label: string;
-  /** 点击触发回传的唯一指令标识 */
-  command: string;
+  label?: React.ReactNode;
+  /** 自定义渲染函数，优先级高于 label */
+  render?: (action: CardAction) => React.ReactNode;
+  /**
+   * 独立的点击行为回调
+   */
+  onClick?: () => void;
 }
 
 export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
@@ -23,9 +32,10 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
   header?: React.ReactNode;
   /** 测试钩子 ID */
   dataTestid?: string;
-  /** 下拉菜单操作项被点击时的回调 */
-  onActionClick?: (command: string) => void;
-  /** 卡片阴影显示时机，支持一直显示、悬停显示、从不显示 */
+  /**
+   * 卡片阴影显示时机，支持一直显示、悬停显示、从不显示
+   * @default 'never'
+   */
   shadow?: 'always' | 'hover' | 'never';
 }
 
@@ -51,12 +61,13 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
       actions = [],
       header,
       dataTestid,
-      onActionClick,
-      shadow = 'hover',
+      shadow = 'never',
       bodyStyle = { padding: '16px' },
       styles,
       style,
+      className,
       children,
+      hoverable,
       ...rest
     },
     ref,
@@ -64,19 +75,26 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     const { styles: s } = useStyles();
     const scope = dataTestid ?? 'pro-card';
     const shouldShowActions = showActions && actions.length > 0;
+    const resolvedHoverable = hoverable !== undefined ? hoverable : shadow === 'hover';
 
     const menu = {
-      items: actions.map((action, index) => ({
-        key: action.command,
-        label: (
-          <span data-testid={createTestId(scope, `dropdown-item-${index}`)}>{action.label}</span>
-        ),
-      })),
-      onClick: ({ key }: { key: string }) => onActionClick?.(key),
+      items: actions.map((action, index) => {
+        const content = action.render ? action.render(action) : action.label;
+        return {
+          key: index,
+          label: <span data-testid={createTestId(scope, `dropdown-item-${index}`)}>{content}</span>,
+          onClick: action.onClick,
+        };
+      }),
     };
 
     return (
-      <div ref={ref} className={s.hoverCardWrapper} data-testid={createTestId(scope, 'card')}>
+      <div
+        ref={ref}
+        className={className ? `${s.hoverCardWrapper} ${className}` : s.hoverCardWrapper}
+        style={style}
+        data-testid={createTestId(scope, 'card')}
+      >
         {shouldShowActions ? (
           <div className={s.cardActions}>
             <Dropdown menu={menu} trigger={['click']} destroyOnHidden>
@@ -94,8 +112,13 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
         <Card
           {...rest}
           title={header}
+          hoverable={resolvedHoverable}
           styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
-          style={resolveCardStyle(shadow, style)}
+          style={
+            style?.height
+              ? { height: '100%', ...resolveCardStyle(shadow) }
+              : resolveCardStyle(shadow)
+          }
         >
           {children}
         </Card>

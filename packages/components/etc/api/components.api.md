@@ -46,9 +46,11 @@ export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileLi
 // @public (undocumented)
 export interface CardAction {
   // (undocumented)
-  command: string;
+  label?: React_2.ReactNode;
   // (undocumented)
-  label: string;
+  onClick?: () => void;
+  // (undocumented)
+  render?: (action: CardAction) => React_2.ReactNode;
 }
 
 // @public (undocumented)
@@ -162,8 +164,6 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
   dataTestid?: string;
   // (undocumented)
   header?: React_2.ReactNode;
-  // (undocumented)
-  onActionClick?: (command: string) => void;
   // (undocumented)
   shadow?: 'always' | 'hover' | 'never';
   // (undocumented)
