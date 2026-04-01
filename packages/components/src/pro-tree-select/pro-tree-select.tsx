@@ -5,11 +5,8 @@ import type { TreeSelectProps } from 'antd';
 import { createTestId } from '@cvicse/react-utils';
 import { useStyles } from './style';
 
-/**
- * @deprecated since v2.x - 请使用 `ProTree` 实现平铺侧边树结构，或使用 `ProTreeSelect` 实现表单下拉结构。
- */
-export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
-  /** 树形过滤组件的数据源，必传 */
+export interface ProTreeSelectProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
+  /** 树形下拉组件的数据源，必传 */
   treeData: NonNullable<TreeSelectProps['treeData']>;
   /** 测试钩子 ID */
   dataTestid?: string;
@@ -17,10 +14,7 @@ export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData' | 'dat
   'data-testid'?: string;
 }
 
-/**
- * @deprecated since v2.x - 请使用 `ProTree` 实现平铺侧边树结构，或使用 `ProTreeSelect` 实现表单下拉结构。
- */
-export const TreeFilter: React.FC<TreeFilterProps> = ({
+export const ProTreeSelect: React.FC<ProTreeSelectProps> = ({
   treeData,
   className,
   dataTestid,
@@ -33,7 +27,7 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(styles.defaultMinWidth, className, styles.root);
-  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'tree-filter', 'select');
+  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-tree-select', 'select');
   const mergedGetPopupContainer =
     getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
 
@@ -50,3 +44,5 @@ export const TreeFilter: React.FC<TreeFilterProps> = ({
     />
   );
 };
+
+ProTreeSelect.displayName = 'ProTreeSelect';

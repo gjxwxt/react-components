@@ -73,6 +73,7 @@ const enUS: ProComponentsLocale = {
   ProTree: {
     searchText: 'Search',
     actionText: 'Actions',
+    emptyText: 'No Data',
   },
 
   ProSelect: {

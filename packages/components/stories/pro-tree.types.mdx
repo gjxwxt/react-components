@@ -1,0 +1,158 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="数据展示/ProTree-高级树/类型与场景说明" />
+
+# ProTree 类型与场景说明
+
+本页用于补充自动 `Docs` 难以完整表达的几个关键点，帮助业务快速判断 `ProTree` 适合放在哪一层。
+
+## 组件定位
+
+`ProTree` 现在主要承担“页面中的树形内容区”能力，尤其适合：
+
+1. 左侧筛选树
+2. 资源目录树
+3. 分类管理树
+4. 需要搜索、展开、节点操作的树区域
+
+如果你的需求是“表单里的树下拉选择”，请使用 `ProTreeSelect`。
+
+---
+
+## 关键扩展 Props
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>title</code>
+      </td>
+      <td>
+        <code>React.ReactNode</code>
+      </td>
+      <td>-</td>
+      <td>面板标题，适用于左侧筛选树等业务场景</td>
+    </tr>
+    <tr>
+      <td>
+        <code>panel</code>
+      </td>
+      <td>
+        <code>boolean</code>
+      </td>
+      <td>
+        <code>true</code>
+      </td>
+      <td>是否启用类卡片面板外观；纯内容树场景可显式关闭</td>
+    </tr>
+    <tr>
+      <td>
+        <code>showSearch</code>
+      </td>
+      <td>
+        <code>boolean | SearchProps</code>
+      </td>
+      <td>
+        <code>false</code>
+      </td>
+      <td>
+        顶部搜索区，支持直接透传 <code>Input.Search</code> 的能力
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>toolbar</code>
+      </td>
+      <td>
+        <code>React.ReactNode</code>
+      </td>
+      <td>-</td>
+      <td>搜索区右侧工具栏，适合放新增、刷新等快捷操作</td>
+    </tr>
+    <tr>
+      <td>
+        <code>actionRender</code>
+      </td>
+      <td>
+        <code>(node) =&gt; React.ReactNode</code>
+      </td>
+      <td>-</td>
+      <td>节点右侧浮动操作区</td>
+    </tr>
+    <tr>
+      <td>
+        <code>empty</code>
+      </td>
+      <td>
+        <code>React.ReactNode</code>
+      </td>
+      <td>-</td>
+      <td>自定义空状态；未传时使用内置空态文案</td>
+    </tr>
+    <tr>
+      <td>
+        <code>treeHeight</code>
+      </td>
+      <td>
+        <code>number</code>
+      </td>
+      <td>-</td>
+      <td>显式树高度。传入后启用虚拟滚动和内部滚动；不传则按内容自然撑开</td>
+    </tr>
+    <tr>
+      <td>
+        <code>defaultExpandLevel</code>
+      </td>
+      <td>
+        <code>number</code>
+      </td>
+      <td>-</td>
+      <td>
+        默认展开层级，仅在未设置 <code>expandedKeys</code> / <code>defaultExpandedKeys</code> /{' '}
+        <code>defaultExpandAll</code> 时生效
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>searchMode</code>
+      </td>
+      <td>
+        <code>'local' | 'remote'</code>
+      </td>
+      <td>
+        <code>'local'</code>
+      </td>
+      <td>本地搜索或远程搜索协议</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## 展开优先级
+
+`ProTree` 的默认展开优先级如下：
+
+1. `expandedKeys` 最高，完全受控
+2. `defaultExpandedKeys`
+3. `defaultExpandAll`
+4. `defaultExpandLevel`
+
+也就是说，只要你已经显式传了更强的展开控制，`defaultExpandLevel` 就不会再生效。
+
+---
+
+## 推荐实践
+
+1. 左侧筛选树、目录树：保持默认 `panel=true`，并传 `title` 和 `treeHeight`
+2. 小型内容树、详情页嵌入树：传 `panel={false}`，并且不传 `treeHeight`，让它自然撑开
+3. 查询筛选类树：优先使用 `showSearch`
+4. 表单中的树选择：不要用 `ProTree`，改用 `ProTreeSelect`

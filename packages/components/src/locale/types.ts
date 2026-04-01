@@ -96,6 +96,7 @@ export interface ProSelectLocale {
 export interface ProTreeLocale {
   searchText: string;
   actionText: string;
+  emptyText: string;
 }
 
 // ─── Root ──────────────────────────────────────────────────

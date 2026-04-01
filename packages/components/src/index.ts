@@ -14,7 +14,7 @@ export * from './pro-navigation';
 export * from './pro-select';
 export * from './search-form';
 export * from './pro-form';
-export * from './tree-filter';
+export * from './pro-tree-select';
 export * from './grid';
 export * from './batch-upload';
 export * from './side-bar';

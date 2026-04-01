@@ -1,11 +1,11 @@
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { Tree, Input } from 'antd';
+import { Empty, Tree, Input } from 'antd';
 import type { GetRef } from 'antd';
 import type { TreeProps, TreeDataNode } from 'antd';
 import type { SearchProps } from 'antd/es/input';
 
 import { createTestId } from '@cvicse/react-utils';
-import { searchTree, highlightKeyword } from './utils';
+import { getExpandKeysByLevel, searchTree, highlightKeyword } from './utils';
 import { useStyles } from './style';
 import { useLocale } from '../locale';
 
@@ -32,6 +32,15 @@ export interface ProTreeProps extends Omit<
    */
   searchMode?: 'local' | 'remote';
   /**
+   * 面板标题，适用于左侧筛选树等场景
+   */
+  title?: React.ReactNode;
+  /**
+   * 是否启用类卡片面板外观
+   * @default true
+   */
+  panel?: boolean;
+  /**
    * 开启顶部搜索框，true 即开启，也可传入 Input.Search 的属性
    */
   showSearch?: boolean | SearchProps;
@@ -48,11 +57,19 @@ export interface ProTreeProps extends Omit<
    */
   onSearch?: (value: string) => void;
   /**
-   * 虚拟滚动时容器的高度，开启 virtual 时必传。
-   * 如果传了此值，则以其为主；如果不传，组件会尝试自动监听外层容器高度。
-   * 建议父容器使用 flex 布局或固定高度以确保自动探测生效。
+   * 自定义空状态，treeData 为空或搜索无结果时展示
+   */
+  empty?: React.ReactNode;
+  /**
+   * 显式指定树区域高度。
+   * 传入后会启用虚拟滚动与内部滚动；不传则按内容自然撑开。
    */
   treeHeight?: number;
+  /**
+   * 默认展开层级。
+   * 仅在未设置 expandedKeys / defaultExpandedKeys / defaultExpandAll 时生效。
+   */
+  defaultExpandLevel?: number;
   /**
    * 覆盖默认 data-testid 的基础 namespace
    */
@@ -63,12 +80,16 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
   (props, ref) => {
     const {
       treeData = [],
+      title,
+      panel = true,
       searchMode = 'local',
       showSearch = false,
       toolbar,
       actionRender,
       onSearch,
+      empty,
       treeHeight,
+      defaultExpandLevel,
       dataTestid,
       className,
       style,
@@ -81,46 +102,63 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
     const { styles, cx } = useStyles();
     const locale = useLocale('ProTree');
     const scope = dataTestid ?? 'pro-tree';
-    const bodyRef = useRef<HTMLDivElement>(null);
+    const normalizedDefaultExpandLevel =
+      typeof defaultExpandLevel === 'number' && Number.isFinite(defaultExpandLevel)
+        ? Math.max(0, Math.floor(defaultExpandLevel))
+        : undefined;
+    const generatedDefaultExpandedKeys = useMemo(() => {
+      if (
+        defaultExpandedKeys !== undefined ||
+        restTreeProps.defaultExpandAll ||
+        normalizedDefaultExpandLevel === undefined
+      ) {
+        return undefined;
+      }
+
+      return getExpandKeysByLevel(treeData, normalizedDefaultExpandLevel);
+    }, [
+      defaultExpandedKeys,
+      normalizedDefaultExpandLevel,
+      restTreeProps.defaultExpandAll,
+      treeData,
+    ]);
 
     // --- 状态控制 ---
     const [searchValue, setSearchValue] = useState(''); // 用于输入框和高亮
     const [filterValue, setFilterValue] = useState(''); // 用于树节点过滤（防抖）
     const [innerExpandedKeys, setInnerExpandedKeys] = useState<React.Key[] | undefined>(
-      defaultExpandedKeys,
+      () => defaultExpandedKeys ?? generatedDefaultExpandedKeys,
     );
     const [autoExpandParent, setAutoExpandParent] = useState(true);
     const preSearchExpandedKeysRef = useRef<React.Key[] | undefined>(undefined);
     const innerExpandedKeysRef = useRef(innerExpandedKeys);
     innerExpandedKeysRef.current = innerExpandedKeys;
-    const [autoHeight, setAutoHeight] = useState<number | undefined>(undefined);
+    const hasManualExpandRef = useRef(false);
+
+    useEffect(() => {
+      if (
+        propsExpandedKeys !== undefined ||
+        defaultExpandedKeys !== undefined ||
+        restTreeProps.defaultExpandAll ||
+        generatedDefaultExpandedKeys === undefined ||
+        hasManualExpandRef.current
+      ) {
+        return;
+      }
+
+      setInnerExpandedKeys(generatedDefaultExpandedKeys);
+    }, [
+      defaultExpandedKeys,
+      generatedDefaultExpandedKeys,
+      propsExpandedKeys,
+      restTreeProps.defaultExpandAll,
+    ]);
 
     // 优先级：外部受控 keys > 内部状态 keys
     // 如果都没有，保持 undefined 让 Tree 的 defaultExpandAll / defaultExpandedKeys 生效
     const mergedExpandedKeys = propsExpandedKeys ?? innerExpandedKeys;
-
-    // 优先级：外部传的 treeHeight > 内部探测的 autoHeight
-    const mergedHeight = treeHeight ?? autoHeight;
-
-    // --- 自动高度探测 ---
-    useEffect(() => {
-      if (treeHeight !== undefined) return;
-
-      const element = bodyRef.current;
-      if (!element) return;
-      if (typeof ResizeObserver === 'undefined') return;
-
-      const resizeObserver = new ResizeObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.contentRect.height > 0) {
-            setAutoHeight(entry.contentRect.height);
-          }
-        }
-      });
-
-      resizeObserver.observe(element);
-      return () => resizeObserver.disconnect();
-    }, [treeHeight]);
+    const shouldControlExpandedKeys =
+      propsExpandedKeys !== undefined || innerExpandedKeys !== undefined;
 
     // --- 搜索与数据计算 ---
     const { filteredTreeData, searchExpandedKeys } = useMemo(() => {
@@ -182,6 +220,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
     const handleExpand = useCallback(
       (keys: React.Key[], info: Parameters<NonNullable<TreeProps['onExpand']>>[1]) => {
         if (!propsExpandedKeys) {
+          hasManualExpandRef.current = true;
           setInnerExpandedKeys(keys);
         }
         setAutoExpandParent(false);
@@ -240,6 +279,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
         scope,
       ],
     );
+    const isEmpty = filteredTreeData.length === 0;
 
     // --- 顶部控制栏 ---
     const renderHeader = () => {
@@ -277,24 +317,51 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
       );
     };
 
-    const mergeClassName = cx(styles.root, className);
+    const mergeClassName = cx(styles.root, panel ? styles.panel : styles.plain, className);
+    const bodyClassName = cx(styles.body, treeHeight === undefined && styles.bodyAuto);
 
     return (
-      <div className={mergeClassName} style={style} data-testid={scope}>
+      <div
+        className={mergeClassName}
+        style={style}
+        data-testid={scope}
+        data-panel={panel ? 'true' : 'false'}
+      >
+        {title ? (
+          <div className={styles.title} data-testid={createTestId(scope, 'title')}>
+            {title}
+          </div>
+        ) : null}
         {renderHeader()}
-        <div className={styles.body} ref={bodyRef} data-testid={createTestId(scope, 'body')}>
-          <Tree
-            ref={ref}
-            treeData={filteredTreeData}
-            expandedKeys={mergedExpandedKeys}
-            onExpand={handleExpand}
-            autoExpandParent={autoExpandParent}
-            titleRender={customTitleRender}
-            height={mergedHeight}
-            virtual={!!mergedHeight}
-            blockNode
-            {...restTreeProps}
-          />
+        <div className={bodyClassName} data-testid={createTestId(scope, 'body')}>
+          {isEmpty ? (
+            <div className={styles.emptyWrap} data-testid={createTestId(scope, 'empty')}>
+              {empty ?? (
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description={locale.emptyText}
+                  styles={{ image: { height: 56 } }}
+                />
+              )}
+            </div>
+          ) : (
+            <Tree
+              ref={ref}
+              treeData={filteredTreeData}
+              onExpand={handleExpand}
+              {...(shouldControlExpandedKeys
+                ? {
+                    expandedKeys: mergedExpandedKeys,
+                    autoExpandParent,
+                  }
+                : {})}
+              titleRender={customTitleRender}
+              height={treeHeight}
+              virtual={treeHeight !== undefined}
+              blockNode
+              {...restTreeProps}
+            />
+          )}
         </div>
       </div>
     );

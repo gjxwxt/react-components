@@ -1,16 +1,16 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Space, Tag, Tooltip } from 'antd';
-import { 
-  ReloadOutlined, 
-  PlusOutlined, 
-  SettingOutlined, 
+import {
+  ReloadOutlined,
+  PlusOutlined,
+  SettingOutlined,
   ClusterOutlined,
   FolderOpenOutlined,
   SafetyOutlined,
   BuildOutlined,
   DeploymentUnitOutlined,
-  ShareAltOutlined
+  ShareAltOutlined,
 } from '@ant-design/icons';
 
 import { ProButton } from '../src/pro-button';
@@ -81,17 +81,32 @@ export const 左树右表页: Story = {
     const [queryValues, setQueryValues] = React.useState<Record<string, unknown>>({});
 
     const filteredRows = React.useMemo(() => {
-      const keyword = String(queryValues.keyword ?? '').trim().toLowerCase();
+      const keyword = String(queryValues.keyword ?? '')
+        .trim()
+        .toLowerCase();
       return rows.filter((item) => {
         const matchTree = item.domain === treeValue || treeValue === 'all';
         const matchKeyword =
-          !keyword || item.name.toLowerCase().includes(keyword) || item.owner.toLowerCase().includes(keyword);
+          !keyword ||
+          item.name.toLowerCase().includes(keyword) ||
+          item.owner.toLowerCase().includes(keyword);
         return matchTree && matchKeyword;
       });
     }, [queryValues, treeValue]);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '16px 16px 0 16px', background: '#f5f7fa', height: '100vh', overflow: 'hidden', boxSizing: 'border-box' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+          padding: '16px 16px 0 16px',
+          background: '#f5f7fa',
+          height: '100vh',
+          overflow: 'hidden',
+          boxSizing: 'border-box',
+        }}
+      >
         <ProPageHeader
           title="资源目录"
           subTitle="页面模板 / 左树右表页"
@@ -99,10 +114,16 @@ export const 左树右表页: Story = {
         />
 
         <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 0 }}>
-          <ProCard 
-            header="业务域筛选" 
-            shadow="never" 
-            bodyStyle={{ padding: '0 0 8px 0', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
+          <ProCard
+            header="业务域筛选"
+            shadow="never"
+            bodyStyle={{
+              padding: '0 0 8px 0',
+              display: 'flex',
+              flexDirection: 'column',
+              flex: 1,
+              minHeight: 0,
+            }}
             style={{ width: 300, height: '100%', display: 'flex', flexDirection: 'column' }}
             extra={<ProButton type="text" size="small" icon={<SettingOutlined />} />}
           >
@@ -110,6 +131,7 @@ export const 左树右表页: Story = {
               treeData={treeData}
               selectedKeys={[treeValue]}
               onSelect={(keys) => setTreeValue(String(keys[0] || 'all'))}
+              panel={false}
               showSearch={{
                 placeholder: '检索业务域...',
               }}
@@ -126,14 +148,31 @@ export const 左树右表页: Story = {
               defaultExpandedKeys={['all', 'core', 'support']}
               blockNode
               style={{ flex: 1, padding: '0 8px' }}
+              treeHeight={560}
               showIcon
             />
           </ProCard>
 
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0, overflowY: 'auto' }}>
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              minWidth: 0,
+              overflowY: 'auto',
+            }}
+          >
             <ProCard shadow="never">
               <SearchForm
-                fields={[{ type: 'text', name: 'keyword', label: '关键词', placeholder: '任务名称 / 负责人' }]}
+                fields={[
+                  {
+                    type: 'text',
+                    name: 'keyword',
+                    label: '关键词',
+                    placeholder: '任务名称 / 负责人',
+                  },
+                ]}
                 onSearch={(values) => setQueryValues(values)}
                 onReset={(values) => setQueryValues(values)}
               />

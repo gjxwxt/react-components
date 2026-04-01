@@ -26,6 +26,20 @@ export const useStyles = createStyles(({ css, token }) => {
         min-width: 0;
       }
     `,
+    panel: css`
+      background: ${token.colorBgContainer};
+      border: 1px solid ${token.colorBorderSecondary};
+      border-radius: ${token.borderRadiusLG}px;
+      box-shadow: ${token.boxShadowTertiary};
+      padding: ${token.paddingSM}px;
+    `,
+    plain: css`
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 0;
+    `,
     header: css`
       display: flex;
       align-items: center;
@@ -33,6 +47,14 @@ export const useStyles = createStyles(({ css, token }) => {
       gap: ${token.marginXS}px;
       margin-bottom: ${token.marginXS}px;
       padding: 0 ${token.paddingXXS}px;
+    `,
+    title: css`
+      margin-bottom: ${token.marginXS}px;
+      padding: 0 ${token.paddingXXS}px;
+      color: ${token.colorTextHeading};
+      font-size: ${token.fontSizeLG}px;
+      font-weight: ${token.fontWeightStrong};
+      line-height: ${token.lineHeightLG};
     `,
     searchBox: css`
       flex: 1;
@@ -49,6 +71,19 @@ export const useStyles = createStyles(({ css, token }) => {
       min-height: 0;
       height: 100%;
       overflow: hidden;
+    `,
+    bodyAuto: css`
+      overflow: visible;
+      height: auto;
+    `,
+    emptyWrap: css`
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+      padding: ${token.paddingLG}px ${token.paddingSM}px;
+      border-radius: ${token.borderRadius}px;
+      background: ${token.colorBgContainer};
     `,
     highlight: css`
       background-color: transparent;

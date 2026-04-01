@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
-import { ProTreeSelect } from '../src/tree-filter';
+import { ProTreeSelect } from '../src/pro-tree-select';
 
 const treeData = [
   {
@@ -18,7 +18,7 @@ const treeData = [
 ];
 
 const meta = {
-  title: '表单/ProTreeSelect-树下拉筛选',
+  title: '表单/ProTreeSelect-树下拉选择',
   component: ProTreeSelect,
   parameters: {
     layout: 'padded',
@@ -29,18 +29,33 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Basic: Story = {
-  name: '基础用法',
+export const 基础用法: Story = {
   args: {
     placeholder: '请选择业务域',
     treeData,
   },
 };
 
-export const Controlled: Story = {
-  name: '受控模式',
+export const 受控模式: Story = {
   args: {
     treeData,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [value, setValue] = React.useState<string | undefined>('ops');
+
+return (
+  <ProTreeSelect
+    treeData={treeData}
+    value={value}
+    onChange={(next) => setValue(String(next))}
+    style={{ width: 280 }}
+  />
+);`,
+      },
+    },
   },
   render: (args) => {
     const [value, setValue] = React.useState<string | undefined>('ops');

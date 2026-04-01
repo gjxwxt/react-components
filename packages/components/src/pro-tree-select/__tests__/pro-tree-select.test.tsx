@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
-import { TreeFilter } from '..';
+import { ProTreeSelect } from '..';
 
 const treeData = [
   {
@@ -18,11 +18,11 @@ const treeData = [
   },
 ];
 
-describe('TreeFilter', () => {
+describe('ProTreeSelect', () => {
   afterEach(cleanup);
 
   it('renders placeholder and tree options', () => {
-    render(<TreeFilter placeholder="请选择业务域" treeData={treeData} />);
+    render(<ProTreeSelect placeholder="请选择业务域" treeData={treeData} />);
 
     expect(screen.getByText('请选择业务域')).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole('combobox'));
@@ -32,7 +32,7 @@ describe('TreeFilter', () => {
 
   it('calls onChange when selecting node', () => {
     const onChange = vi.fn();
-    render(<TreeFilter treeData={treeData} onChange={onChange} />);
+    render(<ProTreeSelect treeData={treeData} onChange={onChange} />);
 
     fireEvent.mouseDown(screen.getByRole('combobox'));
     fireEvent.click(screen.getByText('运维域'));
@@ -40,14 +40,20 @@ describe('TreeFilter', () => {
   });
 
   it('supports controlled value', () => {
-    render(<TreeFilter treeData={treeData} value="security" />);
+    render(<ProTreeSelect treeData={treeData} value="security" />);
     expect(screen.getByText('安全域')).toBeInTheDocument();
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
-    render(<TreeFilter treeData={treeData} data-testid="explicit-tree-filter" dataTestid="legacy-tree-filter" />);
+    render(
+      <ProTreeSelect
+        treeData={treeData}
+        data-testid="explicit-tree-select"
+        dataTestid="legacy-tree-select"
+      />,
+    );
 
-    expect(screen.getByTestId('explicit-tree-filter')).toBeInTheDocument();
-    expect(screen.queryByTestId('legacy-tree-filter--select')).not.toBeInTheDocument();
+    expect(screen.getByTestId('explicit-tree-select')).toBeInTheDocument();
+    expect(screen.queryByTestId('legacy-tree-select--select')).not.toBeInTheDocument();
   });
 });

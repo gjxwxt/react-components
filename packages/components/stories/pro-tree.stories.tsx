@@ -1,7 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Space, message, Tag } from 'antd';
-import { EditOutlined, PlusOutlined, DeleteOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  EditOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+  ReloadOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import type { TreeDataNode } from 'antd';
 
 import { ProTree } from '../src/pro-tree';
@@ -9,10 +15,72 @@ import { ProCard } from '../src/pro-card';
 import { ProButton } from '../src/pro-button';
 
 const meta: Meta<typeof ProTree> = {
-  title: '组件/导航/ProTree 高级树',
+  title: '数据展示/ProTree-高级树',
   component: ProTree,
   parameters: {
     layout: 'padded',
+  },
+  tags: ['autodocs'],
+  argTypes: {
+    title: {
+      control: 'text',
+      description: '面板标题，适用于左侧筛选树等业务场景',
+    },
+    panel: {
+      control: 'boolean',
+      description: '是否启用类卡片面板外观，默认 true',
+    },
+    showSearch: {
+      control: false,
+      description: '顶部搜索区，支持 boolean 或 Input.Search 的 SearchProps',
+      table: {
+        type: {
+          summary: 'boolean | SearchProps',
+        },
+      },
+    },
+    empty: {
+      control: false,
+      description: '自定义空状态节点',
+      table: {
+        type: {
+          summary: 'ReactNode',
+        },
+      },
+    },
+    treeHeight: {
+      control: 'number',
+      description: '显式树高度，传入后启用虚拟滚动与内部滚动',
+    },
+    defaultExpandLevel: {
+      control: 'number',
+      description:
+        '默认展开层级，仅在未设置 expandedKeys / defaultExpandedKeys / defaultExpandAll 时生效',
+    },
+    defaultExpandAll: {
+      control: 'boolean',
+      description: '默认全部展开',
+    },
+    checkable: {
+      control: 'boolean',
+      description: '显示复选框，适合多选树场景',
+    },
+    multiple: {
+      control: 'boolean',
+      description: '支持多选节点',
+    },
+    disabled: {
+      control: 'boolean',
+      description: '禁用整棵树',
+    },
+    toolbar: {
+      control: false,
+      table: { type: { summary: 'ReactNode' } },
+    },
+    actionRender: {
+      control: false,
+      table: { type: { summary: '(node) => ReactNode' } },
+    },
   },
 };
 
@@ -53,6 +121,25 @@ const basicTreeData: TreeDataNode[] = [
   },
 ];
 
+const disabledTreeData: TreeDataNode[] = [
+  {
+    title: '生产环境',
+    key: 'prod',
+    children: [
+      { title: '核心服务', key: 'prod-core', disabled: true },
+      { title: '外围服务', key: 'prod-edge', disableCheckbox: true },
+    ],
+  },
+  {
+    title: '测试环境',
+    key: 'test',
+    children: [
+      { title: '联调环境', key: 'test-joint' },
+      { title: '回归环境', key: 'test-regression' },
+    ],
+  },
+];
+
 // 大数据生成器
 function generateBigData(x: number, y: number, z: number): TreeDataNode[] {
   const data: TreeDataNode[] = [];
@@ -80,14 +167,268 @@ export const 基础用法与本地搜索: Story = {
         <ProCard header="组织架构树" shadow="never" bodyStyle={{ padding: 0 }}>
           <ProTree
             treeData={basicTreeData}
-            showSearch={{ placeholder: '模糊搜索名称' }}
+            showSearch={{ placeholder: '模糊搜索名称1' }}
             defaultExpandAll
+            defaultExpandLevel={2}
+            panel={false}
             style={{ padding: 8, height: '100%' }}
+            treeHeight={400}
           />
         </ProCard>
       </div>
     );
   },
+};
+
+export const 默认面板外观: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="组织架构树"
+  treeData={basicTreeData}
+  showSearch={{ placeholder: '模糊搜索名称' }}
+  defaultExpandAll
+  treeHeight={360}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      <ProTree
+        title="组织架构树"
+        treeData={basicTreeData}
+        showSearch={{ placeholder: '模糊搜索名称' }}
+        defaultExpandAll
+        treeHeight={360}
+      />
+    </div>
+  ),
+};
+
+export const 纯内容树: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  treeData={basicTreeData}
+  defaultExpandLevel={1}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      <ProTree treeData={basicTreeData} defaultExpandLevel={1} panel={false} />
+    </div>
+  ),
+};
+
+export const 面板标题与默认空态: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="业务域筛选"
+  treeData={[]}
+  treeHeight={220}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      {' '}
+      <ProTree title="业务域筛选" treeData={[]} treeHeight={220} />{' '}
+    </div>
+  ),
+};
+
+export const 自定义空态: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="目录同步"
+  treeData={[]}
+  treeHeight={220}
+  empty={
+    <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
+      <strong>当前还没有可展示的目录</strong>
+      <span style={{ color: '#8c8c8c' }}>请先创建根节点或执行一次同步任务</span>
+    </div>
+  }
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      <ProTree
+        title="目录同步"
+        treeData={[]}
+        treeHeight={220}
+        empty={
+          <div style={{ display: 'grid', gap: 8, justifyItems: 'center' }}>
+            <strong>当前还没有可展示的目录</strong>
+            <span style={{ color: '#8c8c8c' }}>请先创建根节点或执行一次同步任务</span>
+          </div>
+        }
+      />
+    </div>
+  ),
+};
+
+export const 默认展开层级: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="分级展开"
+  treeData={basicTreeData}
+  defaultExpandLevel={1}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      <ProTree title="分级展开" treeData={basicTreeData} defaultExpandLevel={1} />
+    </div>
+  ),
+};
+
+export const 左侧筛选树: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [selectedKey, setSelectedKey] = React.useState<React.Key>('fe');
+
+return (
+  <div style={{ width: 320, height: 460, display: 'flex' }}>
+    <ProCard header="业务域筛选" shadow="never" bodyStyle={{ padding: 0 }}>
+      <div style={{ padding: '12px 12px 0' }}>
+        <Tag color="blue">当前节点：{String(selectedKey)}</Tag>
+      </div>
+      <ProTree
+        treeData={basicTreeData}
+        selectedKeys={[selectedKey]}
+        onSelect={(keys) => setSelectedKey(keys[0] ?? 'fe')}
+        showSearch={{ placeholder: '筛选业务域' }}
+        defaultExpandedKeys={['dev', 'pm']}
+        style={{ padding: 12, height: '100%' }}
+        treeHeight={360}
+      />
+    </ProCard>
+  </div>
+);`,
+      },
+    },
+  },
+  render: () => {
+    const [selectedKey, setSelectedKey] = React.useState<React.Key>('fe');
+
+    return (
+      <div style={{ width: 320, height: 460, display: 'flex' }}>
+        <ProCard header="业务域筛选" shadow="never" bodyStyle={{ padding: 0 }}>
+          <div style={{ padding: '12px 12px 0' }}>
+            <Tag color="blue">当前节点：{String(selectedKey)}</Tag>
+          </div>
+          <ProTree
+            treeData={basicTreeData}
+            selectedKeys={[selectedKey]}
+            onSelect={(keys) => setSelectedKey(keys[0] ?? 'fe')}
+            showSearch={{ placeholder: '筛选业务域' }}
+            defaultExpandedKeys={['dev', 'pm']}
+            panel={false}
+            style={{ padding: 12, height: '100%' }}
+            treeHeight={360}
+          />
+        </ProCard>
+      </div>
+    );
+  },
+};
+
+export const 复选树与禁用节点: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [checkedKeys, setCheckedKeys] = React.useState<React.Key[]>(['test-joint']);
+
+return (
+  <ProTree
+    title="环境选择"
+    treeData={disabledTreeData}
+    checkable
+    checkedKeys={checkedKeys}
+    onCheck={(keys) => setCheckedKeys(Array.isArray(keys) ? keys : keys.checked)}
+    defaultExpandAll
+    treeHeight={280}
+  />
+);`,
+      },
+    },
+  },
+  render: () => {
+    const [checkedKeys, setCheckedKeys] = React.useState<React.Key[]>(['test-joint']);
+
+    return (
+      <div style={{ width: 320, height: 500, display: 'flex' }}>
+        <ProTree
+          title="环境选择"
+          treeData={disabledTreeData}
+          checkable
+          checkedKeys={checkedKeys}
+          onCheck={(keys) => setCheckedKeys(Array.isArray(keys) ? keys : keys.checked)}
+          defaultExpandAll
+          treeHeight={280}
+        />
+      </div>
+    );
+  },
+};
+
+export const 自定义搜索图标: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="图标检索"
+  treeData={basicTreeData}
+  defaultExpandAll
+  treeHeight={320}
+  showSearch={{
+    placeholder: '输入关键字检索节点',
+    enterButton: <SearchOutlined />,
+  }}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320, height: 500, display: 'flex' }}>
+      <ProTree
+        title="图标检索"
+        treeData={basicTreeData}
+        defaultExpandAll
+        treeHeight={320}
+        showSearch={{
+          placeholder: '输入关键字检索节点',
+          enterButton: <SearchOutlined />,
+        }}
+      />
+    </div>
+  ),
 };
 
 export const 节点快捷操作与工具栏: Story = {
@@ -114,12 +455,23 @@ export const 节点快捷操作与工具栏: Story = {
             }
             actionRender={(node) => (
               <Space size={4} className="tree-node-actions">
-                <EditOutlined onClick={() => message.info(`编辑: ${node.title}`)} style={{ color: '#1677ff', cursor: 'pointer' }} />
-                <PlusOutlined onClick={() => message.success(`新增下级: ${node.title}`)} style={{ color: '#52c41a', cursor: 'pointer' }} />
-                <DeleteOutlined onClick={() => message.error(`删除: ${node.title}`)} style={{ color: '#ff4d4f', cursor: 'pointer' }} />
+                <EditOutlined
+                  onClick={() => message.info(`编辑: ${node.title}`)}
+                  style={{ color: '#1677ff', cursor: 'pointer' }}
+                />
+                <PlusOutlined
+                  onClick={() => message.success(`新增下级: ${node.title}`)}
+                  style={{ color: '#52c41a', cursor: 'pointer' }}
+                />
+                <DeleteOutlined
+                  onClick={() => message.error(`删除: ${node.title}`)}
+                  style={{ color: '#ff4d4f', cursor: 'pointer' }}
+                />
               </Space>
             )}
+            panel={false}
             style={{ padding: 8, height: '100%' }}
+            treeHeight={400}
           />
         </ProCard>
       </div>
@@ -146,7 +498,7 @@ export const 异步远程搜索_受控模式: Story = {
     }, [keyword]);
 
     return (
-      <div style={{ width: 320, height: 500, display: 'flex' }}>
+      <div style={{ width: 320, display: 'flex' }}>
         <ProCard header="受控的远程搜索树" shadow="never" bodyStyle={{ padding: 0 }}>
           <ProTree
             searchMode="remote"
@@ -160,6 +512,7 @@ export const 异步远程搜索_受控模式: Story = {
               }, 600);
             }}
             defaultExpandAll
+            panel={false}
             style={{ padding: 8, height: '100%', opacity: loading ? 0.5 : 1 }}
           />
         </ProCard>
@@ -182,6 +535,7 @@ export const 海量数据虚拟滚动压测: Story = {
           <ProTree
             treeData={bigData}
             showSearch={{ placeholder: '在 8000 个节点中搜索' }}
+            panel={false}
             style={{ padding: 8 }}
             treeHeight={400}
           />

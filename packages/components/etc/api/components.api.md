@@ -14,14 +14,23 @@ import type { DrawerProps } from 'antd';
 import type { FormInstance } from 'antd';
 import type { FormItemProps } from 'antd';
 import type { FormProps } from 'antd';
+import type { GetRef } from 'antd';
+import type { Locale } from 'antd/es/locale';
 import type { MenuProps } from 'antd';
+import { Modal } from 'antd';
 import type { ModalProps } from 'antd';
 import { default as React_2 } from 'react';
+import type { RefSelectProps } from 'antd/es/select';
+import type { SearchProps } from 'antd/es/input';
 import type { SelectProps } from 'antd';
+import type { StepProps } from 'antd';
 import type { StepsProps } from 'antd';
 import { StyleProvider } from 'antd-style';
 import type { TableProps } from 'antd';
 import type { TooltipProps } from 'antd';
+import { Tree } from 'antd';
+import type { TreeDataNode } from 'antd';
+import type { TreeProps } from 'antd';
 import type { TreeSelectProps } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
 import type { UploadProps } from 'antd/es/upload/interface';
@@ -30,225 +39,406 @@ import type { UploadProps } from 'antd/es/upload/interface';
 export const BatchUpload: React_2.FC<BatchUploadProps>;
 
 // @public (undocumented)
-export interface BatchUploadProps extends Omit<UploadProps, 'onChange' | 'fileList'> {
+export interface BatchUploadLocale {
   // (undocumented)
-  'data-testid'?: string;
+  cancelText: string;
   // (undocumented)
-  dataTestid?: string;
+  clearText: string;
+  dragHint: (formats: string) => string;
   // (undocumented)
-  defaultFileList?: UploadFile[];
+  dragText: string;
+  errorCount: (count: number) => string;
   // (undocumented)
-  fileList?: UploadFile[];
+  retryText: string;
+  successCount: (count: number) => string;
   // (undocumented)
-  onFileListChange?: (fileList: UploadFile[]) => void;
+  uploadError: string;
+  // (undocumented)
+  uploadingText: string;
+  // (undocumented)
+  uploadText: string;
 }
 
 // @public (undocumented)
+export interface BatchUploadProps extends Omit<
+  UploadProps,
+  'onChange' | 'fileList' | 'data-testid'
+> {
+  'data-testid'?: string;
+  cancelText?: React_2.ReactNode;
+  clearText?: React_2.ReactNode;
+  dataTestid?: string;
+  defaultFileList?: UploadFile[];
+  dragHintText?: React_2.ReactNode;
+  dragText?: React_2.ReactNode;
+  fileList?: UploadFile[];
+  onComplete?: (summary: BatchUploadSummary) => void;
+  onFileListChange?: (fileList: UploadFile[]) => void;
+  onRetry?: (files: UploadFile[]) => void;
+  onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
+  onUploadingChange?: (uploading: boolean) => void;
+  retryText?: React_2.ReactNode;
+  showSummary?: boolean;
+  showUploadButton?: boolean;
+  uploading?: boolean;
+  uploadingText?: React_2.ReactNode;
+  uploadText?: React_2.ReactNode;
+}
+
+// @public (undocumented)
+export interface BatchUploadResultItem {
+  // (undocumented)
+  errorMessage?: string;
+  // (undocumented)
+  response?: unknown;
+  // (undocumented)
+  status: BatchUploadResultStatus;
+  // (undocumented)
+  uid: string;
+}
+
+// @public (undocumented)
+export type BatchUploadResultStatus = 'done' | 'error';
+
+// @public (undocumented)
+export interface BatchUploadSubmitContext {
+  // (undocumented)
+  failedFiles: UploadFile[];
+  // (undocumented)
+  files: UploadFile[];
+  // (undocumented)
+  setFileStatus: (uid: string, status: BatchUploadResultStatus, errorMessage?: string) => void;
+  // (undocumented)
+  signal: AbortSignal;
+}
+
+// @public (undocumented)
+export interface BatchUploadSummary {
+  // (undocumented)
+  errorCount: number;
+  // (undocumented)
+  errors: Array<{
+    uid: string;
+    name: string;
+    message: string;
+  }>;
+  // (undocumented)
+  successCount: number;
+}
+
+// @public
 export interface CardAction {
-  // (undocumented)
   label?: React_2.ReactNode;
-  // (undocumented)
   onClick?: () => void;
-  // (undocumented)
   render?: (action: CardAction) => React_2.ReactNode;
 }
 
 // @public (undocumented)
-export const Grid: React_2.FC<GridProps>;
+export const DynamicForm: React_2.ForwardRefExoticComponent<
+  DynamicFormProps & React_2.RefAttributes<DynamicFormRef>
+>;
 
 // @public (undocumented)
-export interface GridProps extends React_2.HTMLAttributes<HTMLDivElement> {
+export interface DynamicFormLocale {
   // (undocumented)
-  'data-testid'?: string;
+  addText: string;
   // (undocumented)
+  removeText: string;
+  // (undocumented)
+  submitText: string;
+}
+
+// @public (undocumented)
+export interface DynamicFormProps extends Omit<
+  FormProps,
+  | 'form'
+  | 'onFinish'
+  | 'onValuesChange'
+  | 'value'
+  | 'defaultValue'
+  | 'initialValues'
+  | 'onChange'
+  | 'readonly'
+> {
+  addText?: React_2.ReactNode;
   columns?: number;
-  // (undocumented)
+  componentRegistry?: ProComponentRegistry;
   dataTestid?: string;
-  // (undocumented)
+  defaultValue?: RowValues[];
+  dependencies?: ProFormDependency[];
+  fields: ProFormField[];
+  maxRows?: number;
+  minRows?: number;
+  onChange?: (rows: RowValues[], form: FormInstance) => void;
+  onSubmit?: (rows: RowValues[], form: FormInstance) => void;
+  readonly?: boolean;
+  removeText?: React_2.ReactNode;
+  showActionBar?: boolean;
+  submitText?: React_2.ReactNode;
+  // Warning: (ae-forgotten-export) The symbol "RowValues" needs to be exported by the entry point index.d.ts
+  value?: RowValues[];
+}
+
+// @public (undocumented)
+export interface DynamicFormRef {
+  addRow: (initialRow?: RowValues) => void;
+  form: FormInstance;
+  getValues: () => RowValues[];
+  removeRow: (index: number) => void;
+  resetFields: () => void;
+  setValues: (rows: RowValues[]) => void;
+  validate: () => Promise<RowValues[]>;
+}
+
+// @public (undocumented)
+export const enUS: ProComponentsLocale;
+
+// @public (undocumented)
+export const Grid: React_2.ForwardRefExoticComponent<
+  GridProps & React_2.RefAttributes<HTMLDivElement>
+>;
+
+// @public (undocumented)
+export interface GridProps extends Omit<React_2.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
+  'data-testid'?: string;
+  columnGap?: number | string;
+  columns?: number;
+  dataTestid?: string;
   gap?: number | string;
-  // (undocumented)
   minColumnWidth?: number;
+  rowGap?: number | string;
 }
 
 // @public (undocumented)
 export interface HeaderTagRoute {
-  // (undocumented)
   affix?: boolean;
-  // (undocumented)
   icon?: string;
-  // (undocumented)
   path: string;
-  // (undocumented)
   title: string;
 }
 
 // @public (undocumented)
-export const HeaderTags: React_2.FC<HeaderTagsProps>;
+export const HeaderTags: React_2.ForwardRefExoticComponent<
+  HeaderTagsProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export type HeaderTagsCommand =
-  | 'closeOtherstabs'
-  | 'closeLefttabs'
-  | 'closeRighttabs'
-  | 'closeAlltabs';
+  | 'closeOtherTabs'
+  | 'closeLeftTabs'
+  | 'closeRightTabs'
+  | 'closeAllTabs';
+
+// @public (undocumented)
+export interface HeaderTagsLocale {
+  // (undocumented)
+  closeAll: string;
+  // (undocumented)
+  closeLeft: string;
+  // (undocumented)
+  closeOthers: string;
+  // (undocumented)
+  closeRight: string;
+  // (undocumented)
+  moreActions: string;
+}
 
 // @public (undocumented)
 export interface HeaderTagsProps {
-  // (undocumented)
   activePath?: string;
-  // (undocumented)
+  className?: string;
   dataTestid?: string;
-  // (undocumented)
   iconMap?: Record<string, React_2.ReactNode | React_2.ComponentType>;
-  // (undocumented)
   onCommand?: (command: HeaderTagsCommand, routes: HeaderTagRoute[]) => void;
-  // (undocumented)
   onRoutesChange?: (routes: HeaderTagRoute[]) => void;
-  // (undocumented)
   onTabClick?: (path: string) => void;
-  // (undocumented)
   routes?: HeaderTagRoute[];
 }
 
 // @public (undocumented)
-export const ProAlert: React_2.FC<ProAlertProps>;
+export const localeMap: {
+  readonly 'zh-CN': ProComponentsLocale;
+  readonly 'en-US': ProComponentsLocale;
+};
 
 // @public (undocumented)
-export interface ProAlertProps extends AlertProps {
-  // (undocumented)
+export const ProAlert: React_2.ForwardRefExoticComponent<
+  ProAlertProps & React_2.RefAttributes<HTMLDivElement>
+>;
+
+// @public (undocumented)
+export interface ProAlertProps extends Omit<AlertProps, 'data-testid'> {
+  'data-testid'?: string;
   dataTestid?: string;
 }
 
 // @public (undocumented)
-export const ProBreadCrumb: React_2.FC<ProBreadCrumbProps>;
+export const ProBreadCrumb: React_2.ForwardRefExoticComponent<
+  ProBreadCrumbProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export interface ProBreadCrumbItem {
-  // (undocumented)
   name: string;
-  // (undocumented)
+  onClick?: () => void;
   path: string;
 }
 
 // @public (undocumented)
 export interface ProBreadCrumbProps {
-  // (undocumented)
+  'data-testid'?: string;
+  className?: string;
   data?: ProBreadCrumbItem[];
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   separator?: React_2.ReactNode;
-  // (undocumented)
   separatorIcon?: React_2.ReactNode;
+  style?: React_2.CSSProperties;
 }
 
 // @public (undocumented)
-export const ProButton: React_2.FC<ProButtonProps>;
+export const ProButton: React_2.ForwardRefExoticComponent<
+  ProButtonProps & React_2.RefAttributes<HTMLButtonElement | HTMLAnchorElement>
+>;
 
 // @public (undocumented)
-export interface ProButtonProps extends ButtonProps {
-  // (undocumented)
+export interface ProButtonProps extends Omit<ButtonProps, 'data-testid'> {
   dashed?: boolean;
-  // (undocumented)
   dataTestid?: string;
 }
 
 // @public (undocumented)
-export const ProCard: React_2.FC<ProCardProps>;
+export const ProCard: React_2.ForwardRefExoticComponent<
+  ProCardProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
-  // (undocumented)
   actions?: CardAction[];
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   header?: React_2.ReactNode;
-  // (undocumented)
   shadow?: 'always' | 'hover' | 'never';
-  // (undocumented)
   showActions?: boolean;
 }
 
 // @public (undocumented)
-export type ProComponentRegistry = Record<string, React_2.ComponentType<any>>;
+export type ProComponentRegistry = Record<string, React_2.ComponentType<Record<string, unknown>>>;
 
 // @public (undocumented)
 export interface ProComponentsConfig {
   // (undocumented)
   componentRegistry?: ProComponentRegistry;
+  // Warning: (ae-forgotten-export) The symbol "DeepPartial" needs to be exported by the entry point index.d.ts
+  //
+  // (undocumented)
+  locale?: DeepPartial<ProComponentsLocale>;
 }
 
 // @public (undocumented)
 export const ProComponentsConfigContext: React_2.Context<ProComponentsConfig>;
 
+// @public
+export interface ProComponentsLocale {
+  // (undocumented)
+  antd?: Locale;
+  // (undocumented)
+  BatchUpload: BatchUploadLocale;
+  // (undocumented)
+  DynamicForm: DynamicFormLocale;
+  // (undocumented)
+  HeaderTags: HeaderTagsLocale;
+  // (undocumented)
+  locale: string;
+  // (undocumented)
+  ProDialog: ProDialogLocale;
+  // (undocumented)
+  ProECharts: ProEChartsLocale;
+  // (undocumented)
+  ProForm: ProFormLocale;
+  // Warning: (ae-forgotten-export) The symbol "ProSelectLocale" needs to be exported by the entry point index.d.ts
+  //
+  // (undocumented)
+  ProSelect: ProSelectLocale;
+  // (undocumented)
+  ProSteps: ProStepsLocale;
+  // (undocumented)
+  ProTable: ProTableLocale;
+  // Warning: (ae-forgotten-export) The symbol "ProTreeLocale" needs to be exported by the entry point index.d.ts
+  //
+  // (undocumented)
+  ProTree: ProTreeLocale;
+  // (undocumented)
+  SearchForm: SearchFormLocale;
+  // (undocumented)
+  SideBar: SideBarLocale;
+}
+
 // @public (undocumented)
 export const ProConfigProvider: React_2.FC<ProConfigProviderProps>;
 
 // @public (undocumented)
-export interface ProConfigProviderProps extends ConfigProviderProps {
-  // (undocumented)
+export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
   componentRegistry?: ProComponentRegistry;
-  // (undocumented)
+  cssVariables?: Record<`--${string}`, string | number>;
+  locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
   styleProviderProps?: Omit<ComponentProps<typeof StyleProvider>, 'children'>;
 }
 
 // @public (undocumented)
-export const ProDescription: React_2.FC<ProDescriptionProps>;
+export const ProDescription: React_2.ForwardRefExoticComponent<
+  ProDescriptionProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export interface ProDescriptionProps extends Omit<DescriptionsProps, 'children'> {
-  // (undocumented)
+  'data-testid'?: string;
   data: Record<string, unknown>;
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   schema: ProDescriptionSchemaItem[];
 }
 
 // @public (undocumented)
 export interface ProDescriptionSchemaItem {
-  // (undocumented)
   default?: React_2.ReactNode;
-  // (undocumented)
   label?: React_2.ReactNode;
-  // (undocumented)
   prop?: string;
-  // (undocumented)
   render?: (value: unknown, data: Record<string, unknown>) => React_2.ReactNode;
-  // (undocumented)
   span?: number;
 }
 
+// Warning: (ae-forgotten-export) The symbol "ProDialogComponent" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
-export const ProDialog: React_2.FC<ProDialogProps>;
+export const ProDialog: ProDialogComponent;
+
+// @public (undocumented)
+export interface ProDialogLocale {
+  // (undocumented)
+  cancelText: string;
+  // (undocumented)
+  okText: string;
+}
 
 // @public (undocumented)
 export interface ProDialogProps extends Omit<
   ModalProps,
   'visible' | 'title' | 'width' | 'onCancel' | 'footer'
 > {
-  // (undocumented)
+  'data-testid'?: string;
+  afterClose?: () => void;
   appendToBody?: boolean;
-  // (undocumented)
+  cancelText?: React_2.ReactNode;
+  closable?: boolean;
+  closeIcon?: React_2.ReactNode;
   dataTestid?: string;
-  // (undocumented)
   dialogVisible?: boolean;
-  // (undocumented)
   maxHeight?: number | string;
-  // (undocumented)
+  okText?: React_2.ReactNode;
   onCancel?: () => void;
-  // (undocumented)
   onClose?: () => void;
-  // (undocumented)
-  onSubmit?: () => void;
-  // (undocumented)
+  onSubmit?: (e: React_2.MouseEvent<HTMLButtonElement>) => void | Promise<unknown>;
   operation?: React_2.ReactNode;
-  // (undocumented)
   showFootButton?: boolean;
-  // (undocumented)
   title?: React_2.ReactNode;
-  // (undocumented)
   width?: number | string;
 }
 
@@ -257,27 +447,31 @@ export const ProDrawer: React_2.FC<ProDrawerProps>;
 
 // @public (undocumented)
 export interface ProDrawerProps extends Omit<DrawerProps, 'open'> {
-  // (undocumented)
+  'data-testid'?: string;
   autoWidth?: string | number;
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   drawerVisible?: boolean;
 }
 
 // @public (undocumented)
-export const ProEllipsis: React_2.FC<ProEllipsisProps>;
+export interface ProEChartsLocale {
+  // (undocumented)
+  emptyText: string;
+}
+
+// @public (undocumented)
+export const ProEllipsis: React_2.ForwardRefExoticComponent<
+  ProEllipsisProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export interface ProEllipsisProps extends Omit<TooltipProps, 'title'> {
-  // (undocumented)
+  className?: string;
   dataTestid?: string;
-  // (undocumented)
   lineClamp?: number;
-  // (undocumented)
+  style?: React_2.CSSProperties;
   title?: React_2.ReactNode;
-  // (undocumented)
-  width?: string;
+  width?: string | number;
 }
 
 // @public (undocumented)
@@ -285,237 +479,293 @@ export const ProForm: React_2.ForwardRefExoticComponent<
   ProFormProps & React_2.RefAttributes<ProFormRef>
 >;
 
-// @public (undocumented)
+// @public
 export interface ProFormDependency {
   // Warning: (ae-forgotten-export) The symbol "DependencyHiddenResolver" needs to be exported by the entry point index.d.ts
-  //
-  // (undocumented)
   hidden?: DependencyHiddenResolver;
-  // (undocumented)
   optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
-  // (undocumented)
   resetOnSourceChange?: boolean;
-  // (undocumented)
   source: string;
-  // (undocumented)
   target: string;
 }
 
-// @public (undocumented)
+// @public
 export interface ProFormField {
-  // (undocumented)
-  component?: React_2.ComponentType<any>;
-  // (undocumented)
+  colSpan?: number;
+  component?: React_2.ComponentType<Record<string, unknown>>;
   componentProps?: Record<string, unknown>;
-  // (undocumented)
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   // Warning: (ae-forgotten-export) The symbol "HiddenResolver" needs to be exported by the entry point index.d.ts
-  //
-  // (undocumented)
   hidden?: HiddenResolver;
-  // (undocumented)
   label: React_2.ReactNode;
-  // (undocumented)
   name: string;
-  // (undocumented)
   options?: SelectProps['options'];
-  // (undocumented)
   placeholder?: string;
-  // (undocumented)
+  readonly?: boolean;
   render?: (context: ProFormFieldRenderContext) => React_2.ReactNode;
-  // (undocumented)
   style?: React_2.CSSProperties;
-  // (undocumented)
   tooltip?: React_2.ReactNode;
   // Warning: (ae-forgotten-export) The symbol "ProFormFieldType" needs to be exported by the entry point index.d.ts
-  //
-  // (undocumented)
   type: ProFormFieldType;
-  // (undocumented)
   valuePropName?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface ProFormFieldRenderContext {
-  // (undocumented)
   field: ProFormField;
-  // (undocumented)
   form: FormInstance;
-  // (undocumented)
+  readonly: boolean;
+  rowIndex?: number;
   values: Record<string, unknown>;
 }
 
 // @public (undocumented)
-export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'form'> {
+export interface ProFormLocale {
   // (undocumented)
+  cancelText: string;
+  // (undocumented)
+  okText: string;
+}
+
+// @public
+export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
   cancelText?: string;
-  // (undocumented)
+  columns?: number;
   componentRegistry?: ProComponentRegistry;
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   dependencies?: ProFormDependency[];
-  // (undocumented)
   fields: ProFormField[];
   // (undocumented)
+  footerAlign?: 'left' | 'center' | 'right';
+  // (undocumented)
+  footerStyle?: React_2.CSSProperties;
   formItemStyle?: React_2.CSSProperties;
-  // (undocumented)
   formStyle?: React_2.CSSProperties;
-  // (undocumented)
   initialValues?: Record<string, unknown>;
-  // (undocumented)
+  normalizeValues?: (
+    values: Record<string, unknown>,
+    form: FormInstance,
+  ) => Record<string, unknown>;
   onCancel?: (values: Record<string, unknown>, form: FormInstance) => void;
-  // (undocumented)
   onSubmit?: (values: Record<string, unknown>, form: FormInstance) => void;
-  // (undocumented)
   operation?: React_2.ReactNode;
-  // (undocumented)
+  readonly?: boolean;
   showFootButton?: boolean;
-  // (undocumented)
   style?: React_2.CSSProperties;
   // (undocumented)
+  submitOnEnter?: boolean;
   submitText?: string;
 }
 
-// @public (undocumented)
+// @public
 export interface ProFormRef {
-  // (undocumented)
   form: FormInstance;
-  // (undocumented)
   getValues: () => Record<string, unknown>;
-  // (undocumented)
   resetFields: () => void;
-  // (undocumented)
   setValues: (values: Record<string, unknown>) => void;
-  // (undocumented)
   validate: () => Promise<Record<string, unknown>>;
 }
+
+// @public (undocumented)
+export type ProLocaleKey = keyof typeof localeMap;
 
 // @public (undocumented)
 export const ProNavigation: React_2.FC<ProNavigationProps>;
 
 // @public (undocumented)
 export interface ProNavigationActionConfig {
-  // (undocumented)
   showAlertButton?: boolean;
-  // (undocumented)
   showBellButton?: boolean;
-  // (undocumented)
   showDivider?: boolean;
-  // (undocumented)
   showFullButton?: boolean;
-  // (undocumented)
   showHouseButton?: boolean;
-  // (undocumented)
   showLogoutButton?: boolean;
-  // (undocumented)
   showRefreshButton?: boolean;
-  // (undocumented)
   showSearchButton?: boolean;
-  // (undocumented)
   showSwitchButton?: boolean;
-  // (undocumented)
   showUserInfo?: boolean;
 }
 
 // @public (undocumented)
 export interface ProNavigationMenuItem {
-  // (undocumented)
   children?: ProNavigationMenuItem[];
-  // (undocumented)
   disabled?: boolean;
-  // (undocumented)
   icon?: React_2.ReactNode;
-  // (undocumented)
   title: string;
-  // (undocumented)
   url: string;
 }
 
 // @public (undocumented)
 export interface ProNavigationProps {
-  // (undocumented)
+  activeKey?: string;
   buttonConfig?: ProNavigationActionConfig;
-  // (undocumented)
+  className?: string;
   data?: ProNavigationMenuItem[];
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
-  defaultActive?: string;
-  // (undocumented)
+  defaultActiveKey?: string;
+  headerBgColor?: string;
   onAlert?: () => void;
-  // (undocumented)
   onBell?: () => void;
-  // (undocumented)
   onFullScreen?: () => void;
-  // (undocumented)
   onHouse?: () => void;
-  // (undocumented)
   onLogout?: () => void;
-  // (undocumented)
   onRefresh?: () => void;
-  // (undocumented)
   onSearch?: () => void;
-  // (undocumented)
   onSelect?: MenuProps['onSelect'];
-  // (undocumented)
+  onSwitch?: () => void;
   onUserInfo?: () => void;
-  // (undocumented)
   userName?: string;
 }
 
 // @public (undocumented)
-export const ProPageHeader: React_2.FC<ProPageHeaderProps>;
+export const ProPageHeader: React_2.ForwardRefExoticComponent<
+  ProPageHeaderProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
 export interface ProPageHeaderProps {
-  // (undocumented)
+  'data-testid'?: string;
+  className?: string;
   dataTestid?: string;
-  // (undocumented)
   extra?: React_2.ReactNode;
-  // (undocumented)
   onBack?: () => void;
-  // (undocumented)
+  style?: React_2.CSSProperties;
   subTitle?: React_2.ReactNode;
-  // (undocumented)
   title?: React_2.ReactNode;
 }
 
+// Warning: (ae-forgotten-export) The symbol "ProSelectRef" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
-export const ProSelect: React_2.FC<ProSelectProps>;
+export const ProSelect: React_2.ForwardRefExoticComponent<
+  ProSelectProps & React_2.RefAttributes<ProSelectRef>
+>;
 
 // @public (undocumented)
-export interface ProSelectProps extends Omit<SelectProps, 'mode'> {
-  // (undocumented)
+export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'> {
   'data-testid'?: string;
-  allowClear?: boolean;
-  className?: string;
   dataTestid?: string;
-  mode?: 'multiple' | 'tags' | undefined;
-  options?: SelectProps['options'];
-  style?: React_2.CSSProperties;
+  ellipsisTooltip?: boolean;
+  hidden?: boolean;
+  mode?: 'multiple' | 'tags';
+  onRemoteSearch?: (keyword: string) => Promise<SelectProps['options']>;
+  onSearchError?: (error: unknown) => void;
+  readonly?: boolean;
+  searchDebounce?: number;
+}
+
+// @public
+export interface ProStepItem extends Omit<StepProps, 'content'> {
+  beforeLeave?: ProStepsGuard;
+  beforeNext?: ProStepsGuard;
+  panel?: React_2.ReactNode;
 }
 
 // @public (undocumented)
-export type ProStepItem = NonNullable<StepsProps['items']>[number];
+export const ProSteps: React_2.ForwardRefExoticComponent<
+  ProStepsProps & React_2.RefAttributes<HTMLDivElement>
+>;
 
 // @public (undocumented)
-export const ProSteps: React_2.FC<ProStepsProps>;
+export type ProStepsAction = 'next' | 'prev' | 'jump' | 'finish';
 
 // @public (undocumented)
-export interface ProStepsProps extends Omit<StepsProps, 'items'> {
+export const ProStepsContext: React_2.Context<ProStepsContextValue | null>;
+
+// @public (undocumented)
+export interface ProStepsContextValue {
+  current: number;
+  goTo: (index: number) => Promise<void>;
+  isFirst: boolean;
+  isLast: boolean;
+  loading: boolean;
+  next: () => Promise<void>;
+  prev: () => void;
+  total: number;
+}
+
+// @public (undocumented)
+export type ProStepsGuard = (context: ProStepsGuardContext) => boolean | Promise<boolean>;
+
+// @public (undocumented)
+export interface ProStepsGuardContext {
+  action: ProStepsAction;
+  current: number;
+  isForward: boolean;
+  target: number | null;
+  total: number;
+}
+
+// @public (undocumented)
+export interface ProStepsLocale {
   // (undocumented)
+  finishText: string;
+  // (undocumented)
+  nextText: string;
+  // (undocumented)
+  prevText: string;
+}
+
+// @public (undocumented)
+export interface ProStepsProps extends Omit<StepsProps, 'items' | 'current' | 'onChange'> {
+  allowJump?: boolean;
+  children?: React_2.ReactNode;
+  current?: number;
   dataTestid?: string;
-  // (undocumented)
+  finishText?: React_2.ReactNode;
+  footerAlign?: 'left' | 'center' | 'right';
+  footerClassName?: string;
+  footerStyle?: React_2.CSSProperties;
+  hideFooter?: boolean;
+  initialStep?: number;
+  // @deprecated (undocumented)
   isHorizontal?: boolean;
-  // (undocumented)
-  steps?: ProStepItem[];
+  items: ProStepItem[];
+  nextText?: React_2.ReactNode;
+  onChange?: (current: number) => void;
+  onFinish?: () => void | Promise<unknown>;
+  prevText?: React_2.ReactNode;
+  renderFooter?: (ctx: ProStepsContextValue) => React_2.ReactNode;
 }
 
 // @public (undocumented)
 export const ProTable: <T extends object = Record<string, unknown>>(
   input: ProTableProps<T>,
 ) => React_2.JSX.Element;
+
+// @public (undocumented)
+export interface ProTableBatchAction<T extends object = Record<string, unknown>> {
+  // (undocumented)
+  danger?: boolean;
+  // (undocumented)
+  disabled?: boolean | ((context: ProTableBatchActionContext<T>) => boolean);
+  // (undocumented)
+  key: string;
+  // (undocumented)
+  label: React_2.ReactNode;
+  // (undocumented)
+  loading?: boolean;
+  // (undocumented)
+  onClick: (context: ProTableBatchActionContext<T>) => void;
+  // (undocumented)
+  type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
+}
+
+// @public (undocumented)
+export interface ProTableBatchActionContext<T extends object = Record<string, unknown>> {
+  // (undocumented)
+  clearSelection: () => void;
+  // (undocumented)
+  hasSelection: boolean;
+  // (undocumented)
+  refresh: () => void;
+  // (undocumented)
+  selectedCount: number;
+  // (undocumented)
+  selectedRowKeys: React_2.Key[];
+  // (undocumented)
+  selectedRows: T[];
+}
 
 // @public (undocumented)
 export interface ProTableColumn<T extends object = Record<string, unknown>> {
@@ -538,6 +788,16 @@ export interface ProTableColumn<T extends object = Record<string, unknown>> {
 }
 
 // @public (undocumented)
+export interface ProTableLocale {
+  // (undocumented)
+  columnSettingPanelLabel: string;
+  // (undocumented)
+  columnSettingText: string;
+  // (undocumented)
+  refreshText: string;
+}
+
+// @public (undocumented)
 export interface ProTablePagination {
   // (undocumented)
   current?: number;
@@ -554,64 +814,167 @@ export interface ProTablePagination {
 // @public (undocumented)
 export interface ProTableProps<T extends object = Record<string, unknown>> extends Omit<
   TableProps<T>,
-  'columns' | 'dataSource' | 'pagination'
+  'columns' | 'dataSource' | 'pagination' | 'data-testid'
 > {
-  // (undocumented)
   'data-testid'?: string;
-  // (undocumented)
+  batchActions?: ProTableBatchAction<T>[];
+  columnPersistenceKey?: string;
   columns: ProTableColumn<T>[];
-  // (undocumented)
+  columnSettingText?: React_2.ReactNode;
   dataSource: T[];
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   defaultVisibleColumnKeys?: string[];
-  // (undocumented)
   headerExtra?: React_2.ReactNode;
-  // (undocumented)
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
-  // (undocumented)
   onPageChange?: (page: number, pageSize: number) => void;
-  // (undocumented)
   onPageSizeChange?: (page: number, pageSize: number) => void;
-  // (undocumented)
   onRefresh?: () => void;
-  // (undocumented)
   onVisibleColumnKeysChange?: (visibleKeys: string[]) => void;
-  // (undocumented)
   pagination?: false | ProTablePagination;
-  // (undocumented)
+  refreshText?: React_2.ReactNode;
+  search?: React_2.ReactNode;
   showColumnSetting?: boolean;
-  // (undocumented)
   showRefresh?: boolean;
-  // (undocumented)
+  toolbar?: React_2.ReactNode;
   visibleColumnKeys?: string[];
 }
 
+// Warning: (ae-forgotten-export) The symbol "ProTreeComponent" needs to be exported by the entry point index.d.ts
+//
 // @public (undocumented)
-export const ReadyBadge: (input: { label?: string | undefined }) => React_2.JSX.Element;
+export const ProTree: ProTreeComponent;
 
 // @public (undocumented)
-export const SearchForm: React_2.FC<SearchFormProps>;
+export interface ProTreeProps extends Omit<
+  TreeProps,
+  'titleRender' | 'height' | 'virtual' | 'expandedKeys' | 'onExpand'
+> {
+  actionRender?: (node: TreeDataNode) => React_2.ReactNode;
+  dataTestid?: string;
+  defaultExpandLevel?: number;
+  empty?: React_2.ReactNode;
+  expandedKeys?: React_2.Key[];
+  onExpand?: TreeProps['onExpand'];
+  onSearch?: (value: string) => void;
+  panel?: boolean;
+  searchMode?: 'local' | 'remote';
+  showSearch?: boolean | SearchProps;
+  title?: React_2.ReactNode;
+  toolbar?: React_2.ReactNode;
+  treeHeight?: number;
+}
+
+// @public (undocumented)
+export const ProTreeSelect: React_2.FC<ProTreeSelectProps>;
+
+// @public (undocumented)
+export interface ProTreeSelectProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
+  'data-testid'?: string;
+  dataTestid?: string;
+  treeData: NonNullable<TreeSelectProps['treeData']>;
+}
+
+// @public (undocumented)
+export const SearchForm: React_2.ForwardRefExoticComponent<
+  SearchFormProps & React_2.RefAttributes<SearchFormRef>
+>;
+
+// @public (undocumented)
+export interface SearchFormActionMeta {
+  // (undocumented)
+  page: number;
+  // (undocumented)
+  resetPage: boolean;
+  // (undocumented)
+  trigger: 'search' | 'reset';
+}
+
+// @public (undocumented)
+export type SearchFormComponentRegistry = Record<
+  string,
+  React_2.ComponentType<Record<string, unknown>>
+>;
 
 // @public (undocumented)
 export type SearchFormField = {
   name: string;
   label: string;
-  type: 'text' | 'select';
+  type: SearchFormFieldType;
+  hidden?: boolean;
   placeholder?: string;
   options?: SelectProps['options'];
+  component?: React_2.ComponentType<Record<string, unknown>>;
+  componentProps?: Record<string, unknown>;
+  render?: (context: SearchFormFieldRenderContext) => React_2.ReactNode;
   [key: string]: unknown;
 };
 
 // @public (undocumented)
-export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset'> {
+export interface SearchFormFieldRenderContext {
   // (undocumented)
+  field: SearchFormField;
+  // (undocumented)
+  form: FormInstance;
+  // (undocumented)
+  values: Record<string, unknown>;
+}
+
+// @public (undocumented)
+export interface SearchFormLocale {
+  // (undocumented)
+  collapseText: string;
+  // (undocumented)
+  expandText: string;
+  // (undocumented)
+  resetText: string;
+  // (undocumented)
+  searchText: string;
+}
+
+// @public (undocumented)
+export interface SearchFormProps extends Omit<
+  FormProps,
+  'onFinish' | 'onReset' | 'form' | 'data-testid' | 'labelAlign'
+> {
   'data-testid'?: string;
+  actionsAlign?: 'left' | 'right';
+  collapsed?: boolean;
+  collapseRenderCount?: number;
+  collapseText?: React_2.ReactNode;
+  collapsible?: boolean;
+  columns?: number;
+  componentRegistry?: SearchFormComponentRegistry;
   dataTestid?: string;
+  defaultCollapsed?: boolean;
+  expandText?: React_2.ReactNode;
+  fieldMaxWidth?: number;
+  fieldMinWidth?: number;
   fields: SearchFormField[];
-  onReset?: (values: Record<string, unknown>) => void;
-  onSearch?: (values: Record<string, unknown>) => void;
+  labelAlign?: 'left' | 'center' | 'right';
+  labelWidth?: number | 'auto';
+  loading?: boolean;
+  normalizeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+  onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+  resetPageOnReset?: boolean;
+  resetPageOnSearch?: boolean;
+  stripEmptyValues?: boolean;
+  submitOnEnter?: boolean;
+}
+
+// @public (undocumented)
+export interface SearchFormRef {
+  // (undocumented)
+  form: FormInstance;
+  // (undocumented)
+  getValues: () => Record<string, unknown>;
+  // (undocumented)
+  reset: () => void;
+  // (undocumented)
+  setValues: (values: Record<string, unknown>) => void;
+  // (undocumented)
+  submit: () => void;
 }
 
 // @public (undocumented)
@@ -621,46 +984,46 @@ export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens>;
 export const SideBar: React_2.FC<SideBarProps>;
 
 // @public (undocumented)
+export interface SideBarLocale {
+  // (undocumented)
+  title: string;
+}
+
+// @public (undocumented)
 export interface SideBarProps {
-  // (undocumented)
   'data-testid'?: string;
-  // (undocumented)
   className?: string;
-  // (undocumented)
   collapsed?: boolean;
-  // (undocumented)
   collapsedWidth?: number;
-  // (undocumented)
   dataTestid?: string;
-  // (undocumented)
   defaultCollapsed?: boolean;
-  // (undocumented)
+  defaultOpenKeys?: string[];
   defaultSelectedKey?: string;
-  // (undocumented)
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React_2.ReactNode;
-  // (undocumented)
   headerRender?: (params: { collapsed: boolean }) => React_2.ReactNode;
-  // (undocumented)
   icon?: React_2.ReactNode;
-  // (undocumented)
   items: NonNullable<MenuProps['items']>;
-  // (undocumented)
   menuBackgroundColor?: string;
-  // (undocumented)
-  menuProps?: Omit<MenuProps, 'items' | 'selectedKeys' | 'onSelect' | 'inlineCollapsed' | 'mode'>;
-  // (undocumented)
+  menuProps?: Omit<
+    MenuProps,
+    | 'items'
+    | 'selectedKeys'
+    | 'onSelect'
+    | 'inlineCollapsed'
+    | 'mode'
+    | 'openKeys'
+    | 'defaultOpenKeys'
+    | 'onOpenChange'
+  >;
   onCollapsedChange?: (collapsed: boolean) => void;
-  // (undocumented)
+  onOpenChange?: (keys: string[]) => void;
   onSelect?: (key: string) => void;
-  // (undocumented)
+  openKeys?: string[];
   selectedKey?: string;
-  // (undocumented)
+  style?: React_2.CSSProperties;
   theme?: SideBarTheme;
-  // (undocumented)
   themeTokens?: Partial<SideBarThemeTokens>;
-  // (undocumented)
   title?: React_2.ReactNode;
-  // (undocumented)
   width?: number;
 }
 
@@ -702,32 +1065,35 @@ export interface SideBarThemeTokens {
 }
 
 // @public (undocumented)
-export const SvgIcon: React_2.FC<SvgIconProps>;
+export const SvgIcon: React_2.ForwardRefExoticComponent<
+  SvgIconProps & React_2.RefAttributes<HTMLSpanElement>
+>;
 
 // @public (undocumented)
 export interface SvgIconProps {
-  // (undocumented)
+  'data-testid'?: string;
+  ariaLabel?: string;
+  className?: string;
   dataTestid?: string;
-  // (undocumented)
   iconStyle?: CSSProperties;
-  // (undocumented)
   name: string;
-  // (undocumented)
   prefix?: string;
 }
 
-// @public (undocumented)
-export const TreeFilter: React_2.FC<TreeFilterProps>;
+// Warning: (ae-forgotten-export) The symbol "LocaleComponentName" needs to be exported by the entry point index.d.ts
+//
+// @public
+export function useLocale<K extends LocaleComponentName>(componentName: K): ProComponentsLocale[K];
 
 // @public (undocumented)
-export interface TreeFilterProps extends Omit<TreeSelectProps, 'treeData'> {
-  // (undocumented)
-  'data-testid'?: string;
-  // (undocumented)
-  dataTestid?: string;
-  // (undocumented)
-  treeData: NonNullable<TreeSelectProps['treeData']>;
-}
+export function useProSteps(): ProStepsContextValue;
+
+// @public (undocumented)
+export const zhCN: ProComponentsLocale;
+
+// Warnings were encountered during analysis:
+//
+// dist/search-form/search-form.d.ts:13:5 - (ae-forgotten-export) The symbol "SearchFormFieldType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 ```

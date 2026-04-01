@@ -8,6 +8,7 @@
   "apiReport": {
     "enabled": true,
     "reportFolder": "<projectFolder>/etc/api",
+    "reportFileName": "components.api.md",
     "reportTempFolder": "<projectFolder>/temp/api"
   },
   "docModel": {

@@ -1,6 +1,8 @@
 import React from 'react';
 import type { DataNode } from 'antd/es/tree';
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /**
  * 本地搜索：递归过滤树节点并提取匹配的祖先 Key
  */
@@ -21,11 +23,17 @@ export function searchTree(
       const nodeTitle = isStringTitle ? String(node.title).toLowerCase() : '';
       const isMatch = isStringTitle && nodeTitle.includes(lowerKeyword);
 
+      if (isMatch) {
+        result.push(node);
+        getAllParentKeys([node]).forEach((key) => expandedKeySet.add(key));
+        continue;
+      }
+
       // 递归搜索子节点
       const filteredChildren = node.children ? traverse(node.children) : [];
       const hasMatchingChild = filteredChildren.length > 0;
 
-      if (isMatch || hasMatchingChild) {
+      if (hasMatchingChild) {
         // 如果当前节点命中，或者是命中的子节点的祖先，则保留
         result.push({
           ...node,
@@ -63,14 +71,42 @@ export function getAllParentKeys(treeData: DataNode[]): React.Key[] {
   return keys;
 }
 
+export function getExpandKeysByLevel(treeData: DataNode[], level: number): React.Key[] {
+  const normalizedLevel = Math.max(0, Math.floor(level));
+  if (normalizedLevel <= 0) {
+    return [];
+  }
+
+  const keys: React.Key[] = [];
+
+  function traverse(nodes: DataNode[], currentLevel: number) {
+    for (const node of nodes) {
+      if (node.children && node.children.length > 0 && currentLevel <= normalizedLevel) {
+        keys.push(node.key);
+        if (currentLevel < normalizedLevel) {
+          traverse(node.children, currentLevel + 1);
+        }
+      }
+    }
+  }
+
+  traverse(treeData, 1);
+  return keys;
+}
+
 /**
  * 安全高亮字符串中的关键字片段
  * 返回 ReactNode 数组，供直接渲染，避免 dangerouslySetInnerHTML
  */
-export function highlightKeyword(text: string, keyword: string, highlightClassName: string): React.ReactNode[] {
+export function highlightKeyword(
+  text: string,
+  keyword: string,
+  highlightClassName: string,
+): React.ReactNode[] {
   if (!keyword) return [text];
 
-  const regex = new RegExp(`(${keyword})`, 'gi');
+  const escapedKeyword = escapeRegExp(keyword);
+  const regex = new RegExp(`(${escapedKeyword})`, 'gi');
   const parts = text.split(regex);
 
   // parts 形如：['Hello ', 'WORLD', ' foo']，其中命中部分大小写可能与 keyword 不一致，但内容匹配

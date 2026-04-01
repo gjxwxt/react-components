@@ -21,11 +21,11 @@ import {
   Grid,
   ProNavigation,
   ProPageHeader,
+  ProTreeSelect,
   ProSteps,
   ProTable,
   SearchForm,
   SvgIcon,
-  TreeFilter,
   type HeaderTagRoute,
   type ProTableColumn,
 } from '@cvicse/react-components';
@@ -589,7 +589,7 @@ const WorkbenchPage: React.FC = () => {
 
       <div className="toolbar">
         <div className="toolbar-filters">
-          <TreeFilter
+          <ProTreeSelect
             value={treeModuleFilter}
             treeData={moduleTreeData}
             placeholder="树形筛选业务域"
