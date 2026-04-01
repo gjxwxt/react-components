@@ -79,6 +79,100 @@ export const 基础用法: Story = {
 
 export const 列表页协议: Story = {
   args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+render: () => {
+  type Row = {
+    id: string;
+    name: string;
+    owner: string;
+    status: string;
+  };
+
+  const rows: Row[] = [
+    { id: '1', name: '审批流程引擎改造', owner: '陈舟', status: '进行中' },
+    { id: '2', name: '指标看板升级', owner: '李青', status: '待验收' },
+    { id: '3', name: '资源同步任务', owner: '王宁', status: '已完成' },
+  ];
+
+  const [page, setPage] = React.useState(2);
+  const [query, setQuery] = React.useState<Record<string, unknown>>({});
+  const [lastMeta, setLastMeta] = React.useState('尚未触发');
+
+  const filteredRows = rows.filter((row) => {
+    const keyword = String(query.keyword ?? '').trim().toLowerCase();
+    const status = String(query.status ?? '').trim();
+    const matchKeyword =
+      !keyword ||
+      row.name.toLowerCase().includes(keyword) ||
+      row.owner.toLowerCase().includes(keyword);
+    const matchStatus = !status || row.status === status;
+    return matchKeyword && matchStatus;
+  });
+
+  return (
+    <ProCard header="列表页查询协议" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
+      <Space size={8} wrap>
+        <Tag color="blue">当前页：{page}</Tag>
+        <Tag color="green">当前条件：{JSON.stringify(query)}</Tag>
+      </Space>
+      <Alert type="info" showIcon message={lastMeta} />
+
+      <SearchForm
+        resetPageOnSearch
+        resetPageOnReset={false}
+        stripEmptyValues
+        normalizeValues={(values) => ({
+          ...values,
+          keyword: String(values.keyword ?? '').trim(),
+        })}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键词', placeholder: '任务名称 / 负责人' },
+          {
+            type: 'select',
+            name: 'status',
+            label: '状态',
+            placeholder: '请选择状态',
+            options: [
+              { value: '进行中', label: '进行中' },
+              { value: '待验收', label: '待验收' },
+              { value: '已完成', label: '已完成' },
+            ],
+            style: { width: 160 },
+          },
+        ]}
+        onSearch={(values, meta) => {
+          setQuery(values);
+          setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
+          setLastMeta(\`查询: page=\${meta.page}, resetPage=\${String(meta.resetPage)}, trigger=\${meta.trigger}\`);
+        }}
+        onReset={(values, meta) => {
+          setQuery(values);
+          setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
+          setLastMeta(\`重置: page=\${meta.page}, resetPage=\${String(meta.resetPage)}, trigger=\${meta.trigger}\`);
+        }}
+      />
+
+      <ProTable<Row>
+        columns={[
+          { key: 'name', title: '任务名称', dataIndex: 'name' },
+          { key: 'owner', title: '负责人', dataIndex: 'owner' },
+          { key: 'status', title: '状态', dataIndex: 'status' },
+        ]}
+        dataSource={filteredRows}
+        pagination={{ current: page, pageSize: 10, total: filteredRows.length }}
+        onPageChange={(nextPage) => setPage(nextPage)}
+        showRefresh={false}
+        showColumnSetting={false}
+      />
+    </ProCard>
+  );
+}`,
+      },
+    },
+  },
   render: () => {
     type Row = {
       id: string;
@@ -98,7 +192,9 @@ export const 列表页协议: Story = {
     const [lastMeta, setLastMeta] = React.useState('尚未触发');
 
     const filteredRows = rows.filter((row) => {
-      const keyword = String(query.keyword ?? '').trim().toLowerCase();
+      const keyword = String(query.keyword ?? '')
+        .trim()
+        .toLowerCase();
       const status = String(query.status ?? '').trim();
       const matchKeyword =
         !keyword ||
@@ -142,12 +238,16 @@ export const 列表页协议: Story = {
           onSearch={(values, meta) => {
             setQuery(values);
             setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
-            setLastMeta(`查询: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`);
+            setLastMeta(
+              `查询: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`,
+            );
           }}
           onReset={(values, meta) => {
             setQuery(values);
             setPage((currentPage) => (meta.resetPage ? 1 : currentPage));
-            setLastMeta(`重置: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`);
+            setLastMeta(
+              `重置: page=${meta.page}, resetPage=${String(meta.resetPage)}, trigger=${meta.trigger}`,
+            );
           }}
         />
 
@@ -170,11 +270,42 @@ export const 列表页协议: Story = {
 
 export const 弹性布局与展开收起: Story = {
   args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SearchForm
+  collapsible
+  defaultCollapsed
+  collapseRenderCount={3}
+  submitOnEnter
+  stripEmptyValues
+  actionsAlign="right"
+  labelWidth="auto"
+  labelAlign="right"
+  fieldMinWidth={220}
+  fieldMaxWidth={360}
+  fields={[
+    { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入后可按 Enter 查询' },
+    { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
+    { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入负责人' },
+    { type: 'text', name: 'module', label: '业务模块', placeholder: '请输入业务模块' },
+  ]}
+  normalizeValues={(values) => ({
+    ...values,
+    keyword: String(values.keyword ?? '').trim(),
+  })}
+  onSearch={(values, meta) => console.log('查询', values, meta)}
+  onReset={(values, meta) => console.log('重置', values, meta)}
+/>`,
+      },
+    },
+  },
   render: () => (
     <SearchForm
       collapsible
       defaultCollapsed
-      collapseRenderCount={2}
+      collapseRenderCount={3}
       submitOnEnter
       stripEmptyValues
       actionsAlign="right"
@@ -184,7 +315,13 @@ export const 弹性布局与展开收起: Story = {
       fieldMaxWidth={360}
       fields={[
         { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入后可按 Enter 查询' },
-        { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
+        {
+          type: 'select',
+          name: 'status',
+          label: '状态',
+          placeholder: '请选择状态',
+          options: statusOptions,
+        },
         { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入负责人' },
         { type: 'text', name: 'module', label: '业务模块', placeholder: '请输入业务模块' },
       ]}
@@ -200,6 +337,30 @@ export const 弹性布局与展开收起: Story = {
 
 export const 固定列布局: Story = {
   args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SearchForm
+  columns={3}
+  labelWidth="auto"
+  labelAlign="right"
+  collapsible
+  defaultCollapsed={false}
+  fields={[
+    { type: 'text', name: 'name', label: '姓名', placeholder: '请输入姓名' },
+    { type: 'text', name: 'age', label: '年龄', placeholder: '请输入年龄' },
+    { type: 'text', name: 'height', label: '身高', placeholder: '请输入身高' },
+    { type: 'text', name: 'weight', label: '体重', placeholder: '请输入体重' },
+    { type: 'text', name: 'address', label: '地址', placeholder: '请输入地址' },
+    { type: 'text', name: 'phone', label: '电话', placeholder: '请输入电话' },
+    { type: 'text', name: 'email', label: '邮箱', placeholder: '请输入邮箱' },
+    { type: 'text', name: 'job', label: '职业', placeholder: '请输入职业' },
+  ]}
+/>`,
+      },
+    },
+  },
   render: () => (
     <SearchForm
       columns={3}
@@ -223,12 +384,51 @@ export const 固定列布局: Story = {
 
 export const 注册组件与自定义渲染: Story = {
   args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const UserInput: React.FC<{ value?: string; onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void }> = ({ value, onChange }) => (
+  <input
+    value={value ?? ''}
+    onChange={onChange}
+    style={{ width: 220, height: 32, border: '1px solid #d9d9d9', borderRadius: 6, padding: '0 10px' }}
+    placeholder="请输入负责人账号"
+  />
+);
+
+return (
+  <SearchForm
+    componentRegistry={{ userPicker: UserInput }}
+    fields={[
+      { type: 'userPicker', name: 'owner', label: '负责人' },
+      {
+        type: 'text',
+        name: 'custom',
+        label: '自定义字段',
+        render: () => <ProButton size="small">打开高级筛选弹窗</ProButton>,
+      },
+    ]}
+  />
+);`,
+      },
+    },
+  },
   render: () => {
-    const UserInput: React.FC<{ value?: string; onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void }> = ({ value, onChange }) => (
+    const UserInput: React.FC<{
+      value?: string;
+      onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    }> = ({ value, onChange }) => (
       <input
         value={value ?? ''}
         onChange={onChange}
-        style={{ width: 220, height: 32, border: '1px solid #d9d9d9', borderRadius: 6, padding: '0 10px' }}
+        style={{
+          width: 220,
+          height: 32,
+          border: '1px solid #d9d9d9',
+          borderRadius: 6,
+          padding: '0 10px',
+        }}
         placeholder="请输入负责人账号"
       />
     );
@@ -252,6 +452,42 @@ export const 注册组件与自定义渲染: Story = {
 
 export const Ref联动: Story = {
   args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const ref = React.useRef<SearchFormRef>(null);
+
+return (
+  <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'flex', gap: 8 }}>
+      <ProButton
+        onClick={() => {
+          ref.current?.setValues({ keyword: '审批流', status: 'running' });
+          ref.current?.submit();
+        }}
+      >
+        命令式查询
+      </ProButton>
+      <ProButton onClick={() => ref.current?.reset()}>命令式重置</ProButton>
+    </div>
+
+    <SearchForm
+      ref={ref}
+      labelWidth="auto"
+      labelAlign="right"
+      fields={[
+        { type: 'text', name: 'keyword', label: '关键词', placeholder: '请输入关键词' },
+        { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
+      ]}
+      onSearch={(values, meta) => console.log('查询', values, meta)}
+      onReset={(values, meta) => console.log('重置', values, meta)}
+    />
+  </div>
+);`,
+      },
+    },
+  },
   render: () => {
     const ref = React.useRef<SearchFormRef>(null);
 
@@ -275,12 +511,131 @@ export const Ref联动: Story = {
           labelAlign="right"
           fields={[
             { type: 'text', name: 'keyword', label: '关键词', placeholder: '请输入关键词' },
-            { type: 'select', name: 'status', label: '状态', placeholder: '请选择状态', options: statusOptions },
+            {
+              type: 'select',
+              name: 'status',
+              label: '状态',
+              placeholder: '请选择状态',
+              options: statusOptions,
+            },
           ]}
           onSearch={(values, meta) => console.log('查询', values, meta)}
           onReset={(values, meta) => console.log('重置', values, meta)}
         />
       </div>
+    );
+  },
+};
+
+export const 字段转换与空值过滤: Story = {
+  args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SearchForm
+  stripEmptyValues
+  normalizeValues={(values) => ({
+    ...values,
+    keyword: String(values.keyword ?? '').trim(), // 去除首尾空格
+  })}
+  fields={[
+    { type: 'text', name: 'keyword', label: '关键词', placeholder: '在此输入带空格的内容' },
+    { type: 'text', name: 'emptyField', label: '留空字段', placeholder: '不输入内容' },
+  ]}
+  onSearch={(values) => {
+    // values 中：
+    // 1. keyword 会被 trim
+    // 2. emptyField 如果为空会被移除 (stripEmptyValues=true)
+    console.log('查询结果:', values);
+    alert('查询结果 (请通过控制台查看详情): ' + JSON.stringify(values));
+  }}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <SearchForm
+      stripEmptyValues
+      normalizeValues={(values) => ({
+        ...values,
+        keyword: String(values.keyword ?? '').trim(),
+      })}
+      fields={[
+        {
+          type: 'text',
+          name: 'keyword',
+          label: '关键词',
+          placeholder: '在此输入带有空格的内容，查询时会自动去空格',
+        },
+        {
+          type: 'text',
+          name: 'emptyField',
+          label: '留空字段',
+          placeholder: '不输入内容，查询时该 key 会被过滤掉',
+        },
+      ]}
+      onSearch={(values) => {
+        console.log('查询结果:', values);
+        alert('查询结果 (请查看控制台输出): ' + JSON.stringify(values));
+      }}
+    />
+  ),
+};
+
+export const 加载状态: Story = {
+  args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [loading, setLoading] = React.useState(false);
+
+const handleSearch = async (values: Record<string, unknown>) => {
+  setLoading(true);
+  console.log('开始异步查询...', values);
+  // 模拟 API 调用
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  setLoading(false);
+  console.log('查询结束');
+};
+
+return (
+  <SearchForm
+    loading={loading}
+    onSearch={handleSearch}
+    fields={[
+      { type: 'text', name: 'keyword', label: '关键词', placeholder: '点击查询体验 Loading' },
+    ]}
+  />
+);`,
+      },
+    },
+  },
+  render: () => {
+    const [loading, setLoading] = React.useState(false);
+
+    const handleSearch = async (values: Record<string, unknown>) => {
+      setLoading(true);
+      console.log('开始异步查询...', values);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setLoading(false);
+      console.log('查询结束');
+    };
+
+    return (
+      <SearchForm
+        loading={loading}
+        onSearch={handleSearch}
+        fields={[
+          {
+            type: 'text',
+            name: 'keyword',
+            label: '关键词',
+            placeholder: '点击查询按钮体验 Loading 效果',
+          },
+        ]}
+      />
     );
   },
 };

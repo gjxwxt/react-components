@@ -1,7 +1,7 @@
 import React from 'react';
 import { DatePicker, Form, Input, Space } from 'antd';
 import type { FormInstance, FormProps, SelectProps } from 'antd';
-import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
+import { SearchOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
 
 import { ProButton } from '../pro-button';
 import { ProComponentsConfigContext } from '../pro-config-provider';
@@ -36,7 +36,10 @@ export type SearchFormField = {
   [key: string]: unknown;
 };
 
-export type SearchFormComponentRegistry = Record<string, React.ComponentType<Record<string, unknown>>>;
+export type SearchFormComponentRegistry = Record<
+  string,
+  React.ComponentType<Record<string, unknown>>
+>;
 
 export interface SearchFormActionMeta {
   resetPage: boolean;
@@ -52,7 +55,10 @@ export interface SearchFormRef {
   setValues: (values: Record<string, unknown>) => void;
 }
 
-export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' | 'form' | 'data-testid' | 'labelAlign'> {
+export interface SearchFormProps extends Omit<
+  FormProps,
+  'onFinish' | 'onReset' | 'form' | 'data-testid' | 'labelAlign'
+> {
   /** 搜索表单的字段配置数组 */
   fields: SearchFormField[];
   /** 点击查询或回车时的回调 */
@@ -97,6 +103,8 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
   collapseText?: React.ReactNode;
   /** 局部注册自定义组件，匹配 fields 里的 type */
   componentRegistry?: SearchFormComponentRegistry;
+  /** 加载状态，触发时查询按钮显示 loading */
+  loading?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
@@ -105,7 +113,9 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
 
 const removeEmptyValues = (values: Record<string, unknown>) =>
   Object.fromEntries(
-    Object.entries(values).filter(([, value]) => value !== undefined && value !== null && value !== ''),
+    Object.entries(values).filter(
+      ([, value]) => value !== undefined && value !== null && value !== '',
+    ),
   );
 
 const toggleCollapsedState = ({
@@ -198,6 +208,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     expandText,
     collapseText,
     componentRegistry,
+    loading = false,
     dataTestid,
     ['data-testid']: explicitDataTestid,
     className,
@@ -214,9 +225,16 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const componentsConfig = React.useContext(ProComponentsConfigContext);
   const [form] = Form.useForm();
   const [autoLabelWidth, setAutoLabelWidth] = React.useState<number | null>(null);
+  /**
+   * 用于在 form.resetFields 后强制重新测量 label 宽度，避免 label 位置跳动。
+   * 不可删，否则 reset 后 label 可能左移。
+   */
+  const [resetCount, setResetCount] = React.useState(0);
   const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
   const isCollapsedControlled = collapsed !== undefined;
-  const [innerCollapsed, setInnerCollapsed] = React.useState(Boolean(collapsible && defaultCollapsed));
+  const [innerCollapsed, setInnerCollapsed] = React.useState(
+    Boolean(collapsible && defaultCollapsed),
+  );
   const mergedCollapsed = collapsible && (isCollapsedControlled ? collapsed : innerCollapsed);
   const mergedRegistry = React.useMemo(
     () => ({
@@ -234,7 +252,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     [normalizeValues, stripEmptyValues],
   );
   const normalizeIncomingValues = React.useCallback(
-    (nextValues: Record<string, unknown>) => (normalizeValues ? normalizeValues(nextValues) : nextValues),
+    (nextValues: Record<string, unknown>) =>
+      normalizeValues ? normalizeValues(nextValues) : nextValues,
     [normalizeValues],
   );
 
@@ -251,15 +270,16 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     });
   };
 
-  const handleReset = () => {
+  const handleReset = React.useCallback(() => {
     form.resetFields();
     latestValuesRef.current = form.getFieldsValue(true);
+    setResetCount((c) => c + 1);
     onReset?.(normalizeResult(latestValuesRef.current), {
       resetPage: resetPageOnReset,
       page: 1,
       trigger: 'reset',
     });
-  };
+  }, [form, normalizeResult, onReset, resetPageOnReset]);
 
   React.useImperativeHandle(
     ref,
@@ -267,7 +287,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       form,
       submit: () => form.submit(),
       reset: handleReset,
-      getValues: () => normalizeResult({ ...form.getFieldsValue(true), ...latestValuesRef.current }),
+      getValues: () =>
+        normalizeResult({ ...form.getFieldsValue(true), ...latestValuesRef.current }),
       setValues: (nextValues) => {
         const normalizedValues = normalizeIncomingValues(nextValues);
         latestValuesRef.current = {
@@ -281,8 +302,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   );
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {
-    if (submitOnEnter || event.key !== 'Enter') return;
-    event.preventDefault();
+    if (!submitOnEnter && event.key === 'Enter') {
+      event.preventDefault();
+    }
   };
 
   const renderField = (field: SearchFormField) => {
@@ -335,12 +357,13 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     }
 
     if (type === 'dateRange') {
-      const rangePlaceholder =
-        Array.isArray((componentProps as { placeholder?: unknown } | undefined)?.placeholder)
-          ? (componentProps as { placeholder?: [string, string] }).placeholder
-          : placeholder
-            ? [placeholder, placeholder] as [string, string]
-            : undefined;
+      const rangePlaceholder = Array.isArray(
+        (componentProps as { placeholder?: unknown } | undefined)?.placeholder,
+      )
+        ? (componentProps as { placeholder?: [string, string] }).placeholder
+        : placeholder
+          ? ([placeholder, placeholder] as [string, string])
+          : undefined;
 
       return (
         <DatePicker.RangePicker
@@ -368,13 +391,11 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const testId = explicitDataTestid ?? dataTestid ?? 'search-form';
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
-  const renderedFields = React.useMemo(
-    () => fields.filter((field) => !field.hidden),
-    [fields],
-  );
-  const visibleFields = collapsible && mergedCollapsed
-    ? renderedFields.slice(0, normalizedCollapseCount)
-    : renderedFields;
+  const renderedFields = React.useMemo(() => fields.filter((field) => !field.hidden), [fields]);
+  const visibleFields =
+    collapsible && mergedCollapsed
+      ? renderedFields.slice(0, normalizedCollapseCount)
+      : renderedFields;
   const visibleFieldSignature = React.useMemo(
     () => visibleFields.map((field) => `${field.name}:${field.label}`).join('|'),
     [visibleFields],
@@ -383,10 +404,6 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   // 显式传 columns 时进入固定列模式；否则默认走弹性布局。
   const isColumnsMode = typeof columns === 'number' && Number.isFinite(columns) && columns > 0;
   const normalizedColumns = isColumnsMode ? Math.max(1, Math.floor(columns)) : 0;
-  // 固定列模式下，操作区必须稳定落在最后一列，因此要先补齐前面的空白占位。
-  const actionFillerCount = isColumnsMode
-    ? (normalizedColumns - ((visibleFields.length + 1) % normalizedColumns)) % normalizedColumns
-    : 0;
 
   React.useLayoutEffect(() => {
     if (labelWidth !== 'auto') {
@@ -394,7 +411,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       return;
     }
 
-    const labels = rootRef.current?.querySelectorAll<HTMLLabelElement>('.ant-form-item-label > label');
+    const labels = rootRef.current?.querySelectorAll<HTMLLabelElement>(
+      '.ant-form-item-label > label',
+    );
     if (!labels?.length) {
       setAutoLabelWidth(null);
       return;
@@ -402,7 +421,6 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
     const measure = () => {
       const nextWidth = resolveAutoLabelWidth(Array.from(labels));
-
       const normalizedWidth = nextWidth > 0 ? nextWidth : null;
       setAutoLabelWidth((prev) => (prev === normalizedWidth ? prev : normalizedWidth));
     };
@@ -427,17 +445,26 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       cancelAnimationFrame(frameId);
       observer.disconnect();
     };
-  }, [labelWidth, visibleFieldSignature, mergedCollapsed]);
+  }, [labelWidth, visibleFieldSignature, mergedCollapsed, resetCount]);
   const actionItemClassName = cx(
     'cvicse-search-form-actions',
     styles.actionItem,
     actionsAlign === 'right' ? styles.actionItemRight : styles.actionItemLeft,
   );
-  const actionSpaceClassName = cx(styles.actionSpace, actionsAlign === 'right' ? styles.actionSpaceRight : styles.actionSpaceLeft);
+  const actionSpaceClassName = cx(
+    styles.actionSpace,
+    actionsAlign === 'right' ? styles.actionSpaceRight : styles.actionSpaceLeft,
+  );
   const actionsNode = (
     <Form.Item className={actionItemClassName} data-testid="search-form-actions">
       <Space className={actionSpaceClassName}>
-        <ProButton type="primary" htmlType="submit" icon={<SearchOutlined />} dataTestid="search-form-submit">
+        <ProButton
+          type="primary"
+          htmlType="submit"
+          icon={<SearchOutlined />}
+          loading={loading}
+          dataTestid="search-form-submit"
+        >
           {locale.searchText}
         </ProButton>
         <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
@@ -446,6 +473,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         {canToggleCollapse ? (
           <ProButton
             type="link"
+            size="small"
+            className={styles.collapseToggle}
             onClick={() =>
               toggleCollapsedState({
                 mergedCollapsed,
@@ -454,6 +483,15 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
                 onCollapsedChange,
               })
             }
+            icon={
+              <DownOutlined
+                style={{
+                  transition: 'transform 0.2s',
+                  transform: mergedCollapsed ? 'rotate(0deg)' : 'rotate(180deg)',
+                }}
+              />
+            }
+            iconPosition="end"
             dataTestid="search-form-collapse-toggle"
           >
             {mergedCollapsed ? mergedExpandText : mergedCollapseText}
@@ -486,16 +524,21 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         data-testid="search-form-form"
       >
         <div
-          className={cx(styles.fieldsWrap, isColumnsMode ? styles.fieldsWrapColumns : styles.fieldsWrapFlex)}
+          className={cx(
+            styles.fieldsWrap,
+            isColumnsMode ? styles.fieldsWrapColumns : styles.fieldsWrapFlex,
+          )}
           data-testid="search-form-fields"
           data-layout-mode={isColumnsMode ? 'columns' : 'flex'}
           style={
             isColumnsMode
-              ? ({ ['--cvicse-search-form-columns' as string]: String(normalizedColumns) } as React.CSSProperties)
+              ? ({
+                  ['--cvicse-search-form-columns' as string]: String(normalizedColumns),
+                } as React.CSSProperties)
               : ({
-                ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
-                ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
-              } as React.CSSProperties)
+                  ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
+                  ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
+                } as React.CSSProperties)
           }
         >
           {fields
@@ -510,35 +553,26 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               key={field.name}
               name={field.name}
               label={field.label}
-              className={cx(styles.fieldItem, isColumnsMode ? styles.fieldItemColumns : styles.fieldItemFlex)}
+              className={cx(
+                styles.fieldItem,
+                isColumnsMode ? styles.fieldItemColumns : styles.fieldItemFlex,
+              )}
             >
               {renderField(field)}
             </Form.Item>
           ))}
-          {isColumnsMode
-            ? Array.from({ length: actionFillerCount }).map((_, index) => (
-              <div key={`search-form-action-filler-${index}`} className={styles.gridFiller} aria-hidden="true" />
-            ))
-            : null}
-          {isColumnsMode ? (
-            <div
-              className={cx(styles.actionsWrap, styles.actionsWrapColumns, actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft)}
-              data-testid="search-form-actions-wrap"
-              data-layout-role="actions"
-            >
-              {actionsNode}
-            </div>
-          ) : null}
-        </div>
-        {!isColumnsMode ? (
           <div
-            className={cx(styles.actionsWrap, styles.actionsWrapFlex, actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft)}
+            className={cx(
+              styles.actionsWrap,
+              isColumnsMode ? styles.actionsWrapColumns : styles.actionsWrapFlex,
+              actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft,
+            )}
             data-testid="search-form-actions-wrap"
             data-layout-role="actions"
           >
             {actionsNode}
           </div>
-        ) : null}
+        </div>
       </Form>
     </div>
   );

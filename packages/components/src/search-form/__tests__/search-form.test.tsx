@@ -119,7 +119,9 @@ describe('SearchForm', () => {
       />,
     );
 
-    fireEvent.change(screen.getByPlaceholderText('输入关键字'), { target: { value: '已修改关键字' } });
+    fireEvent.change(screen.getByPlaceholderText('输入关键字'), {
+      target: { value: '已修改关键字' },
+    });
     expect(screen.getByPlaceholderText('输入关键字')).toHaveValue('已修改关键字');
 
     fireEvent.click(screen.getByText('重置'));
@@ -298,7 +300,13 @@ describe('SearchForm', () => {
       <SearchForm
         fields={[
           { type: 'text', name: 'keyword', label: '关键词', placeholder: '输入关键词' },
-          { type: 'text', name: 'advanced', label: '高级条件', placeholder: '输入高级条件', hidden: true },
+          {
+            type: 'text',
+            name: 'advanced',
+            label: '高级条件',
+            placeholder: '输入高级条件',
+            hidden: true,
+          },
         ]}
       />,
     );
@@ -409,7 +417,10 @@ describe('SearchForm', () => {
       />,
     );
 
-    expect(screen.getByTestId('search-form-actions-wrap')).toHaveAttribute('data-layout-role', 'actions');
+    expect(screen.getByTestId('search-form-actions-wrap')).toHaveAttribute(
+      'data-layout-role',
+      'actions',
+    );
     expect(screen.getByTestId('search-form-actions')).toContainElement(
       screen.getByTestId('search-form-collapse-toggle--button'),
     );
@@ -433,13 +444,43 @@ describe('SearchForm', () => {
     const mockGetBoundingClientRect = vi.fn(function (this: HTMLElement) {
       const text = this.textContent ?? '';
       if (text.includes('负责人')) {
-        return { width: 90, height: 22, top: 0, left: 0, right: 90, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+        return {
+          width: 90,
+          height: 22,
+          top: 0,
+          left: 0,
+          right: 90,
+          bottom: 22,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        };
       }
       if (text.includes('状态')) {
-        return { width: 46, height: 22, top: 0, left: 0, right: 46, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+        return {
+          width: 46,
+          height: 22,
+          top: 0,
+          left: 0,
+          right: 46,
+          bottom: 22,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        };
       }
 
-      return { width: 40, height: 22, top: 0, left: 0, right: 40, bottom: 22, x: 0, y: 0, toJSON: () => ({}) };
+      return {
+        width: 40,
+        height: 22,
+        top: 0,
+        left: 0,
+        right: 40,
+        bottom: 22,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      };
     });
 
     HTMLElement.prototype.getBoundingClientRect = mockGetBoundingClientRect;
@@ -491,6 +532,29 @@ describe('SearchForm', () => {
     expect(screen.getByTestId('search-form-fields')).toHaveStyle({
       '--cvicse-search-form-columns': '4',
     });
+  });
+
+  it('keeps the actions area as the last grid item in columns mode', () => {
+    render(
+      <SearchForm
+        columns={3}
+        fields={[
+          { type: 'text', name: 'keyword', label: '关键字', placeholder: '输入关键字' },
+          { type: 'text', name: 'owner', label: '负责人', placeholder: '输入负责人' },
+          { type: 'text', name: 'module', label: '模块', placeholder: '输入模块' },
+        ]}
+      />,
+    );
+
+    const fieldsWrap = screen.getByTestId('search-form-fields');
+    const lastChild = fieldsWrap.lastElementChild as HTMLElement | null;
+
+    expect(fieldsWrap).toHaveAttribute('data-layout-mode', 'columns');
+    expect(lastChild).toBe(screen.getByTestId('search-form-actions-wrap'));
+    expect(screen.getByTestId('search-form-actions-wrap')).toHaveAttribute(
+      'data-layout-role',
+      'actions',
+    );
   });
 
   it('renders collapse toggle inside the actions area', () => {
@@ -550,5 +614,15 @@ describe('SearchForm', () => {
         expect.objectContaining({ trigger: 'reset' }),
       );
     });
+  });
+
+  it('shows loading state on search button when loading prop is true', () => {
+    render(<SearchForm loading fields={[{ type: 'text', name: 'keyword', label: '关键字' }]} />);
+
+    const submitButton = screen.getByRole('button', { name: /查\s*询/ });
+    // Ant Design 5.x button shows loading icon via a specific class.
+    // It might not have the 'disabled' attribute in all environments (like jsdom),
+    // but the presence of the loading class confirms prop propagation.
+    expect(submitButton).toHaveClass('ant-btn-loading');
   });
 });

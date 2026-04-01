@@ -25,11 +25,11 @@ export const useStyles = createStyles(({ css, token }) => ({
     min-width: 0;
   `,
   fieldsWrapFlex: css`
-    flex: 1 1 0;
-    display: flex;
-    flex-wrap: wrap;
-    row-gap: var(--cvicse-search-form-row-gap);
-    column-gap: var(--cvicse-search-form-column-gap);
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--cvicse-search-form-field-min-width), 1fr));
+    gap: var(--cvicse-search-form-row-gap) var(--cvicse-search-form-column-gap);
+    align-items: start;
   `,
   fieldsWrapColumns: css`
     width: 100%;
@@ -86,8 +86,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   fieldItemFlex: css`
-    flex: 1 1 var(--cvicse-search-form-field-max-width);
-    min-width: var(--cvicse-search-form-field-min-width);
+    width: 100%;
     max-width: var(--cvicse-search-form-field-max-width);
   `,
   fieldItemColumns: css`
@@ -104,14 +103,15 @@ export const useStyles = createStyles(({ css, token }) => ({
   actionsWrap: css`
     min-width: 0;
     display: flex;
-    justify-content: flex-end;
     align-items: center;
+    grid-column: 1 / -1; /* default to full row, but we override in flex/columns mode to auto / -1 if possible */
   `,
   actionsWrapFlex: css`
-    margin-left: auto;
+    grid-column: auto / -1;
     min-width: var(--cvicse-search-form-actions-min-width);
   `,
   actionsWrapColumns: css`
+    grid-column: auto / -1;
     width: 100%;
   `,
   actionsWrapLeft: css`
@@ -153,5 +153,18 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   actionSpaceRight: css`
     justify-content: flex-end;
+  `,
+  collapseToggle: css`
+    && {
+      padding-inline: ${token.paddingXS}px;
+      color: ${token.colorPrimary};
+      font-size: ${token.fontSize}px;
+      white-space: nowrap;
+
+      &:hover {
+        color: ${token.colorPrimaryHover};
+        text-decoration: none;
+      }
+    }
   `,
 }));
