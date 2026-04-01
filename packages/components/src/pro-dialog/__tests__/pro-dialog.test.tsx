@@ -1,5 +1,5 @@
 ﻿import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -115,5 +115,52 @@ describe('ProDialog', () => {
 
     expect(screen.getByTestId('pro-dialog--body')).toHaveStyle({ maxHeight: '50vh' });
   });
-});
 
+  it('shows loading while async submit is pending and clears it after resolve', async () => {
+    let resolveSubmit!: () => void;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve;
+        }),
+    );
+
+    render(
+      <ProDialog dialogVisible appendToBody={false} onSubmit={onSubmit}>
+        Body
+      </ProDialog>,
+    );
+
+    const submitButton = screen.getByTestId('pro-dialog--submit-button');
+    fireEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(submitButton).toHaveClass('ant-btn-loading');
+    });
+
+    resolveSubmit();
+
+    await waitFor(() => {
+      expect(submitButton).not.toHaveClass('ant-btn-loading');
+    });
+  });
+
+  it('supports custom close icon and custom button text', () => {
+    render(
+      <ProDialog
+        dialogVisible
+        appendToBody={false}
+        okText="确认提交"
+        cancelText="稍后再说"
+        closeIcon={<span>close-me</span>}
+      >
+        Body
+      </ProDialog>,
+    );
+
+    expect(screen.getByText('确认提交')).toBeInTheDocument();
+    expect(screen.getByText('稍后再说')).toBeInTheDocument();
+    expect(screen.getByText('close-me')).toBeInTheDocument();
+  });
+});
