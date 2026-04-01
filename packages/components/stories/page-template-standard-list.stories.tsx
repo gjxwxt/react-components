@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Space, Tag } from 'antd';
+import { Space } from 'antd';
 
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
@@ -40,7 +40,9 @@ export const 标准列表页: Story = {
     const [pageSize, setPageSize] = React.useState(10);
 
     const filteredRows = React.useMemo(() => {
-      const keyword = String(queryValues.keyword ?? '').trim().toLowerCase();
+      const keyword = String(queryValues.keyword ?? '')
+        .trim()
+        .toLowerCase();
       const status = String(queryValues.status ?? '');
 
       return rows.filter((item) => {
@@ -55,7 +57,16 @@ export const 标准列表页: Story = {
     }, [queryValues]);
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16, background: '#f5f7fa', minHeight: '100vh' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+          padding: 16,
+          background: '#f5f7fa',
+          minHeight: '100vh',
+        }}
+      >
         <ProPageHeader
           title="任务列表"
           subTitle="页面模板 / 标准列表页"
@@ -74,7 +85,12 @@ export const 标准列表页: Story = {
             columns={3}
             labelAlign="right"
             fields={[
-              { type: 'text', name: 'keyword', label: '关键词', placeholder: '任务编号 / 名称 / 负责人' },
+              {
+                type: 'text',
+                name: 'keyword',
+                label: '关键词',
+                placeholder: '任务编号 / 名称 / 负责人',
+              },
               {
                 type: 'select',
                 name: 'status',
@@ -87,7 +103,12 @@ export const 标准列表页: Story = {
                 ],
               },
               { type: 'date', name: 'date', label: '日期', placeholder: '请选择日期' },
-              { type: 'dateRange', name: 'dateRange', label: '计划区间', placeholder: '请选择计划区间' },
+              {
+                type: 'dateRange',
+                name: 'dateRange',
+                label: '计划区间',
+                placeholder: '请选择计划区间',
+              },
               {
                 type: 'select',
                 name: 'priority',
