@@ -99,12 +99,12 @@ describe('ProSelect', () => {
     });
 
     render(
-      <ProSelect onRemoteSearch={mockSearch} searchDebounce={10} dataTestid="remote-select" />
+      <ProSelect onRemoteSearch={mockSearch} searchDebounce={10} dataTestid="remote-select" />,
     );
 
     const combobox = screen.getByRole('combobox');
     fireEvent.change(combobox, { target: { value: 'test' } });
-    
+
     await waitFor(() => {
       expect(mockSearch).toHaveBeenCalledWith('test');
     });
@@ -131,13 +131,7 @@ describe('ProSelect', () => {
   });
 
   it('keeps readonly label from labelInValue payload without options', () => {
-    render(
-      <ProSelect
-        readonly
-        labelInValue
-        value={{ value: 'running', label: '运行中' }}
-      />,
-    );
+    render(<ProSelect readonly labelInValue value={{ value: 'running', label: '运行中' }} />);
 
     expect(screen.getByText('运行中')).toBeInTheDocument();
     expect(screen.queryByText('running')).not.toBeInTheDocument();
@@ -195,5 +189,27 @@ describe('ProSelect', () => {
 
     vi.useRealTimers();
   });
-});
 
+  it('renders an ellipsis label wrapper in single mode when ellipsisTooltip is enabled', () => {
+    render(
+      <ProSelect
+        value="running"
+        ellipsisTooltip
+        options={[
+          {
+            label: '这是一段很长很长的状态文案，用来验证选中项省略展示',
+            value: 'running',
+          },
+        ]}
+        style={{ width: 120 }}
+      />,
+    );
+
+    expect(screen.getByText('这是一段很长很长的状态文案，用来验证选中项省略展示')).toHaveStyle({
+      display: 'block',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    });
+  });
+});

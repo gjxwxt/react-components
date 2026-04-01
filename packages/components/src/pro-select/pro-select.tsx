@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Select, Spin } from 'antd';
+import { Select, Spin, Tooltip } from 'antd';
 import type { SelectProps } from 'antd';
 import type { DefaultOptionType, LabeledValue, RefSelectProps } from 'antd/es/select';
 import { createTestId } from '@cvicse/react-utils';
@@ -46,14 +46,15 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
    */
   searchDebounce?: number;
   /**
-   * 自动开启虚拟滚动的数量阈值
-   * @default 100
-   */
-  virtualThreshold?: number;
-  /**
    * 远程搜索发生错误时的回调
    */
   onSearchError?: (error: unknown) => void;
+  /**
+   * 当选中项文字因宽度受限而省略时，自动显示 Tooltip
+   * 仅对单选模式下的 label 生效（基于 antd 5.11+ labelRender）
+   * @default false
+   */
+  ellipsisTooltip?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
@@ -61,6 +62,47 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
   /** 只读态宿主元素隐藏控制 */
   hidden?: boolean;
 }
+
+// ─── 省略 Tooltip label 渲染器 ─────────────────────────────────────────────────
+
+interface EllipsisLabelRendererProps {
+  label: React.ReactNode;
+}
+
+/**
+ * 检测文字是否溢出，溢出时才展示 Tooltip。
+ * 仅用于单选 labelRender 场景。
+ */
+const EllipsisLabelRenderer: React.FC<EllipsisLabelRendererProps> = ({ label }) => {
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const [isOverflow, setIsOverflow] = useState(false);
+
+  const handleMouseEnter = useCallback(() => {
+    const el = spanRef.current;
+    if (el) {
+      setIsOverflow(el.scrollWidth > el.clientWidth);
+    }
+  }, []);
+
+  return (
+    <Tooltip title={isOverflow ? label : null} placement="top">
+      <span
+        ref={spanRef}
+        onMouseEnter={handleMouseEnter}
+        style={{
+          display: 'block',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {label}
+      </span>
+    </Tooltip>
+  );
+};
+
+// ─── 工具函数 ──────────────────────────────────────────────────────────────────
 
 const defaultGetPopupContainer = (triggerNode: HTMLElement) =>
   triggerNode.parentElement ?? document.body;
@@ -171,6 +213,8 @@ function renderReadonlyValue(
   });
 }
 
+// ─── 主组件 ────────────────────────────────────────────────────────────────────
+
 export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref) => {
   const props = rawProps as InternalProps;
   const {
@@ -182,7 +226,7 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     readonly = false,
     onRemoteSearch,
     searchDebounce = 300,
-    virtualThreshold = 100,
+    ellipsisTooltip = false,
     value,
     loading: propsLoading,
     onSearch: propsOnSearch,
@@ -240,10 +284,6 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
   const mergedOptions =
     (onRemoteSearch ? (remoteOptions ?? propsOptions) : propsOptions) ?? EMPTY_OPTIONS;
   const searchEnabled = Boolean(onRemoteSearch || propsShowSearch);
-  const shouldVirtual = useMemo(
-    () => mergedOptions.length > virtualThreshold,
-    [mergedOptions, virtualThreshold],
-  );
 
   const handleSearch = useCallback(
     (keyword: string) => {
@@ -292,6 +332,12 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     [clearPendingSearch, onRemoteSearch, onSearchError, propsOnSearch, searchDebounce],
   );
 
+  // 单选 ellipsisTooltip 的 labelRender（仅在非多选模式下生效）
+  const ellipsisLabelRender = useCallback(
+    (option: { label?: React.ReactNode }) => <EllipsisLabelRenderer label={option.label} />,
+    [],
+  );
+
   if (readonly) {
     return (
       <span
@@ -333,9 +379,10 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
           locale.emptyText
         )
       }
-      virtual={propsVirtual ?? shouldVirtual}
+      virtual={propsVirtual}
       value={value}
       fieldNames={fieldNames}
+      labelRender={ellipsisTooltip && !mode ? ellipsisLabelRender : undefined}
       {...restProps}
     />
   );
