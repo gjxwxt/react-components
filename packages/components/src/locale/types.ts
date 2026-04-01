@@ -30,6 +30,13 @@ export interface SearchFormLocale {
   collapseText: string;
 }
 
+// ─── ProSteps ──────────────────────────────────────────────
+export interface ProStepsLocale {
+  prevText: string;
+  nextText: string;
+  finishText: string;
+}
+
 // ─── BatchUpload ───────────────────────────────────────────
 export interface BatchUploadLocale {
   uploadText: string;
@@ -106,6 +113,7 @@ export interface ProComponentsLocale {
   ProForm: ProFormLocale;
   ProDialog: ProDialogLocale;
   SearchForm: SearchFormLocale;
+  ProSteps: ProStepsLocale;
   BatchUpload: BatchUploadLocale;
   DynamicForm: DynamicFormLocale;
   ProTable: ProTableLocale;

@@ -23,6 +23,12 @@ const zhCN: ProComponentsLocale = {
     collapseText: '收起',
   },
 
+  ProSteps: {
+    prevText: '上一步',
+    nextText: '下一步',
+    finishText: '完成',
+  },
+
   BatchUpload: {
     uploadText: '开始上传',
     uploadingText: '上传中...',
@@ -68,10 +74,10 @@ const zhCN: ProComponentsLocale = {
     searchText: '搜索',
     actionText: '操作',
   },
- 
+
   ProSelect: {
     emptyText: '暂无数据',
   },
-}
+};
 
 export default zhCN;

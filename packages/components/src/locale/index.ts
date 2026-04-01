@@ -6,6 +6,7 @@ export type {
   ProFormLocale,
   ProDialogLocale,
   SearchFormLocale,
+  ProStepsLocale,
   BatchUploadLocale,
   DynamicFormLocale,
   ProTableLocale,

@@ -23,6 +23,12 @@ const enUS: ProComponentsLocale = {
     collapseText: 'Collapse',
   },
 
+  ProSteps: {
+    prevText: 'Previous',
+    nextText: 'Next',
+    finishText: 'Finish',
+  },
+
   BatchUpload: {
     uploadText: 'Upload',
     uploadingText: 'Uploading...',
@@ -68,10 +74,10 @@ const enUS: ProComponentsLocale = {
     searchText: 'Search',
     actionText: 'Actions',
   },
-  
+
   ProSelect: {
     emptyText: 'No Data',
   },
-}
+};
 
 export default enUS;

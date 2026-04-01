@@ -736,7 +736,7 @@ const WorkbenchPage: React.FC = () => {
             />
             <ProSteps
               current={Math.min(activeTask.progress, 3)}
-              steps={[{ title: '草稿' }, { title: '审核' }, { title: '执行' }, { title: '完成' }]}
+              items={[{ title: '草稿' }, { title: '审核' }, { title: '执行' }, { title: '完成' }]}
             />
             <div className="drawer-actions">
               <ProButton
