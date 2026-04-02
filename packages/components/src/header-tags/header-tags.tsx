@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import ReactDOM from 'react-dom';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
 import { Dropdown, Tabs } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
@@ -142,7 +143,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       tabMaxWidth = 220,
       closeIconVisibility = 'always',
       overflowMode = 'native',
-      overflowStep = 160,
+      overflowStep,
       dataTestid,
       onTabClick,
       onRoutesChange,
@@ -168,6 +169,12 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     const tabsHostRef = useRef<HTMLDivElement>(null);
     const [canScrollPrev, setCanScrollPrev] = useState(false);
     const [canScrollNext, setCanScrollNext] = useState(false);
+    const [contextMenuState, setContextMenuState] = useState<{
+      path: string;
+      x: number;
+      y: number;
+    } | null>(null);
+    const contextMenuOverlayClassName = `${scope.replace(/[^a-zA-Z0-9_-]/g, '-')}-context-menu`;
     const tabTitleMaxWidth = useMemo(() => toCssSize(tabMaxWidth), [tabMaxWidth]);
 
     const tabKeyEntries = useMemo(
@@ -329,6 +336,15 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       [],
     );
 
+    const getScrollDistance = useCallback(() => {
+      const navWrap = readNavWrap();
+      if (!navWrap) {
+        return Math.abs(overflowStep ?? 0);
+      }
+
+      return Math.abs(overflowStep ?? navWrap.clientWidth);
+    }, [overflowStep, readNavWrap]);
+
     const syncScrollButtonsState = useCallback(() => {
       if (overflowMode !== 'buttons') {
         setCanScrollPrev(false);
@@ -350,11 +366,13 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
     }, [overflowMode, readNavWrap]);
 
     const scrollTabsBy = useCallback(
-      (delta: number) => {
+      (direction: 1 | -1) => {
         const navWrap = readNavWrap();
         if (!navWrap) {
           return;
         }
+
+        const delta = getScrollDistance() * direction;
 
         if (typeof navWrap.scrollBy === 'function') {
           navWrap.scrollBy({ left: delta, behavior: 'smooth' });
@@ -364,7 +382,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
 
         window.requestAnimationFrame(syncScrollButtonsState);
       },
-      [readNavWrap, syncScrollButtonsState],
+      [getScrollDistance, readNavWrap, syncScrollButtonsState],
     );
 
     useEffect(() => {
@@ -379,15 +397,75 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       }
 
       const handleScroll = () => syncScrollButtonsState();
+      const handleWheel = (event: WheelEvent) => {
+        const deltaX = Math.abs(event.deltaX);
+        const deltaY = Math.abs(event.deltaY);
+        const nextDelta = deltaX > 0 ? event.deltaX : event.deltaY;
+
+        if (nextDelta === 0) {
+          return;
+        }
+
+        if (deltaX > deltaY || deltaY > 0) {
+          event.preventDefault();
+          navWrap.scrollLeft += nextDelta;
+          window.requestAnimationFrame(syncScrollButtonsState);
+        }
+      };
       navWrap.addEventListener('scroll', handleScroll, { passive: true });
+      navWrap.addEventListener('wheel', handleWheel, { passive: false });
       window.addEventListener('resize', handleScroll);
 
       return () => {
         window.cancelAnimationFrame(raf);
         navWrap.removeEventListener('scroll', handleScroll);
+        navWrap.removeEventListener('wheel', handleWheel);
         window.removeEventListener('resize', handleScroll);
       };
     }, [mergedRoutes, currentPath, overflowMode, readNavWrap, syncScrollButtonsState]);
+
+    useEffect(() => {
+      const tabNodes = tabsHostRef.current?.querySelectorAll<HTMLElement>('.ant-tabs-tab');
+      if (!tabNodes?.length) {
+        return;
+      }
+
+      tabNodes.forEach((node, index) => {
+        const route = mergedRoutes[index];
+        if (route) {
+          node.dataset.headerTagPath = route.path;
+        }
+      });
+    }, [mergedRoutes]);
+
+    useEffect(() => {
+      if (!contextMenuState) {
+        return;
+      }
+
+      const handlePointerDown = (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        if (target?.closest(`.${contextMenuOverlayClassName}`)) {
+          return;
+        }
+
+        setContextMenuState(null);
+      };
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') {
+          setContextMenuState(null);
+        }
+      };
+
+      document.addEventListener('mousedown', handlePointerDown);
+      document.addEventListener('keydown', handleKeyDown);
+
+      return () => {
+        document.removeEventListener('mousedown', handlePointerDown);
+        document.removeEventListener('keydown', handleKeyDown);
+      };
+    }, [contextMenuOverlayClassName, contextMenuState]);
 
     const items = useMemo<TabsProps['items']>(
       () =>
@@ -395,7 +473,15 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           const tabKey = pathToKey.get(item.path) ?? createSafeTabKey(item.path);
           const label = (
             <span
-              className={styles.tabLabel}
+              className={cx(
+                styles.tabLabel,
+                closeIconVisibility === 'hover' && !item.affix
+                  ? styles.tabLabelHoverClosable
+                  : undefined,
+              )}
+              data-hover-close-balance={
+                closeIconVisibility === 'hover' && !item.affix ? 'true' : undefined
+              }
               data-testid={createTestId(scope, `tab-label-${index}`)}
             >
               {getIconNode(item.icon)}
@@ -412,33 +498,11 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
 
           return {
             key: tabKey,
-            label: enableContextMenu ? (
-              <Dropdown
-                trigger={['contextMenu']}
-                menu={{
-                  items: menuItems,
-                  onClick: ({ key }) => closeByCommand(key as HeaderTagsCommand, item.path),
-                }}
-              >
-                {label}
-              </Dropdown>
-            ) : (
-              label
-            ),
+            label,
             closable: !item.affix,
           };
         }),
-      [
-        cx,
-        enableContextMenu,
-        menuItems,
-        mergedRoutes,
-        pathToKey,
-        scope,
-        styles,
-        tabTitleMaxWidth,
-        closeByCommand,
-      ],
+      [cx, mergedRoutes, pathToKey, scope, styles, tabTitleMaxWidth, closeIconVisibility],
     );
 
     const defaultMoreNode = (
@@ -464,7 +528,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
             icon={<LeftOutlined />}
             aria-label={locale.scrollPrev}
             disabled={!canScrollPrev}
-            onClick={() => scrollTabsBy(-Math.abs(overflowStep))}
+            onClick={() => scrollTabsBy(-1)}
             dataTestid={createTestId(scope, 'scroll-prev')}
           />
           <ProButton
@@ -473,10 +537,41 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
             icon={<RightOutlined />}
             aria-label={locale.scrollNext}
             disabled={!canScrollNext}
-            onClick={() => scrollTabsBy(Math.abs(overflowStep))}
+            onClick={() => scrollTabsBy(1)}
             dataTestid={createTestId(scope, 'scroll-next')}
           />
         </div>
+      ) : null;
+
+    const contextMenuNode =
+      enableContextMenu && contextMenuState ? (
+        <Dropdown
+          open
+          trigger={[]}
+          overlayClassName={contextMenuOverlayClassName}
+          onOpenChange={(open) => {
+            if (!open) {
+              setContextMenuState(null);
+            }
+          }}
+          menu={{
+            items: menuItems,
+            onClick: ({ key }) => {
+              closeByCommand(key as HeaderTagsCommand, contextMenuState.path);
+              setContextMenuState(null);
+            },
+          }}
+        >
+          <span
+            style={{
+              position: 'fixed',
+              left: contextMenuState.x,
+              top: contextMenuState.y,
+              width: 1,
+              height: 1,
+            }}
+          />
+        </Dropdown>
       ) : null;
 
     return (
@@ -486,6 +581,27 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         data-testid={createTestId(scope, 'container')}
         data-close-icon-visibility={closeIconVisibility}
         data-overflow-mode={overflowMode}
+        onContextMenuCapture={
+          enableContextMenu
+            ? (event) => {
+                const tabNode = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+                  '.ant-tabs-tab[data-header-tag-path]',
+                );
+                const tabPath = tabNode?.dataset.headerTagPath;
+
+                if (!tabPath) {
+                  return;
+                }
+
+                event.preventDefault();
+                setContextMenuState({
+                  path: tabPath,
+                  x: event.clientX,
+                  y: event.clientY,
+                });
+              }
+            : undefined
+        }
       >
         <div ref={tabsHostRef} className={styles.tabsHost}>
           <Tabs
@@ -511,6 +627,9 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
               defaultNode: defaultMoreNode,
             })
           : defaultMoreNode}
+        {contextMenuNode && typeof document !== 'undefined'
+          ? ReactDOM.createPortal(contextMenuNode, document.body)
+          : null}
       </div>
     );
   },

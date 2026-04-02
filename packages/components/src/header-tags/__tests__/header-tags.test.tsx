@@ -106,6 +106,22 @@ describe('HeaderTags', () => {
     expect(closeOthersLink).toBeInTheDocument();
   });
 
+  it('closes context menu when clicking outside', async () => {
+    render(
+      <div>
+        <HeaderTags routes={routes} activePath="/assets" />
+        <button type="button">Outside</button>
+      </div>,
+    );
+
+    fireEvent.contextMenu(screen.getByText('资产中心'));
+    expect(await screen.findByTestId('header-tags--close-others')).toBeInTheDocument();
+
+    fireEvent.mouseDown(screen.getByText('Outside'));
+
+    expect(screen.queryByTestId('header-tags--close-others')).not.toBeInTheDocument();
+  });
+
   it('supports custom renderMore', () => {
     render(
       <HeaderTags

@@ -23,6 +23,14 @@ export const useStyles = createStyles(({ css, token }) => ({
   tabLabel: css`
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 0;
+    transition:
+      padding-left 0.2s ease,
+      transform 0.2s ease;
+  `,
+  tabLabelHoverClosable: css`
+    padding-left: calc(${token.fontSizeSM}px + ${token.marginXS}px);
   `,
   tabTitle: css`
     display: inline-block;
@@ -41,6 +49,12 @@ export const useStyles = createStyles(({ css, token }) => ({
       scrollbar-width: none;
     }
 
+    .ant-tabs-nav-wrap::before,
+    .ant-tabs-nav-wrap::after {
+      display: none !important;
+      box-shadow: none !important;
+    }
+
     .ant-tabs-nav-wrap::-webkit-scrollbar {
       display: none;
     }
@@ -54,10 +68,27 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
   `,
   tabsCloseIconOnHover: css`
+    .ant-tabs-tab-btn {
+      min-width: 0;
+    }
+
     .ant-tabs-tab-remove {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(${token.fontSizeSM}px + ${token.marginXS}px);
+      margin-left: 0;
+      margin-right: 0;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease;
+    }
+
+    .ant-tabs-tab:hover [data-hover-close-balance='true'],
+    .ant-tabs-tab-active [data-hover-close-balance='true'],
+    .ant-tabs-tab:focus-within [data-hover-close-balance='true'] {
+      padding-left: ${token.marginXXS}px;
+      transform: translateX(calc(-1 * (${token.fontSizeSM}px + ${token.marginXS}px) / 2));
     }
 
     .ant-tabs-tab:hover .ant-tabs-tab-remove,

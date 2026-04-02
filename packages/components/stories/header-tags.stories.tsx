@@ -105,7 +105,7 @@ const meta: Meta<typeof HeaderTags> = {
     },
     overflowStep: {
       control: 'number',
-      description: '两侧按钮每次滚动距离，默认 160',
+      description: '两侧按钮每次滚动距离；不传时默认按当前可视区域宽度整页滚动',
     },
     enableContextMenu: {
       control: 'boolean',
@@ -250,7 +250,11 @@ const manyRoutes = Array.from({ length: 24 }, (_, i) => ({
 
     return (
       <Space direction="vertical" style={{ width: '100%' }}>
-        <Alert type="info" showIcon message="使用右侧两个按钮可以横向滚动页签。" />
+        <Alert
+          type="info"
+          showIcon
+          message="支持按钮翻页和鼠标滚轮横向滚动；未传 overflowStep 时默认整页滚动。"
+        />
         <HeaderTags routes={manyRoutes} activePath="/page-8" overflowMode="buttons" />
       </Space>
     );
