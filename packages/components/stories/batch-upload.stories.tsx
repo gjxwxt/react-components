@@ -6,12 +6,41 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import { BatchUpload } from '../src/batch-upload';
 import { ProCard } from '../src/pro-card';
 import { ProPageHeader } from '../src/pro-page-header';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const batchUploadSubmitContextDetail = createObjectTypeDetail({
+  name: 'BatchUploadSubmitContext',
+  fields: [
+    { name: 'files', type: 'UploadFile[]', description: '当前待上传的所有文件' },
+    { name: 'failedFiles', type: 'UploadFile[]', description: '当前状态为 error 的文件' },
+    { name: 'signal', type: 'AbortSignal', description: '用于取消上传的信号' },
+    {
+      name: 'setFileStatus',
+      type: '(uid, status, error?) => void',
+      description: '手动回写单个文件状态',
+    },
+  ],
+});
+
+const batchUploadSummaryDetail = createObjectTypeDetail({
+  name: 'BatchUploadSummary',
+  fields: [
+    { name: 'successCount', type: 'number', description: '成功上传的文件总数' },
+    { name: 'errorCount', type: 'number', description: '失败上传的文件总数' },
+    { name: 'errors', type: 'Array<{ uid, name, message }>', description: '错误文件明细列表' },
+  ],
+});
 
 const meta = {
-  title: '业务组件/BatchUpload-批量上传',
+  title: '数据展示/BatchUpload-批量上传',
   component: BatchUpload,
-  parameters: {
-    layout: 'fullscreen',
+  argTypes: {
+    onSubmitUpload: {
+      description: batchUploadSubmitContextDetail,
+    },
+    onComplete: {
+      description: batchUploadSummaryDetail,
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof BatchUpload>;
@@ -21,11 +50,6 @@ type Story = StoryObj<typeof meta>;
 
 export const 导入中心模板: Story = {
   name: '导入中心模板',
-  parameters: {
-    controls: {
-      disable: true,
-    },
-  },
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([
       { uid: 'import-1', name: '资产基础模板.xlsx', status: 'done' },
@@ -109,10 +133,20 @@ export const 导入中心模板: Story = {
             </ProCard>
 
             <ProCard header="结果摘要" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12 }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: 12,
+                }}
+              >
                 {[
                   { label: '成功文件', value: successCount, color: 'green' },
-                  { label: '失败文件', value: errorCount, color: errorCount > 0 ? 'volcano' : 'green' },
+                  {
+                    label: '失败文件',
+                    value: errorCount,
+                    color: errorCount > 0 ? 'volcano' : 'green',
+                  },
                   { label: '当前批次', value: fileList.length, color: 'blue' },
                 ].map((item) => (
                   <div
@@ -140,6 +174,34 @@ export const 导入中心模板: Story = {
       </div>
     );
   },
+  parameters: {
+    controls: {
+      disable: true,
+    },
+    docs: {
+      source: {
+        code: `
+<ProPageHeader
+  title="批量导入中心"
+  extra={<Tag color="blue">支持：csv / xlsx / json</Tag>}
+/>
+<BatchUpload
+  onSubmitUpload={async ({ files }) => {
+    // 模拟服务端校验
+    return files.map(file => ({
+      uid: file.uid,
+      status: file.name.includes('失败') ? 'error' : 'done',
+    }));
+  }}
+  onRetry={(failedFiles) => {
+    // 模拟重试逻辑
+  }}
+  showSummary
+  uploadText="开始校验并导入"
+/>`,
+      },
+    },
+  },
 };
 
 export const Basic: Story = {
@@ -152,6 +214,21 @@ export const Controlled: Story = {
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([]);
     return <BatchUpload fileList={fileList} onFileListChange={setFileList} />;
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [fileList, setFileList] = React.useState<UploadFile[]>([]);
+
+return (
+  <BatchUpload
+    fileList={fileList}
+    onFileListChange={setFileList}
+  />
+);`,
+      },
+    },
   },
 };
 
@@ -177,6 +254,23 @@ export const WithCustomSubmit: Story = {
         }}
       />
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<BatchUpload
+  onSubmitUpload={async ({ files }) => {
+    // 注入了失败隔离和重试能力，返回结果数组即可
+    return files.map(file => ({
+      uid: file.uid,
+      status: file.name.includes('failed') ? 'error' : 'done',
+      errorMessage: '模拟校验失败',
+    }));
+  }}
+/>`,
+      },
+    },
   },
 };
 
@@ -216,5 +310,22 @@ export const PartialFailureWithRetry: Story = {
         }}
       />
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<BatchUpload
+  onRetry={(failedFiles) => {
+    // 用户点击重试按钮时触发，一般用于重新提交失败的文件
+    console.log('重试文件:', failedFiles);
+  }}
+  onComplete={(summary) => {
+    // 整个批次结束时的汇总
+    console.log('成功:', summary.successCount, '失败:', summary.errorCount);
+  }}
+/>`,
+      },
+    },
   },
 };

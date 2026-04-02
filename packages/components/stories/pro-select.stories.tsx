@@ -5,11 +5,31 @@ import { Button, Divider, Space, Tag, Tooltip } from 'antd';
 import { PlusOutlined, SmileOutlined } from '@ant-design/icons';
 import type { SelectProps } from 'antd';
 import { ProSelect } from '../src/pro-select';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const proSelectOptionDetail = createObjectTypeDetail({
+  name: 'ProSelectOption',
+  fields: [{ name: 'role', type: 'string', optional: true, description: '业务字段：职位 (示例)' }],
+  notes: [
+    'ProSelect 支持在 options 中携带任意业务字段，这些字段会原样保留并在 onChange(value, option) 的第二个参数中完整返回。',
+    '这对于需要根据选项变化来更新表单其他非值字段（如描述、关联 ID）的场景非常有用。',
+  ],
+  example: [
+    'const options = [',
+    "  { label: '张三', value: 'zs', dept: '开发部', role: '资深专家' },",
+    "  { label: '李四', value: 'ls', dept: '设计部', role: '高级设计师' },",
+    '];',
+    '',
+    'onChange={(val, option) => {',
+    "  console.log('选中的部门:', option.dept);",
+    '}}',
+  ],
+});
 
 // ─── Meta ─────────────────────────────────────────────────────────────────────
 
 const meta = {
-  title: '表单/ProSelect-选择器',
+  title: '数据展示/ProSelect-选择器',
   component: ProSelect,
   parameters: {
     layout: 'padded',
@@ -36,6 +56,15 @@ const meta = {
     ellipsisTooltip: {
       control: 'boolean',
       description: '文字省略时自动展示 Tooltip（仅单选模式）',
+    },
+    options: {
+      description: '下拉选择项数据源。',
+      table: {
+        type: {
+          summary: 'ProSelectOption[]',
+          detail: proSelectOptionDetail,
+        },
+      },
     },
   },
 } satisfies Meta<typeof ProSelect>;

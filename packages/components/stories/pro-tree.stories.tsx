@@ -13,6 +13,45 @@ import type { TreeDataNode } from 'antd';
 import { ProTree } from '../src/pro-tree';
 import { ProCard } from '../src/pro-card';
 import { ProButton } from '../src/pro-button';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const proTreeNodeDetail = createObjectTypeDetail({
+  name: 'ProTreeNode',
+  fields: [
+    { name: 'title', type: 'ReactNode', description: '节点显示的文本' },
+    { name: 'key', type: 'string | number', description: '节点唯一标识' },
+    { name: 'children', type: 'ProTreeNode[]', optional: true, description: '子节点' },
+    { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用选择和点击' },
+    { name: 'disableCheckbox', type: 'boolean', optional: true, description: '禁选复选框' },
+    { name: 'selectable', type: 'boolean', optional: true, description: '是否可选中' },
+    { name: 'icon', type: 'ReactNode', optional: true, description: '自定义节点图标' },
+    { name: 'isLeaf', type: 'boolean', optional: true, description: '是否为叶子节点' },
+  ],
+  notes: [
+    '这是 standard antd Tree 节点数据结构的扩展，增加了一些业务特化属性。',
+    '大部分情况你只需要关注 title, key 和 children。',
+  ],
+  example: [
+    'const treeData: ProTreeNode[] = [',
+    "  { title: '部门组', key: 'dept', children: [",
+    "    { title: '前端', key: 'fe', isLeaf: true }",
+    '  ] }',
+    '];',
+  ],
+});
+
+const searchPropsDetail = createObjectTypeDetail({
+  name: 'SearchProps',
+  fields: [
+    { name: 'placeholder', type: 'string', optional: true, description: '搜索框占位符' },
+    { name: 'allowClear', type: 'boolean', optional: true, description: '是否允许清除' },
+    { name: 'onSearch', type: '(value, event) => void', optional: true, description: '搜索回调' },
+  ],
+  notes: [
+    '这是 antd 原生 Input.Search 配置的透传。',
+    '如果不传该属性或传 true，将使用默认配置。传对象可以高度定制。',
+  ],
+});
 
 const meta: Meta<typeof ProTree> = {
   title: '数据展示/ProTree-高级树',
@@ -36,6 +75,7 @@ const meta: Meta<typeof ProTree> = {
       table: {
         type: {
           summary: 'boolean | SearchProps',
+          detail: searchPropsDetail,
         },
       },
     },
@@ -80,6 +120,24 @@ const meta: Meta<typeof ProTree> = {
     actionRender: {
       control: false,
       table: { type: { summary: '(node) => ReactNode' } },
+    },
+    treeData: {
+      description: '树的数据源。',
+      table: {
+        type: {
+          summary: 'ProTreeNode[]',
+          detail: proTreeNodeDetail,
+        },
+      },
+    },
+    onExpand: {
+      control: false,
+      description: '展开/收起节点时触发',
+      table: {
+        type: {
+          summary: '(expandedKeys, info) => void',
+        },
+      },
     },
   },
 };
@@ -177,6 +235,41 @@ export const 基础用法与本地搜索: Story = {
         </ProCard>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const basicTreeData = [
+  {
+    title: '研发中心',
+    key: 'dev',
+    children: [
+      {
+        title: '前端架构组',
+        key: 'fe',
+        children: [
+          { title: '李架构', key: 'li' },
+          { title: '张核心', key: 'zhang' },
+        ],
+      },
+    ],
+  },
+];
+
+<ProCard header="组织架构树" shadow="never" bodyStyle={{ padding: 0 }}>
+  <ProTree
+    treeData={basicTreeData}
+    showSearch={{ placeholder: '模糊搜索名称' }}
+    defaultExpandAll
+    defaultExpandLevel={2}
+    panel={false}
+    style={{ padding: 8, height: '100%' }}
+    treeHeight={400}
+  />
+</ProCard>`,
+      },
+    },
   },
 };
 
@@ -477,6 +570,35 @@ export const 节点快捷操作与工具栏: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProCard header="分类管理" shadow="never" bodyStyle={{ padding: 0 }}>
+  <ProTree
+    treeData={basicTreeData}
+    showSearch
+    toolbar={
+      <Space size={4}>
+        <ProButton type="text" icon={<PlusOutlined />} onClick={() => message.info('新建根节点')} />
+        <ProButton type="text" icon={<ReloadOutlined />} onClick={() => message.info('刷新树')} />
+      </Space>
+    }
+    actionRender={(node) => (
+      <Space size={4} className="tree-node-actions">
+        <EditOutlined onClick={() => message.info(\`编辑: \${node.title}\`)} />
+        <PlusOutlined onClick={() => message.success(\`新增下级: \${node.title}\`)} />
+        <DeleteOutlined onClick={() => message.error(\`删除: \${node.title}\`)} />
+      </Space>
+    )}
+    panel={false}
+    style={{ padding: 8, height: '100%' }}
+    treeHeight={400}
+  />
+</ProCard>`,
+      },
+    },
+  },
 };
 
 export const 异步远程搜索_受控模式: Story = {
@@ -519,6 +641,32 @@ export const 异步远程搜索_受控模式: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [keyword, setKeyword] = useState('');
+// 模拟服务端根据 keyword 返回过滤后的 treeData
+const remoteData = useMemo(() => {
+  if (!keyword) return basicTreeData;
+  return searchRemote(keyword);
+}, [keyword]);
+
+return (
+  <ProTree
+    searchMode="remote"
+    showSearch={{ placeholder: '搜索词会发送给后端' }}
+    treeData={remoteData}
+    onSearch={(val) => {
+      // 开启 loading 或触发异步请求
+      setKeyword(val);
+    }}
+    defaultExpandAll
+  />
+);`,
+      },
+    },
+  },
 };
 
 export const 海量数据虚拟滚动压测: Story = {
@@ -542,5 +690,24 @@ export const 海量数据虚拟滚动压测: Story = {
         </ProCard>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+// 渲染 8000 个节点
+const bigData = useMemo(() => generateBigData(20, 20, 20), []);
+
+return (
+  <ProTree
+    treeData={bigData}
+    showSearch={{ placeholder: '在 8000 个节点中搜索' }}
+    panel={false}
+    style={{ padding: 8 }}
+    treeHeight={400} // 必须指定高度以启用虚拟滚动
+  />
+);`,
+      },
+    },
   },
 };

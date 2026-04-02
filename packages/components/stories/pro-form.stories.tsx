@@ -1,15 +1,86 @@
-﻿import React from 'react';
+import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Alert, Input, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
 import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProForm, type ProFormField, type ProFormRef } from '../src/pro-form';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const proFormFieldDetail = createObjectTypeDetail({
+  name: 'ProFormField',
+  fields: [
+    { name: 'key', type: 'string', description: '字段唯一标识（推荐）' },
+    { name: 'name', type: 'string', description: '字段唯一标识（兼容写法）' },
+    { name: 'label', type: 'ReactNode', description: '字段标签' },
+    {
+      name: 'type',
+      type: 'ProFormFieldType',
+      description: '字段类型 ("input" | "select" | "date" 等)',
+    },
+    { name: 'readonly', type: 'boolean', optional: true, description: '是否只读' },
+    { name: 'colSpan', type: 'number', optional: true, description: '网格布局所占列数' },
+    { name: 'tooltip', type: 'ReactNode', optional: true, description: '标签旁边的提示信息' },
+    { name: 'hidden', type: 'boolean | function', optional: true, description: '是否隐藏' },
+    { name: 'placeholder', type: 'string', optional: true, description: '占位符' },
+    { name: 'options', type: "SelectProps['options']", optional: true, description: '下拉选项' },
+    {
+      name: 'formItemProps',
+      type: 'FormItemProps',
+      optional: true,
+      description: '透传给 antd Form.Item 的属性',
+    },
+    {
+      name: 'componentProps',
+      type: 'Record<string, any>',
+      optional: true,
+      description: '透传给具体控件的属性',
+    },
+    {
+      name: 'render',
+      type: '(context) => ReactNode',
+      optional: true,
+      description: '自定义渲染函数',
+    },
+  ],
+  notes: [
+    '推荐优先使用 key 作为字段唯一标识，name 仅作为 antd Form 的兼容保留。',
+    '80% 的场景可以通过 type + componentProps 完成，复杂逻辑推荐使用 render 逃生舱。',
+    'readonly 状态下，ProForm 会自动根据 type 渲染对应的展示态组件。',
+  ],
+  example: [
+    'const field: ProFormField = {',
+    "  key: 'status',",
+    "  label: '审核状态',",
+    "  type: 'select',",
+    "  options: [{ label: '通过', value: 'pass' }, { label: '拒绝', value: 'reject' }],",
+    '  formItemProps: { rules: [{ required: true }] },',
+    '};',
+  ],
+});
+
+const proFormDependencyDetail = createObjectTypeDetail({
+  name: 'ProFormDependency',
+  fields: [{ name: 'resetOnSourceChange', type: 'boolean', description: '源变动时是否清空目标值' }],
+  notes: [
+    '通过声明式联动减少业务代码中的 useEffect 数量，逻辑更内聚。',
+    'optionsMap 适合简单的“A 选 1，B 显示 [x, y]”场景；复杂联动建议使用 hidden 函数。',
+  ],
+  example: [
+    '// 当 "type" 字段值为 "external" 时，隐藏 "internalId" 字段',
+    '{',
+    "  source: 'type',",
+    "  target: 'internalId',",
+    "  hidden: (sourceValue) => sourceValue === 'external',",
+    '  resetOnSourceChange: true,',
+    '}',
+  ],
+});
 
 type Story = StoryObj<typeof meta>;
 
 const meta = {
-  title: '表单/ProForm-表单',
+  title: '数据展示/ProForm-表单',
   component: ProForm,
   parameters: {
     layout: 'padded',
@@ -74,6 +145,24 @@ const meta = {
     submitOnEnter: {
       control: 'boolean',
       description: '是否允许在单行输入组件按 Enter 提交，默认 true',
+    },
+    fields: {
+      description: '表单字段配置列表。',
+      table: {
+        type: {
+          summary: 'ProFormField[]',
+          detail: proFormFieldDetail,
+        },
+      },
+    },
+    dependencies: {
+      description: '动态联动配置，用于处理字段间的显隐、选项更新等逻辑。',
+      table: {
+        type: {
+          summary: 'ProFormDependency[]',
+          detail: proFormDependencyDetail,
+        },
+      },
     },
   },
   tags: ['autodocs'],
@@ -168,6 +257,45 @@ export const Basic: Story = {
     },
     fields: basicScenarioFields,
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const fields = [
+  {
+    key: 'name',
+    label: '任务名称',
+    type: 'input',
+    placeholder: '请输入任务名称',
+    tooltip: '常见场景：这里展示 question icon + tooltip 说明',
+    formItemProps: {
+      rules: [{ required: true, message: '请输入任务名称' }],
+    },
+  },
+  { key: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+  {
+    key: 'status',
+    label: '任务状态',
+    type: 'select',
+    options: [
+      { label: '待处理', value: 'todo' },
+      { label: '处理中', value: 'processing' },
+      { label: '已完成', value: 'done' },
+    ],
+  },
+  { key: 'planRange', label: '计划时间', type: 'dateRange' },
+  { key: 'autoNotify', label: '自动通知', type: 'switch' },
+];
+
+<ProForm
+  labelWidth={140}
+  initialValues={{ name: '审批任务', owner: '陈舟' }}
+  fields={fields}
+  onSubmit={(values) => console.log(values)}
+/>`,
+      },
+    },
+  },
 };
 
 export const Validation: Story = {
@@ -218,6 +346,51 @@ export const Validation: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [result, setResult] = React.useState('尚未提交');
+
+return (
+  <div style={{ display: 'grid', gap: 12 }}>
+    <ProForm
+      labelWidth={140}
+      initialValues={{ priority: 'P1' }}
+      fields={[
+        {
+          name: 'name',
+          label: '任务名称',
+          type: 'input',
+          placeholder: '必填，至少 3 个字符',
+          formItemProps: {
+            rules: [
+              { required: true, message: '请输入任务名称' },
+              { min: 3, message: '长度至少 3 个字符' },
+            ],
+          },
+        },
+        {
+          name: 'owner',
+          label: '负责人',
+          type: 'input',
+          formItemProps: { rules: [{ required: true, message: '请输入负责人' }] },
+        },
+        {
+          name: 'priority',
+          label: '优先级',
+          type: 'select',
+          options: [{ label: 'P0', value: 'P0' }, { label: 'P1', value: 'P1' }, { label: 'P2', value: 'P2' }],
+        },
+      ]}
+      onSubmit={(values) => setResult(\`提交成功: \${JSON.stringify(values)}\`)}
+    />
+    <Alert type="info" showIcon message={result} />
+  </div>
+);`,
+      },
+    },
+  },
 };
 
 export const ReadonlyAndDisabled: Story = {
@@ -262,6 +435,36 @@ export const ReadonlyAndDisabled: Story = {
       />
     </Space>
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<Space direction="vertical" style={{ width: '100%' }} size={16}>
+  {/* 全表单只读 */}
+  <ProForm
+    labelWidth={140}
+    readonly
+    fields={[
+      { name: 'readonlyName', label: '只读字段', type: 'input' },
+      { name: 'readonlyMode', label: '只读选择', type: 'select', options: [...] },
+    ]}
+    initialValues={{ readonlyName: '只读内容', readonlyMode: 'simple' }}
+  />
+  
+  {/* 全表单禁用 */}
+  <ProForm disabled fields={baseFields} initialValues={...} />
+  
+  {/* 字段级精细控制 */}
+  <ProForm
+    fields={[
+      { name: 'mixReadonly', label: '字段级只读', type: 'input', readonly: true },
+      { name: 'mixEditable', label: '字段级可编辑', type: 'input' },
+    ]}
+  />
+</Space>`,
+      },
+    },
+  },
 };
 
 export const InlineForm: Story = {
@@ -305,6 +508,26 @@ export const InlineForm: Story = {
       }
     />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  layout="inline"
+  fields={[
+    { name: 'keyword', label: '关键词', type: 'input' },
+    { name: 'status', label: '状态', type: 'select', options: [...] },
+  ]}
+  operation={
+    <Space>
+      <ProButton type="primary">查询</ProButton>
+      <ProButton>重置</ProButton>
+    </Space>
+  }
+/>`,
+      },
+    },
+  },
 };
 
 export const FieldTypesGallery: Story = {
@@ -380,6 +603,30 @@ export const FieldTypesGallery: Story = {
       ]}
     />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  columns={2}
+  fields={[
+    { key: 'title', label: '输入框', type: 'input' },
+    { key: 'summary', label: '多行输入', type: 'textarea' },
+    { key: 'mode', label: '下拉单选', type: 'select', options: [...] },
+    { key: 'tags', label: '下拉多选', type: 'multiSelect', options: [...] },
+    { key: 'priority', label: '单选组', type: 'radio', options: [...] },
+    { key: 'channels', label: '多选组', type: 'checkboxGroup', options: [...] },
+    { key: 'agreement', label: '单个勾选', type: 'checkbox', placeholder: '...' },
+    { key: 'enabled', label: '开关', type: 'switch' },
+    { key: 'amount', label: '数字', type: 'number' },
+    { key: 'executeDate', label: '日期', type: 'date' },
+    { key: 'executeTime', label: '时间', type: 'time' },
+    { key: 'activeRange', label: '日期区间', type: 'dateRange' },
+  ]}
+/>`,
+      },
+    },
+  },
 };
 
 export const SizeAndLabelLayout: Story = {
@@ -420,6 +667,23 @@ export const SizeAndLabelLayout: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [layout, setLayout] = React.useState('vertical');
+const [size, setSize] = React.useState('middle');
+
+return (
+  <ProForm
+    layout={layout}
+    size={size}
+    fields={baseFields}
+  />
+);`,
+      },
+    },
+  },
 };
 
 export const HorizontalLabelWidth: Story = {
@@ -459,6 +723,23 @@ export const HorizontalLabelWidth: Story = {
       </Space>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  layout="horizontal"
+  labelWidth={140}
+  fields={fields}
+/>
+<ProForm
+  layout="horizontal"
+  labelWidth={180}
+  fields={fields}
+/>`,
+      },
+    },
+  },
 };
 
 export const LabelPositionCompat: Story = {
@@ -492,6 +773,18 @@ export const LabelPositionCompat: Story = {
         />
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  labelPosition="right" // 可选 left | right | top
+  labelWidth={140}
+  fields={baseFields}
+/>`,
+      },
+    },
   },
 };
 
@@ -527,6 +820,23 @@ export const GridLayout: Story = {
       ]}
     />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  columns={3}
+  fields={[
+    { name: 'name', label: '任务名称', type: 'input', colSpan: 2, placeholder: '占两列' },
+    { name: 'owner', label: '负责人', type: 'input', placeholder: '占一列' },
+    { name: 'priority', label: '优先级', type: 'select', options: [...] },
+    { name: 'startDate', label: '开始时间', type: 'date' },
+    { name: 'endDate', label: '结束时间', type: 'date' },
+  ]}
+/>`,
+      },
+    },
+  },
 };
 
 export const CustomOperation: Story = {
@@ -552,6 +862,24 @@ export const CustomOperation: Story = {
         <Alert type="success" showIcon message={message} />
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  fields={baseFields}
+  operation={
+    <Space>
+      <ProButton onClick={() => setMessage('已保存草稿')}>保存草稿</ProButton>
+      <ProButton type="primary" onClick={() => setMessage('已提交审批')}>
+        提交审批
+      </ProButton>
+    </Space>
+  }
+/>`,
+      },
+    },
   },
 };
 
@@ -600,6 +928,22 @@ export const FooterAlignAndEnter: Story = {
         />
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  footerAlign="right"
+  submitOnEnter
+  fields={[
+    { name: 'keyword', label: '关键词', type: 'input' },
+    ...
+  ]}
+  onSubmit={(values) => ...}
+/>`,
+      },
+    },
   },
 };
 
@@ -704,6 +1048,39 @@ export const Dependencies: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  dependencies={[
+    {
+      source: 'mode',
+      target: 'templateKeep',
+      optionsMap: {
+        simple: [...],
+        advanced: [...],
+      },
+    },
+    {
+      source: 'mode',
+      target: 'templateReset',
+      resetOnSourceChange: true,
+      optionsMap: {
+        simple: [...],
+        advanced: [...],
+      },
+    },
+  ]}
+  fields={[
+    { name: 'mode', label: '模式', type: 'select', options: [...] },
+    { name: 'templateKeep', label: '模板（默认不清空）', type: 'select' },
+    { name: 'templateReset', label: '模板（显式开启 resetOnSourceChange）', type: 'select' },
+  ]}
+/>`,
+      },
+    },
+  },
 };
 
 export const CustomFieldSuffix: Story = {
@@ -731,6 +1108,29 @@ export const CustomFieldSuffix: Story = {
       ]}
     />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  fields={[
+    {
+      name: 'keyword',
+      label: '关键词',
+      type: 'input',
+      render: () => (
+        <Space>
+          <Input placeholder="请输入关键词" />
+          <Tag color="blue">后缀标签</Tag>
+          <ProButton size="small">校验</ProButton>
+        </Space>
+      ),
+    },
+  ]}
+/>`,
+      },
+    },
+  },
 };
 
 export const SchemaAndExtensionContract: Story = {
@@ -805,6 +1205,24 @@ export const SchemaAndExtensionContract: Story = {
         <Tag color="blue">{result}</Tag>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProConfigProvider componentRegistry={{ 'custom-note': RegistryInput }}>
+  <ProForm
+    dependencies={[{ source: 'mode', target: 'template', resetOnSourceChange: true, optionsMap: ... }]}
+    fields={[
+      { name: 'mode', label: '模式', type: 'select', options: [...] },
+      { name: 'template', label: '模板', type: 'select' },
+      { name: 'note', label: '扩展字段', type: 'custom-note' },
+      { name: 'readonlySummary', label: '只读摘要', type: 'input', readonly: true },
+    ]}
+  />
+</ProConfigProvider>`,
+      },
+    },
   },
 };
 
@@ -947,6 +1365,35 @@ export const CustomWholeItem: Story = {
       />
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  fields={[
+    { name: 'name', label: '任务名称', type: 'input' },
+    {
+      name: 'strategy',
+      label: '审批策略（整体自定义）',
+      render: ({ values, form }) => {
+        const strategy = values.strategy;
+        const updateStrategy = (patch) => form.setFieldValue('strategy', { ...strategy, ...patch });
+        
+        return (
+          <div className="custom-panel">
+            <Space>
+              <ProButton onClick={() => updateStrategy({ level: 'strict' })}>严格</ProButton>
+              ...
+            </Space>
+          </div>
+        );
+      }
+    }
+  ]}
+/>`,
+      },
+    },
+  },
 };
 
 export const HiddenAndMultiHidden: Story = {
@@ -1068,6 +1515,25 @@ export const NormalizeValuesContract: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  normalizeValues={(values) => ({
+    ...values,
+    keyword: typeof values.keyword === 'string' ? values.keyword.trim() : values.keyword,
+    code: typeof values.code === 'string' ? values.code.trim().toUpperCase() : values.code,
+  })}
+  fields={[
+    { name: 'keyword', label: '关键词', type: 'input' },
+    { name: 'code', label: '编码', type: 'input' },
+  ]}
+  onSubmit={(values) => console.log(values)}
+/>`,
+      },
+    },
+  },
 };
 
 export const RefControl: Story = {
@@ -1096,5 +1562,23 @@ export const RefControl: Story = {
         <ProForm ref={ref} labelWidth={STORY_LABEL_WIDTH} fields={baseFields} />
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const ref = React.useRef<ProFormRef>(null);
+
+return (
+  <>
+    <Space>
+      <ProButton onClick={() => ref.current?.setValues({ ... })}>填充</ProButton>
+      <ProButton onClick={() => ref.current?.resetFields()}>重置</ProButton>
+    </Space>
+    <ProForm ref={ref} fields={baseFields} />
+  </>
+);`,
+      },
+    },
   },
 };

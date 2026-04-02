@@ -7,6 +7,36 @@ import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProECharts, type ProEChartsRef } from '../src/pro-echarts';
 import { ProPageHeader } from '../src/pro-page-header';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const echartsOptionDetail = createObjectTypeDetail({
+  name: 'EChartsOption',
+  fields: [
+    { name: 'title', type: 'object', optional: true, description: '标题组件' },
+    { name: 'legend', type: 'object', optional: true, description: '图例组件' },
+    { name: 'grid', type: 'object', optional: true, description: '直角坐标系内绘图网格' },
+    {
+      name: 'xAxis',
+      type: 'object | object[]',
+      optional: true,
+      description: '直角坐标系 grid 中的 x 轴',
+    },
+    {
+      name: 'yAxis',
+      type: 'object | object[]',
+      optional: true,
+      description: '直角坐标系 grid 中的 y 轴',
+    },
+    { name: 'tooltip', type: 'object', optional: true, description: '提示框组件' },
+    {
+      name: 'series',
+      type: 'object[]',
+      description: '系列列表。每个系列通过 type 决定图表类型 (line, bar, pie...)',
+    },
+    { name: 'dataset', type: 'object | object[]', optional: true, description: '数据源管理' },
+    { name: 'color', type: 'string[]', optional: true, description: '调色盘颜色列表' },
+  ],
+});
 
 const baseOption: EChartsOption = {
   tooltip: { trigger: 'axis' },
@@ -60,10 +90,15 @@ const channelOption: EChartsOption = {
 };
 
 const meta = {
-  title: '数据可视化/ProECharts-图表',
+  title: '数据展示/ProECharts-图表',
   component: ProECharts,
   parameters: {
     layout: 'fullscreen',
+  },
+  argTypes: {
+    option: {
+      description: echartsOptionDetail,
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ProECharts>;
@@ -79,6 +114,20 @@ export const 经营看板: Story = {
   parameters: {
     controls: {
       disable: true,
+    },
+    docs: {
+      source: {
+        code: `
+<ProPageHeader title="运营分析看板" />
+<div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
+  <ProCard header="流量趋势">
+    <ProECharts option={trendOption} style={{ height: 320 }} />
+  </ProCard>
+  <ProCard header="渠道分布">
+    <ProECharts option={channelOption} style={{ height: 320 }} />
+  </ProCard>
+</div>`,
+      },
     },
   },
   render: () => {
@@ -96,13 +145,25 @@ export const 经营看板: Story = {
           }
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, marginBottom: 16 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+            gap: 16,
+            marginBottom: 16,
+          }}
+        >
           {[
             { title: '今日请求', value: '12.8w', hint: '较昨日 +18%' },
             { title: '告警次数', value: '36', hint: '较昨日 -12%' },
             { title: '健康评分', value: '96', hint: '系统状态稳定' },
           ].map((item) => (
-            <ProCard key={item.title} header={item.title} shadow="never" bodyStyle={{ minHeight: 96 }}>
+            <ProCard
+              key={item.title}
+              header={item.title}
+              shadow="never"
+              bodyStyle={{ minHeight: 96 }}
+            >
               <div style={{ display: 'grid', gap: 8 }}>
                 <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>{item.value}</div>
                 <div style={{ color: '#8c8c8c' }}>{item.hint}</div>
@@ -167,6 +228,17 @@ export const EmptyState: Story = {
     option: { series: [] },
   },
   render: (args) => <ProECharts {...args} empty={<span>暂无趋势数据</span>} />,
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProECharts
+  option={{ series: [] }}
+  empty={<span>暂无趋势数据</span>}
+/>`,
+      },
+    },
+  },
 };
 
 export const WatchResizeOff: Story = {
@@ -197,6 +269,21 @@ export const WithRefResize: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const chartRef = useRef<ProEChartsRef>(null);
+
+return (
+  <>
+    <Button onClick={() => chartRef.current?.resize()}>手动重绘</Button>
+    <ProECharts option={option} ref={chartRef} />
+  </>
+);`,
+      },
+    },
+  },
 };
 
 export const WithEvents: Story = {
@@ -214,4 +301,19 @@ export const WithEvents: Story = {
       }}
     />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProECharts
+  option={option}
+  onEvents={{
+    click: (params) => {
+      console.log('点击了:', params.name);
+    },
+  }}
+/>`,
+      },
+    },
+  },
 };

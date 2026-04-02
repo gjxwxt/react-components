@@ -50,7 +50,16 @@ const proNavigationMenuItemDetail = createObjectTypeDetail({
       description: '二级菜单配置。',
     },
   ],
-  notes: ['顶部导航会按 data 递归渲染，适合 1 到 2 层导航结构。'],
+  notes: [
+    '顶部导航会按 data 递归渲染，适合 1 到 2 层导航逻辑。',
+    'url 也是 antd Menu 的 key，建议保持全局唯一。',
+  ],
+  example: [
+    'const menus: ProNavigationMenuItem[] = [',
+    "  { title: '首页', url: '/home', icon: <HomeOutlined /> },",
+    "  { title: '系统设置', url: '/settings', children: [...] },",
+    '];',
+  ],
 });
 
 const proNavigationActionItemDetail = createObjectTypeDetail({
@@ -79,7 +88,16 @@ const proNavigationActionItemDetail = createObjectTypeDetail({
       description: '点击回调；不同按钮的行为由业务自行接管。',
     },
   ],
-  notes: ['推荐优先用 actions 配右侧操作区，统一程度比直接拼 toolbar 节点更高。'],
+  notes: [
+    '推荐优先用 actions 配置右侧操作区，内置类型（如 search, bell, fullScreen）自带逻辑。',
+    '当需要高度定制时，可以使用 type: "custom" 并配合 icon/label。',
+  ],
+  example: [
+    'const actions: ProNavigationActionItem[] = [',
+    "  { key: 'search', type: 'search', onClick: () => console.log('搜索') },",
+    "  { key: 'download', type: 'custom', icon: <DownloadOutlined />, label: '导出报告' },",
+    '];',
+  ],
 });
 
 const proNavigationUserConfigDetail = createObjectTypeDetail({
@@ -98,8 +116,21 @@ const proNavigationUserConfigDetail = createObjectTypeDetail({
       name: 'onMenuClick',
       type: '(key: string) => void',
       optional: true,
-      description: '点击下拉菜单项后的统一回调。',
     },
+  ],
+  notes: [
+    '用于展示当前登录用户信息及相关操作（如修改密码、个人中心、退出登录）。',
+    'onMenuClick 是一个统一的事件分发器，可以通过 key 来判断具体操作。',
+  ],
+  example: [
+    'user={{',
+    "  name: '管理员',",
+    '  menuItems: [',
+    "    { key: 'profile', label: '个人简历', icon: <UserOutlined /> },",
+    "    { key: 'logout', label: '退出登录', icon: <LogoutOutlined />, danger: true },",
+    '  ],',
+    "  onMenuClick: (key) => console.log('点击了:', key),",
+    '}}',
   ],
 });
 
@@ -111,7 +142,16 @@ const proNavigationThemeOptionDetail = createObjectTypeDetail({
     { name: 'icon', type: 'ReactNode', optional: true, description: '主题图标。' },
     { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用。' },
   ],
-  notes: ['通常由 ProConfigProvider 维护主题状态，ProNavigation 只负责触发切换。'],
+  notes: [
+    '主题切换通常由全局 ProConfigProvider 维护状态，本组件仅作为切换触发器。',
+    '内置支持 light, dark, brand 三种标准主题色。',
+  ],
+  example: [
+    'const themeOptions: ProNavigationThemeOption[] = [',
+    "  { key: 'brand', label: '品牌蓝', icon: <BgColorsOutlined /> },",
+    "  { key: 'dark', label: '深色模式' },",
+    '];',
+  ],
 });
 
 const meta = {

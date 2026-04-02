@@ -1,33 +1,94 @@
 import React from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+import { Tag, message } from 'antd';
+
 import { ProCard } from '../src/pro-card';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const cardActionDetail = createObjectTypeDetail({
+  name: 'CardAction',
+  fields: [
+    { name: 'label', type: 'ReactNode', description: '显示文案' },
+    {
+      name: 'render',
+      type: '(action) => ReactNode',
+      optional: true,
+      description: '自定义渲染函数，优先级高于 label',
+    },
+    { name: 'onClick', type: '() => void', optional: true, description: '点击回调' },
+  ],
+  notes: [
+    '操作项会以列表形式展示在卡片右上角的下拉菜单中。',
+    '如果不传 render，则使用默认的文本样式展示 label。',
+  ],
+  example: [
+    'const actions: CardAction[] = [',
+    "  { label: '编辑', onClick: () => console.log('编辑') },",
+    "  { label: '删除', onClick: () => console.log('删除'), danger: true },",
+    '];',
+  ],
+});
+
+const proCardPropsDetail = createObjectTypeDetail({
+  name: 'ProCardProps',
+  fields: [
+    { name: 'header', type: 'ReactNode', description: '卡片标题' },
+    {
+      name: 'shadow',
+      type: "'always' | 'hover' | 'never'",
+      optional: true,
+      description: '阴影显示时机',
+    },
+    { name: 'showActions', type: 'boolean', optional: true, description: '是否显示右上角更多操作' },
+    { name: 'actions', type: 'CardAction[]', optional: true, description: '操作项列表' },
+    {
+      name: 'hoverable',
+      type: 'boolean',
+      optional: true,
+      description: '鼠标移过时是否浮起（默认随 shadow 状态变化）',
+    },
+    { name: 'bordered', type: 'boolean', optional: true, description: '是否有边框' },
+  ],
+  notes: [
+    '卡片组件是布局的基础单元，通常配合 Grid 使用以实现响应式排版。',
+    'shadow 默认为 "hover"，在复杂背景下建议使用 "always" 以增加层次感。',
+  ],
+  example: [
+    '<ProCard header="项目概览" shadow="always">',
+    '  <div>这里是内容区...</div>',
+    '</ProCard>',
+  ],
+});
 
 const meta = {
-  title: '数据展示/ProCard-卡片',
+  title: '布局/ProCard-卡片',
   component: ProCard,
   tags: ['autodocs'],
   argTypes: {
     header: {
       control: 'text',
-      description: '卡片顶部标题区（替代原生的 title）',
+      description: '卡片顶部标题区。',
+      table: {
+        type: {
+          summary: 'ReactNode',
+          detail: proCardPropsDetail,
+        },
+      },
     },
     shadow: {
       control: 'radio',
       options: ['always', 'hover', 'never'],
       defaultValue: ['never'],
       description: '控制卡片阴影的显示时机',
-      table: {
-        defaultValue: { summary: "'never'" },
-      },
     },
     actions: {
-      description: `
-\`\`\`ts
-interface CardAction {
-  label?: React.ReactNode;
-  render?: (action: CardAction) => React.ReactNode;
-  onClick?: () => void;
-}
-\`\`\``,
+      description: '右上角更多操作菜单。',
+      table: {
+        type: {
+          summary: 'CardAction[]',
+          detail: cardActionDetail,
+        },
+      },
     },
     showActions: {
       control: 'boolean',
@@ -42,11 +103,12 @@ interface CardAction {
       description: '是否有边框',
     },
   },
-};
+} satisfies Meta<typeof ProCard>;
 
 export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default = {
+export const Default: Story = {
   name: '基础用法',
   args: {
     header: '基础卡片',
@@ -55,7 +117,7 @@ export const Default = {
   },
 };
 
-export const WithActions = {
+export const WithActions: Story = {
   name: '带操作菜单',
   render: () => {
     return (
@@ -64,12 +126,12 @@ export const WithActions = {
         showActions
         hoverable={false}
         actions={[
-          { label: '导出明细记录', onClick: () => alert('正在打包导出 Excel...') },
-          { label: '删除该项', onClick: () => alert('已经发起删除请求') },
+          { label: '导出明细记录', onClick: () => message.success('正在打包导出...') },
+          { label: '删除该项', onClick: () => message.warning('删除请求已发送') },
         ]}
       >
-        <p>点击右上角的三个点，它会呼出企业级组件常带的「更多动作」独立层下拉菜单！</p>
-        <p>这对于带有多种操作行为的报表区块极为实用，你不需要再自己写一系列的菜单组件。</p>
+        <p>点击右上角的更多图标，呼出「动作菜单」。</p>
+        <p>常用于报表区块或卡片列表，能够大幅节省页面空间。</p>
       </ProCard>
     );
   },
@@ -81,20 +143,19 @@ export const WithActions = {
   header="账单明细"
   showActions
   actions={[
-    { label: '导出明细记录', onClick: () => alert('正在打包导出 Excel...') },
-    { label: '删除该项', onClick: () => alert('已经发起删除请求') },
+    { label: '导出', onClick: () => {} },
+    { label: '删除', onClick: () => {} },
   ]}
 >
-  <p>点击右上角的三个点，它会呼出企业级组件常带的「更多动作」独立层下拉菜单！</p>
-</ProCard>
-`.trim(),
+  内容...
+</ProCard>`,
       },
     },
   },
 };
 
-export const ImageCard = {
-  name: '图片展示卡片',
+export const ImageCard: Story = {
+  name: '图片/图表容器',
   render: () => {
     return (
       <ProCard
@@ -171,7 +232,7 @@ export const ImageCard = {
   },
 };
 
-export const CustomActionRender = {
+export const CustomActionRender: Story = {
   name: '自定义操作渲染',
   render: () => {
     return (
@@ -181,32 +242,35 @@ export const CustomActionRender = {
         actions={[
           {
             label: '普通导出',
-            onClick: () => alert('导出中...'),
+            onClick: () => message.success('导出中...'),
           },
           {
             render: () => (
-              <div style={{ color: 'red', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ color: '#ff4d4f', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <span>危险操作：销毁此项</span>
               </div>
             ),
-            onClick: () => confirm('你确定吗？'),
+            onClick: () => message.warning('危险操作确认'),
           },
           {
             label: (
               <div
-                style={{ display: 'flex', justifyContent: 'space-between', width: '100%', gap: 20 }}
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                  alignItems: 'center',
+                }}
               >
                 <span>系统升级</span>
-                <span style={{ color: '#aaa', fontSize: '10px' }}>NEW</span>
+                <Tag color="processing">NEW</Tag>
               </div>
             ),
-            onClick: () => alert('升级成功'),
+            onClick: () => message.success('升级成功'),
           },
         ]}
       >
-        <p>
-          我们的操作菜单现在不仅能放文字，还能通过 <code>render</code> 渲染任何你想要的东西！
-        </p>
+        <p>操作菜单支持 `label` 与 `render` 双模式，复杂业务可直接挂载自定义内容。</p>
       </ProCard>
     );
   },
@@ -214,50 +278,45 @@ export const CustomActionRender = {
     docs: {
       source: {
         code: `
-<ProCard header="复杂操作演示" showActions actions={[
-  { 
-    label: '普通导出', 
-    onClick: () => alert('导出中...') 
-  },
-  { 
-    render: () => (
-      <div style={{ color: 'red', display: 'flex', alignItems: 'center', gap: 4 }}>
-        <span>危险操作：销毁此项</span>
-      </div>
-    ),
-    onClick: () => confirm('你确定吗？')
-  },
-  {
-    label: (
-      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', gap: 20 }}>
-        <span>系统升级</span>
-        <span style={{ color: '#aaa', fontSize: '10px' }}>NEW</span>
-      </div>
-    ),
-    onClick: () => alert('升级成功')
-  }
-]}>
-  <p>内容区域...</p>
-</ProCard>
-`.trim(),
+<ProCard
+  header="复杂操作演示"
+  showActions
+  actions={[
+    { label: '普通导出', onClick: () => {} },
+    {
+      render: () => <span style={{ color: '#ff4d4f' }}>危险操作：销毁此项</span>,
+      onClick: () => {},
+    },
+    {
+      label: (
+        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+          <span>系统升级</span>
+          <Tag color="processing">NEW</Tag>
+        </div>
+      ),
+      onClick: () => {},
+    },
+  ]}
+>
+  内容...
+</ProCard>`,
       },
     },
   },
 };
-export const NestedCard = {
-  name: '嵌套卡片',
+
+export const NestedCard: Story = {
+  name: '嵌套布局',
   render: () => {
     return (
-      <ProCard header="父级外层载体卡片，包含背景色区分" style={{ backgroundColor: '#fafafa' }}>
-        <p style={{ marginBottom: 16 }}>
-          由于 ProCard 的高度封装，它在嵌套展示下依然能维持很好的视觉层次结构：
-        </p>
-        <div style={{ display: 'flex', gap: '16px' }}>
-          <ProCard shadow="hover" header="内部模块甲" bordered={false} style={{ flex: 1 }}>
-            内部结构块甲主体信息展示栏位。它移除了边框来进行扁平化布局。
+      <ProCard header="父容器卡片" style={{ backgroundColor: '#f8fafc' }}>
+        <p style={{ marginBottom: 16 }}>在父卡片内部嵌套多个无边框、带悬停效果的子卡片：</p>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <ProCard shadow="hover" header="模块 A" bordered={false}>
+            内部信息块 A
           </ProCard>
-          <ProCard shadow="hover" header="内部模块乙" bordered={false} style={{ flex: 1 }}>
-            内部结构块乙主体信息展示栏位。
+          <ProCard shadow="hover" header="模块 B" bordered={false}>
+            内部信息块 B
           </ProCard>
         </div>
       </ProCard>
@@ -267,18 +326,12 @@ export const NestedCard = {
     docs: {
       source: {
         code: `
-<ProCard header="父级外层载体卡片，包含背景色区分" style={{ backgroundColor: '#fafafa' }}>
-  <p style={{ marginBottom: 16 }}>由于 ProCard 的高度封装，它在嵌套展示下依然能维持很好的视觉层次结构：</p>
-  <div style={{ display: 'flex', gap: '16px' }}>
-    <ProCard shadow="hover" header="内部模块甲" bordered={false} style={{ flex: 1 }}>
-      内部结构块甲主体信息展示栏位。它移除了边框来进行扁平化布局。
-    </ProCard>
-    <ProCard shadow="hover" header="内部模块乙" bordered={false} style={{ flex: 1 }}>
-      内部结构块乙主体信息展示栏位。
-    </ProCard>
+<ProCard header="外层" style={{ background: '#f5f5f5' }}>
+  <div style={{ display: 'flex', gap: 16 }}>
+    <ProCard shadow="hover" header="内层 A">内容</ProCard>
+    <ProCard shadow="hover" header="内层 B">内容</ProCard>
   </div>
-</ProCard>
-`.trim(),
+</ProCard>`,
       },
     },
   },

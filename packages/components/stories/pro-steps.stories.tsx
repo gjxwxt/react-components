@@ -1,82 +1,114 @@
 import React, { useState } from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
 import { Button, Card, Form, Input, Select, Table, Tag, message } from 'antd';
 import { SmileOutlined, SolutionOutlined, UserOutlined } from '@ant-design/icons';
 
 import { ProForm } from '../src/pro-form';
 import { ProSteps } from '../src/pro-steps';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const proStepItemDetail = createObjectTypeDetail({
+  name: 'ProStepItem',
+  fields: [
+    { name: 'title', type: 'ReactNode', description: '步骤标题' },
+    {
+      name: 'description',
+      type: 'ReactNode',
+      optional: true,
+      description: '步骤详细描述（副标题）',
+    },
+    { name: 'icon', type: 'ReactNode', optional: true, description: '步骤图标' },
+    { name: 'panel', type: 'ReactNode', optional: true, description: '当前步骤对应的内容面板' },
+    {
+      name: 'beforeNext',
+      type: '(ctx) => boolean | Promise<boolean>',
+      optional: true,
+      description:
+        '进入下一步前的守卫逻辑。返回 false 或 Promise.reject 会拦截跳转。常用于表单校验。',
+    },
+    {
+      name: 'beforeLeave',
+      type: '(ctx) => boolean | Promise<boolean>',
+      optional: true,
+      description: '离开当前步前的守卫逻辑（包含上一步/跳转）。',
+    },
+  ],
+  notes: [
+    'beforeNext 是最常用的拦截器，通常用于在提交表单或发起 API 请求成功后才允许进入下一步。',
+    '返回 false、Promise.reject 或抛出错误均会阻止步骤跳转，并自动取消下一步按钮的 loading 状态。',
+  ],
+  example: [
+    'beforeNext: async () => {',
+    '  const success = await validateForm();',
+    '  return success;',
+    '}',
+  ],
+});
+
+const proStepsContextDetail = createObjectTypeDetail({
+  name: 'ProStepsContextValue',
+  fields: [
+    { name: 'current', type: 'number', description: '当前步骤索引' },
+    { name: 'total', type: 'number', description: '总步骤数' },
+    { name: 'isFirst', type: 'boolean', description: '是否为第一步' },
+    { name: 'isLast', type: 'boolean', description: '是否为最后一步' },
+    { name: 'next', type: '() => Promise<void>', description: '进入下一步（触发守卫）' },
+    { name: 'prev', type: '() => void', description: '回到上一步' },
+    { name: 'goTo', type: '(index) => Promise<void>', description: '跳转到指定步' },
+    { name: 'loading', type: 'boolean', description: '是否正在执行异步守卫' },
+  ],
+  notes: [
+    '这些属性和方法通常在 renderFooter 中使用，用于构建完全自定义的导航栏（如进度条、自定义文案的按钮等）。',
+    'next() 方法会触发当前步骤的 beforeNext 守卫逻辑。',
+  ],
+  example: [
+    'renderFooter={({ current, total, next }) => (',
+    '  <div>',
+    '    第 {current + 1} 步 / 共 {total} 步',
+    "    <Button onClick={next}>{current === total - 1 ? '完成' : '下一页'}</Button>",
+    '  </div>',
+    ')}',
+  ],
+});
 
 const meta = {
-  title: '通用/ProSteps-步骤条',
+  title: '导航/ProSteps-步骤条',
   component: ProSteps,
   tags: ['autodocs'],
   argTypes: {
     items: {
-      description: `步骤项列表。除 antd Steps 的展示字段外，还支持：
-
-\`\`\`ts
-type ProStepItem = {
-  title?: React.ReactNode;
-  description?: React.ReactNode;
-  icon?: React.ReactNode;
-  panel?: React.ReactNode;
-  beforeNext?: (context: ProStepsGuardContext) => boolean | Promise<boolean>;
-  beforeLeave?: (context: ProStepsGuardContext) => boolean | Promise<boolean>;
-};
-\`\`\``,
-    },
-    current: {
-      control: 'number',
-      description: '受控模式：当前步骤索引。优先级高于 initialStep',
-    },
-    initialStep: {
-      control: 'number',
-      description: '非受控模式：初始步骤索引',
-      table: { defaultValue: { summary: '0' } },
-    },
-    allowJump: {
-      control: 'boolean',
-      description: '是否允许点击步骤图标直接跳转',
-      table: { defaultValue: { summary: 'false' } },
-    },
-    onFinish: {
-      description: '完成最后一步后的回调，不承接业务数据聚合',
-      action: 'onFinish',
+      description: '步骤配置列表；包含标题、描述、图标、面板内容及相应守卫钩子。',
+      table: {
+        type: {
+          summary: 'ProStepItem[]',
+          detail: proStepItemDetail,
+        },
+      },
     },
     renderFooter: {
-      description: `自定义底部操作区。
-
-\`\`\`ts
-(ctx: ProStepsContextValue) => React.ReactNode
-\`\`\`
-
-可通过 ctx.current / ctx.isLast / ctx.next / ctx.prev / ctx.goTo / ctx.loading 控制自己的按钮和展示。`,
+      description: '自定义底部操作栏渲染逻辑。通过回调获取当前步骤与进度控制能力。',
+      table: {
+        type: {
+          summary: '(context: ProStepsContextValue) => ReactNode',
+          detail: proStepsContextDetail,
+        },
+      },
     },
     footerAlign: {
       control: 'radio',
       options: ['left', 'center', 'right'],
-      description: '默认底部操作区对齐方式',
-      table: { defaultValue: { summary: "'left'" } },
     },
-    footerClassName: {
-      description: '默认底部操作区容器 className，便于业务自定义样式',
-    },
-    footerStyle: {
-      description: '默认底部操作区容器 style',
-    },
-    hideFooter: {
-      control: 'boolean',
-      description: '隐藏默认底部按钮区',
-    },
-    isHorizontal: {
-      control: 'boolean',
-      description: '【已废弃】强制水平紧凑布局，建议改用 direction="horizontal"',
-    },
+    current: { control: 'number' },
   },
-};
+  args: {
+    items: [],
+  },
+} satisfies Meta<typeof ProSteps>;
 
 export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default = {
+export const Default: Story = {
   name: '基础用法 (自动切换)',
   render: () => (
     <ProSteps

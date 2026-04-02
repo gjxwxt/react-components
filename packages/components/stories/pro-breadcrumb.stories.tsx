@@ -4,16 +4,71 @@ import { RightOutlined, HomeOutlined, UserOutlined } from '@ant-design/icons';
 import { Space } from 'antd';
 
 import { ProBreadCrumb } from '../src/pro-breadcrumb';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const breadcrumbItemDetail = createObjectTypeDetail({
+  name: 'ProBreadCrumbItem',
+  fields: [
+    {
+      name: 'path',
+      type: 'string',
+      description: '面包屑项的路由路径（唯一标识）',
+    },
+    {
+      name: 'name',
+      type: 'ReactNode',
+      description: '面包屑项的显示名称',
+    },
+    {
+      name: 'maxWidth',
+      type: 'number | string',
+      optional: true,
+      description: '文本最大显示宽度，超出部分自动显示省略号并配合 Tooltip 展示',
+    },
+    {
+      name: 'className',
+      type: 'string',
+      optional: true,
+      description: '个性化类名',
+    },
+    {
+      name: 'style',
+      type: 'CSSProperties',
+      optional: true,
+      description: '个性化样式',
+    },
+    {
+      name: 'onClick',
+      type: '() => void',
+      optional: true,
+      description: '自定义点击回调',
+    },
+  ],
+  notes: [
+    'maxWidth 属性非常实用，它可以防止过长的路径撑破布局，并自动提供 Tooltip 查看完整文字。',
+    '通常配合 react-router 或其他路由库在 onClick 中处理跳转逻辑。',
+  ],
+  example: [
+    'const data: ProBreadCrumbItem[] = [',
+    "  { name: '首页', path: '/home' },",
+    "  { name: '资产管理', path: '/assets' },",
+    "  { name: '这是一款名称非常长非常长的资产名称', path: '/assets/123', maxWidth: 120 },",
+    '];',
+  ],
+});
 
 const meta: Meta<typeof ProBreadCrumb> = {
-  title: '数据展示/ProBreadCrumb-面包屑',
+  title: '导航/ProBreadCrumb-面包屑',
   component: ProBreadCrumb,
   tags: ['autodocs'],
   argTypes: {
     data: {
       description: '面包屑的数据源数组',
       table: {
-        type: { summary: 'ProBreadCrumbItem[]' },
+        type: {
+          summary: 'ProBreadCrumbItem[]',
+          detail: breadcrumbItemDetail,
+        },
       },
     },
     separator: {
@@ -123,16 +178,29 @@ export const 自定义样式: Story = {
     docs: {
       source: {
         code: `
+import { HomeOutlined, UserOutlined } from '@ant-design/icons';
+import { Space } from 'antd';
+
 <ProBreadCrumb
   data={[
     { 
       path: '/', 
-      name: <><HomeOutlined /> 首页</>,
+      name: (
+        <Space size={4}>
+          <HomeOutlined />
+          首页
+        </Space>
+      ),
       style: { color: '#1677ff', fontWeight: 'bold' } 
     },
     { 
       path: '/user', 
-      name: <><UserOutlined /> 用户中心</>,
+      name: (
+        <Space size={4}>
+          <UserOutlined />
+          用户中心
+        </Space>
+      ),
       className: 'custom-breadcrumb-item'
     },
     { path: '/setting', name: '设置' },

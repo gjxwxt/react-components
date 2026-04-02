@@ -1,18 +1,66 @@
+import type { Meta, StoryObj } from '@storybook/react';
 import React, { useMemo, useState } from 'react';
 
 import { ProButton } from '../src/pro-button';
 import { ProDialog } from '../src/pro-dialog';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const proDialogPropsDetail = createObjectTypeDetail({
+  name: 'onSubmit',
+  fields: [
+    {
+      name: 'onSubmit',
+      type: '(e) => void | Promise<any>',
+      optional: true,
+      description: '确认按钮回调，返回 Promise 会自动开启 Loading',
+    },
+  ],
+  notes: [
+    'onSubmit 支持返回 Promise。如果返回 Promise，确认按钮会自动进入 loading 状态，直到 Promise resolve 或 reject。',
+    'maxHeight 控制内容区的滚动，不仅限于数字也支持 "50vh" 等 CSS 单位。',
+  ],
+  example: [
+    '<ProDialog',
+    '  dialogVisible={visible}',
+    "  title='新建表单'",
+    '  onSubmit={async () => {',
+    '    await saveData(); // 按钮会自动显示 loading',
+    '    setVisible(false);',
+    '  }}',
+    '/>',
+  ],
+});
 
 const meta = {
-  title: '数据展示/ProDialog-对话框',
+  title: '反馈/ProDialog-对话框',
   component: ProDialog,
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
   },
-};
+  argTypes: {
+    dialogVisible: {
+      control: 'boolean',
+      description: '对话框是否显示。',
+    },
+    onSubmit: {
+      control: false,
+      description:
+        '确认按钮点击回调。返回 Promise 会自动显示 loading。支持返回 Promise。如果返回 Promise，确认按钮会自动进入 loading 状态，直到 Promise resolve 或 reject。',
+      table: {
+        type: {
+          summary: 'function',
+          detail: proDialogPropsDetail,
+        },
+      },
+    },
+    onClose: { control: false },
+    operation: { control: false },
+  },
+} satisfies Meta<typeof ProDialog>;
 
 export default meta;
+type Story = StoryObj<typeof meta>;
 
 const DialogTrigger = ({ longContent = false }: { longContent?: boolean }) => {
   const [open, setOpen] = useState(false);
@@ -50,87 +98,52 @@ const DialogTrigger = ({ longContent = false }: { longContent?: boolean }) => {
   );
 };
 
-export const 点击打开 = {
+export const 点击打开: Story = {
   render: () => <DialogTrigger />,
   parameters: {
     docs: {
       source: {
         code: `
-const DialogTrigger = ({ longContent = false }: { longContent?: boolean }) => {
-  const [open, setOpen] = useState(false);
+const [open, setOpen] = useState(false);
 
-  return (
-    <div style={{ padding: 24 }}>
-      <ProButton type="primary" onClick={() => setOpen(true)}>
-        点击打开弹窗
-      </ProButton>
-      <ProDialog
-        dialogVisible={open}
-        title="修改字典信息"
-        width={500}
-        maxHeight={300}
-        onClose={() => setOpen(false)}
-        onCancel={() => setOpen(false)}
-        onSubmit={() => setOpen(false)}
-        appendToBody
-      >
-        {longContent ? <div>...</div> : <span>这里是对话框内容</span>}
-      </ProDialog>
-    </div>
-  );
-};
-
-render: () => <DialogTrigger />`,
+return (
+  <>
+    <ProButton onClick={() => setOpen(true)}>打开弹窗</ProButton>
+    <ProDialog
+      dialogVisible={open}
+      title="修改字典信息"
+      onClose={() => setOpen(false)}
+      onSubmit={() => setOpen(false)}
+    >
+      <span>这里是对话框内容</span>
+    </ProDialog>
+  </>
+);`,
       },
     },
   },
 };
 
-export const 超过最大高度滚动 = {
+export const 超过最大高度滚动: Story = {
   render: () => <DialogTrigger longContent />,
   parameters: {
     docs: {
       source: {
         code: `
-const DialogTrigger = ({ longContent = true }: { longContent?: boolean }) => {
-  const [open, setOpen] = useState(false);
-  const contentList = useMemo(
-    () => Array.from({ length: 30 }).map((_, index) => \`这里是模拟内容 \${index + 1}\`),
-    [],
-  );
-
-  return (
-    <div style={{ padding: 24 }}>
-      <ProButton type="primary" onClick={() => setOpen(true)}>
-        点击打开弹窗
-      </ProButton>
-      <ProDialog
-        dialogVisible={open}
-        title="修改字典信息"
-        width={500}
-        maxHeight={300}
-        onClose={() => setOpen(false)}
-        onCancel={() => setOpen(false)}
-        onSubmit={() => setOpen(false)}
-        appendToBody
-      >
-        <div>
-          {contentList.map((item) => (
-            <div key={item}>{item}</div>
-          ))}
-        </div>
-      </ProDialog>
-    </div>
-  );
-};
-
-render: () => <DialogTrigger longContent />`,
+<ProDialog
+  dialogVisible={open}
+  title="长内容弹窗"
+  maxHeight={300} // 超过 300px 后内部自动滚动
+  onClose={() => setOpen(false)}
+>
+  <div>大量内容...</div>
+</ProDialog>`,
       },
     },
   },
 };
 
-export const 自定义页脚 = {
+export const 自定义页脚: Story = {
   render: () => {
     const [open, setOpen] = useState(false);
     return (
@@ -142,9 +155,10 @@ export const 自定义页脚 = {
           dialogVisible={open}
           title="自定义页脚展示"
           operation={
-            <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-              <ProButton type="primary" onClick={() => setOpen(false)} style={{ width: '100%' }}>
-                我是一个占据 100% 宽度的自定义确认按钮
+            <div style={{ display: 'flex', justifyContent: 'center', width: '100%', gap: 12 }}>
+              <ProButton onClick={() => setOpen(false)}>不再提示</ProButton>
+              <ProButton type="primary" onClick={() => setOpen(false)} style={{ flex: 1 }}>
+                立即处理
               </ProButton>
             </div>
           }
@@ -155,9 +169,27 @@ export const 自定义页脚 = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDialog
+  operation={
+    <div style={{ display: 'flex', gap: 12 }}>
+      <ProButton onClick={() => setOpen(false)}>不再提示</ProButton>
+      <ProButton type="primary" onClick={() => setOpen(false)} style={{ flex: 1 }}>立即处理</ProButton>
+    </div>
+  }
+>
+  内容...
+</ProDialog>`,
+      },
+    },
+  },
 };
 
-export const 异步关闭与Loading = {
+export const 异步关闭与Loading: Story = {
+  name: '异步关闭与Loading',
   render: () => {
     const [open, setOpen] = useState(false);
 
@@ -180,16 +212,30 @@ export const 异步关闭与Loading = {
         >
           <p>点击「确定」按钮！</p>
           <p>
-            因为 `onSubmit` 如今能够自动感知并拦截返回的 `Promise` 对象，按钮会自带转圈 Loading
+            因为 `onSubmit` 能够自动感知并处理返回的 `Promise` 对象，按钮会自带转圈 Loading
             的防抖功能，2秒后自动关闭！
           </p>
         </ProDialog>
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDialog
+  onSubmit={async () => {
+    await saveApi(); // 返回 Promise 即可自动触发确认按钮 loading
+  }}
+>
+  内容...
+</ProDialog>`,
+      },
+    },
+  },
 };
 
-export const 静态方法快捷调用 = {
+export const 静态方法快捷调用: Story = {
   render: () => {
     const triggerConfirm = () => {
       ProDialog.confirm({
@@ -213,9 +259,25 @@ export const 静态方法快捷调用 = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const triggerConfirm = () => {
+  ProDialog.confirm({
+    title: '确认删除',
+    content: '操作不可撤销',
+    onOk: async () => {
+      await deleteApi();
+    }
+  });
+};`,
+      },
+    },
+  },
 };
 
-export const 自定义属性配置 = {
+export const 自定义属性配置: Story = {
   render: () => {
     const [open, setOpen] = useState(false);
 
@@ -229,24 +291,39 @@ export const 自定义属性配置 = {
           title="警告提示"
           okText="我已阅知"
           cancelText="暂不处理"
-          closeIcon={<span style={{ color: 'red', fontSize: '18px', fontWeight: 'bold' }}>X</span>}
+          closeIcon={<span style={{ color: '#ff4d4f', fontSize: 18, fontWeight: 700 }}>X</span>}
           onClose={() => setOpen(false)}
-          afterClose={() => console.log('弹窗彻底关闭的动画已结束')}
+          afterClose={() => {
+            // 仅用于演示 afterClose 生命周期
+            console.log('dialog closed');
+          }}
         >
-          <p>这个弹窗使用了自定义的：</p>
-          <ul>
-            <li>确认按钮文字: `okText="我已阅知"`</li>
-            <li>取消按钮文字: `cancelText="暂不处理"`</li>
-            <li>特殊的右上角关闭图标: `icon`</li>
-            <li>并且配置了 `afterClose` 控制台调试（检查控制台打印）</li>
-          </ul>
+          <p>这个弹窗演示了自定义按钮文案、关闭图标和 `afterClose` 生命周期回调。</p>
         </ProDialog>
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDialog
+  dialogVisible={open}
+  title="警告提示"
+  okText="我已阅知"
+  cancelText="暂不处理"
+  closeIcon={<span style={{ color: '#ff4d4f' }}>X</span>}
+  afterClose={() => console.log('dialog closed')}
+  onClose={() => setOpen(false)}
+>
+  内容...
+</ProDialog>`,
+      },
+    },
+  },
 };
 
-export const 嵌套弹窗 = {
+export const 嵌套弹窗: Story = {
   render: () => {
     const [openMain, setOpenMain] = useState(false);
     const [openSub, setOpenSub] = useState(false);
@@ -276,11 +353,24 @@ export const 嵌套弹窗 = {
           >
             <p>
               这是嵌套子弹窗。底层基于 Ant Design 的原生 z-index
-              层叠上下文管理机制，无论嵌套多少层，遮罩和焦点管理都能保持严格的先后次序，这也是企业级后台最常见的交互之一。
+              层叠管理机制，无论嵌套多少层都能保持正确的先后次序。
             </p>
           </ProDialog>
         </ProDialog>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDialog dialogVisible={open1} title="Layer 1">
+  <ProButton onClick={() => setOpen2(true)}>打开嵌套</ProButton>
+  <ProDialog dialogVisible={open2} title="Layer 2">
+    内容...
+  </ProDialog>
+</ProDialog>`,
+      },
+    },
   },
 };

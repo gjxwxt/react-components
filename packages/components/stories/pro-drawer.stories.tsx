@@ -12,15 +12,13 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    title: {
-      control: 'text',
-      description: '抽屉标题',
-    },
+    drawerVisible: { control: 'boolean' },
+    autoWidth: { control: 'text' },
     placement: {
       control: 'select',
       options: ['top', 'right', 'bottom', 'left'],
-      description: '抽屉弹出的位置',
     },
+    title: { description: '抽屉标题' },
     mask: {
       control: 'boolean',
       description: '是否展示遮罩',
@@ -55,36 +53,43 @@ export const Interactive: Story = {
     placement: 'right',
     mask: true,
     maskClosable: true,
-    keyboard: true,
     size: 'default',
     width: 420,
   },
   render: (args) => {
     const [open, setOpen] = React.useState(false);
     return (
-      <div
-        style={{
-          padding: 24,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-          minHeight: '300px',
-        }}
-      >
-        <div>
-          <ProButton type="primary" onClick={() => setOpen(true)}>
-            打开抽屉 (测试 Controls 参数)
-          </ProButton>
-        </div>
-        <p style={{ color: '#666' }}>
-          请在下方 Controls 选项卡中动态调整 placement、mask 等参数，然后在开启抽屉观察效果。
-        </p>
+      <div style={{ padding: 24 }}>
+        <ProButton type="primary" onClick={() => setOpen(true)}>
+          打开抽屉 (测试 Controls 参数)
+        </ProButton>
         <ProDrawer {...args} drawerVisible={open} onClose={() => setOpen(false)}>
           <p>这是一个能够完全接收外层配置项的抽屉。</p>
-          <p>底层的各项属性均继承自 Ant Design Drawer，表现一致且更可靠。</p>
+          <p>请尝试在下方 Controls 面板修改参数后重新开启。</p>
         </ProDrawer>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [open, setOpen] = useState(false);
+
+return (
+  <>
+    <ProButton onClick={() => setOpen(true)}>打开抽屉</ProButton>
+    <ProDrawer
+      drawerVisible={open}
+      title="交互演示"
+      onClose={() => setOpen(false)}
+    >
+      内容...
+    </ProDrawer>
+  </>
+);`,
+      },
+    },
   },
 };
 
@@ -103,6 +108,21 @@ export const Basic: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDrawer
+  drawerVisible={open}
+  title="基础抽屉"
+  width={420}
+  onClose={() => setOpen(false)}
+>
+  内容...
+</ProDrawer>`,
+      },
+    },
+  },
 };
 
 export const Controlled: Story = {
@@ -118,10 +138,25 @@ export const Controlled: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [open, setOpen] = useState(true);
+
+<>
+  <ProButton onClick={() => setOpen((prev) => !prev)}>切换</ProButton>
+  <ProDrawer drawerVisible={open} title="受控抽屉" onClose={() => setOpen(false)}>
+    内容...
+  </ProDrawer>
+</>`,
+      },
+    },
+  },
 };
 
 export const EdgeCases: Story = {
-  name: '边界场景',
+  name: '嵌套抽屉与自动调宽',
   render: () => {
     const [open, setOpen] = React.useState(false);
     const [innerOpen, setInnerOpen] = React.useState(false);
@@ -131,13 +166,19 @@ export const EdgeCases: Story = {
         <ProButton type="primary" onClick={() => setOpen(true)}>
           打开外层抽屉
         </ProButton>
-        <ProDrawer drawerVisible={open} title="外层抽屉" width={420} onClose={() => setOpen(false)}>
-          <p>这个示例用于验证嵌套抽屉下的视觉与滚动稳定性。</p>
+        <ProDrawer
+          drawerVisible={open}
+          title="外层抽屉"
+          width={500}
+          autoWidth="15%" // 内层开启时，外层自动增加 15% 宽度
+          onClose={() => setOpen(false)}
+        >
+          <p>这个界面用于验证嵌套抽屉下的视觉与稳定性。</p>
           <ProButton onClick={() => setInnerOpen(true)}>打开内层抽屉</ProButton>
           <ProDrawer
             drawerVisible={innerOpen}
-            title="内层抽屉"
-            width={320}
+            title="内层详细信息"
+            width={400}
             onClose={() => setInnerOpen(false)}
           >
             这里是内层抽屉的内容区域。
@@ -145,5 +186,22 @@ export const EdgeCases: Story = {
         </ProDrawer>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDrawer
+  drawerVisible={open1}
+  title="外层"
+  autoWidth="15%" // 关键属性：当内层子抽屉打开时，外层会自动变宽 15% 避免视觉拥挤
+>
+  <ProButton onClick={() => setOpen2(true)}>打开二级</ProButton>
+  <ProDrawer drawerVisible={open2} title="内层">
+    内容...
+  </ProDrawer>
+</ProDrawer>`,
+      },
+    },
   },
 };

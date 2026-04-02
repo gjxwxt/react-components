@@ -7,6 +7,19 @@ import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProPageHeader } from '../src/pro-page-header';
 import { SideBar } from '../src/side-bar';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const sideBarItemDetail = createObjectTypeDetail({
+  name: 'SideBarItem',
+  fields: [
+    { name: 'key', type: 'string', description: '菜单项唯一标识。' },
+    { name: 'label', type: 'ReactNode', description: '菜单项文本。' },
+    { name: 'icon', type: 'ReactNode', optional: true, description: '菜单项图标。' },
+    { name: 'children', type: 'SideBarItem[]', optional: true, description: '子菜单配置。' },
+    { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用。' },
+    { name: 'type', type: "'group' | 'divider'", optional: true, description: '菜单项类型。' },
+  ],
+});
 
 const items = [
   { key: 'dashboard', icon: <DashboardOutlined />, label: '总览工作台' },
@@ -41,13 +54,26 @@ const meta = {
   component: SideBar,
   parameters: {
     layout: 'fullscreen',
-    docs: {
-      story: {
-        inline: false,
-      },
-    },
   },
   tags: ['autodocs'],
+  argTypes: {
+    items: {
+      description: '侧边栏菜单项配置。',
+      table: {
+        type: {
+          summary: 'SideBarItem[]',
+          detail: sideBarItemDetail,
+        },
+      },
+    },
+    theme: {
+      control: 'select',
+      options: ['brand', 'dark', 'light', 'solidBrand', 'default'],
+    },
+  },
+  args: {
+    items: [],
+  },
 } satisfies Meta<typeof SideBar>;
 
 export default meta;
@@ -55,14 +81,6 @@ type Story = StoryObj<typeof meta>;
 
 export const 平台工作台模板: Story = {
   name: '平台工作台模板',
-  args: {
-    items,
-  },
-  parameters: {
-    controls: {
-      disable: true,
-    },
-  },
   render: () => {
     const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
     const [collapsed, setCollapsed] = React.useState(false);
@@ -93,65 +111,59 @@ export const 平台工作台模板: Story = {
             )}
           />
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16, minWidth: 0 }}>
+          <div
+            style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: 16, minWidth: 0 }}
+          >
             <ProPageHeader
               title="平台工作台"
               subTitle="页面模板 / 左侧导航壳子"
               extra={
                 <Space>
                   <Tag color="blue">选中节点：{selectedKey}</Tag>
-                  <Tag color={collapsed ? 'volcano' : 'green'}>{collapsed ? '已折叠' : '展开中'}</Tag>
                   <ProButton type="primary">新建任务</ProButton>
                 </Space>
               }
             />
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}>
+            <div
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}
+            >
               {[
                 { title: '运行中流程', value: '128', hint: '覆盖 4 个业务域' },
                 { title: '今日待处理', value: '24', hint: '审批 / 配置 / 发布' },
                 { title: '告警提醒', value: '6', hint: '2 条高优先级风险' },
               ].map((item) => (
-                <ProCard key={item.title} header={item.title} shadow="never" bodyStyle={{ minHeight: 96 }}>
-                  <div style={{ display: 'grid', gap: 8 }}>
-                    <div style={{ fontSize: 32, fontWeight: 600, lineHeight: 1 }}>{item.value}</div>
-                    <div style={{ color: '#8c8c8c' }}>{item.hint}</div>
-                  </div>
+                <ProCard key={item.title} header={item.title} shadow="never">
+                  <div style={{ fontSize: 32, fontWeight: 600 }}>{item.value}</div>
+                  <div style={{ color: '#8c8c8c' }}>{item.hint}</div>
                 </ProCard>
               ))}
             </div>
-
-            <ProCard header="近期待办" shadow="never" bodyStyle={{ display: 'grid', gap: 12 }}>
-              {[
-                { title: '审批流程模板优化', owner: '陈舟', status: '进行中' },
-                { title: '状态机配置核对', owner: '李青', status: '待确认' },
-                { title: '安全策略发布', owner: '王宁', status: '已完成' },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 16px',
-                    borderRadius: 8,
-                    background: '#f8fafc',
-                  }}
-                >
-                  <div style={{ display: 'grid', gap: 4 }}>
-                    <div style={{ fontWeight: 600 }}>{item.title}</div>
-                    <div style={{ color: '#8c8c8c' }}>负责人：{item.owner}</div>
-                  </div>
-                  <Tag color={item.status === '已完成' ? 'green' : item.status === '待确认' ? 'gold' : 'blue'}>
-                    {item.status}
-                  </Tag>
-                </div>
-              ))}
-            </ProCard>
           </div>
         </div>
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [collapsed, setCollapsed] = useState(false);
+const [selectedKey, setSelectedKey] = useState('home');
+
+<div style={{ display: 'grid', gridTemplateColumns: \`\${collapsed ? 82 : 220}px 1fr\`, minHeight: '100vh' }}>
+  <SideBar
+    title="管理后台"
+    items={menuItems}
+    collapsed={collapsed}
+    selectedKey={selectedKey}
+    onSelect={setSelectedKey}
+    onCollapsedChange={setCollapsed}
+  />
+  <main>主体内容...</main>
+</div>`,
+      },
+    },
   },
 };
 
@@ -185,6 +197,23 @@ export const Controlled: Story = {
       />
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [selectedKey, setSelectedKey] = useState('workflow-approval');
+const [collapsed, setCollapsed] = useState(false);
+
+<SideBar
+  items={items}
+  selectedKey={selectedKey}
+  collapsed={collapsed}
+  onSelect={setSelectedKey}
+  onCollapsedChange={setCollapsed}
+/>`,
+      },
+    },
+  },
 };
 
 export const InteractionRegression: Story = {
@@ -214,25 +243,100 @@ export const InteractionRegression: Story = {
       />
     );
   },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SideBar
+  items={items}
+  defaultOpenKeys={['workflow']}
+  footerRender={({ collapsed, toggle }) => (
+    <button type="button" onClick={toggle}>
+      {collapsed ? '展开导航' : '收起导航'}
+    </button>
+  )}
+/>`,
+      },
+    },
+  },
 };
 
 export const ThemePresets: Story = {
   name: '主题预设',
-  args: {
-    items: [],
-  },
-  parameters: {
-    controls: {
-      disable: true,
-    },
-  },
   render: () => {
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))', gap: 16 }}>
-        <SideBar title="品牌蓝主题" icon={<DashboardOutlined />} items={themedItems} theme="brand" />
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))',
+          gap: 16,
+          padding: 16,
+        }}
+      >
+        <SideBar
+          title="品牌蓝主题"
+          icon={<DashboardOutlined />}
+          items={themedItems}
+          theme="brand"
+        />
         <SideBar title="深色主题" icon={<DashboardOutlined />} items={themedItems} theme="dark" />
         <SideBar title="浅色主题" icon={<DashboardOutlined />} items={themedItems} theme="light" />
       </div>
     );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SideBar theme="brand" items={items} />
+<SideBar theme="dark" items={items} />
+<SideBar theme="light" items={items} />`,
+      },
+    },
+  },
+};
+
+export const CustomFooter: Story = {
+  name: '自定义底部动作',
+  render: () => {
+    const [collapsed, setCollapsed] = React.useState(false);
+    return (
+      <div style={{ height: 400 }}>
+        <SideBar
+          title="自定义侧栏"
+          items={items}
+          collapsed={collapsed}
+          onCollapsedChange={setCollapsed}
+          footerRender={({ collapsed: isCollapsed, toggle }) => (
+            <div
+              onClick={toggle}
+              style={{
+                padding: 12,
+                textAlign: 'center',
+                cursor: 'pointer',
+                background: 'rgba(0,0,0,0.05)',
+                color: '#666',
+              }}
+            >
+              {isCollapsed ? '展开' : '点击此处收起侧边栏'}
+            </div>
+          )}
+        />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SideBar
+  footerRender={({ collapsed, toggle }) => (
+    <div onClick={toggle}>
+      {collapsed ? '展开' : '收起'}
+    </div>
+  )}
+/>`,
+      },
+    },
   },
 };

@@ -69,7 +69,7 @@ export function createTypeDetail(config: StoryTypeDetailConfig): string {
     lines.push('', '示例', ...exampleLines);
   }
 
-  return lines.join('\n');
+  return `\`\`\`typescript\n${lines.join('\n')}\n\`\`\``;
 }
 
 export function createObjectTypeDetail(config: StoryObjectTypeDetailConfig): string {

@@ -6,9 +6,63 @@ import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProTable } from '../src/pro-table';
 import { SearchForm, type SearchFormRef } from '../src/search-form';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const searchFormFieldDetail = createObjectTypeDetail({
+  name: 'SearchFormField',
+  fields: [
+    { name: 'name', type: 'string', description: '字段唯一标识' },
+    { name: 'label', type: 'string', description: '字段标签' },
+    {
+      name: 'type',
+      type: 'SearchFormFieldType',
+      description: '字段类型 ("text" | "select" | "date" | "dateRange")',
+    },
+    { name: 'hidden', type: 'boolean', optional: true, description: '是否隐藏' },
+    { name: 'placeholder', type: 'string', optional: true, description: '占位符' },
+    { name: 'options', type: "SelectProps['options']", optional: true, description: '下拉选项' },
+    {
+      name: 'componentProps',
+      type: 'Record<string, any>',
+      optional: true,
+      description: '透传给具体控件的属性',
+    },
+    {
+      name: 'render',
+      type: '(context) => ReactNode',
+      optional: true,
+      description: '自定义渲染函数',
+    },
+  ],
+  notes: [
+    '这是 SearchForm 最核心的配置项，通过它可以快速生成标准查询表单。',
+    '推荐使用 type 配合 builtin 或者 componentRegistry 注册来自定义渲染，保持结构统一。',
+  ],
+  example: [
+    'const fields: SearchFormField[] = [',
+    "  { name: 'keyword', label: '关键字', type: 'text' },",
+    "  { name: 'status', label: '状态', type: 'select', options: [{ label: '开启', value: 1 }] },",
+    '];',
+  ],
+});
+
+const searchFormComponentRegistryDetail = createObjectTypeDetail({
+  name: 'SearchFormComponentRegistry',
+  fields: [{ name: '[type: string]', type: 'ComponentType', description: '注册的自定义组件' }],
+  notes: [
+    '用于扩展 SearchForm 支持的 type 类型，方便复用业务特有的搜索组件（如人员选择器）。',
+    '注册后的组件可以直接在 fields 中通过 type 名调用。',
+  ],
+  example: [
+    'const registry = {',
+    "  'user-select': UserSelectComponent,",
+    '};',
+    '<SearchForm componentRegistry={registry} fields={[{ type: "user-select", name: "user" }]} />',
+  ],
+});
 
 const meta = {
-  title: '表单/SearchForm-查询表单',
+  title: '数据展示/SearchForm-查询表单',
   component: SearchForm,
   parameters: {
     layout: 'padded',
@@ -44,6 +98,25 @@ const meta = {
       options: ['left', 'right'],
       description: '操作区对齐方式',
     },
+    fields: {
+      description: '搜索表单字段配置',
+      table: {
+        type: {
+          summary: 'SearchFormField[]',
+          detail: searchFormFieldDetail,
+        },
+      },
+    },
+    componentRegistry: {
+      control: false,
+      description: '局部业务组件注册表，用于扩展 type 类型',
+      table: {
+        type: {
+          summary: 'SearchFormComponentRegistry',
+          detail: searchFormComponentRegistryDetail,
+        },
+      },
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof SearchForm>;
@@ -74,6 +147,31 @@ export const 基础用法: Story = {
     labelAlign: 'right',
     onSearch: (values, meta) => console.log('查询', values, meta),
     onReset: (values, meta) => console.log('重置', values, meta),
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SearchForm
+  labelWidth="auto"
+  fields={[
+    { type: 'text', name: 'keyword', label: '关键词', placeholder: '请输入关键词' },
+    {
+      type: 'select',
+      name: 'status',
+      label: '状态',
+      options: [
+        { value: 'running', label: '执行中' },
+        { value: 'done', label: '已完成' },
+        { value: 'failed', label: '已失败' },
+      ],
+    },
+  ]}
+  onSearch={(values, meta) => console.log('查询', values)}
+  onReset={(values, meta) => console.log('重置', values)}
+/>`,
+      },
+    },
   },
 };
 

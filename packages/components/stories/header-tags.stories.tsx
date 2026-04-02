@@ -5,6 +5,37 @@ import { Alert, Space, Tag } from 'antd';
 
 import { HeaderTags } from '../src/header-tags';
 import type { HeaderTagRoute, HeaderTagsProps } from '../src/header-tags';
+import { createObjectTypeDetail } from './story-type-detail';
+
+const headerTagRouteDetail = createObjectTypeDetail({
+  name: 'HeaderTagRoute',
+  fields: [
+    { name: 'path', type: 'string', description: '页签路由路径，作为唯一标识' },
+    { name: 'title', type: 'string', description: '页签显示的标题文本' },
+    {
+      name: 'icon',
+      type: 'ReactNode | ComponentType',
+      optional: true,
+      description: '页签图标，支持直接传入 React 节点或组件类型',
+    },
+    {
+      name: 'affix',
+      type: 'boolean',
+      optional: true,
+      description: '是否固定页签（不可关闭），通常用于首页',
+    },
+  ],
+  notes: [
+    '页签数据通常由路由守卫或全局状态管理，HeaderTags 负责同步展示和切换触发。',
+    '固定页签（affix: true）不会显示关闭按钮，适合作为系统的静态入口。',
+  ],
+  example: [
+    'const routes: HeaderTagRoute[] = [',
+    "  { path: '/home', title: '首页', affix: true, icon: <HomeOutlined /> },",
+    "  { path: '/project/1', title: '项目 A' },",
+    '];',
+  ],
+});
 
 const defaultRoutes: HeaderTagRoute[] = [
   { path: '/home', title: '首页', affix: true, icon: HomeOutlined },
@@ -55,7 +86,7 @@ function ControlledHeaderTagsDemo(args: HeaderTagsProps): React.ReactElement {
 }
 
 const meta: Meta<typeof HeaderTags> = {
-  title: '数据展示/HeaderTags-标签导航',
+  title: '导航/HeaderTags-标签导航',
   component: HeaderTags,
   tags: ['autodocs'],
   argTypes: {
@@ -64,12 +95,7 @@ const meta: Meta<typeof HeaderTags> = {
       table: {
         type: {
           summary: 'HeaderTagRoute[]',
-          detail: `type HeaderTagRoute = {
-  path: string;
-  title: string;
-  icon?: ReactNode | ComponentType;
-  affix?: boolean;
-};`,
+          detail: headerTagRouteDetail,
         },
       },
     },
@@ -78,6 +104,7 @@ const meta: Meta<typeof HeaderTags> = {
       table: {
         type: {
           summary: 'HeaderTagRoute[]',
+          detail: headerTagRouteDetail,
         },
       },
     },
@@ -144,6 +171,12 @@ export const 受控交互示例: Story = {
     docs: {
       source: {
         code: `
+const defaultRoutes: HeaderTagRoute[] = [
+  { path: '/home', title: '首页', affix: true, icon: <HomeOutlined /> },
+  { path: '/assets', title: '资产中心', icon: <ApiOutlined /> },
+  { path: '/detail', title: '详情页', icon: <SettingOutlined /> },
+];
+
 const [routes, setRoutes] = useState(defaultRoutes);
 const [activePath, setActivePath] = useState('/assets');
 
@@ -165,11 +198,13 @@ export const 非受控初始化示例: Story = {
     docs: {
       source: {
         code: `
+import { HomeOutlined, ApiOutlined, SettingOutlined } from '@ant-design/icons';
+
 <HeaderTags
   defaultRoutes={[
-    { path: '/home', title: '首页', affix: true },
-    { path: '/assets', title: '资产中心' },
-    { path: '/detail', title: '详情页' },
+    { path: '/home', title: '首页', affix: true, icon: <HomeOutlined /> },
+    { path: '/assets', title: '资产中心', icon: <ApiOutlined /> },
+    { path: '/detail', title: '详情页', icon: <SettingOutlined /> },
   ]}
   defaultActivePath="/assets"
 />;
@@ -199,6 +234,7 @@ export const 长标签最大宽度: Story = {
     { path: '/overview', title: '概览', affix: true },
     { path: '/long', title: '这是一个非常非常非常长的业务页签标题，会被最大宽度限制并省略' },
   ]}
+  activePath="/overview"
   tabMaxWidth={160}
 />;
 `,
@@ -285,13 +321,20 @@ export const RouteIcon直传组件: Story = {
     docs: {
       source: {
         code: `
-<HeaderTags
-  routes={[
-    { path: '/home', title: '首页', affix: true, icon: <HomeOutlined /> },
-    { path: '/api', title: '接口管理', icon: <ApiOutlined /> },
-    { path: '/setting', title: '设置', icon: <SettingOutlined /> },
-  ]}
-/>;
+import { HomeOutlined, ApiOutlined, SettingOutlined } from '@ant-design/icons';
+import { Space, Tag } from 'antd';
+
+<Space direction="vertical" style={{ width: '100%' }}>
+  <Tag color="blue">routes.icon 可直接传组件或节点</Tag>
+  <HeaderTags
+    routes={[
+      { path: '/home', title: '首页', affix: true, icon: <HomeOutlined /> },
+      { path: '/api', title: '接口管理', icon: <ApiOutlined /> },
+      { path: '/setting', title: '设置', icon: <SettingOutlined /> },
+    ]}
+    activePath="/api"
+  />
+</Space>
 `,
       },
     },
