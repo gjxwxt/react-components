@@ -1,12 +1,13 @@
 import React, { ComponentProps } from 'react';
 import { ConfigProvider } from 'antd';
-import type { ConfigProviderProps } from 'antd';
+import type { ConfigProviderProps, ThemeConfig } from 'antd';
 import { StyleProvider } from 'antd-style';
 
 import { GlobalStyle } from '../style/global';
 import type { DeepPartial, ProComponentsLocale } from '../locale/types';
 import { zhCN, localeMap, type ProLocaleKey } from '../locale';
 import { ProComponentsConfigContext, type ProComponentRegistry } from './context';
+import { proThemePresets, type ProThemeKey, type ProThemePreset } from './theme-presets';
 
 export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
   /** 透传给 antd-style StyleProvider 的全局样式属性配置 */
@@ -35,6 +36,13 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
    * ```
    */
   locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
+  /**
+   * 当前主题 key（推荐与 ProNavigation 的 onThemeChange 配合使用）。
+   * 若命中 `themePresets`（默认内置 light/dark/brand），会自动合并 antd theme + cssVariables。
+   */
+  themeKey?: ProThemeKey;
+  /** 主题预置表，业务可覆盖或追加主题 */
+  themePresets?: Record<string, ProThemePreset>;
 }
 
 const serializeCssVariables = (cssVariables?: ProConfigProviderProps['cssVariables']) => {
@@ -47,12 +55,43 @@ const serializeCssVariables = (cssVariables?: ProConfigProviderProps['cssVariabl
   return `:root {\n${declarations}\n}`;
 };
 
+const mergeThemeConfig = (
+  baseTheme?: ThemeConfig,
+  overrideTheme?: ThemeConfig,
+): ThemeConfig | undefined => {
+  if (!baseTheme && !overrideTheme) {
+    return undefined;
+  }
+  if (!baseTheme) {
+    return overrideTheme;
+  }
+  if (!overrideTheme) {
+    return baseTheme;
+  }
+
+  return {
+    ...baseTheme,
+    ...overrideTheme,
+    token: {
+      ...baseTheme.token,
+      ...overrideTheme.token,
+    },
+    components: {
+      ...baseTheme.components,
+      ...overrideTheme.components,
+    },
+  };
+};
+
 export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   children,
   styleProviderProps,
   cssVariables,
   componentRegistry,
   locale,
+  theme,
+  themeKey,
+  themePresets,
   ...rest
 }) => {
   // 解析 locale，如果是字符串则映射到内置对象，否则保持原样（对象或 undefined）
@@ -69,14 +108,30 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
     () => ({ componentRegistry, locale: resolvedLocale }),
     [componentRegistry, resolvedLocale],
   );
+  const presetMap = React.useMemo<Record<string, ProThemePreset>>(
+    () => ({ ...proThemePresets, ...(themePresets ?? {}) }),
+    [themePresets],
+  );
+  const activePreset = themeKey ? presetMap[String(themeKey)] : undefined;
+  const mergedTheme = React.useMemo(
+    () => mergeThemeConfig(activePreset?.theme, theme),
+    [activePreset?.theme, theme],
+  );
+  const mergedCssVariables = React.useMemo(
+    () => ({
+      ...(activePreset?.cssVariables ?? {}),
+      ...(cssVariables ?? {}),
+    }),
+    [activePreset?.cssVariables, cssVariables],
+  );
   const globalCssVariablesText = React.useMemo(
-    () => serializeCssVariables(cssVariables),
-    [cssVariables],
+    () => serializeCssVariables(mergedCssVariables),
+    [mergedCssVariables],
   );
 
   return (
     <ProComponentsConfigContext.Provider value={contextValue}>
-      <ConfigProvider {...rest} locale={antdLocale}>
+      <ConfigProvider {...rest} locale={antdLocale} theme={mergedTheme}>
         <StyleProvider {...styleProviderProps}>
           {globalCssVariablesText ? (
             <style data-cvicse-theme-vars>{globalCssVariablesText}</style>

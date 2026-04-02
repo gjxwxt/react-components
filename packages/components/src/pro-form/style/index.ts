@@ -5,6 +5,14 @@ export const useStyles = createStyles(({ css, token }) => ({
     .ant-form-item-label > label {
       color: ${token.colorTextSecondary};
     }
+
+    .ant-form-small .ant-form-item-label > label {
+      font-size: ${token.fontSizeSM}px;
+    }
+
+    .ant-form-small .cvicse-pro-form-label-wrap .anticon {
+      font-size: ${token.fontSizeSM}px;
+    }
   `,
   labelWrap: css`
     display: inline-flex;
@@ -12,6 +20,18 @@ export const useStyles = createStyles(({ css, token }) => ({
     gap: 4px;
   `,
   item: css``,
+  itemFixedLabel: css`
+    .ant-form-item-label {
+      width: var(--cvicse-pro-form-label-width);
+      max-width: var(--cvicse-pro-form-label-width);
+      flex: 0 0 var(--cvicse-pro-form-label-width);
+    }
+
+    .ant-form-item-control {
+      min-width: 0;
+      flex: 1 1 0;
+    }
+  `,
   fullWidthControl: css`
     width: 100%;
   `,
@@ -22,10 +42,12 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   readonlyValue: css`
     color: ${token.colorText};
-    line-height: ${token.lineHeight}px;
+    line-height: ${token.lineHeight};
     word-break: break-word;
-    display: inline-block;
-    min-height: 22px;
+    display: inline-flex;
+    align-items: center;
+    width: 100%;
+    min-height: ${token.controlHeight}px;
   `,
   operation: css`
     margin-bottom: 0;

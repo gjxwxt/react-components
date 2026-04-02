@@ -32,14 +32,14 @@ describe('ProForm', () => {
       <ProForm
         fields={[
           {
-            name: 'name',
+            key: 'name',
             label: '任务名称',
             type: 'input',
             placeholder: '请输入任务名称',
             tooltip: '用于展示任务主标题',
           },
           {
-            name: 'status',
+            key: 'status',
             label: '状态',
             type: 'select',
             options: [{ label: '待执行', value: 'ready' }],
@@ -51,6 +51,94 @@ describe('ProForm', () => {
     expect(screen.getByText('任务名称')).toBeInTheDocument();
     expect(screen.getByText('状态')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
+  });
+
+  it('uses horizontal layout by default', () => {
+    const { container } = render(
+      <ProForm fields={[{ key: 'name', label: '任务名称', type: 'input' }]} />,
+    );
+
+    expect(container.querySelector('form.ant-form-horizontal')).toBeInTheDocument();
+  });
+
+  it('maps labelPosition top to vertical layout', () => {
+    const { container } = render(
+      <ProForm labelPosition="top" fields={[{ key: 'name', label: '任务名称', type: 'input' }]} />,
+    );
+
+    expect(container.querySelector('form.ant-form-vertical')).toBeInTheDocument();
+  });
+
+  it('allows layout prop to override labelPosition mapping', () => {
+    const { container } = render(
+      <ProForm
+        labelPosition="top"
+        layout="horizontal"
+        fields={[{ key: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(container.querySelector('form.ant-form-horizontal')).toBeInTheDocument();
+  });
+
+  it('supports unified label width in horizontal layout', () => {
+    const { container } = render(
+      <ProForm
+        labelWidth={180}
+        showFootButton={false}
+        fields={[
+          { key: 'name', label: '姓名', type: 'input' },
+          { key: 'idNo', label: '证件号码（身份证/护照）', type: 'input' },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-form--container')).toHaveStyle({
+      '--cvicse-pro-form-label-width': '180px',
+    });
+    expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(2);
+  });
+
+  it('does not force fixed label width in non-horizontal layout', () => {
+    const { container } = render(
+      <ProForm
+        layout="vertical"
+        labelWidth={180}
+        showFootButton={false}
+        fields={[{ key: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    expect(
+      Boolean(
+        screen
+          .getByTestId('pro-form--container')
+          .getAttribute('style')
+          ?.includes('--cvicse-pro-form-label-width'),
+      ),
+    ).toBe(false);
+    expect(container.querySelector('.cvicse-pro-form-item-fixed-label')).not.toBeInTheDocument();
+  });
+
+  it('does not apply labelWidth and footer offset in inline layout', () => {
+    const { container } = render(
+      <ProForm
+        layout="inline"
+        labelWidth={180}
+        fields={[{ key: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(
+      Boolean(
+        screen
+          .getByTestId('pro-form--container')
+          .getAttribute('style')
+          ?.includes('--cvicse-pro-form-label-width'),
+      ),
+    ).toBe(false);
+    expect(container.querySelector('.cvicse-pro-form-item-fixed-label')).not.toBeInTheDocument();
+    expect(screen.getByTestId('pro-form--footer')).not.toHaveStyle({ marginInlineStart: '180px' });
   });
 
   it('supports dependency hidden and options linkage', async () => {
@@ -743,6 +831,44 @@ describe('ProForm', () => {
     expect(screen.getAllByPlaceholderText('请选择生效区间')).toHaveLength(2);
   });
 
+  it('supports built-in multiSelect, radio, checkbox and checkboxGroup field types', () => {
+    const { container } = render(
+      <ProForm
+        fields={[
+          {
+            key: 'tags',
+            label: '标签',
+            type: 'multiSelect',
+            options: [{ label: '运维', value: 'ops' }],
+          },
+          {
+            key: 'priority',
+            label: '优先级',
+            type: 'radio',
+            options: [{ label: 'P1', value: 'P1' }],
+          },
+          {
+            key: 'agreement',
+            label: '同意协议',
+            type: 'checkbox',
+            placeholder: '同意协议',
+          },
+          {
+            key: 'channels',
+            label: '通知渠道',
+            type: 'checkboxGroup',
+            options: [{ label: '邮件', value: 'email' }],
+          },
+        ]}
+      />,
+    );
+
+    expect(container.querySelector('.ant-select-multiple')).toBeInTheDocument();
+    expect(container.querySelector('.ant-radio-group')).toBeInTheDocument();
+    expect(container.querySelector('.ant-checkbox-input')).toBeInTheDocument();
+    expect(screen.getByText('邮件')).toBeInTheDocument();
+  });
+
   it('prefers explicit dateRange placeholder from componentProps', () => {
     render(
       <ProForm
@@ -868,6 +994,26 @@ describe('ProForm', () => {
     render(<ProForm fields={[{ name: 'keyword', label: '关键词', type: 'input' }]} />);
 
     expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ justifyContent: 'flex-start' });
+  });
+
+  it('applies footer fallback offset with labelWidth for default operation', () => {
+    render(
+      <ProForm labelWidth={180} fields={[{ name: 'keyword', label: '关键词', type: 'input' }]} />,
+    );
+
+    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ marginInlineStart: '180px' });
+  });
+
+  it('does not force footer fallback offset when operation is custom', () => {
+    render(
+      <ProForm
+        labelWidth={180}
+        operation={<button type="button">自定义操作</button>}
+        fields={[{ name: 'keyword', label: '关键词', type: 'input' }]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-form--footer')).not.toHaveStyle({ marginInlineStart: '180px' });
   });
 
   it('supports right aligned footer', () => {

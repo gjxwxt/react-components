@@ -9,6 +9,8 @@ const enUS: ProComponentsLocale = {
   ProForm: {
     okText: 'OK',
     cancelText: 'Cancel',
+    yesText: 'Yes',
+    noText: 'No',
   },
 
   ProDialog: {
@@ -70,6 +72,12 @@ const enUS: ProComponentsLocale = {
 
   SideBar: {
     title: 'Navigation',
+  },
+
+  ProNavigation: {
+    lightThemeLabel: 'Light',
+    darkThemeLabel: 'Dark',
+    brandThemeLabel: 'Brand',
   },
 
   ProTree: {

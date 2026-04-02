@@ -9,6 +9,8 @@ const zhCN: ProComponentsLocale = {
   ProForm: {
     okText: '确定',
     cancelText: '取消',
+    yesText: '是',
+    noText: '否',
   },
 
   ProDialog: {
@@ -70,6 +72,12 @@ const zhCN: ProComponentsLocale = {
 
   SideBar: {
     title: '导航',
+  },
+
+  ProNavigation: {
+    lightThemeLabel: '浅色',
+    darkThemeLabel: '深色',
+    brandThemeLabel: '品牌',
   },
 
   ProTree: {

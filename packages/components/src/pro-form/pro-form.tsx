@@ -1,7 +1,18 @@
 import React from 'react';
-import { DatePicker, Form, Input, InputNumber, Select, Switch, TimePicker, Tooltip } from 'antd';
+import {
+  Checkbox,
+  DatePicker,
+  Form,
+  Input,
+  InputNumber,
+  Radio,
+  Select,
+  Switch,
+  TimePicker,
+  Tooltip,
+} from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
-import { InfoCircleOutlined } from '@ant-design/icons';
+import { QuestionCircleOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
@@ -14,6 +25,10 @@ type ProFormBuiltinFieldType =
   | 'input'
   | 'textarea'
   | 'select'
+  | 'multiSelect'
+  | 'radio'
+  | 'checkbox'
+  | 'checkboxGroup'
   | 'number'
   | 'switch'
   | 'date'
@@ -22,6 +37,7 @@ type ProFormBuiltinFieldType =
 
 /** 表单字段类型，支持内置类型或通过组件注册表扩展的自定义类型 */
 type ProFormFieldType = ProFormBuiltinFieldType | string;
+export type ProFormLabelPosition = 'left' | 'right' | 'top';
 
 /** 字段隐藏解析器，支持静态布尔值或根据表单当前值动态计算 */
 type HiddenResolver = boolean | ((values: Record<string, unknown>) => boolean);
@@ -37,9 +53,9 @@ type DependencyHiddenResolver =
  * 用于在一个字段（源）的值发生变化时，自动控制另一个字段（目标）的属性（如隐藏状态、选项列表）
  */
 export interface ProFormDependency {
-  /** 触发联动的源字段 name */
+  /** 触发联动的源字段 key/name */
   source: string;
-  /** 被联动控制的目标字段 name */
+  /** 被联动控制的目标字段 key/name */
   target: string;
   /** 当源字段值变化时，目标字段对应的 options 字典映射表 */
   optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
@@ -68,8 +84,10 @@ export interface ProFormFieldRenderContext {
  * 描述如何渲染以及验证单个表单数据项
  */
 export interface ProFormField {
-  /** 字段唯一标识，对应表单数据结构中的 key */
-  name: string;
+  /** 字段唯一标识（推荐），对应表单数据结构中的 key */
+  key?: string;
+  /** 字段唯一标识（兼容写法，推荐逐步改为 key） */
+  name?: string;
   /** 字段的显示标签 */
   label: React.ReactNode;
   /** 字段类型标识，可选用内置类型或 componentRegistry 中注册的自定义类型名称 */
@@ -119,7 +137,7 @@ export interface ProFormRef {
 /**
  * ProForm 表单组件属性
  */
-export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
+export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'fields'> {
   /** 结构化的字段定义数组，将依此顺序自动渲染表单项 */
   fields: ProFormField[];
   /** 复杂的源、目标字段之间的联动规则配置数组 */
@@ -136,6 +154,10 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
   formStyle?: React.CSSProperties;
   /** 统一下发应用到所有 fields (Form.Item) 上的全局样式 */
   formItemStyle?: React.CSSProperties;
+  /** horizontal 布局下统一标签宽度；不影响已传入 labelCol 的场景 */
+  labelWidth?: number | string;
+  /** 兼容 Vue 风格标签位置：left/right 保持 horizontal，top 等价 vertical */
+  labelPosition?: ProFormLabelPosition;
   /** 整个表单的初始默认值字典 */
   initialValues?: Record<string, unknown>;
   /** 提交按钮展示的文字，默认为 '确定' */
@@ -172,10 +194,22 @@ const renderLabel = (
     <span className={wrapperClassName}>
       {label}
       <Tooltip title={tooltip}>
-        <InfoCircleOutlined />
+        <QuestionCircleOutlined />
       </Tooltip>
     </span>
   );
+};
+
+const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): string => {
+  return field.key ?? field.name ?? '';
+};
+
+const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
+  if (labelWidth === undefined || labelWidth === null || labelWidth === '') {
+    return undefined;
+  }
+
+  return typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
 };
 
 const resolveHidden = (hidden: HiddenResolver | undefined, values: Record<string, unknown>) => {
@@ -233,15 +267,59 @@ const findOptionLabel = (
   return undefined;
 };
 
+type ChoiceOptionValue = string | number | boolean;
+
+const toChoiceOptions = (options: SelectProps['options']) => {
+  if (!options || options.length === 0) {
+    return undefined;
+  }
+
+  const result: Array<{ label: React.ReactNode; value: ChoiceOptionValue }> = [];
+  const walk = (nodes: SelectProps['options']) => {
+    if (!nodes) return;
+
+    nodes.forEach((option) => {
+      if (!option) return;
+
+      if ('options' in option && Array.isArray(option.options)) {
+        walk(option.options);
+        return;
+      }
+
+      if (!('value' in option)) {
+        return;
+      }
+
+      const rawValue = option.value;
+      if (
+        typeof rawValue !== 'string' &&
+        typeof rawValue !== 'number' &&
+        typeof rawValue !== 'boolean'
+      ) {
+        return;
+      }
+
+      result.push({
+        value: rawValue,
+        label: option.label ?? String(rawValue),
+      });
+    });
+  };
+
+  walk(options);
+  return result;
+};
+
 const formatReadonlyValue = (
   field: ProFormField,
   value: unknown,
   options: SelectProps['options'],
+  localeText: { yes: string; no: string },
 ): React.ReactNode => {
   if (value === null || value === undefined || value === '') return '-';
 
-  if (field.type === 'switch') {
-    return value ? '是' : '否';
+  if (field.type === 'switch' || field.type === 'checkbox') {
+    return value ? localeText.yes : localeText.no;
   }
 
   if (field.type === 'date' && isDateLike(value)) {
@@ -258,7 +336,17 @@ const formatReadonlyValue = (
     return `${start.format('YYYY-MM-DD')} ~ ${end.format('YYYY-MM-DD')}`;
   }
 
-  if (field.type === 'select') {
+  if (
+    field.type === 'select' ||
+    field.type === 'multiSelect' ||
+    field.type === 'radio' ||
+    field.type === 'checkboxGroup'
+  ) {
+    if (Array.isArray(value)) {
+      const labels = value.map((item) => findOptionLabel(options, item) ?? String(item));
+      return labels.join(', ');
+    }
+
     const optionLabel = findOptionLabel(options, value);
     return optionLabel ?? String(value);
   }
@@ -290,6 +378,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     style,
     formStyle,
     formItemStyle,
+    labelWidth,
+    labelPosition,
     initialValues,
     submitText,
     cancelText,
@@ -302,7 +392,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     onSubmit,
     onCancel,
     normalizeValues,
-    layout = 'vertical',
+    layout: layoutProp,
+    labelAlign: labelAlignProp,
     onValuesChange,
     form: propsForm,
     ...formProps
@@ -455,14 +546,42 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   };
 
   const mergedShowFootButton = showFootButton ?? !readonly;
+  const resolvedLayout: NonNullable<FormProps['layout']> =
+    layoutProp ?? (labelPosition === 'top' ? 'vertical' : 'horizontal');
+  const resolvedLabelAlign: FormProps['labelAlign'] =
+    labelAlignProp ??
+    (labelPosition === 'left' ? 'left' : labelPosition === 'right' ? 'right' : undefined);
   const normalizedColumns = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 1;
-  const useGridLayout = layout !== 'inline' && normalizedColumns > 1;
+  const useGridLayout = resolvedLayout !== 'inline' && normalizedColumns > 1;
+  const normalizedLabelWidth = normalizeLabelWidth(labelWidth);
+  const shouldUseFixedLabelWidth = resolvedLayout === 'horizontal' && Boolean(normalizedLabelWidth);
+  const hasGlobalLabelCol = formProps.labelCol !== undefined;
+  const rootStyle = React.useMemo(() => {
+    if (!shouldUseFixedLabelWidth || !normalizedLabelWidth) {
+      return style;
+    }
 
-  const renderControl = (field: ProFormField, fieldReadonly: boolean) => {
+    return {
+      ...(style ?? {}),
+      ['--cvicse-pro-form-label-width' as string]: normalizedLabelWidth,
+    } as React.CSSProperties;
+  }, [normalizedLabelWidth, shouldUseFixedLabelWidth, style]);
+  const footerWithFallbackStyle = React.useMemo(() => {
+    if (!normalizedLabelWidth || !shouldUseFixedLabelWidth || operation !== undefined) {
+      return footerStyle;
+    }
+
+    return {
+      marginInlineStart: normalizedLabelWidth,
+      ...(footerStyle ?? {}),
+    } as React.CSSProperties;
+  }, [footerStyle, normalizedLabelWidth, operation, shouldUseFixedLabelWidth]);
+
+  const renderControl = (field: ProFormField, fieldName: string, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
     const componentClassName =
       typeof componentProps.className === 'string' ? componentProps.className : undefined;
-    const dependencyOptions = dependencyResult.optionsMap.get(field.name);
+    const dependencyOptions = dependencyResult.optionsMap.get(fieldName);
     const options = dependencyOptions ?? field.options;
 
     if (field.render) {
@@ -470,10 +589,13 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (fieldReadonly) {
-      const currentValue = values[field.name];
+      const currentValue = values[fieldName];
       return (
         <span className={styles.readonlyValue}>
-          {formatReadonlyValue(field, currentValue, options)}
+          {formatReadonlyValue(field, currentValue, options, {
+            yes: locale.yesText,
+            no: locale.noText,
+          })}
         </span>
       );
     }
@@ -497,6 +619,26 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     if (field.type === 'select') {
       return <Select options={options} allowClear {...inputLikeProps} />;
+    }
+
+    if (field.type === 'multiSelect') {
+      return <Select mode="multiple" options={options} allowClear {...inputLikeProps} />;
+    }
+
+    if (field.type === 'radio') {
+      return <Radio.Group options={toChoiceOptions(options)} {...componentProps} />;
+    }
+
+    if (field.type === 'checkboxGroup') {
+      return <Checkbox.Group options={toChoiceOptions(options)} {...componentProps} />;
+    }
+
+    if (field.type === 'checkbox') {
+      return (
+        <Checkbox {...componentProps}>
+          {(componentProps as { children?: React.ReactNode }).children ?? field.placeholder}
+        </Checkbox>
+      );
     }
 
     if (field.type === 'number') {
@@ -574,7 +716,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const footer = mergedShowFootButton ? (
     <div
       className={cx('cvicse-pro-form-footer', footerClassName)}
-      style={footerStyle}
+      style={footerWithFallbackStyle}
       data-testid={createTestId(scope, 'footer')}
     >
       {footerContent}
@@ -582,27 +724,41 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   ) : null;
 
   const renderedFields = fields.map((field) => {
-    const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
+    const fieldName = resolveFieldName(field);
+    if (!fieldName) {
+      return null;
+    }
+
+    const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldName);
     const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
     if (hidden) return null;
 
     const fieldReadonly = readonly || Boolean(field.readonly);
-    const valuePropName = field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
+    const valuePropName =
+      field.valuePropName ??
+      (field.type === 'switch' || field.type === 'checkbox' ? 'checked' : 'value');
     const clampedColSpan = useGridLayout
       ? Math.min(Math.max(1, field.colSpan ?? 1), normalizedColumns)
       : 1;
+    const useFixedLabelWidthForItem =
+      shouldUseFixedLabelWidth && !hasGlobalLabelCol && !field.formItemProps?.labelCol;
 
     return (
       <Form.Item
-        key={field.name}
-        name={field.name}
+        key={fieldName}
+        name={fieldName}
         label={renderLabel(
           field.label,
           field.tooltip,
           cx('cvicse-pro-form-label-wrap', styles.labelWrap),
         )}
         valuePropName={valuePropName}
-        className={cx(styles.item, field.formItemProps?.className)}
+        className={cx(
+          styles.item,
+          useFixedLabelWidthForItem && 'cvicse-pro-form-item-fixed-label',
+          useFixedLabelWidthForItem && styles.itemFixedLabel,
+          field.formItemProps?.className,
+        )}
         {...field.formItemProps}
         style={{
           ...(formItemStyle ?? {}),
@@ -611,7 +767,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
           ...(useGridLayout ? { gridColumn: `span ${clampedColSpan}` } : {}),
         }}
       >
-        {renderControl(field, fieldReadonly)}
+        {renderControl(field, fieldName, fieldReadonly)}
       </Form.Item>
     );
   });
@@ -619,13 +775,14 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   return (
     <div
       className={cx('cvicse-pro-form', styles.root)}
-      style={style}
+      style={rootStyle}
       data-testid={createTestId(scope, 'container')}
     >
       <Form
         form={form}
         initialValues={initialValues}
-        layout={layout}
+        layout={resolvedLayout}
+        labelAlign={resolvedLabelAlign}
         style={formStyle}
         onFinish={handleFinish}
         onKeyDown={handleFormKeyDown}

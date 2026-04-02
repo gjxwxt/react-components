@@ -137,4 +137,119 @@ describe('ProNavigation', () => {
     expect(onSwitch).toHaveBeenCalledTimes(1);
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
+
+  it('supports custom actions config and callbacks', () => {
+    const onExport = vi.fn();
+    render(
+      <ProNavigation
+        actions={[
+          {
+            key: 'export',
+            label: '导出',
+            onClick: onExport,
+          },
+        ]}
+        buttonConfig={{ showUserInfo: false, showSwitchButton: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-action-export--button'));
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it('supports user dropdown menu', async () => {
+    const onUserMenuClick = vi.fn();
+    render(
+      <ProNavigation
+        user={{
+          name: '管理员',
+          menuItems: [
+            { key: 'change-password', label: '修改密码' },
+            { key: 'logout', label: '退出登录' },
+          ],
+          onMenuClick: onUserMenuClick,
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-user-trigger--button'));
+    fireEvent.click(await screen.findByTestId('pro-navigation-user-menu-item-logout'));
+
+    expect(onUserMenuClick).toHaveBeenCalledWith('logout');
+  });
+
+  it('supports theme options and emits onThemeChange', async () => {
+    const onThemeChange = vi.fn();
+    render(
+      <ProNavigation
+        themeOptions={[
+          { key: 'light', label: '浅色' },
+          { key: 'dark', label: '深色' },
+        ]}
+        onThemeChange={onThemeChange}
+        actions={[
+          {
+            key: 'theme',
+            type: 'theme',
+          },
+        ]}
+        buttonConfig={{ showUserInfo: false, showSwitchButton: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-action-theme--button'));
+    fireEvent.click(await screen.findByTestId('pro-navigation-theme-option-dark'));
+
+    expect(onThemeChange).toHaveBeenCalledWith('dark');
+  });
+
+  it('supports left content and menu-free mode', () => {
+    render(
+      <ProNavigation
+        leftContent={<span>系统标识</span>}
+        showMenu={false}
+        actions={[
+          {
+            key: 'search',
+            type: 'search',
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-navigation--logo-section')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-navigation--menu-spacer')).toBeInTheDocument();
+    expect(screen.queryByTestId('pro-navigation--menu-section')).not.toBeInTheDocument();
+  });
+
+  it('uses built-in fullscreen toggle and still runs action onClick', () => {
+    const requestFullscreen = vi.fn().mockResolvedValue(undefined);
+    const actionOnClick = vi.fn();
+
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: null,
+    });
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: requestFullscreen,
+    });
+
+    render(
+      <ProNavigation
+        actions={[
+          {
+            key: 'full',
+            type: 'fullScreen',
+            onClick: actionOnClick,
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-action-full--button'));
+
+    expect(requestFullscreen).toHaveBeenCalledTimes(1);
+    expect(actionOnClick).toHaveBeenCalledTimes(1);
+  });
 });

@@ -1,6 +1,11 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { DashboardOutlined, DeploymentUnitOutlined, GlobalOutlined, SettingOutlined } from '@ant-design/icons';
+import {
+  DashboardOutlined,
+  DeploymentUnitOutlined,
+  GlobalOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 import { Dropdown, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
@@ -70,7 +75,6 @@ const pageTexts = {
 } as const;
 
 type PageLocaleKey = keyof typeof pageTexts;
-
 const localeOptions: { key: PageLocaleKey; label: string; locale: ProComponentsLocale }[] = [
   { key: 'zh-CN', label: '🇨🇳 中文', locale: zhCN },
   { key: 'en-US', label: '🇺🇸 English', locale: enUS },
@@ -92,93 +96,127 @@ export const 页面级导航页: Story = {
     const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
     const [collapsed, setCollapsed] = React.useState(false);
     const [activeKey, setActiveKey] = React.useState('/assets/overview');
+    const [themeKey, setThemeKey] = React.useState<'light' | 'dark' | 'brand'>('light');
     const [currentLocale, setCurrentLocale] = React.useState(enUS);
 
     const localeKey = (currentLocale.locale ?? 'zh-CN') as PageLocaleKey;
     const t = pageTexts[localeKey] ?? pageTexts['zh-CN'];
+    const sideBarTheme = themeKey === 'dark' ? 'dark' : themeKey === 'brand' ? 'brand' : 'light';
 
     // 根据当前语言动态生成菜单数据
-    const topNav = React.useMemo(() => [
-      { title: t.navHome, url: '/home' },
-      {
-        title: t.navAssets,
-        url: '/assets',
-        children: [
-          { title: t.navAssetsOverview, url: '/assets/overview' },
-          { title: t.navAssetsList, url: '/assets/list' },
-        ],
-      },
-      { title: t.navWorkflow, url: '/workflow' },
-    ], [t]);
+    const topNav = React.useMemo(
+      () => [
+        { title: t.navHome, url: '/home' },
+        {
+          title: t.navAssets,
+          url: '/assets',
+          children: [
+            { title: t.navAssetsOverview, url: '/assets/overview' },
+            { title: t.navAssetsList, url: '/assets/list' },
+          ],
+        },
+        { title: t.navWorkflow, url: '/workflow' },
+      ],
+      [t],
+    );
 
-    const sideItems = React.useMemo(() => [
-      { key: 'dashboard', icon: <DashboardOutlined />, label: t.sideDashboard },
-      {
-        key: 'workflow',
-        icon: <DeploymentUnitOutlined />,
-        label: t.sideWorkflow,
-        children: [
-          { key: 'workflow-approval', label: t.sideApproval },
-          { key: 'workflow-state', label: t.sideStateMachine },
-        ],
-      },
-      { key: 'setting', icon: <SettingOutlined />, label: t.sideSetting },
-    ], [t]);
+    const sideItems = React.useMemo(
+      () => [
+        { key: 'dashboard', icon: <DashboardOutlined />, label: t.sideDashboard },
+        {
+          key: 'workflow',
+          icon: <DeploymentUnitOutlined />,
+          label: t.sideWorkflow,
+          children: [
+            { key: 'workflow-approval', label: t.sideApproval },
+            { key: 'workflow-state', label: t.sideStateMachine },
+          ],
+        },
+        { key: 'setting', icon: <SettingOutlined />, label: t.sideSetting },
+      ],
+      [t],
+    );
 
     return (
-      <ProConfigProvider locale={currentLocale}>
-        <div style={{ display: 'grid', gridTemplateRows: 'auto 1fr', minHeight: '100vh', background: '#f5f7fa' }}>
+      <ProConfigProvider locale={currentLocale} themeKey={themeKey}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateRows: 'auto 1fr',
+            minHeight: '100vh',
+            background: '#f5f7fa',
+          }}
+        >
           <ProNavigation
             data={topNav}
             activeKey={activeKey}
-            userName={t.userName}
-            buttonConfig={{
-              showAlertButton: true,
-              showSearchButton: true,
-              showRefreshButton: true,
-              showDivider: true,
-              showUserInfo: true,
-              showSwitchButton: true,
-              showLogoutButton: true,
+            currentThemeKey={themeKey}
+            actions={[
+              { key: 'search', type: 'search' },
+              { key: 'refresh', type: 'refresh' },
+              { key: 'theme', type: 'theme' },
+            ]}
+            themeOptions={[
+              { key: 'light', label: localeKey === 'zh-CN' ? '浅色' : 'Light' },
+              { key: 'dark', label: localeKey === 'zh-CN' ? '深色' : 'Dark' },
+              { key: 'brand', label: localeKey === 'zh-CN' ? '品牌' : 'Brand' },
+            ]}
+            onThemeChange={(nextTheme) => setThemeKey(nextTheme as 'light' | 'dark' | 'brand')}
+            user={{
+              name: t.userName,
+              menuItems: [
+                {
+                  key: 'change-password',
+                  label: localeKey === 'zh-CN' ? '修改密码' : 'Change Password',
+                },
+                {
+                  key: 'logout',
+                  label: localeKey === 'zh-CN' ? '退出登录' : 'Logout',
+                  danger: true,
+                },
+              ],
             }}
+            rightExtra={
+              <Dropdown
+                menu={{
+                  items: localeOptions.map((opt) => ({
+                    key: opt.key,
+                    label: opt.label,
+                    style:
+                      localeKey === opt.key
+                        ? { fontWeight: 600, color: '#1677ff', backgroundColor: '#e6f4ff' }
+                        : undefined,
+                  })),
+                  onClick: ({ key }) => {
+                    const target = localeOptions.find((opt) => opt.key === key);
+                    if (target) {
+                      setCurrentLocale(target.locale);
+                    }
+                  },
+                }}
+                trigger={['click']}
+                placement="bottomRight"
+              >
+                <ProButton type="text" size="small" icon={<GlobalOutlined />}>
+                  {localeKey}
+                </ProButton>
+              </Dropdown>
+            }
             onSelect={({ key }) => setActiveKey(String(key))}
-            onSwitch={() => console.log('switch')}
-            onLogout={() => console.log('logout')}
           />
 
-          {/* 语言切换按钮 */}
-          <div style={{ position: 'fixed', top: 8, right: 160, zIndex: 1001 }}>
-            <Dropdown
-              menu={{
-                items: localeOptions.map((opt) => ({
-                  key: opt.key,
-                  label: opt.label,
-                  style: localeKey === opt.key
-                    ? { fontWeight: 600, color: '#1677ff', backgroundColor: '#e6f4ff' }
-                    : undefined,
-                })),
-                onClick: ({ key }) => {
-                  const target = localeOptions.find((opt) => opt.key === key);
-                  if (target) setCurrentLocale(target.locale);
-                },
-              }}
-              trigger={['hover']}
-              placement="bottomRight"
-            >
-              <ProButton
-                type="text"
-                size="small"
-                icon={<GlobalOutlined />}
-                style={{ color: '#fff', fontSize: 16 }}
-              />
-            </Dropdown>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`, transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`,
+              transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+            }}
+          >
             <SideBar
               title={t.sidebarTitle}
               icon={<DashboardOutlined />}
               items={sideItems}
+              theme={sideBarTheme}
               selectedKey={selectedKey}
               collapsed={collapsed}
               defaultOpenKeys={['workflow']}
@@ -192,15 +230,26 @@ export const 页面级导航页: Story = {
                 subTitle={t.pageSubTitle}
                 extra={
                   <Space>
-                    <Tag color="blue">{t.labelTop}：{activeKey}</Tag>
-                    <Tag color="green">{t.labelSide}：{selectedKey}</Tag>
+                    <Tag color="blue">
+                      {t.labelTop}：{activeKey}
+                    </Tag>
+                    <Tag color="green">
+                      {t.labelSide}：{selectedKey}
+                    </Tag>
                     <Tag color="purple">🌐 {localeKey}</Tag>
                     <ProButton type="primary">{t.btnCreate}</ProButton>
                   </Space>
                 }
               />
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16, transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                  gap: 16,
+                  transition: 'grid-template-columns 200ms cubic-bezier(0.4, 0, 0.2, 1)',
+                }}
+              >
                 <ProCard header={t.cardOverview}>{t.cardOverviewContent(selectedKey)}</ProCard>
                 <ProCard header={t.cardTasks}>{t.cardTasksContent}</ProCard>
                 <ProCard header={t.cardRisk}>{t.cardRiskContent}</ProCard>

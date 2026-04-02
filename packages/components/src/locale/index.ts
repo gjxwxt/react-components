@@ -13,6 +13,7 @@ export type {
   ProEChartsLocale,
   HeaderTagsLocale,
   SideBarLocale,
+  ProNavigationLocale,
 } from './types';
 
 export { zhCN, enUS };

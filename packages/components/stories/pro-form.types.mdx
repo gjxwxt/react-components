@@ -24,9 +24,10 @@ import { Meta } from '@storybook/blocks';
     </tr>
   </thead>
   <tbody>
-    <tr><td><code>name</code></td><td><code>string</code></td><td>-</td><td>字段唯一标识，对应表单值 key</td></tr>
+    <tr><td><code>key</code></td><td><code>string</code></td><td>-</td><td>字段唯一标识（推荐）</td></tr>
+    <tr><td><code>name</code></td><td><code>string</code></td><td>-</td><td>兼容写法（建议逐步迁移到 <code>key</code>）</td></tr>
     <tr><td><code>label</code></td><td><code>React.ReactNode</code></td><td>-</td><td>字段标签</td></tr>
-    <tr><td><code>type</code></td><td><code>'input' | 'textarea' | 'select' | 'number' | 'switch' | 'date' | 'time' | 'dateRange' | string</code></td><td>-</td><td>内置类型或注册表自定义类型</td></tr>
+    <tr><td><code>type</code></td><td><code>'input' | 'textarea' | 'select' | 'multiSelect' | 'radio' | 'checkbox' | 'checkboxGroup' | 'number' | 'switch' | 'date' | 'time' | 'dateRange' | string</code></td><td>-</td><td>内置类型或注册表自定义类型</td></tr>
     <tr><td><code>readonly</code></td><td><code>boolean</code></td><td><code>false</code></td><td>字段级只读</td></tr>
     <tr><td><code>colSpan</code></td><td><code>number</code></td><td><code>1</code></td><td>网格布局跨列数（配合 <code>columns</code>）</td></tr>
     <tr><td><code>tooltip</code></td><td><code>React.ReactNode</code></td><td>-</td><td>标签旁提示</td></tr>
@@ -148,6 +149,31 @@ await ref.current?.validate();
 
 1. `ref.setValues` 会复用与用户交互一致的 `resetOnSourceChange` 联动逻辑。
 2. `ref.resetFields()` 与点击取消都会清空联动缓存，避免重置后再次选择相同 source 值时漏清目标字段。
+
+---
+
+## ProForm 常用 Props 补充
+
+<table>
+  <thead>
+    <tr>
+      <th>字段</th>
+      <th>类型</th>
+      <th>默认值</th>
+      <th>说明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>layout</code></td><td><code>'horizontal' | 'vertical' | 'inline'</code></td><td><code>'horizontal'</code></td><td>表单布局方式</td></tr>
+    <tr><td><code>columns</code></td><td><code>number</code></td><td><code>1</code></td><td>轻量网格列数（仅非 <code>inline</code> 生效）</td></tr>
+    <tr><td><code>labelWidth</code></td><td><code>number | string</code></td><td>-</td><td>仅 <code>horizontal</code> 生效；统一标签宽度（借鉴 Vue <code>label-width</code>）</td></tr>
+    <tr><td><code>labelPosition</code></td><td><code>'left' | 'right' | 'top'</code></td><td>-</td><td><code>top</code> 映射为 <code>vertical</code>；<code>left/right</code> 映射为 <code>horizontal + labelAlign</code></td></tr>
+    <tr><td><code>labelAlign</code></td><td><code>'left' | 'right'</code></td><td><code>'right'</code></td><td>标签文本对齐（透传 antd Form）</td></tr>
+    <tr><td><code>labelWrap</code></td><td><code>boolean</code></td><td><code>false</code></td><td>标签超长时允许换行（透传 antd Form）</td></tr>
+    <tr><td><code>showFootButton</code></td><td><code>boolean</code></td><td>编辑态 <code>true</code>，只读态 <code>false</code></td><td>是否显示默认底部按钮区</td></tr>
+    <tr><td><code>submitOnEnter</code></td><td><code>boolean</code></td><td><code>true</code></td><td>单行输入框按 Enter 是否触发表单提交</td></tr>
+  </tbody>
+</table>
 
 ---
 

@@ -1,6 +1,6 @@
 # SideBar + ProNavigation + ProPageHeader 页面级导航模板
 
-更新时间：2026-03-25
+更新时间：2026-04-01
 
 ## 1. 组合定位
 
@@ -71,6 +71,7 @@ import { Space, Tag } from 'antd';
 import {
   ProButton,
   ProCard,
+  ProConfigProvider,
   ProNavigation,
   ProPageHeader,
   SideBar,
@@ -107,70 +108,87 @@ export const NavigationLayoutTemplate = () => {
   const [selectedKey, setSelectedKey] = React.useState('workflow-approval');
   const [collapsed, setCollapsed] = React.useState(false);
   const [activeKey, setActiveKey] = React.useState('/assets/overview');
+  const [themeKey, setThemeKey] = React.useState<'light' | 'dark' | 'brand'>('light');
 
   return (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateRows: 'auto 1fr',
-        minHeight: '100vh',
-        background: '#f5f7fa',
-      }}
-    >
-      <ProNavigation
-        data={topNav}
-        activeKey={activeKey}
-        userName="管理员"
-        buttonConfig={{
-          showAlertButton: true,
-          showSearchButton: true,
-          showRefreshButton: true,
-          showDivider: true,
-          showUserInfo: true,
-          showSwitchButton: true,
-        }}
-        onSelect={({ key }) => setActiveKey(String(key))}
-      />
-
+    <ProConfigProvider themeKey={themeKey}>
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`,
+          gridTemplateRows: 'auto 1fr',
+          minHeight: '100vh',
+          background: '#f5f7fa',
         }}
       >
-        <SideBar
-          title="资源中心"
-          icon={<DashboardOutlined />}
-          items={sideItems}
-          selectedKey={selectedKey}
-          collapsed={collapsed}
-          menuProps={{ defaultOpenKeys: ['workflow'] }}
-          onSelect={setSelectedKey}
-          onCollapsedChange={setCollapsed}
+        <ProNavigation
+          data={topNav}
+          activeKey={activeKey}
+          currentThemeKey={themeKey}
+          actions={[
+            { key: 'search', type: 'search' },
+            { key: 'refresh', type: 'refresh' },
+            { key: 'theme', type: 'theme' },
+          ]}
+          themeOptions={[
+            { key: 'light', label: '浅色' },
+            { key: 'dark', label: '深色' },
+            { key: 'brand', label: '品牌' },
+          ]}
+          onThemeChange={(nextTheme) => setThemeKey(nextTheme as 'light' | 'dark' | 'brand')}
+          user={{
+            name: '管理员',
+            menuItems: [
+              { key: 'change-password', label: '修改密码' },
+              { key: 'logout', label: '退出登录', danger: true },
+            ],
+          }}
+          onSelect={({ key }) => setActiveKey(String(key))}
         />
 
-        <div style={{ display: 'grid', gap: 16, padding: 16 }}>
-          <ProPageHeader
-            title="审批流程"
-            subTitle="页面级导航模板"
-            extra={
-              <Space>
-                <Tag color="blue">当前顶部：{activeKey}</Tag>
-                <ProButton type="primary">新建流程</ProButton>
-              </Space>
-            }
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `${collapsed ? 81.6 : 220}px minmax(0, 1fr)`,
+          }}
+        >
+          <SideBar
+            title="资源中心"
+            icon={<DashboardOutlined />}
+            items={sideItems}
+            selectedKey={selectedKey}
+            collapsed={collapsed}
+            menuProps={{ defaultOpenKeys: ['workflow'] }}
+            onSelect={setSelectedKey}
+            onCollapsedChange={setCollapsed}
           />
 
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 16 }}
-          >
-            <ProCard header="流程概览">当前左侧导航：{selectedKey}</ProCard>
-            <ProCard header="待处理任务">12 条待处理流程任务</ProCard>
-            <ProCard header="风险提醒">2 条流程配置告警</ProCard>
+          <div style={{ display: 'grid', gap: 16, padding: 16 }}>
+            <ProPageHeader
+              title="审批流程"
+              subTitle="页面级导航模板"
+              extra={
+                <Space>
+                  <Tag color="blue">当前顶部：{activeKey}</Tag>
+                  <ProButton type="primary">新建流程</ProButton>
+                </Space>
+              }
+            />
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                gap: 16,
+              }}
+            >
+              <ProCard header="流程概览">当前左侧导航：{selectedKey}</ProCard>
+              <ProCard header="待处理任务">12 条待处理流程任务</ProCard>
+              <ProCard header="风险提醒">2 条流程配置告警</ProCard>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </ProConfigProvider>
   );
 };
 ```

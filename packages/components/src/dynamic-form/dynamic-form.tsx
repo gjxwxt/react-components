@@ -36,6 +36,7 @@ export interface DynamicFormRef {
 export interface DynamicFormProps extends Omit<
   FormProps,
   | 'form'
+  | 'fields'
   | 'onFinish'
   | 'onValuesChange'
   | 'value'
@@ -90,6 +91,10 @@ const getInitialRows = (
   minRows: number,
   maxRows: number,
 ) => normalizeRows(value ?? defaultValue, minRows, maxRows);
+
+const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): string => {
+  return field.key ?? field.name ?? '';
+};
 
 const resolveHidden = (hidden: HiddenResolver | undefined, values: RowValues) => {
   if (typeof hidden === 'function') return hidden(values);
@@ -338,6 +343,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
   const renderControl = (
     field: ProFormField,
+    fieldName: string,
     rowIndex: number,
     rowValues: RowValues,
     fieldReadonly: boolean,
@@ -356,7 +362,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     if (fieldReadonly) {
       return (
         <span className={styles.readonlyValue}>
-          {formatReadonlyValue(field, rowValues[field.name], options)}
+          {formatReadonlyValue(field, rowValues[fieldName], options)}
         </span>
       );
     }
@@ -476,7 +482,12 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                       }
                     >
                       {fields.map((field) => {
-                        const fieldHiddenByDependency = dependencyResult.hiddenMap.get(field.name);
+                        const fieldName = resolveFieldName(field);
+                        if (!fieldName) {
+                          return null;
+                        }
+
+                        const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldName);
                         const fieldHiddenBySelf = resolveHidden(
                           field.hidden as HiddenResolver | undefined,
                           rowValues,
@@ -487,13 +498,12 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                         const fieldReadonly = readonly || Boolean(field.readonly);
                         const valuePropName =
                           field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
-                        const options =
-                          dependencyResult.optionsMap.get(field.name) ?? field.options;
+                        const options = dependencyResult.optionsMap.get(fieldName) ?? field.options;
 
                         return (
                           <Form.Item
-                            key={`${listField.key}-${field.name}`}
-                            name={[listField.name, field.name]}
+                            key={`${listField.key}-${fieldName}`}
+                            name={[listField.name, fieldName]}
                             label={field.label}
                             valuePropName={valuePropName}
                             rules={
@@ -506,7 +516,14 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                             style={buildItemStyle(field)}
                             className={field.formItemProps?.className}
                           >
-                            {renderControl(field, rowIndex, rowValues, fieldReadonly, options)}
+                            {renderControl(
+                              field,
+                              fieldName,
+                              rowIndex,
+                              rowValues,
+                              fieldReadonly,
+                              options,
+                            )}
                           </Form.Item>
                         );
                       })}

@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
-import { Menu } from 'antd';
+import { Dropdown, Menu } from 'antd';
 import {
   AlertOutlined,
   AppstoreOutlined,
+  BgColorsOutlined,
   BellOutlined,
   FullscreenOutlined,
   HomeOutlined,
@@ -14,6 +15,7 @@ import {
 import type { MenuProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
+import { useLocale } from '../locale/useLocale';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
@@ -53,7 +55,82 @@ export interface ProNavigationActionConfig {
   showSwitchButton?: boolean;
 }
 
+export type ProNavigationThemeKey = 'light' | 'dark' | 'brand' | (string & {});
+
+export interface ProNavigationThemeOption {
+  /** 主题唯一标识 */
+  key: ProNavigationThemeKey;
+  /** 主题展示名称 */
+  label: React.ReactNode;
+  /** 主题项图标 */
+  icon?: React.ReactNode;
+  /** 是否禁用该主题项 */
+  disabled?: boolean;
+}
+
+export interface ProNavigationUserMenuItem {
+  /** 菜单项唯一标识 */
+  key: string;
+  /** 菜单项展示内容 */
+  label: React.ReactNode;
+  /** 菜单项图标 */
+  icon?: React.ReactNode;
+  /** 是否禁用 */
+  disabled?: boolean;
+  /** 危险态菜单项 */
+  danger?: boolean;
+  /** 菜单项点击回调 */
+  onClick?: () => void;
+}
+
+export interface ProNavigationUserConfig {
+  /** 用户名称 */
+  name?: string;
+  /** 用户触发区图标 */
+  icon?: React.ReactNode;
+  /** 用户菜单项 */
+  menuItems?: ProNavigationUserMenuItem[];
+  /** 点击触发区回调（无菜单时） */
+  onClick?: () => void;
+  /** 点击菜单项回调 */
+  onMenuClick?: (key: string) => void;
+}
+
+export type ProNavigationActionType =
+  | 'alert'
+  | 'house'
+  | 'search'
+  | 'bell'
+  | 'refresh'
+  | 'fullScreen'
+  | 'switch'
+  | 'logout'
+  | 'theme'
+  | 'divider'
+  | 'custom';
+
+export interface ProNavigationActionItem {
+  /** 动作唯一标识 */
+  key: string;
+  /** 动作类型 */
+  type?: ProNavigationActionType;
+  /** 动作图标 */
+  icon?: React.ReactNode;
+  /** 动作文本 */
+  label?: React.ReactNode;
+  /** 是否禁用 */
+  disabled?: boolean;
+  /** 危险态按钮 */
+  danger?: boolean;
+  /** 点击动作回调 */
+  onClick?: () => void;
+}
+
 export interface ProNavigationProps {
+  /** 顶部左侧内容（如品牌图标、系统 Logo） */
+  leftContent?: React.ReactNode;
+  /** 是否展示顶部菜单区，默认 true */
+  showMenu?: boolean;
   /** 导航菜单数据配置 */
   data?: ProNavigationMenuItem[];
   /** 登录用户姓名 */
@@ -82,17 +159,29 @@ export interface ProNavigationProps {
   onFullScreen?: () => void;
   /** 点击“头像区”回调 */
   onUserInfo?: () => void;
+  /** 顶部动作区配置（推荐） */
+  actions?: ProNavigationActionItem[];
+  /** 用户区配置（推荐） */
+  user?: ProNavigationUserConfig;
+  /** 可切换主题选项 */
+  themeOptions?: ProNavigationThemeOption[];
+  /** 当前激活主题 key */
+  currentThemeKey?: ProNavigationThemeKey;
+  /** 主题切换回调，由外层 ProConfigProvider 处理主题落地 */
+  onThemeChange?: (themeKey: ProNavigationThemeKey) => void;
   /** 右侧功能按钮的显示隐藏配置 */
   buttonConfig?: ProNavigationActionConfig;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 附加的 CSS 类名 */
   className?: string;
+  /** 右侧扩展区域（用于挂载自定义下拉等） */
+  rightExtra?: React.ReactNode;
   /** 头部背景色 */
   headerBgColor?: string;
 }
 
-function toMenuItems(data: ProNavigationMenuItem[]): MenuProps['items'] {
+function toMenuItems(data: ProNavigationMenuItem[]): NonNullable<MenuProps['items']> {
   return data.map((item) => ({
     key: item.url,
     label: item.title,
@@ -139,7 +228,43 @@ function hasNavigationKey(data: ProNavigationMenuItem[], targetKey: string): boo
   return false;
 }
 
+function toLegacyActions(config: Required<ProNavigationActionConfig>): ProNavigationActionItem[] {
+  const actions: ProNavigationActionItem[] = [];
+
+  if (config.showAlertButton) {
+    actions.push({ key: 'alert', type: 'alert' });
+  }
+  if (config.showHouseButton) {
+    actions.push({ key: 'house', type: 'house' });
+  }
+  if (config.showSearchButton) {
+    actions.push({ key: 'search', type: 'search' });
+  }
+  if (config.showBellButton) {
+    actions.push({ key: 'bell', type: 'bell' });
+  }
+  if (config.showRefreshButton) {
+    actions.push({ key: 'refresh', type: 'refresh' });
+  }
+  if (config.showFullButton) {
+    actions.push({ key: 'full-screen', type: 'fullScreen' });
+  }
+  if (config.showDivider) {
+    actions.push({ key: 'divider', type: 'divider' });
+  }
+  if (config.showSwitchButton) {
+    actions.push({ key: 'switch', type: 'switch' });
+  }
+  if (config.showLogoutButton) {
+    actions.push({ key: 'logout', type: 'logout' });
+  }
+
+  return actions;
+}
+
 export const ProNavigation: React.FC<ProNavigationProps> = ({
+  leftContent,
+  showMenu = true,
   data = [],
   userName = '',
   defaultActiveKey,
@@ -154,12 +279,19 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   onRefresh,
   onFullScreen,
   onUserInfo,
+  actions,
+  user,
+  themeOptions,
+  currentThemeKey,
+  onThemeChange,
   buttonConfig,
   dataTestid,
   className,
+  rightExtra,
   headerBgColor,
 }) => {
   const { styles, cx } = useStyles();
+  const locale = useLocale('ProNavigation');
   const scope = dataTestid ?? 'pro-navigation';
   const isActiveControlled = activeKey !== undefined;
   const config: Required<ProNavigationActionConfig> = {
@@ -177,12 +309,38 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   };
   const [innerActiveKey, setInnerActiveKey] = React.useState(defaultActiveKey);
   const firstNavigationKey = useMemo(() => getFirstNavigationKey(data), [data]);
+  const defaultThemeOptions = useMemo<ProNavigationThemeOption[]>(
+    () => [
+      { key: 'light', label: locale.lightThemeLabel },
+      { key: 'dark', label: locale.darkThemeLabel },
+      { key: 'brand', label: locale.brandThemeLabel },
+    ],
+    [locale],
+  );
+  const mergedThemeOptions = themeOptions?.length ? themeOptions : defaultThemeOptions;
+  const isLegacyMode = actions === undefined;
+  const mergedActions = useMemo(() => actions ?? toLegacyActions(config), [actions, config]);
+  const mergedUser = useMemo<ProNavigationUserConfig | undefined>(() => {
+    if (user) {
+      return { ...user, name: user.name ?? userName };
+    }
+
+    if (isLegacyMode && config.showUserInfo) {
+      return {
+        name: userName,
+        onClick: onUserInfo,
+      };
+    }
+
+    return undefined;
+  }, [config.showUserInfo, isLegacyMode, onUserInfo, user, userName]);
 
   const selectedKeys = useMemo(() => {
     const mergedActiveKey = isActiveControlled ? activeKey : innerActiveKey;
     return mergedActiveKey ? [mergedActiveKey] : undefined;
   }, [activeKey, innerActiveKey, isActiveControlled]);
-  const items = useMemo(() => toMenuItems(data), [data]);
+  const items = useMemo<NonNullable<MenuProps['items']>>(() => toMenuItems(data), [data]);
+  const shouldRenderMenu = showMenu && items.length > 0;
 
   const handleMenuSelect = React.useCallback<NonNullable<MenuProps['onSelect']>>(
     (info) => {
@@ -210,17 +368,105 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     setInnerActiveKey(firstNavigationKey || undefined);
   }, [data, firstNavigationKey, innerActiveKey, isActiveControlled]);
 
-  const toggleFullScreen = () => {
-    if (onFullScreen) {
-      onFullScreen();
-      return;
-    }
+  const toggleFullScreen = React.useCallback(() => {
+    const requestFullscreen = document.documentElement.requestFullscreen?.bind(
+      document.documentElement,
+    );
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
-      return;
+      requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.();
     }
-    document.exitFullscreen?.();
-  };
+    onFullScreen?.();
+  }, [onFullScreen]);
+
+  const handleActionClick = React.useCallback(
+    (action: ProNavigationActionItem) => {
+      if (action.type === 'fullScreen') {
+        toggleFullScreen();
+        action.onClick?.();
+        return;
+      }
+
+      if (action.onClick) {
+        action.onClick();
+        return;
+      }
+
+      switch (action.type) {
+        case 'alert':
+          onAlert?.();
+          return;
+        case 'house':
+          onHouse?.();
+          return;
+        case 'search':
+          onSearch?.();
+          return;
+        case 'bell':
+          onBell?.();
+          return;
+        case 'refresh':
+          onRefresh?.();
+          return;
+        case 'switch':
+          onSwitch?.();
+          return;
+        case 'logout':
+          onLogout?.();
+          return;
+        default:
+      }
+    },
+    [onAlert, onBell, onHouse, onLogout, onRefresh, onSearch, onSwitch, toggleFullScreen],
+  );
+
+  const actionIconMap = React.useMemo<Record<string, React.ReactNode>>(
+    () => ({
+      alert: <AlertOutlined />,
+      house: <HomeOutlined />,
+      search: <SearchOutlined />,
+      bell: <BellOutlined />,
+      refresh: <ReloadOutlined />,
+      fullScreen: <FullscreenOutlined />,
+      switch: <AppstoreOutlined />,
+      logout: <LogoutOutlined />,
+      theme: <BgColorsOutlined />,
+    }),
+    [],
+  );
+  const userMenuItems = useMemo<NonNullable<MenuProps['items']>>(
+    () =>
+      (mergedUser?.menuItems ?? []).map((item) => ({
+        key: item.key,
+        icon: item.icon,
+        danger: item.danger,
+        disabled: item.disabled,
+        label: <span data-testid={`${scope}-user-menu-item-${item.key}`}>{item.label}</span>,
+      })),
+    [mergedUser?.menuItems, scope],
+  );
+  const userMenuItemMap = useMemo(
+    () => new Map((mergedUser?.menuItems ?? []).map((item) => [item.key, item])),
+    [mergedUser?.menuItems],
+  );
+  const themeOptionMap = useMemo(
+    () => new Map(mergedThemeOptions.map((item) => [String(item.key), item])),
+    [mergedThemeOptions],
+  );
+  const themeMenuItems = useMemo<MenuProps['items']>(
+    () =>
+      mergedThemeOptions.map((item) => ({
+        key: String(item.key),
+        icon: item.icon,
+        disabled: item.disabled,
+        label: <span data-testid={`${scope}-theme-option-${item.key}`}>{item.label}</span>,
+      })),
+    [mergedThemeOptions, scope],
+  );
+  const userNameNode = mergedUser?.name ? (
+    <span className={styles.userName}>{mergedUser.name}</span>
+  ) : null;
 
   return (
     <div
@@ -228,110 +474,119 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
       data-testid={createTestId(scope, 'navigation')}
       style={{ '--cvicse-pro-navigation-bg': headerBgColor } as React.CSSProperties}
     >
-      <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
-        <Menu
-          mode="horizontal"
-          selectedKeys={selectedKeys}
-          onSelect={handleMenuSelect}
-          items={items}
-        />
-      </div>
+      {leftContent ? (
+        <div className={styles.leftContent} data-testid={createTestId(scope, 'logo-section')}>
+          {leftContent}
+        </div>
+      ) : null}
+      {shouldRenderMenu ? (
+        <div className={styles.menuSection} data-testid={createTestId(scope, 'menu-section')}>
+          <Menu
+            mode="horizontal"
+            selectedKeys={selectedKeys}
+            onSelect={handleMenuSelect}
+            items={items}
+          />
+        </div>
+      ) : (
+        <div className={styles.menuSpacer} data-testid={createTestId(scope, 'menu-spacer')} />
+      )}
       <div className={styles.actions} data-testid={createTestId(scope, 'actions')}>
-        {config.showAlertButton && (
+        {mergedActions.map((action) => {
+          const actionType = action.type ?? 'custom';
+          const actionKey = `action-${action.key}`;
+
+          if (actionType === 'divider') {
+            return (
+              <span
+                key={action.key}
+                className={styles.divider}
+                data-testid={createTestId(scope, 'divider')}
+              >
+                |
+              </span>
+            );
+          }
+
+          if (actionType === 'theme') {
+            return (
+              <Dropdown
+                key={action.key}
+                trigger={['click']}
+                menu={{
+                  items: themeMenuItems,
+                  selectedKeys: currentThemeKey ? [String(currentThemeKey)] : undefined,
+                  onClick: ({ key }) => {
+                    const target = themeOptionMap.get(String(key));
+                    if (!target || target.disabled) {
+                      return;
+                    }
+                    onThemeChange?.(target.key);
+                  },
+                }}
+              >
+                <ProButton
+                  type="text"
+                  size="small"
+                  disabled={action.disabled}
+                  danger={action.danger}
+                  dataTestid={createTestId(scope, actionKey)}
+                >
+                  {action.icon ?? actionIconMap.theme}
+                  {action.label}
+                </ProButton>
+              </Dropdown>
+            );
+          }
+
+          const actionIcon = action.icon ?? actionIconMap[actionType];
+          const actionLabel = action.label ?? (!actionIcon ? action.key : null);
+
+          return (
+            <ProButton
+              key={action.key}
+              type="text"
+              size="small"
+              disabled={action.disabled}
+              danger={action.danger}
+              onClick={() => handleActionClick(action)}
+              dataTestid={createTestId(scope, actionKey)}
+            >
+              {actionIcon}
+              {actionLabel}
+            </ProButton>
+          );
+        })}
+        {rightExtra}
+        {mergedUser && userMenuItems.length > 0 ? (
+          <Dropdown
+            trigger={['click']}
+            menu={{
+              items: userMenuItems,
+              onClick: ({ key }) => {
+                const target = userMenuItemMap.get(String(key));
+                target?.onClick?.();
+                mergedUser.onMenuClick?.(String(key));
+              },
+            }}
+          >
+            <ProButton type="text" size="small" dataTestid={createTestId(scope, 'user-trigger')}>
+              {mergedUser.icon ?? <UserOutlined />}
+              {userNameNode}
+            </ProButton>
+          </Dropdown>
+        ) : null}
+        {mergedUser && userMenuItems.length === 0 ? (
           <ProButton
             type="text"
             size="small"
-            onClick={onAlert}
-            dataTestid={createTestId(scope, 'action-alert')}
+            onClick={mergedUser.onClick}
+            dataTestid={createTestId(scope, 'user-trigger')}
           >
-            <AlertOutlined />
+            {mergedUser.icon ?? <UserOutlined />}
+            {userNameNode}
           </ProButton>
-        )}
-        {config.showHouseButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onHouse}
-            dataTestid={createTestId(scope, 'action-house')}
-          >
-            <HomeOutlined />
-          </ProButton>
-        )}
-        {config.showSearchButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onSearch}
-            dataTestid={createTestId(scope, 'action-search')}
-          >
-            <SearchOutlined />
-          </ProButton>
-        )}
-        {config.showBellButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onBell}
-            dataTestid={createTestId(scope, 'action-bell')}
-          >
-            <BellOutlined />
-          </ProButton>
-        )}
-        {config.showRefreshButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onRefresh}
-            dataTestid={createTestId(scope, 'action-refresh')}
-          >
-            <ReloadOutlined />
-          </ProButton>
-        )}
-        {config.showFullButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={toggleFullScreen}
-            dataTestid={createTestId(scope, 'action-full-screen')}
-          >
-            <FullscreenOutlined />
-          </ProButton>
-        )}
-        {config.showDivider && (
-          <span className={styles.divider} data-testid={createTestId(scope, 'divider')}>
-            |
-          </span>
-        )}
-        {config.showUserInfo && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onUserInfo}
-            dataTestid={createTestId(scope, 'action-user-info')}
-          >
-            <UserOutlined /> <span className={styles.userName}>{userName}</span>
-          </ProButton>
-        )}
-        {config.showSwitchButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onSwitch}
-            dataTestid={createTestId(scope, 'action-switch')}
-          >
-            <AppstoreOutlined />
-          </ProButton>
-        )}
-        {config.showLogoutButton && (
-          <ProButton
-            type="text"
-            size="small"
-            onClick={onLogout}
-            dataTestid={createTestId(scope, 'action-logout')}
-          >
-            <LogoutOutlined />
-          </ProButton>
-        )}
+        ) : null}
       </div>
     </div>
   );

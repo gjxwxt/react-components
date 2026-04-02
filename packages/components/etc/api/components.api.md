@@ -27,6 +27,7 @@ import type { StepProps } from 'antd';
 import type { StepsProps } from 'antd';
 import { StyleProvider } from 'antd-style';
 import type { TableProps } from 'antd';
+import type { ThemeConfig } from 'antd';
 import type { TooltipProps } from 'antd';
 import { Tree } from 'antd';
 import type { TreeDataNode } from 'antd';
@@ -126,6 +127,9 @@ export interface BatchUploadSummary {
   successCount: number;
 }
 
+// @public (undocumented)
+export type BuiltInProThemeKey = keyof typeof proThemePresets;
+
 // @public
 export interface CardAction {
   label?: React_2.ReactNode;
@@ -152,6 +156,7 @@ export interface DynamicFormLocale {
 export interface DynamicFormProps extends Omit<
   FormProps,
   | 'form'
+  | 'fields'
   | 'onFinish'
   | 'onValuesChange'
   | 'value'
@@ -375,6 +380,8 @@ export interface ProComponentsLocale {
   ProECharts: ProEChartsLocale;
   // (undocumented)
   ProForm: ProFormLocale;
+  // (undocumented)
+  ProNavigation: ProNavigationLocale;
   // Warning: (ae-forgotten-export) The symbol "ProSelectLocale" needs to be exported by the entry point index.d.ts
   //
   // (undocumented)
@@ -402,6 +409,8 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
   cssVariables?: Record<`--${string}`, string | number>;
   locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
   styleProviderProps?: Omit<ComponentProps<typeof StyleProvider>, 'children'>;
+  themeKey?: ProThemeKey;
+  themePresets?: Record<string, ProThemePreset>;
 }
 
 // @public (undocumented)
@@ -518,8 +527,9 @@ export interface ProFormField {
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   // Warning: (ae-forgotten-export) The symbol "HiddenResolver" needs to be exported by the entry point index.d.ts
   hidden?: HiddenResolver;
+  key?: string;
   label: React_2.ReactNode;
-  name: string;
+  name?: string;
   options?: SelectProps['options'];
   placeholder?: string;
   readonly?: boolean;
@@ -541,15 +551,22 @@ export interface ProFormFieldRenderContext {
 }
 
 // @public (undocumented)
+export type ProFormLabelPosition = 'left' | 'right' | 'top';
+
+// @public (undocumented)
 export interface ProFormLocale {
   // (undocumented)
   cancelText: string;
   // (undocumented)
+  noText: string;
+  // (undocumented)
   okText: string;
+  // (undocumented)
+  yesText: string;
 }
 
 // @public
-export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
+export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'fields'> {
   cancelText?: string;
   columns?: number;
   componentRegistry?: ProComponentRegistry;
@@ -563,6 +580,8 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish'> {
   formItemStyle?: React_2.CSSProperties;
   formStyle?: React_2.CSSProperties;
   initialValues?: Record<string, unknown>;
+  labelPosition?: ProFormLabelPosition;
+  labelWidth?: number | string;
   normalizeValues?: (
     values: Record<string, unknown>,
     form: FormInstance,
@@ -608,6 +627,41 @@ export interface ProNavigationActionConfig {
 }
 
 // @public (undocumented)
+export interface ProNavigationActionItem {
+  danger?: boolean;
+  disabled?: boolean;
+  icon?: React_2.ReactNode;
+  key: string;
+  label?: React_2.ReactNode;
+  onClick?: () => void;
+  type?: ProNavigationActionType;
+}
+
+// @public (undocumented)
+export type ProNavigationActionType =
+  | 'alert'
+  | 'house'
+  | 'search'
+  | 'bell'
+  | 'refresh'
+  | 'fullScreen'
+  | 'switch'
+  | 'logout'
+  | 'theme'
+  | 'divider'
+  | 'custom';
+
+// @public (undocumented)
+export interface ProNavigationLocale {
+  // (undocumented)
+  brandThemeLabel: string;
+  // (undocumented)
+  darkThemeLabel: string;
+  // (undocumented)
+  lightThemeLabel: string;
+}
+
+// @public (undocumented)
 export interface ProNavigationMenuItem {
   children?: ProNavigationMenuItem[];
   disabled?: boolean;
@@ -618,13 +672,16 @@ export interface ProNavigationMenuItem {
 
 // @public (undocumented)
 export interface ProNavigationProps {
+  actions?: ProNavigationActionItem[];
   activeKey?: string;
   buttonConfig?: ProNavigationActionConfig;
   className?: string;
+  currentThemeKey?: ProNavigationThemeKey;
   data?: ProNavigationMenuItem[];
   dataTestid?: string;
   defaultActiveKey?: string;
   headerBgColor?: string;
+  leftContent?: React_2.ReactNode;
   onAlert?: () => void;
   onBell?: () => void;
   onFullScreen?: () => void;
@@ -634,8 +691,43 @@ export interface ProNavigationProps {
   onSearch?: () => void;
   onSelect?: MenuProps['onSelect'];
   onSwitch?: () => void;
+  onThemeChange?: (themeKey: ProNavigationThemeKey) => void;
   onUserInfo?: () => void;
+  rightExtra?: React_2.ReactNode;
+  showMenu?: boolean;
+  themeOptions?: ProNavigationThemeOption[];
+  user?: ProNavigationUserConfig;
   userName?: string;
+}
+
+// @public (undocumented)
+export type ProNavigationThemeKey = 'light' | 'dark' | 'brand' | (string & {});
+
+// @public (undocumented)
+export interface ProNavigationThemeOption {
+  disabled?: boolean;
+  icon?: React_2.ReactNode;
+  key: ProNavigationThemeKey;
+  label: React_2.ReactNode;
+}
+
+// @public (undocumented)
+export interface ProNavigationUserConfig {
+  icon?: React_2.ReactNode;
+  menuItems?: ProNavigationUserMenuItem[];
+  name?: string;
+  onClick?: () => void;
+  onMenuClick?: (key: string) => void;
+}
+
+// @public (undocumented)
+export interface ProNavigationUserMenuItem {
+  danger?: boolean;
+  disabled?: boolean;
+  icon?: React_2.ReactNode;
+  key: string;
+  label: React_2.ReactNode;
+  onClick?: () => void;
 }
 
 // @public (undocumented)
@@ -859,6 +951,18 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   toolbar?: React_2.ReactNode;
   visibleColumnKeys?: string[];
 }
+
+// @public (undocumented)
+export type ProThemeKey = BuiltInProThemeKey | (string & {});
+
+// @public (undocumented)
+export interface ProThemePreset {
+  cssVariables?: Record<`--${string}`, string | number>;
+  theme?: ThemeConfig;
+}
+
+// @public (undocumented)
+export const proThemePresets: Record<'light' | 'dark' | 'brand', ProThemePreset>;
 
 // Warning: (ae-forgotten-export) The symbol "ProTreeComponent" needs to be exported by the entry point index.d.ts
 //

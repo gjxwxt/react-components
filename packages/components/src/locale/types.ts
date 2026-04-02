@@ -14,6 +14,8 @@ export type DeepPartial<T> = {
 export interface ProFormLocale {
   okText: string;
   cancelText: string;
+  yesText: string;
+  noText: string;
 }
 
 // ─── ProDialog ─────────────────────────────────────────────
@@ -89,6 +91,13 @@ export interface SideBarLocale {
   title: string;
 }
 
+// ─── ProNavigation ────────────────────────────────────────
+export interface ProNavigationLocale {
+  lightThemeLabel: string;
+  darkThemeLabel: string;
+  brandThemeLabel: string;
+}
+
 // ─── ProSelect ─────────────────────────────────────────────
 export interface ProSelectLocale {
   emptyText: string;
@@ -123,6 +132,7 @@ export interface ProComponentsLocale {
   ProECharts: ProEChartsLocale;
   HeaderTags: HeaderTagsLocale;
   SideBar: SideBarLocale;
+  ProNavigation: ProNavigationLocale;
   ProTree: ProTreeLocale;
   ProSelect: ProSelectLocale;
 }

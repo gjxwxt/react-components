@@ -14,7 +14,54 @@ const meta = {
   parameters: {
     layout: 'padded',
   },
+  args: {
+    labelWidth: 140,
+  },
   argTypes: {
+    layout: {
+      control: 'inline-radio',
+      options: ['horizontal', 'vertical', 'inline'],
+      description: '表单布局方式，默认 horizontal',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['small', 'middle', 'large'],
+      description: '控件尺寸（透传 antd Form）',
+    },
+    readonly: {
+      control: 'boolean',
+      description: '是否全表单只读',
+    },
+    disabled: {
+      control: 'boolean',
+      description: '是否全表单禁用',
+    },
+    columns: {
+      control: 'number',
+      description: '网格布局列数（非 inline 生效）',
+    },
+    labelWidth: {
+      control: 'text',
+      description: 'horizontal 布局下统一标签宽度（如 120 或 "8rem"）',
+    },
+    labelAlign: {
+      control: 'inline-radio',
+      options: ['left', 'right'],
+      description: '标签文本对齐方式（透传 antd Form）',
+    },
+    labelPosition: {
+      control: 'inline-radio',
+      options: ['left', 'right', 'top'],
+      description: 'left/right 表示横向标签，top 表示纵向标签',
+    },
+    labelWrap: {
+      control: 'boolean',
+      description: '标签长度超出后是否换行（透传 antd Form）',
+    },
+    showFootButton: {
+      control: 'boolean',
+      description: '是否显示默认底部按钮区',
+    },
     footerAlign: {
       control: 'inline-radio',
       options: ['left', 'center', 'right'],
@@ -34,11 +81,19 @@ const meta = {
 
 export default meta;
 
+const STORY_LABEL_WIDTH = 140;
+
 const baseFields: ProFormField[] = [
-  { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
-  { name: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
   {
-    name: 'priority',
+    key: 'name',
+    label: <span>任务名称</span>,
+    type: 'input',
+    placeholder: '请输入任务名称',
+    tooltip: '常见场景：这里展示 question icon + tooltip 说明',
+  },
+  { key: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+  {
+    key: 'priority',
     label: '优先级',
     type: 'select',
     options: [
@@ -46,6 +101,42 @@ const baseFields: ProFormField[] = [
       { label: 'P1', value: 'P1' },
       { label: 'P2', value: 'P2' },
     ],
+  },
+];
+
+const basicScenarioFields: ProFormField[] = [
+  {
+    key: 'name',
+    label: <span>任务名称</span>,
+    type: 'input',
+    placeholder: '请输入任务名称',
+    tooltip: '常见场景：这里展示 question icon + tooltip 说明',
+    formItemProps: {
+      rules: [{ required: true, message: '请输入任务名称' }],
+    },
+  },
+  { key: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+  {
+    key: 'status',
+    label: '任务状态',
+    type: 'select',
+    options: [
+      { label: '待处理', value: 'todo' },
+      { label: '处理中', value: 'processing' },
+      { label: '已完成', value: 'done' },
+    ],
+  },
+  {
+    key: 'planRange',
+    label: '计划时间',
+    type: 'dateRange',
+    placeholder: '请选择计划时间',
+  },
+  {
+    key: 'autoNotify',
+    label: '自动通知',
+    type: 'switch',
+    tooltip: '提交后自动通知相关审批人',
   },
 ];
 
@@ -68,8 +159,14 @@ const RegistryInput: React.FC<{
 export const Basic: Story = {
   name: '基础用法',
   args: {
-    initialValues: { name: '审批任务', owner: '陈舟', priority: 'P1' },
-    fields: baseFields,
+    labelWidth: STORY_LABEL_WIDTH,
+    initialValues: {
+      name: '审批任务',
+      owner: '陈舟',
+      status: 'processing',
+      autoNotify: true,
+    },
+    fields: basicScenarioFields,
   },
 };
 
@@ -82,6 +179,7 @@ export const Validation: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <ProForm
+          labelWidth={STORY_LABEL_WIDTH}
           initialValues={{ priority: 'P1' }}
           fields={[
             {
@@ -128,13 +226,13 @@ export const ReadonlyAndDisabled: Story = {
   render: () => (
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <ProForm
+        labelWidth={STORY_LABEL_WIDTH}
         readonly
         fields={[
           {
             name: 'readonlyName',
             label: '只读字段',
             type: 'input',
-            style: { width: 220 },
           },
           {
             name: 'readonlyMode',
@@ -144,17 +242,18 @@ export const ReadonlyAndDisabled: Story = {
               { label: '简单模式', value: 'simple' },
               { label: '高级模式', value: 'advanced' },
             ],
-            style: { width: 220 },
           },
         ]}
         initialValues={{ readonlyName: '只读内容', readonlyMode: 'simple' }}
       />
       <ProForm
+        labelWidth={STORY_LABEL_WIDTH}
         disabled
         fields={baseFields}
         initialValues={{ name: '全表单禁用', owner: '系统', priority: 'P2' }}
       />
       <ProForm
+        labelWidth={STORY_LABEL_WIDTH}
         fields={[
           { name: 'mixReadonly', label: '字段级只读', type: 'input', readonly: true },
           { name: 'mixEditable', label: '字段级可编辑', type: 'input' },
@@ -170,6 +269,7 @@ export const InlineForm: Story = {
   args: { fields: [] },
   render: () => (
     <ProForm
+      labelWidth={STORY_LABEL_WIDTH}
       layout="inline"
       fields={[
         { name: 'keyword', label: '关键词', type: 'input', placeholder: '任务名称 / 编号' },
@@ -207,12 +307,88 @@ export const InlineForm: Story = {
   ),
 };
 
+export const FieldTypesGallery: Story = {
+  name: '字段类型总览',
+  args: { fields: [] },
+  render: () => (
+    <ProForm
+      labelWidth={STORY_LABEL_WIDTH}
+      columns={2}
+      initialValues={{
+        title: '流程审批',
+        mode: 'advanced',
+        tags: ['ops', 'risk'],
+        priority: 'P1',
+        agreement: true,
+        channels: ['email'],
+        amount: 20,
+        enabled: true,
+      }}
+      fields={[
+        { key: 'title', label: '输入框', type: 'input', placeholder: 'input' },
+        { key: 'summary', label: '多行输入', type: 'textarea', placeholder: 'textarea' },
+        {
+          key: 'mode',
+          label: '下拉单选',
+          type: 'select',
+          options: [
+            { label: '简单模式', value: 'simple' },
+            { label: '高级模式', value: 'advanced' },
+          ],
+        },
+        {
+          key: 'tags',
+          label: '下拉多选',
+          type: 'multiSelect',
+          options: [
+            { label: '运维', value: 'ops' },
+            { label: '风控', value: 'risk' },
+            { label: '审计', value: 'audit' },
+          ],
+        },
+        {
+          key: 'priority',
+          label: '单选组',
+          type: 'radio',
+          options: [
+            { label: 'P0', value: 'P0' },
+            { label: 'P1', value: 'P1' },
+            { label: 'P2', value: 'P2' },
+          ],
+        },
+        {
+          key: 'channels',
+          label: '多选组',
+          type: 'checkboxGroup',
+          options: [
+            { label: '邮件', value: 'email' },
+            { label: '短信', value: 'sms' },
+            { label: '站内信', value: 'inbox' },
+          ],
+        },
+        {
+          key: 'agreement',
+          label: '单个勾选',
+          type: 'checkbox',
+          placeholder: '我已阅读并同意协议',
+        },
+        { key: 'enabled', label: '开关', type: 'switch' },
+        { key: 'amount', label: '数字', type: 'number', placeholder: 'number' },
+        { key: 'executeDate', label: '日期', type: 'date' },
+        { key: 'executeTime', label: '时间', type: 'time' },
+        { key: 'activeRange', label: '日期区间', type: 'dateRange', placeholder: '请选择生效时间' },
+      ]}
+    />
+  ),
+};
+
 export const SizeAndLabelLayout: Story = {
   name: '尺寸与标签布局',
   args: { fields: [] },
   render: () => {
     const [layout, setLayout] = React.useState<'horizontal' | 'vertical'>('vertical');
     const [size, setSize] = React.useState<'small' | 'middle' | 'large'>('middle');
+    const [labelAlign, setLabelAlign] = React.useState<'left' | 'right'>('right');
 
     return (
       <div style={{ display: 'grid', gap: 12 }}>
@@ -227,12 +403,91 @@ export const SizeAndLabelLayout: Story = {
           >
             切换尺寸: {size}
           </ProButton>
+          <ProButton
+            onClick={() => setLabelAlign(labelAlign === 'left' ? 'right' : 'left')}
+            disabled={layout !== 'horizontal'}
+          >
+            标签对齐: {labelAlign}
+          </ProButton>
         </Space>
         <ProForm
           layout={layout}
+          labelAlign={layout === 'horizontal' ? labelAlign : undefined}
+          labelWidth={layout === 'horizontal' ? STORY_LABEL_WIDTH : undefined}
           size={size}
-          labelCol={layout === 'horizontal' ? { span: 4 } : undefined}
-          wrapperCol={layout === 'horizontal' ? { span: 14 } : undefined}
+          fields={baseFields}
+        />
+      </div>
+    );
+  },
+};
+
+export const HorizontalLabelWidth: Story = {
+  name: '横向标签宽度统一',
+  args: { fields: [] },
+  render: () => {
+    const fields: ProFormField[] = [
+      { key: 'short', label: '姓名', type: 'input', placeholder: '请输入姓名' },
+      {
+        key: 'idNo',
+        label: '证件号码（身份证/护照）',
+        type: 'input',
+        placeholder: '请输入证件号码',
+      },
+      {
+        key: 'contact',
+        label: '紧急联系人电话',
+        type: 'input',
+        placeholder: '请输入联系电话',
+      },
+    ];
+
+    return (
+      <Space direction="vertical" size={16} style={{ width: '100%' }}>
+        <Alert
+          type="info"
+          showIcon
+          message="对比示例：上方使用默认示例宽度 140，下方使用 180，可快速观察不同 labelWidth 对横向对齐的影响。"
+        />
+        <ProForm
+          layout="horizontal"
+          labelWidth={STORY_LABEL_WIDTH}
+          showFootButton={false}
+          fields={fields}
+        />
+        <ProForm layout="horizontal" labelWidth={180} showFootButton={false} fields={fields} />
+      </Space>
+    );
+  },
+};
+
+export const LabelPositionCompat: Story = {
+  name: 'labelPosition 兼容映射',
+  args: { fields: [] },
+  render: () => {
+    const [labelPosition, setLabelPosition] = React.useState<'left' | 'right' | 'top'>('right');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Space>
+          <ProButton
+            onClick={() =>
+              setLabelPosition(
+                labelPosition === 'right' ? 'left' : labelPosition === 'left' ? 'top' : 'right',
+              )
+            }
+          >
+            切换 labelPosition: {labelPosition}
+          </ProButton>
+        </Space>
+        <Alert
+          type="info"
+          showIcon
+          message="兼容规则：top -> vertical；left/right -> horizontal + 对应 labelAlign。若同时显式传 layout 或 labelAlign，以显式参数优先。"
+        />
+        <ProForm
+          labelPosition={labelPosition}
+          labelWidth={labelPosition === 'top' ? undefined : STORY_LABEL_WIDTH}
           fields={baseFields}
         />
       </div>
@@ -245,8 +500,15 @@ export const GridLayout: Story = {
   args: { fields: [] },
   render: () => (
     <ProForm
+      labelWidth={STORY_LABEL_WIDTH}
       columns={3}
-      initialValues={{ name: '审批流程改造', owner: '陈舟', priority: 'P1', startDate: undefined, endDate: undefined }}
+      initialValues={{
+        name: '审批流程改造',
+        owner: '陈舟',
+        priority: 'P1',
+        startDate: undefined,
+        endDate: undefined,
+      }}
       fields={[
         { name: 'name', label: '任务名称', type: 'input', colSpan: 2, placeholder: '占两列' },
         { name: 'owner', label: '负责人', type: 'input', placeholder: '占一列' },
@@ -276,6 +538,7 @@ export const CustomOperation: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <ProForm
+          labelWidth={STORY_LABEL_WIDTH}
           fields={baseFields}
           operation={
             <Space>
@@ -306,6 +569,7 @@ export const FooterAlignAndEnter: Story = {
           message={`Enter 行为说明：按 Enter 触发表单 submit（onSubmit），不是“点击任意 operation 按钮”。当前结果：${result}`}
         />
         <ProForm
+          labelWidth={STORY_LABEL_WIDTH}
           footerAlign="right"
           footerStyle={{ paddingTop: 8 }}
           submitOnEnter
@@ -349,8 +613,7 @@ export const Dependencies: Story = {
       templateKeep: 'basic',
       templateReset: 'basic',
     };
-    const [values, setValues] =
-      React.useState<Record<string, unknown>>(initialValues);
+    const [values, setValues] = React.useState<Record<string, unknown>>(initialValues);
 
     return (
       <div style={{ display: 'grid', gap: 12 }}>
@@ -378,6 +641,7 @@ export const Dependencies: Story = {
           </ProButton>
         </Space>
         <ProForm
+          labelWidth={270}
           ref={ref}
           initialValues={initialValues}
           dependencies={[
@@ -434,15 +698,9 @@ export const Dependencies: Story = {
               placeholder: '切换模式后自动清空',
             },
           ]}
-          onValuesChange={(_, nextValues) =>
-            setValues(nextValues as Record<string, unknown>)
-          }
+          onValuesChange={(_, nextValues) => setValues(nextValues as Record<string, unknown>)}
         />
-        <Alert
-          type="success"
-          showIcon
-          message={`当前值：${JSON.stringify(values)}`}
-        />
+        <Alert type="success" showIcon message={`当前值：${JSON.stringify(values)}`} />
       </div>
     );
   },
@@ -453,6 +711,7 @@ export const CustomFieldSuffix: Story = {
   args: { fields: [] },
   render: () => (
     <ProForm
+      labelWidth={STORY_LABEL_WIDTH}
       fields={[
         {
           name: 'keyword',
@@ -487,10 +746,11 @@ export const SchemaAndExtensionContract: Story = {
         <Alert
           type="info"
           showIcon
-          message="这组示例把 schema、依赖联动、只读态和注册表扩展放在一起，用来说明 ProForm 的协议边界。"
+          message="这组示例把 schema、依赖联动、只读态和注册表扩展放在一起；模式切换时 template 开启 resetOnSourceChange，避免出现“已选值不在下拉列表”的割裂状态。"
         />
         <ProConfigProvider componentRegistry={{ 'custom-note': RegistryInput }}>
           <ProForm
+            labelWidth={STORY_LABEL_WIDTH}
             submitOnEnter
             initialValues={{
               mode: 'simple',
@@ -502,6 +762,7 @@ export const SchemaAndExtensionContract: Story = {
               {
                 source: 'mode',
                 target: 'template',
+                resetOnSourceChange: true,
                 optionsMap: {
                   simple: [
                     { label: '基础模板', value: 'basic' },
@@ -565,6 +826,7 @@ export const CustomWholeItem: Story = {
 
     return (
       <ProForm
+        labelWidth={200}
         initialValues={{ name: '审批流程重构', strategy: defaultStrategy }}
         fields={[
           {
@@ -761,15 +1023,12 @@ export const NormalizeValuesContract: Story = {
           >
             填充脏值
           </ProButton>
-          <ProButton
-            onClick={() =>
-              setRefResult(JSON.stringify(ref.current?.getValues() ?? {}))
-            }
-          >
+          <ProButton onClick={() => setRefResult(JSON.stringify(ref.current?.getValues() ?? {}))}>
             读取 Ref 值
           </ProButton>
         </Space>
         <ProForm
+          labelWidth={STORY_LABEL_WIDTH}
           ref={ref}
           initialValues={{
             keyword: '  流程模板  ',
@@ -778,12 +1037,8 @@ export const NormalizeValuesContract: Story = {
           }}
           normalizeValues={(values) => ({
             ...values,
-            keyword:
-              typeof values.keyword === 'string' ? values.keyword.trim() : values.keyword,
-            code:
-              typeof values.code === 'string'
-                ? values.code.trim().toUpperCase()
-                : values.code,
+            keyword: typeof values.keyword === 'string' ? values.keyword.trim() : values.keyword,
+            code: typeof values.code === 'string' ? values.code.trim().toUpperCase() : values.code,
             owner: typeof values.owner === 'string' ? values.owner.trim() : values.owner,
           })}
           fields={[
@@ -838,7 +1093,7 @@ export const RefControl: Story = {
           showIcon
           message="Ref.setValues 可用于程序化回填，Ref.resetFields 会回到 initialValues；若字段配置了 resetOnSourceChange，命令式改写 source 字段时也会触发相同的联动清空。"
         />
-        <ProForm ref={ref} fields={baseFields} />
+        <ProForm ref={ref} labelWidth={STORY_LABEL_WIDTH} fields={baseFields} />
       </div>
     );
   },

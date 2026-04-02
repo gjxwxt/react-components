@@ -74,4 +74,27 @@ describe('ProConfigProvider', () => {
     expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #0052cc;');
     expect(themeStyle?.textContent).toContain('--cvicse-border-radius-lg: 18px;');
   });
+
+  it('applies built-in preset variables by themeKey', () => {
+    render(
+      <ProConfigProvider themeKey="dark">
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #69acff;');
+    expect(themeStyle?.textContent).toContain('--cvicse-text-color-primary: #f3f4f6;');
+  });
+
+  it('allows cssVariables to override preset variables', () => {
+    render(
+      <ProConfigProvider themeKey="brand" cssVariables={{ '--cvicse-color-primary': '#123456' }}>
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #123456;');
+  });
 });
