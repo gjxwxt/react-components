@@ -15,6 +15,7 @@ import { ProConfigProvider } from '../src/pro-config-provider';
 import { zhCN, enUS } from '../src/locale';
 import { ProNavigation } from '../src/pro-navigation';
 import type { ProNavigationProps } from '../src/pro-navigation';
+import { createObjectTypeDetail } from './story-type-detail';
 
 const defaultMenus = [
   { title: '首页', url: '/home', icon: <HomeOutlined /> },
@@ -29,6 +30,89 @@ const defaultMenus = [
   },
   { title: '流程引擎', url: '/flow', icon: <DeploymentUnitOutlined /> },
 ];
+
+const proNavigationMenuItemDetail = createObjectTypeDetail({
+  name: 'ProNavigationMenuItem',
+  fields: [
+    { name: 'title', type: 'string', description: '菜单名称。' },
+    { name: 'url', type: 'string', description: '菜单唯一标识 / 跳转地址。' },
+    {
+      name: 'icon',
+      type: 'ReactNode',
+      optional: true,
+      description: '菜单图标；现在推荐直接传图标组件。',
+    },
+    { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用当前菜单。' },
+    {
+      name: 'children',
+      type: 'ProNavigationMenuItem[]',
+      optional: true,
+      description: '二级菜单配置。',
+    },
+  ],
+  notes: ['顶部导航会按 data 递归渲染，适合 1 到 2 层导航结构。'],
+});
+
+const proNavigationActionItemDetail = createObjectTypeDetail({
+  name: 'ProNavigationActionItem',
+  fields: [
+    { name: 'key', type: 'string', description: '动作项唯一标识。' },
+    {
+      name: 'type',
+      type: "'alert' | 'house' | 'search' | 'bell' | 'refresh' | 'fullScreen' | 'switch' | 'logout' | 'theme' | 'divider' | 'custom'",
+      optional: true,
+      description: '内置动作类型；常见按钮可直接声明，不必每次手写。',
+    },
+    {
+      name: 'icon',
+      type: 'ReactNode',
+      optional: true,
+      description: '自定义图标；type=custom 时通常会配合它使用。',
+    },
+    { name: 'label', type: 'ReactNode', optional: true, description: '按钮文本或自定义节点。' },
+    { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用。' },
+    { name: 'danger', type: 'boolean', optional: true, description: '是否展示危险态。' },
+    {
+      name: 'onClick',
+      type: '() => void',
+      optional: true,
+      description: '点击回调；不同按钮的行为由业务自行接管。',
+    },
+  ],
+  notes: ['推荐优先用 actions 配右侧操作区，统一程度比直接拼 toolbar 节点更高。'],
+});
+
+const proNavigationUserConfigDetail = createObjectTypeDetail({
+  name: 'ProNavigationUserConfig',
+  fields: [
+    { name: 'name', type: 'string', optional: true, description: '用户名展示。' },
+    { name: 'icon', type: 'ReactNode', optional: true, description: '头像图标或自定义头像节点。' },
+    {
+      name: 'menuItems',
+      type: '{ key: string; label: ReactNode; icon?: ReactNode; disabled?: boolean; danger?: boolean; onClick?: () => void }[]',
+      optional: true,
+      description: '头像下拉菜单项；适合“修改密码 / 退出登录”等常见动作。',
+    },
+    { name: 'onClick', type: '() => void', optional: true, description: '点击头像区域回调。' },
+    {
+      name: 'onMenuClick',
+      type: '(key: string) => void',
+      optional: true,
+      description: '点击下拉菜单项后的统一回调。',
+    },
+  ],
+});
+
+const proNavigationThemeOptionDetail = createObjectTypeDetail({
+  name: 'ProNavigationThemeOption',
+  fields: [
+    { name: 'key', type: "'light' | 'dark' | 'brand' | string", description: '主题唯一标识。' },
+    { name: 'label', type: 'ReactNode', description: '主题名称。' },
+    { name: 'icon', type: 'ReactNode', optional: true, description: '主题图标。' },
+    { name: 'disabled', type: 'boolean', optional: true, description: '是否禁用。' },
+  ],
+  notes: ['通常由 ProConfigProvider 维护主题状态，ProNavigation 只负责触发切换。'],
+});
 
 const meta = {
   title: '导航/ProNavigation-顶部导航',
@@ -55,13 +139,7 @@ const meta = {
       table: {
         type: {
           summary: 'ProNavigationMenuItem[]',
-          detail: `type ProNavigationMenuItem = {
-  title: string;
-  url: string;
-  icon?: ReactNode;
-  disabled?: boolean;
-  children?: ProNavigationMenuItem[];
-};`,
+          detail: proNavigationMenuItemDetail,
         },
       },
     },
@@ -70,15 +148,7 @@ const meta = {
       table: {
         type: {
           summary: 'ProNavigationActionItem[]',
-          detail: `type ProNavigationActionItem = {
-  key: string;
-  type?: 'alert' | 'house' | 'search' | 'bell' | 'refresh' | 'fullScreen' | 'switch' | 'logout' | 'theme' | 'divider' | 'custom';
-  icon?: ReactNode;
-  label?: ReactNode;
-  disabled?: boolean;
-  danger?: boolean;
-  onClick?: () => void;
-};`,
+          detail: proNavigationActionItemDetail,
         },
       },
     },
@@ -87,13 +157,7 @@ const meta = {
       table: {
         type: {
           summary: 'ProNavigationUserConfig',
-          detail: `type ProNavigationUserConfig = {
-  name?: string;
-  icon?: ReactNode;
-  menuItems?: { key: string; label: ReactNode; icon?: ReactNode; disabled?: boolean; danger?: boolean; onClick?: () => void }[];
-  onClick?: () => void;
-  onMenuClick?: (key: string) => void;
-};`,
+          detail: proNavigationUserConfigDetail,
         },
       },
     },
@@ -102,12 +166,7 @@ const meta = {
       table: {
         type: {
           summary: 'ProNavigationThemeOption[]',
-          detail: `type ProNavigationThemeOption = {
-  key: 'light' | 'dark' | 'brand' | string;
-  label: ReactNode;
-  icon?: ReactNode;
-  disabled?: boolean;
-};`,
+          detail: proNavigationThemeOptionDetail,
         },
       },
     },
