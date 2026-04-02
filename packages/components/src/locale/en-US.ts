@@ -51,9 +51,19 @@ const enUS: ProComponentsLocale = {
   },
 
   ProTable: {
+    toolbarLabel: 'Table Toolbar',
     refreshText: 'Refresh',
     columnSettingText: 'Columns',
     columnSettingPanelLabel: 'Column Settings',
+    emptyText: 'No Data',
+    densityText: 'Density',
+    densityLargeText: 'Default',
+    densityMiddleText: 'Middle',
+    densitySmallText: 'Compact',
+    fullScreenEnterText: 'Full Screen',
+    fullScreenExitText: 'Exit Full Screen',
+    clearSelectionText: 'Clear Selection',
+    selectedCountText: (count) => `${count} selected`,
   },
 
   ProECharts: {

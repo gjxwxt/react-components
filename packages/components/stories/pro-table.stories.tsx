@@ -1,35 +1,635 @@
-﻿import React from 'react';
+import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Space, Tag } from 'antd';
+import { DownOutlined } from '@ant-design/icons';
+import { Alert, Dropdown, Empty, Input, InputNumber, Select, Space, Tag, Typography } from 'antd';
+import type { MenuProps } from 'antd';
 
 import { ProButton } from '../src/pro-button';
-import { ProForm } from '../src/pro-form';
-import { ProTable } from '../src/pro-table';
+import { ProDialog } from '../src/pro-dialog';
+import { ProForm, type ProFormRef } from '../src/pro-form';
+import noDataIllustration from '../src/assets/illustrations/pro-table/no-data.svg';
+import { ProTable, type ProTableActionRef, type ProTableColumn } from '../src/pro-table';
+import { createObjectTypeDetail, createTypeDetail } from './story-type-detail';
 
 type Row = {
   id: string;
   name: string;
   owner: string;
-  status: string;
+  status: 'processing' | 'pending' | 'done';
+  priority: 'high' | 'medium' | 'low';
+  category: string;
+  budget: number;
+  progress: number;
+  updatedAt: string;
+  description: string;
 };
 
-const columns = [
-  { key: 'name', title: '任务名称', dataIndex: 'name' as const },
-  { key: 'owner', title: '负责人', dataIndex: 'owner' as const },
-  { key: 'status', title: '状态', dataIndex: 'status' as const },
+const allRows: Row[] = [
+  {
+    id: '1',
+    name: '审批流程引擎改造',
+    owner: '陈舟',
+    status: 'processing',
+    priority: 'high',
+    category: '流程治理',
+    budget: 180000,
+    progress: 78,
+    updatedAt: '2026-04-02 10:30',
+    description: '统一流程节点编排规范，并补充超时提醒与驳回追踪能力。',
+  },
+  {
+    id: '2',
+    name: '指标看板升级与主题切换适配',
+    owner: '李青',
+    status: 'pending',
+    priority: 'medium',
+    category: '数据分析',
+    budget: 96000,
+    progress: 34,
+    updatedAt: '2026-04-01 16:20',
+    description: '补齐深色主题 token 映射，并联动导航与图表页容器样式。',
+  },
+  {
+    id: '3',
+    name: '资源同步任务治理',
+    owner: '王宁',
+    status: 'done',
+    priority: 'low',
+    category: '资源管理',
+    budget: 42000,
+    progress: 100,
+    updatedAt: '2026-03-31 09:00',
+    description: '完成资源元数据对齐和失败重试策略梳理。',
+  },
+  {
+    id: '4',
+    name: '主数据口径对齐',
+    owner: '刘洋',
+    status: 'processing',
+    priority: 'high',
+    category: '主数据',
+    budget: 128000,
+    progress: 61,
+    updatedAt: '2026-04-02 08:45',
+    description: '推进主数据编码统一，解决多系统字段映射偏差。',
+  },
+  {
+    id: '5',
+    name: '权限矩阵梳理',
+    owner: '高洋',
+    status: 'pending',
+    priority: 'medium',
+    category: '权限治理',
+    budget: 68000,
+    progress: 42,
+    updatedAt: '2026-03-29 13:10',
+    description: '输出菜单、按钮、数据范围三层权限映射清单。',
+  },
+  {
+    id: '6',
+    name: '页面级导航页深色模式巡检',
+    owner: '周可',
+    status: 'processing',
+    priority: 'medium',
+    category: '体验优化',
+    budget: 53000,
+    progress: 57,
+    updatedAt: '2026-04-02 11:05',
+    description: '逐页确认导航、侧栏、面包屑和操作区的深色样式一致性。',
+  },
+  {
+    id: '7',
+    name: '工单详情弹窗表单重构',
+    owner: '许安',
+    status: 'pending',
+    priority: 'high',
+    category: '表单交互',
+    budget: 74000,
+    progress: 21,
+    updatedAt: '2026-03-30 17:45',
+    description: '将旧版弹窗交互改造成结构化表单，统一按钮区与校验提示。',
+  },
+  {
+    id: '8',
+    name: '批量导入结果页优化',
+    owner: '赵琳',
+    status: 'done',
+    priority: 'low',
+    category: '导入导出',
+    budget: 36000,
+    progress: 100,
+    updatedAt: '2026-03-28 14:30',
+    description: '优化导入结果统计展示和错误项二次下载体验。',
+  },
 ];
 
-const dataSource: Row[] = [
-  { id: '1', name: '审批流程引擎改造', owner: '陈舟', status: '进行中' },
-  { id: '2', name: '指标看板升级', owner: '李青', status: '待验收' },
-  { id: '3', name: '资源同步任务', owner: '王宁', status: '已完成' },
+const statusColorMap: Record<Row['status'], string> = {
+  processing: 'blue',
+  pending: 'gold',
+  done: 'green',
+};
+
+const statusTextMap: Record<Row['status'], string> = {
+  processing: '进行中',
+  pending: '待处理',
+  done: '已完成',
+};
+
+const priorityColorMap: Record<Row['priority'], string> = {
+  high: 'red',
+  medium: 'orange',
+  low: 'default',
+};
+
+const priorityTextMap: Record<Row['priority'], string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+};
+
+const formatBudget = (budget: number) => `¥ ${budget.toLocaleString('zh-CN')}`;
+
+const createOperationMenu = (row: Row): MenuProps['items'] => [
+  { key: 'copy', label: `复制「${row.name}」` },
+  { key: 'archive', label: '归档任务' },
+  { key: 'history', label: '查看变更记录' },
 ];
+
+const businessColumns: ProTableColumn<Row>[] = [
+  {
+    key: 'name',
+    title: '任务名称',
+    dataIndex: 'name',
+    width: 260,
+    fixed: 'left',
+    ellipsis: { showTitle: true },
+    render: (value, record) => (
+      <div style={{ display: 'grid', gap: 4 }}>
+        <Typography.Text strong ellipsis={{ tooltip: String(value ?? '') }}>
+          {String(value ?? '')}
+        </Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {record.category}
+        </Typography.Text>
+      </div>
+    ),
+  },
+  {
+    key: 'owner',
+    title: '负责人',
+    dataIndex: 'owner',
+    align: 'center',
+    width: 110,
+  },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    align: 'center',
+    width: 110,
+    render: (value) => {
+      const status = value as Row['status'];
+      return <Tag color={statusColorMap[status]}>{statusTextMap[status]}</Tag>;
+    },
+  },
+  {
+    key: 'priority',
+    title: '优先级',
+    dataIndex: 'priority',
+    align: 'center',
+    width: 100,
+    render: (value) => {
+      const priority = value as Row['priority'];
+      return <Tag color={priorityColorMap[priority]}>{priorityTextMap[priority]}</Tag>;
+    },
+  },
+  {
+    key: 'budget',
+    title: '预算',
+    dataIndex: 'budget',
+    align: 'right',
+    width: 140,
+    render: (value) => formatBudget(Number(value ?? 0)),
+  },
+  {
+    key: 'progress',
+    title: '进度',
+    dataIndex: 'progress',
+    align: 'center',
+    width: 100,
+    render: (value) => `${value ?? 0}%`,
+  },
+  {
+    key: 'updatedAt',
+    title: '最近更新',
+    dataIndex: 'updatedAt',
+    align: 'center',
+    width: 170,
+  },
+  {
+    key: 'description',
+    title: '说明',
+    dataIndex: 'description',
+    ellipsis: { showTitle: true },
+    width: 340,
+  },
+  {
+    key: 'actions',
+    title: '操作',
+    width: 180,
+    fixed: 'right',
+    align: 'center',
+    render: (_, row) => (
+      <Space size={4}>
+        <ProButton type="link">查看</ProButton>
+        <Dropdown menu={{ items: createOperationMenu(row) }} trigger={['click']}>
+          <ProButton type="link" icon={<DownOutlined />}>
+            更多
+          </ProButton>
+        </Dropdown>
+      </Space>
+    ),
+  },
+];
+
+const searchEnabledColumns: ProTableColumn<Row>[] = businessColumns.map((column) => {
+  if (column.key === 'name') {
+    return {
+      ...column,
+      search: {
+        type: 'text',
+        placeholder: '任务名称 / 说明',
+        order: 1,
+        name: 'keyword',
+        label: '关键词',
+      },
+    };
+  }
+
+  if (column.key === 'status') {
+    return {
+      ...column,
+      search: {
+        type: 'select',
+        placeholder: '请选择状态',
+        order: 2,
+        options: [
+          { value: 'processing', label: '进行中' },
+          { value: 'pending', label: '待处理' },
+          { value: 'done', label: '已完成' },
+        ],
+      },
+    };
+  }
+
+  if (column.key === 'owner') {
+    return {
+      ...column,
+      search: {
+        type: 'select',
+        placeholder: '请选择负责人',
+        order: 3,
+        options: Array.from(new Set(allRows.map((item) => item.owner))).map((owner) => ({
+          value: owner,
+          label: owner,
+        })),
+      },
+    };
+  }
+
+  if (column.key === 'description') {
+    return {
+      ...column,
+      search: {
+        type: 'dateRange',
+        order: 4,
+        name: 'updatedAtRange',
+        label: '更新时间',
+      },
+    };
+  }
+
+  return column;
+});
+
+const proTableColumnDetail = createObjectTypeDetail({
+  name: 'ProTableColumn',
+  generics: '<T>',
+  fields: [
+    {
+      name: 'key',
+      type: 'string',
+      description: '列唯一标识；列显隐、列设置和固定列排序都依赖它。',
+    },
+    {
+      name: 'title',
+      type: 'ReactNode',
+      optional: true,
+      description: '表头内容，支持文本、图标或自定义节点。',
+    },
+    {
+      name: 'dataIndex',
+      type: 'string',
+      optional: true,
+      description: '默认取值字段名；未传时通常配合 render 自定义内容。',
+    },
+    {
+      name: 'hidden',
+      type: 'boolean',
+      optional: true,
+      description: '是否默认隐藏该列，常用于列设置或高级字段。',
+    },
+    {
+      name: 'fixed',
+      type: "'left' | 'right'",
+      optional: true,
+      description: '固定列位置，常见于主信息列和操作列。',
+    },
+    {
+      name: 'align',
+      type: "'left' | 'center' | 'right'",
+      optional: true,
+      description: '单元格内容对齐方式。',
+    },
+    {
+      name: 'ellipsis',
+      type: 'boolean | { showTitle?: boolean }',
+      optional: true,
+      description: '超出省略配置；可控制是否展示原生 title 提示。',
+    },
+    {
+      name: 'width',
+      type: 'number | string',
+      optional: true,
+      description: '列宽，建议给固定列、金额列、操作列明确设置。',
+    },
+    {
+      name: 'render',
+      type: '(value, record, index) => ReactNode',
+      optional: true,
+      description: '自定义单元格渲染；常用于状态标签、操作区、复合展示。',
+    },
+    {
+      name: 'search',
+      type: 'boolean | ProTableColumnSearchConfig',
+      optional: true,
+      description: '列级搜索声明；开启后可自动生成内置搜索栏字段。',
+    },
+    {
+      name: 'children',
+      type: 'ProTableColumn<T>[]',
+      optional: true,
+      description: '分组表头子列配置。',
+    },
+  ],
+  notes: [
+    '类型本身继承了 antd Table.ColumnType 的大部分原生能力，像 sorter、filters、onCell 等仍可继续使用。',
+    '推荐把“这列如何查询”直接写在 search 上，把“搜索栏如何排版”交给表级 searchForm。',
+  ],
+  example: [
+    'const columns: ProTableColumn<Row>[] = [',
+    "  { key: 'name', title: '任务名称', dataIndex: 'name', fixed: 'left', search: true },",
+    "  { key: 'status', title: '状态', dataIndex: 'status', align: 'center' },",
+    '];',
+  ],
+});
+
+const proTablePaginationDetail = createTypeDetail({
+  openingLines: ['type TablePaginationConfig = {'],
+  fields: [
+    {
+      name: 'current',
+      type: 'number',
+      optional: true,
+      description: '当前页码；受控分页时由业务维护。',
+    },
+    { name: 'pageSize', type: 'number', optional: true, description: '每页条数。' },
+    {
+      name: 'total',
+      type: 'number',
+      optional: true,
+      description: '数据总量；request 模式通常由接口返回。',
+    },
+    {
+      name: 'showSizeChanger',
+      type: 'boolean',
+      optional: true,
+      description: '是否展示每页条数切换器。',
+    },
+    { name: 'showQuickJumper', type: 'boolean', optional: true, description: '是否支持快速跳页。' },
+    {
+      name: 'showLessItems',
+      type: 'boolean',
+      optional: true,
+      description: '分页项过多时是否使用紧凑模式。',
+    },
+    { name: 'pageSizeOptions', type: 'number[]', optional: true, description: '每页条数候选项。' },
+  ],
+  closingLine: '};',
+  notes: [
+    '这里兼容 antd Pagination 的原生配置，不止以上这些字段；常见高级能力可以继续直接透传。',
+    '本地 dataSource 模式会基于 current/pageSize 自动切片；request 模式则会把它们传给远程请求。',
+  ],
+});
+
+const proTableSearchFormDetail = createObjectTypeDetail({
+  name: 'ProTableSearchFormConfig',
+  fields: [
+    {
+      name: 'fields',
+      type: 'SearchFormField[]',
+      optional: true,
+      description: '显式补充或覆盖搜索字段；会和列级 search 生成的字段合并。',
+    },
+    { name: 'columns', type: 'number', optional: true, description: '每行展示的搜索项列数。' },
+    { name: 'collapsible', type: 'boolean', optional: true, description: '是否支持折叠/展开。' },
+    {
+      name: 'collapseRenderCount',
+      type: 'number',
+      optional: true,
+      description: '折叠时默认展示的字段数量。',
+    },
+    {
+      name: 'labelWidth',
+      type: "number | 'auto'",
+      optional: true,
+      description: '搜索表单标签宽度；复杂列表页建议显式设置。',
+    },
+    {
+      name: 'initialValues',
+      type: 'Record<string, unknown>',
+      optional: true,
+      description: '初始搜索值。',
+    },
+    {
+      name: 'onSearch',
+      type: '(values, meta) => void',
+      optional: true,
+      description: '点击查询后的回调；常用于埋点或同步外部状态。',
+    },
+    {
+      name: 'onReset',
+      type: '(values, meta) => void',
+      optional: true,
+      description: '点击重置后的回调。',
+    },
+  ],
+  notes: ['表级 searchForm 更适合管布局、折叠和默认值；字段来源建议优先写在列级 search 上。'],
+});
+
+const proTableRequestDetail = createTypeDetail({
+  openingLines: ['type ProTableRequest<T> = ('],
+  bodyLines: [
+    'params: { current: number; pageSize: number } & Record<string, unknown>,',
+    ') => Promise<{',
+    '  data: T[];',
+    '  total?: number;',
+    '  success?: boolean;',
+    '}>;',
+  ],
+  notes: [
+    'params 会自动合并分页参数、外部 params，以及搜索栏提交值。',
+    'success 不传时默认按请求成功处理；total 用于分页总数展示。',
+  ],
+  example: [
+    'request={async ({ current, pageSize, status }) => ({',
+    '  data: await fetchRows({ current, pageSize, status }),',
+    '  total: 128,',
+    '  success: true,',
+    '})}',
+  ],
+});
+
+const proTableBatchActionDetail = createObjectTypeDetail({
+  name: 'ProTableBatchAction',
+  fields: [
+    { name: 'key', type: 'string', description: '批量按钮唯一标识。' },
+    { name: 'label', type: 'ReactNode', description: '按钮文案或自定义节点。' },
+    {
+      name: 'type',
+      type: "'primary' | 'dashed' | 'link' | 'text' | 'default'",
+      optional: true,
+      description: '按钮类型。',
+    },
+    { name: 'danger', type: 'boolean', optional: true, description: '是否使用危险态样式。' },
+    { name: 'loading', type: 'boolean', optional: true, description: '按钮 loading 状态。' },
+    {
+      name: 'disabled',
+      type: 'boolean | ((context: ProTableBatchActionContext) => boolean)',
+      optional: true,
+      description: '是否禁用；支持根据当前勾选上下文动态判断。',
+    },
+    {
+      name: 'onClick',
+      type: '(context: ProTableBatchActionContext) => void',
+      description: '点击回调，可拿到 selectedRowKeys、selectedPayloads 等上下文。',
+    },
+  ],
+});
+
+const selectionPayloadKeysDetail = createTypeDetail({
+  openingLines: ['type SelectionPayloadKeys<T> = Array<keyof T>;'],
+  notes: [
+    '默认跨页只稳定维护 selectedRowKeys；传入该配置后，组件会额外缓存这些字段到 selectedPayloads。',
+    'selectedPayloads 每一项都会自动带上 selectedRowKey，适合做批量确认摘要、已选标签展示等轻量场景。',
+    '如果只是提交后端批量接口，通常只用 selectedRowKeys 就够了。',
+  ],
+  example: [
+    "selectionPayloadKeys={['name', 'status']}",
+    '',
+    '// 回调上下文',
+    '{',
+    "  selectedRowKeys: ['1', '2'],",
+    '  selectedPayloads: [',
+    "    { selectedRowKey: '1', name: '审批流程引擎改造', status: 'processing' },",
+    '  ],',
+    '}',
+  ],
+});
 
 const meta = {
   title: '数据展示/ProTable-表格',
   component: ProTable<Row>,
   parameters: {
     layout: 'padded',
+    docs: {
+      description: {
+        component:
+          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。',
+      },
+    },
+  },
+  argTypes: {
+    columns: {
+      control: 'object',
+      description: '表格列配置；既负责表格展示，也可通过列级 `search` 就近声明查询字段。',
+      table: {
+        type: {
+          summary: 'ProTableColumn<T>[]',
+          detail: proTableColumnDetail,
+        },
+      },
+    },
+    pagination: {
+      control: 'object',
+      description:
+        '分页配置，兼容 antd 原生 Pagination 参数，同时支持本地分页与 request 远程分页。',
+      table: {
+        type: {
+          summary: 'false | TablePaginationConfig',
+          detail: proTablePaginationDetail,
+        },
+      },
+    },
+    options: {
+      control: 'object',
+      description: '内置工具栏能力，支持刷新、列设置、密度与全屏。',
+    },
+    searchForm: {
+      control: 'object',
+      description: '内置 SearchForm 配置，适合列表页查询场景。',
+      table: {
+        type: {
+          summary: 'false | ProTableSearchFormConfig',
+          detail: proTableSearchFormDetail,
+        },
+      },
+    },
+    request: {
+      control: false,
+      description:
+        '远程请求函数。会自动收到 `{ current, pageSize, ...params, ...searchValues }`，返回 `{ data, total, success }`。',
+      table: {
+        type: {
+          summary: 'ProTableRequest<T>',
+          detail: proTableRequestDetail,
+        },
+      },
+    },
+    batchActions: {
+      control: 'object',
+      description: '勾选行后出现在工具栏的批量操作按钮配置。',
+      table: {
+        type: {
+          summary: 'ProTableBatchAction[]',
+          detail: proTableBatchActionDetail,
+        },
+      },
+    },
+    selectionPayloadKeys: {
+      control: 'object',
+      description: '跨页勾选时除 selectedRowKeys 外需要带入批量上下文的字段列表。',
+      table: {
+        type: {
+          summary: '(keyof T)[]',
+          detail: selectionPayloadKeysDetail,
+        },
+      },
+    },
+    showSelectionAlert: {
+      control: 'boolean',
+      description: '是否显示已选提示栏。',
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ProTable<Row>>;
@@ -37,232 +637,1234 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Basic: Story = {
-  name: '基础用法',
+export const 基础业务列表: Story = {
   args: {
-    columns,
-    dataSource,
+    columns: businessColumns,
+    dataSource: allRows,
+    rowKey: 'id',
     headerExtra: <strong>任务列表</strong>,
-    pagination: { current: 1, pageSize: 10, total: dataSource.length },
+    toolbar: (
+      <Space>
+        <ProButton dashed>批量导出</ProButton>
+        <ProButton type="primary">新建任务</ProButton>
+      </Space>
+    ),
+    options: { reload: true, setting: true, density: true, fullScreen: true },
+    pagination: { current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true },
+    scroll: { x: 1480 },
   },
 };
 
-export const ControlledPagination: Story = {
-  name: '受控分页',
-  args: {
-    columns,
-    dataSource,
-  },
-  render: () => {
-    const [current, setCurrent] = React.useState(1);
-    const [pageSize, setPageSize] = React.useState(2);
+const multiSorterCode = `
+<ProTable<Row>
+  rowKey="id"
+  columns={[
+    { key: 'name', title: '任务名称', dataIndex: 'name', sorter: { compare: (a, b) => a.name.localeCompare(b.name), multiple: 3 } },
+    { key: 'status', title: '状态', dataIndex: 'status', sorter: { compare: (a, b) => statusOrder[a.status] - statusOrder[b.status], multiple: 2 } },
+    { key: 'budget', title: '预算', dataIndex: 'budget', align: 'right', sorter: { compare: (a, b) => a.budget - b.budget, multiple: 1 } },
+  ]}
+  dataSource={allRows}
+  pagination={{ current: 1, pageSize: 5, total: allRows.length }}
+/>;
+`.trim();
 
-    return (
-      <ProTable<Row>
-        columns={columns}
-        dataSource={dataSource}
-        headerExtra={<strong>受控分页示例</strong>}
-        pagination={{ current, pageSize, total: dataSource.length }}
-        onPageChange={(page, size) => {
-          setCurrent(page);
-          setPageSize(size);
-        }}
-        onPageSizeChange={(page, size) => {
-          setCurrent(page);
-          setPageSize(size);
-        }}
+const nestedTableCode = `
+<ProTable<ProjectRow>
+  rowKey="id"
+  columns={projectColumns}
+  dataSource={projectRows}
+  expandable={{
+    expandedRowRender: (record) => (
+      <ProTable<ProjectTaskRow>
+        rowKey="id"
+        columns={taskColumns}
+        dataSource={record.tasks}
+        pagination={false}
+        options={false}
       />
-    );
+    ),
+  }}
+/>;
+`.trim();
+
+const emptyStateCode = `
+import noDataIllustration from '../src/assets/illustrations/pro-table/no-data.svg';
+
+<ProTable<Row>
+  rowKey="id"
+  columns={businessColumns}
+  dataSource={[]}
+  pagination={false}
+  locale={{
+    emptyText: (
+      <Empty
+        description="当前暂无任务数据"
+        image={<img src={noDataIllustration} alt="" style={{ width: 140 }} />}
+      >
+        <ProButton type="primary">新建任务</ProButton>
+      </Empty>
+    ),
+  }}
+/>;
+`.trim();
+
+const MultiSorterDemo = () => (
+  <div style={{ display: 'grid', gap: 12 }}>
+    <Alert
+      type="info"
+      showIcon
+      message="多列排序"
+      description="通过 sorter.multiple 声明排序优先级。这个示例中：任务名称优先级最高，其次是状态，最后是预算。"
+    />
+
+    <ProTable<Row>
+      rowKey="id"
+      columns={[
+        {
+          key: 'name',
+          title: '任务名称',
+          dataIndex: 'name',
+          width: 260,
+          sorter: {
+            compare: (left, right) => left.name.localeCompare(right.name, 'zh-CN'),
+            multiple: 3,
+          },
+          render: (value, record) => (
+            <div style={{ display: 'grid', gap: 4 }}>
+              <Typography.Text strong>{String(value ?? '')}</Typography.Text>
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                {record.category}
+              </Typography.Text>
+            </div>
+          ),
+        },
+        {
+          key: 'status',
+          title: '状态',
+          dataIndex: 'status',
+          align: 'center',
+          width: 120,
+          sorter: {
+            compare: (left, right) => statusSortOrder[left.status] - statusSortOrder[right.status],
+            multiple: 2,
+          },
+          render: (value) => {
+            const status = value as Row['status'];
+            return <Tag color={statusColorMap[status]}>{statusTextMap[status]}</Tag>;
+          },
+        },
+        {
+          key: 'budget',
+          title: '预算',
+          dataIndex: 'budget',
+          align: 'right',
+          width: 140,
+          sorter: {
+            compare: (left, right) => left.budget - right.budget,
+            multiple: 1,
+          },
+          render: (value) => formatBudget(Number(value ?? 0)),
+        },
+        {
+          key: 'updatedAt',
+          title: '最近更新',
+          dataIndex: 'updatedAt',
+          width: 170,
+          align: 'center',
+          defaultSortOrder: 'descend',
+          sorter: {
+            compare: (left, right) =>
+              new Date(left.updatedAt).getTime() - new Date(right.updatedAt).getTime(),
+          },
+        },
+      ]}
+      dataSource={allRows}
+      headerExtra={<strong>多列排序</strong>}
+      options={{ reload: true, setting: true, density: true }}
+      pagination={{ current: 1, pageSize: 5, total: allRows.length, showSizeChanger: true }}
+    />
+  </div>
+);
+
+export const 多列排序: Story = {
+  args: {
+    columns: businessColumns,
+  },
+  render: () => <MultiSorterDemo />,
+  parameters: {
+    docs: {
+      source: {
+        code: multiSorterCode,
+      },
+    },
   },
 };
 
-export const ControlledVisibleColumns: Story = {
-  name: '受控列设置',
-  args: {
-    columns,
-    dataSource,
-  },
-  render: () => {
-    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
-      'name',
-      'owner',
-      'status',
-    ]);
+const NestedTableDemo = () => (
+  <div style={{ display: 'grid', gap: 12 }}>
+    <Alert
+      type="info"
+      showIcon
+      message="嵌套表格"
+      description="主表展示项目概览，展开行后渲染子任务表。适合订单-明细、项目-子任务等父子数据结构。"
+    />
 
-    return (
+    <ProTable<ProjectRow>
+      rowKey="id"
+      columns={projectColumns}
+      dataSource={projectRows}
+      headerExtra={<strong>项目与子任务</strong>}
+      options={{ reload: true, setting: true, density: true }}
+      pagination={false}
+      expandable={{
+        expandedRowRender: (record) => (
+          <div style={{ padding: '8px 16px 8px 32px' }}>
+            <ProTable<ProjectTaskRow>
+              rowKey="id"
+              columns={taskColumns}
+              dataSource={record.tasks}
+              options={false}
+              pagination={false}
+              showHeader
+            />
+          </div>
+        ),
+      }}
+    />
+  </div>
+);
+
+export const 嵌套表格: Story = {
+  args: {
+    columns: businessColumns,
+  },
+  render: () => <NestedTableDemo />,
+  parameters: {
+    docs: {
+      source: {
+        code: nestedTableCode,
+      },
+    },
+  },
+};
+
+const EmptyStateDemo = () => {
+  const [showBusinessEmpty, setShowBusinessEmpty] = React.useState(false);
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="暂无数据"
+        description="列表页建议区分默认空态和业务引导空态。业务空态更适合补文案、按钮和下一步动作。"
+      />
+
+      <Space>
+        <ProButton
+          type={showBusinessEmpty ? 'default' : 'primary'}
+          onClick={() => setShowBusinessEmpty(false)}
+        >
+          默认空态
+        </ProButton>
+        <ProButton
+          type={showBusinessEmpty ? 'primary' : 'default'}
+          onClick={() => setShowBusinessEmpty(true)}
+        >
+          业务空态
+        </ProButton>
+      </Space>
+
       <ProTable<Row>
-        columns={columns}
-        dataSource={dataSource}
-        headerExtra={
-          <strong>当前可见列：{visibleColumnKeys.join('、')}</strong>
+        rowKey="id"
+        columns={businessColumns}
+        dataSource={[]}
+        headerExtra={<strong>{showBusinessEmpty ? '业务空态' : '默认空态'}</strong>}
+        options={{ reload: true, setting: true, density: true }}
+        pagination={false}
+        locale={
+          showBusinessEmpty
+            ? {
+                emptyText: (
+                  <Empty
+                    image={<img src={noDataIllustration} alt="" style={{ width: 140 }} />}
+                    description="当前暂无任务数据，可以先创建一条任务模板。"
+                  >
+                    <ProButton type="primary">新建任务</ProButton>
+                  </Empty>
+                ),
+              }
+            : undefined
         }
-        showColumnSetting
-        visibleColumnKeys={visibleColumnKeys}
-        onVisibleColumnKeysChange={setVisibleColumnKeys}
       />
-    );
+    </div>
+  );
+};
+
+export const 暂无数据: Story = {
+  args: {
+    columns: businessColumns,
+  },
+  render: () => <EmptyStateDemo />,
+  parameters: {
+    docs: {
+      source: {
+        code: emptyStateCode,
+      },
+    },
   },
 };
 
-export const SearchToolbarAndPersistence: Story = {
-  name: '查询区与工具栏联动',
-  args: {
-    columns,
-    dataSource,
-  },
-  render: () => {
-    const [keyword, setKeyword] = React.useState('');
-    const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
-      'name',
-      'owner',
-      'status',
-    ]);
+const searchLinkedCode = `
+const [submittedValues, setSubmittedValues] = React.useState({ status: 'processing' });
+const [page, setPage] = React.useState(1);
+const [pageSize, setPageSize] = React.useState(4);
 
-    const filteredRows = dataSource.filter((item) => {
-      const q = keyword.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        item.id.toLowerCase().includes(q) ||
-        item.name.toLowerCase().includes(q) ||
-        item.owner.toLowerCase().includes(q)
-      );
+const filteredRows = allRows.filter((row) => {
+  const keyword = String(submittedValues.keyword ?? '').trim().toLowerCase();
+  const matchKeyword =
+    !keyword ||
+    row.name.toLowerCase().includes(keyword) ||
+    row.description.toLowerCase().includes(keyword);
+  const matchStatus = !submittedValues.status || row.status === submittedValues.status;
+  const matchOwner = !submittedValues.owner || row.owner === submittedValues.owner;
+  return matchKeyword && matchStatus && matchOwner;
+});
+
+<ProTable<Row>
+  rowKey="id"
+  columns={searchEnabledColumns}
+  dataSource={filteredRows}
+  searchForm={{
+    columns: 4,
+    labelWidth: 'auto',
+    collapsible: true,
+    collapseRenderCount: 3,
+    initialValues: { status: 'processing' },
+    onSearch: (values) => {
+      setSubmittedValues(values);
+      setPage(1);
+    },
+    onReset: (values) => {
+      setSubmittedValues(values);
+      setPage(1);
+    },
+  }}
+  pagination={{ current: page, pageSize, total: filteredRows.length, showSizeChanger: true }}
+  onPageChange={(nextPage, nextPageSize) => {
+    setPage(nextPage);
+    setPageSize(nextPageSize);
+  }}
+/>;
+`.trim();
+
+const requestContractCode = `
+const actionRef = React.useRef<ProTableActionRef>();
+const [externalScope, setExternalScope] = React.useState<'all' | 'mine'>('all');
+
+<ProTable<Row>
+  actionRef={actionRef}
+  rowKey="id"
+  columns={businessColumns}
+  params={{ scope: externalScope }}
+  request={async ({ current, pageSize, scope }) => {
+    const scopedRows =
+      scope === 'mine'
+        ? allRows.filter((row) => ['陈舟', '刘洋'].includes(row.owner))
+        : allRows;
+    const start = (current - 1) * pageSize;
+
+    return {
+      data: scopedRows.slice(start, start + pageSize),
+      total: scopedRows.length,
+      success: true,
+    };
+  }}
+  options={{ reload: true, setting: true, density: true, fullScreen: true }}
+  pagination={{
+    current: 1,
+    pageSize: 4,
+    total: allRows.length,
+    showSizeChanger: true,
+    showQuickJumper: true,
+  }}
+/>;
+`.trim();
+
+const searchRequestCode = `
+const actionRef = React.useRef<ProTableActionRef>();
+const [submittedValues, setSubmittedValues] = React.useState({ status: 'processing' });
+
+<ProTable<Row>
+  actionRef={actionRef}
+  rowKey="id"
+  columns={searchEnabledColumns}
+  searchForm={{
+    columns: 4,
+    labelWidth: 'auto',
+    collapsible: true,
+    collapseRenderCount: 4,
+    initialValues: { status: 'processing' },
+    onSearch: setSubmittedValues,
+    onReset: setSubmittedValues,
+  }}
+  request={async ({ current, pageSize, keyword, status, owner }) => {
+    const keywordValue = String(keyword ?? '').trim().toLowerCase();
+    const filteredRows = allRows.filter((row) => {
+      const matchKeyword =
+        !keywordValue ||
+        row.name.toLowerCase().includes(keywordValue) ||
+        row.description.toLowerCase().includes(keywordValue);
+      const matchStatus = !status || row.status === status;
+      const matchOwner = !owner || row.owner === owner;
+      return matchKeyword && matchStatus && matchOwner;
     });
 
-    return (
-      <div style={{ display: 'grid', gap: 12 }}>
+    const start = (current - 1) * pageSize;
+    return {
+      data: filteredRows.slice(start, start + pageSize),
+      total: filteredRows.length,
+      success: true,
+    };
+  }}
+  pagination={{ current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true }}
+/>;
+`.trim();
+
+const selectionMemoryCode = `
+const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1']);
+
+<ProTable<Row>
+  rowKey="id"
+  columns={businessColumns}
+  dataSource={allRows}
+  rowSelection={{
+    selectedRowKeys,
+    preserveSelectedRowKeys: true,
+    onChange: setSelectedRowKeys,
+  }}
+  selectionPayloadKeys={['name', 'status']}
+  batchActions={[
+    {
+      key: 'sync',
+      label: '批量同步',
+      onClick: ({ selectedRowKeys, selectedPayloads }) => {
+        console.log(selectedRowKeys, selectedPayloads);
+      },
+    },
+  ]}
+/>;
+`.trim();
+
+const editableRowsCode = `
+const [rows, setRows] = React.useState(allRows.slice(0, 4));
+const [editingRowId, setEditingRowId] = React.useState<string | null>('2');
+
+<ProTable<Row>
+  rowKey="id"
+  columns={[
+    {
+      key: 'name',
+      title: '任务名称',
+      dataIndex: 'name',
+      render: (value, row) =>
+        editingRowId === row.id ? (
+          <Input
+            value={String(value ?? '')}
+            onChange={(event) => {
+              setRows((currentRows) =>
+                currentRows.map((item) =>
+                  item.id === row.id ? { ...item, name: event.target.value } : item,
+                ),
+              );
+            }}
+          />
+        ) : (
+          <Typography.Text strong>{String(value ?? '')}</Typography.Text>
+        ),
+    },
+  ]}
+  dataSource={rows}
+/>;
+`.trim();
+
+const dialogEditingCode = `
+const [dialogOpen, setDialogOpen] = React.useState(false);
+const [activeRow, setActiveRow] = React.useState<Row | null>(null);
+const formRef = React.useRef<ProFormRef>(null);
+
+<>
+  <ProTable<Row>
+    rowKey="id"
+    columns={[
+      ...businessColumns,
+      {
+        key: 'actions',
+        title: '操作',
+        render: (_, row) => (
+          <ProButton type="link" onClick={() => {
+            setActiveRow(row);
+            setDialogOpen(true);
+          }}>
+            编辑
+          </ProButton>
+        ),
+      },
+    ]}
+    dataSource={rows}
+  />
+
+  <ProDialog
+    dialogVisible={dialogOpen}
+    title={activeRow ? \`编辑任务：\${activeRow.name}\` : '编辑任务'}
+    onClose={() => setDialogOpen(false)}
+    onSubmit={async () => {
+      const values = await formRef.current?.validate();
+      // 提交后写回表格数据
+      setDialogOpen(false);
+    }}
+  >
+    <ProForm ref={formRef} showFootButton={false} fields={[...]} />
+  </ProDialog>
+</>;
+`.trim();
+
+type ProjectTaskRow = {
+  id: string;
+  name: string;
+  owner: string;
+  status: Row['status'];
+  budget: number;
+};
+
+type ProjectRow = {
+  id: string;
+  name: string;
+  manager: string;
+  stage: 'planning' | 'delivery' | 'closed';
+  tasks: ProjectTaskRow[];
+};
+
+const projectRows: ProjectRow[] = [
+  {
+    id: 'project-1',
+    name: '流程资产治理平台',
+    manager: '陈舟',
+    stage: 'delivery',
+    tasks: [
+      {
+        id: 'task-1',
+        name: '节点编排规范梳理',
+        owner: '陈舟',
+        status: 'processing',
+        budget: 24000,
+      },
+      { id: 'task-2', name: '超时提醒联调', owner: '李青', status: 'pending', budget: 18000 },
+    ],
+  },
+  {
+    id: 'project-2',
+    name: '导航与主题系统升级',
+    manager: '周可',
+    stage: 'planning',
+    tasks: [
+      { id: 'task-3', name: '深色 token 映射', owner: '周可', status: 'processing', budget: 16000 },
+      { id: 'task-4', name: '语言面板布局修复', owner: '王宁', status: 'done', budget: 9000 },
+      { id: 'task-5', name: 'Storybook 示例补齐', owner: '许安', status: 'pending', budget: 12000 },
+    ],
+  },
+];
+
+const projectStageTextMap: Record<ProjectRow['stage'], string> = {
+  planning: '规划中',
+  delivery: '交付中',
+  closed: '已收口',
+};
+
+const projectStageColorMap: Record<ProjectRow['stage'], string> = {
+  planning: 'gold',
+  delivery: 'blue',
+  closed: 'default',
+};
+
+const projectColumns: ProTableColumn<ProjectRow>[] = [
+  {
+    key: 'name',
+    title: '项目名称',
+    dataIndex: 'name',
+    width: 260,
+    render: (value, record) => (
+      <div style={{ display: 'grid', gap: 4 }}>
+        <Typography.Text strong>{String(value ?? '')}</Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          负责人：{record.manager}
+        </Typography.Text>
+      </div>
+    ),
+  },
+  {
+    key: 'stage',
+    title: '阶段',
+    dataIndex: 'stage',
+    width: 120,
+    align: 'center',
+    render: (value) => {
+      const stage = value as ProjectRow['stage'];
+      return <Tag color={projectStageColorMap[stage]}>{projectStageTextMap[stage]}</Tag>;
+    },
+  },
+  {
+    key: 'taskCount',
+    title: '子任务数',
+    width: 120,
+    align: 'center',
+    render: (_, record) => record.tasks.length,
+  },
+];
+
+const taskColumns: ProTableColumn<ProjectTaskRow>[] = [
+  { key: 'name', title: '子任务', dataIndex: 'name' },
+  { key: 'owner', title: '负责人', dataIndex: 'owner', align: 'center', width: 120 },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    align: 'center',
+    width: 120,
+    render: (value) => {
+      const status = value as Row['status'];
+      return <Tag color={statusColorMap[status]}>{statusTextMap[status]}</Tag>;
+    },
+  },
+  {
+    key: 'budget',
+    title: '预算',
+    dataIndex: 'budget',
+    align: 'right',
+    width: 140,
+    render: (value) => formatBudget(Number(value ?? 0)),
+  },
+];
+
+const statusSortOrder: Record<Row['status'], number> = {
+  processing: 3,
+  pending: 2,
+  done: 1,
+};
+
+const SearchLinkedDemo = () => {
+  const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({
+    status: 'processing',
+  });
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(4);
+
+  const filteredRows = React.useMemo(() => {
+    const keywordValue = String(submittedValues.keyword ?? '')
+      .trim()
+      .toLowerCase();
+    return allRows.filter((row) => {
+      const matchKeyword =
+        !keywordValue ||
+        row.name.toLowerCase().includes(keywordValue) ||
+        row.description.toLowerCase().includes(keywordValue);
+      const matchStatus = !submittedValues.status || row.status === submittedValues.status;
+      const matchOwner = !submittedValues.owner || row.owner === submittedValues.owner;
+      return matchKeyword && matchStatus && matchOwner;
+    });
+  }, [submittedValues]);
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="搜索联动说明"
+        description="这个示例只展示列表页本地搜索链路：列上声明 search，searchForm 负责布局和折叠；查询和重置都会让分页回到第一页。"
+      />
+      <Space wrap>
+        <Tag color="blue">关键词：{String(submittedValues.keyword ?? '全部')}</Tag>
+        <Tag color="geekblue">状态：{String(submittedValues.status ?? '全部')}</Tag>
+        <Tag color="purple">负责人：{String(submittedValues.owner ?? '全部')}</Tag>
+      </Space>
+
+      <ProTable<Row>
+        rowKey="id"
+        columns={searchEnabledColumns}
+        dataSource={filteredRows}
+        headerExtra={<strong>搜索栏联动</strong>}
+        search={
+          <Typography.Text type="secondary">
+            展示列级 `search` 自动生成查询项，以及 `searchForm.collapsible` 的折叠能力。
+          </Typography.Text>
+        }
+        searchForm={{
+          labelWidth: 'auto',
+          columns: 4,
+          collapsible: true,
+          collapseRenderCount: 3,
+          initialValues: { status: 'processing' },
+          onSearch: (values) => {
+            setSubmittedValues(values);
+            setPage(1);
+          },
+          onReset: (values) => {
+            setSubmittedValues(values);
+            setPage(1);
+          },
+        }}
+        options={{ reload: true, setting: true, density: true }}
+        pagination={{ current: page, pageSize, total: filteredRows.length, showSizeChanger: true }}
+        onPageChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
+        onPageSizeChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
+const RequestContractDemo = () => {
+  const actionRef = React.useRef<ProTableActionRef>();
+  const [pageInfo, setPageInfo] = React.useState('尚未触发请求');
+  const [externalScope, setExternalScope] = React.useState<'all' | 'mine'>('all');
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="request 协议"
+        description="request 会收到 current、pageSize，以及表级 params。返回值建议为 { data, total, success }；配合 actionRef.reload/reset、分页、刷新按钮一起工作。"
+      />
+      <Space wrap>
+        <Tag color="blue">{pageInfo}</Tag>
+        <Tag color="purple">scope: {externalScope}</Tag>
+      </Space>
+
+      <ProTable<Row>
+        actionRef={actionRef}
+        rowKey="id"
+        columns={businessColumns}
+        headerExtra={<strong>远程请求协议</strong>}
+        toolbar={
+          <Space>
+            <ProButton
+              onClick={() => setExternalScope((prev) => (prev === 'all' ? 'mine' : 'all'))}
+            >
+              切换外部 params
+            </ProButton>
+            <ProButton onClick={() => actionRef.current?.reload()}>手动 reload</ProButton>
+            <ProButton onClick={() => actionRef.current?.reset()}>reset 到第一页</ProButton>
+          </Space>
+        }
+        search={
+          <Typography.Text type="secondary">
+            这个示例不掺搜索，只看 request / params / 分页 / actionRef 的数据协议。
+          </Typography.Text>
+        }
+        params={{ scope: externalScope }}
+        request={async ({ current, pageSize, scope }) => {
+          const scopedRows =
+            scope === 'mine'
+              ? allRows.filter((row) => ['陈舟', '刘洋'].includes(row.owner))
+              : allRows;
+          const start = (current - 1) * pageSize;
+          setPageInfo(`入参：current=${current}, pageSize=${pageSize}, scope=${String(scope)}`);
+          return {
+            data: scopedRows.slice(start, start + pageSize),
+            total: scopedRows.length,
+            success: true,
+          };
+        }}
+        options={{ reload: true, setting: true, density: true, fullScreen: true }}
+        pagination={{
+          current: 1,
+          pageSize: 4,
+          total: allRows.length,
+          showSizeChanger: true,
+          showQuickJumper: true,
+        }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
+const SearchRequestDemo = () => {
+  const actionRef = React.useRef<ProTableActionRef>();
+  const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({
+    status: 'processing',
+  });
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="request 约定"
+        description="入参会自动合并 current、pageSize、表级 params 和查询值；返回值建议为 { data, total, success }。列上声明 search，searchForm 只负责布局、折叠和默认值。"
+      />
+      <Space wrap>
+        <Tag color="blue">关键词：{String(submittedValues.keyword ?? '全部')}</Tag>
+        <Tag color="geekblue">状态：{String(submittedValues.status ?? '全部')}</Tag>
+        <Tag color="purple">负责人：{String(submittedValues.owner ?? '全部')}</Tag>
+        <Tag color="green">时间范围：{String(submittedValues.updatedAtRange ?? '全部')}</Tag>
+      </Space>
+
+      <ProTable<Row>
+        actionRef={actionRef}
+        rowKey="id"
+        columns={searchEnabledColumns}
+        headerExtra={<strong>列配置 search + 内置 SearchForm + 远程请求</strong>}
+        toolbar={
+          <Space>
+            <ProButton onClick={() => actionRef.current?.reload()}>刷新当前结果</ProButton>
+            <ProButton type="primary">新建流程</ProButton>
+          </Space>
+        }
+        search={
+          <Typography.Text type="secondary">
+            推荐写法：列上声明 `search` 字段协议，表级 `searchForm` 只负责列数、折叠和默认值。
+          </Typography.Text>
+        }
+        searchForm={{
+          labelWidth: 'auto',
+          columns: 4,
+          collapsible: true,
+          collapseRenderCount: 4,
+          initialValues: { status: 'processing' },
+          onSearch: (values) => setSubmittedValues(values),
+          onReset: (values) => setSubmittedValues(values),
+        }}
+        request={async ({ current, pageSize, keyword, status, owner }) => {
+          const keywordValue = String(keyword ?? '')
+            .trim()
+            .toLowerCase();
+          const filteredRows = allRows.filter((row) => {
+            const matchKeyword =
+              !keywordValue ||
+              row.name.toLowerCase().includes(keywordValue) ||
+              row.description.toLowerCase().includes(keywordValue);
+            const matchStatus = !status || row.status === status;
+            const matchOwner = !owner || row.owner === owner;
+            return matchKeyword && matchStatus && matchOwner;
+          });
+
+          const start = (current - 1) * pageSize;
+          return {
+            data: filteredRows.slice(start, start + pageSize),
+            total: filteredRows.length,
+            success: true,
+          };
+        }}
+        options={{ reload: true, setting: true, density: true, fullScreen: true }}
+        pagination={{ current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
+export const 搜索栏联动: Story = {
+  args: {
+    columns: searchEnabledColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: searchLinkedCode,
+      },
+    },
+  },
+  render: () => <SearchLinkedDemo />,
+};
+
+export const 远程请求协议: Story = {
+  args: {
+    columns: businessColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: requestContractCode,
+      },
+    },
+  },
+  render: () => <RequestContractDemo />,
+};
+
+export const 搜索栏联动与远程请求: Story = {
+  args: {
+    columns: searchEnabledColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: searchRequestCode,
+      },
+    },
+  },
+  render: () => <SearchRequestDemo />,
+};
+
+const SelectionMemoryDemo = () => {
+  const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1']);
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(3);
+  const [statusText, setStatusText] = React.useState('已默认选中 1 条，可切页后继续勾选。');
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Tag color="green">{statusText}</Tag>
+
+      <ProTable<Row>
+        rowKey="id"
+        columns={businessColumns}
+        dataSource={allRows}
+        headerExtra={<strong>跨页勾选与批量操作</strong>}
+        search={
+          <Typography.Text type="secondary">
+            可直接用表头复选框测试“本页全选”，切页后勾选会保留。
+          </Typography.Text>
+        }
+        rowSelection={{
+          selectedRowKeys,
+          preserveSelectedRowKeys: true,
+          onChange: (keys) => {
+            setSelectedRowKeys(keys);
+            setStatusText(`当前累计勾选 ${keys.length} 条`);
+          },
+        }}
+        selectionPayloadKeys={['name', 'status']}
+        batchActions={[
+          {
+            key: 'sync',
+            label: '批量同步',
+            type: 'dashed',
+            disabled: (context) => context.selectedCount === 0,
+            onClick: (context) => {
+              const names =
+                context.selectedPayloads
+                  .map((item) => String(item.name ?? item.selectedRowKey))
+                  .join('、') || '无';
+              setStatusText(`批量同步 ${context.selectedCount} 条：${names}`);
+            },
+          },
+          {
+            key: 'clear',
+            label: '清空选择',
+            onClick: (context) => {
+              context.clearSelection();
+              setSelectedRowKeys([]);
+              setStatusText('已清空所有跨页勾选。');
+            },
+          },
+        ]}
+        showSelectionAlert
+        options={{ reload: true, setting: true }}
+        pagination={{ current: page, pageSize, total: allRows.length, showSizeChanger: true }}
+        onPageChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
+        onPageSizeChange={(nextPage, nextPageSize) => {
+          setPage(nextPage);
+          setPageSize(nextPageSize);
+        }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
+export const 跨页勾选与批量操作: Story = {
+  args: {
+    columns: businessColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: selectionMemoryCode,
+      },
+    },
+  },
+  render: () => <SelectionMemoryDemo />,
+};
+
+const EditableRowsDemo = () => {
+  const [rows, setRows] = React.useState<Row[]>(allRows.slice(0, 4));
+  const [editingRowId, setEditingRowId] = React.useState<string | null>('2');
+
+  const updateRow = (id: string, patch: Partial<Row>) => {
+    setRows((currentRows) =>
+      currentRows.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
+  };
+
+  const editableColumns: ProTableColumn<Row>[] = [
+    {
+      key: 'name',
+      title: '任务名称',
+      dataIndex: 'name',
+      width: 260,
+      render: (value, row) =>
+        editingRowId === row.id ? (
+          <Input
+            value={String(value ?? '')}
+            onChange={(event) => updateRow(row.id, { name: event.target.value })}
+          />
+        ) : (
+          <Typography.Text strong>{String(value ?? '')}</Typography.Text>
+        ),
+    },
+    {
+      key: 'owner',
+      title: '负责人',
+      dataIndex: 'owner',
+      align: 'center',
+      width: 140,
+      render: (value, row) =>
+        editingRowId === row.id ? (
+          <Input
+            value={String(value ?? '')}
+            onChange={(event) => updateRow(row.id, { owner: event.target.value })}
+          />
+        ) : (
+          value
+        ),
+    },
+    {
+      key: 'status',
+      title: '状态',
+      dataIndex: 'status',
+      align: 'center',
+      width: 150,
+      render: (value, row) =>
+        editingRowId === row.id ? (
+          <Select
+            value={value as Row['status']}
+            style={{ width: 120 }}
+            options={[
+              { value: 'processing', label: '进行中' },
+              { value: 'pending', label: '待处理' },
+              { value: 'done', label: '已完成' },
+            ]}
+            onChange={(nextValue) => updateRow(row.id, { status: nextValue })}
+          />
+        ) : (
+          <Tag color={statusColorMap[value as Row['status']]}>
+            {statusTextMap[value as Row['status']]}
+          </Tag>
+        ),
+    },
+    {
+      key: 'budget',
+      title: '预算',
+      dataIndex: 'budget',
+      align: 'right',
+      width: 180,
+      render: (value, row) =>
+        editingRowId === row.id ? (
+          <InputNumber
+            value={Number(value ?? 0)}
+            min={0}
+            style={{ width: 140 }}
+            onChange={(nextValue) => updateRow(row.id, { budget: Number(nextValue ?? 0) })}
+          />
+        ) : (
+          formatBudget(Number(value ?? 0))
+        ),
+    },
+    {
+      key: 'actions',
+      title: '操作',
+      width: 180,
+      align: 'center',
+      render: (_, row) =>
+        editingRowId === row.id ? (
+          <Space size={4}>
+            <ProButton type="link" onClick={() => setEditingRowId(null)}>
+              保存
+            </ProButton>
+            <ProButton type="link" onClick={() => setEditingRowId(null)}>
+              取消
+            </ProButton>
+          </Space>
+        ) : (
+          <ProButton type="link" onClick={() => setEditingRowId(row.id)}>
+            编辑
+          </ProButton>
+        ),
+    },
+  ];
+
+  return (
+    <ProTable<Row>
+      rowKey="id"
+      columns={editableColumns}
+      dataSource={rows}
+      headerExtra={<strong>行级编辑</strong>}
+      search={
+        <Typography.Text type="secondary">
+          适合轻量改字段的场景，避免每次都打开弹窗。
+        </Typography.Text>
+      }
+      options={false}
+      pagination={false}
+    />
+  );
+};
+
+export const 行级编辑: Story = {
+  args: {
+    columns: businessColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: editableRowsCode,
+      },
+    },
+  },
+  render: () => <EditableRowsDemo />,
+};
+
+const DialogEditingDemo = () => {
+  const [rows, setRows] = React.useState<Row[]>(allRows.slice(0, 4));
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [activeRow, setActiveRow] = React.useState<Row | null>(null);
+  const formRef = React.useRef<ProFormRef>(null);
+
+  const openDialog = (row: Row) => {
+    setActiveRow(row);
+    setDialogOpen(true);
+  };
+
+  return (
+    <>
+      <ProTable<Row>
+        rowKey="id"
+        columns={[
+          ...businessColumns.filter((column) =>
+            ['name', 'owner', 'status', 'budget', 'updatedAt'].includes(column.key),
+          ),
+          {
+            key: 'actions',
+            title: '操作',
+            width: 140,
+            align: 'center',
+            render: (_, row) => (
+              <ProButton type="link" onClick={() => openDialog(row)}>
+                编辑
+              </ProButton>
+            ),
+          },
+        ]}
+        dataSource={rows}
+        headerExtra={<strong>编辑弹窗联动</strong>}
+        options={{ reload: true, setting: true }}
+        pagination={{ current: 1, pageSize: 4, total: rows.length }}
+      />
+
+      <ProDialog
+        dialogVisible={dialogOpen}
+        title={activeRow ? `编辑任务：${activeRow.name}` : '编辑任务'}
+        width={560}
+        appendToBody={false}
+        onClose={() => setDialogOpen(false)}
+        onCancel={() => setDialogOpen(false)}
+        onSubmit={async () => {
+          const values = await formRef.current?.validate();
+          if (!activeRow || !values) return;
+
+          setRows((currentRows) =>
+            currentRows.map((item) =>
+              item.id === activeRow.id
+                ? {
+                    ...item,
+                    name: String(values.name ?? item.name),
+                    owner: String(values.owner ?? item.owner),
+                    status: values.status as Row['status'],
+                    budget: Number(values.budget ?? item.budget),
+                  }
+                : item,
+            ),
+          );
+          setDialogOpen(false);
+        }}
+      >
         <ProForm
+          ref={formRef}
           showFootButton={false}
-          initialValues={{ keyword: '' }}
+          labelWidth={88}
+          initialValues={
+            activeRow
+              ? {
+                  name: activeRow.name,
+                  owner: activeRow.owner,
+                  status: activeRow.status,
+                  budget: activeRow.budget,
+                }
+              : undefined
+          }
           fields={[
             {
-              name: 'keyword',
-              label: '关键词',
+              key: 'name',
+              label: '任务名称',
               type: 'input',
-              placeholder: '任务编号 / 名称 / 负责人',
-              style: { width: 360 },
+              placeholder: '请输入任务名称',
             },
-          ]}
-          operation={
-            <Space>
-              <ProButton type="primary">查询</ProButton>
-            </Space>
-          }
-          onValuesChange={(values) => {
-            setKeyword(String(values.keyword ?? ''));
-          }}
-        />
-
-        <ProTable<Row>
-          columns={columns}
-          dataSource={filteredRows}
-          headerExtra={<strong>查询区、工具栏与列配置联动</strong>}
-          search={<Tag color="blue">当前关键词：{keyword || '无'}</Tag>}
-          toolbar={
-            <Space>
-              <ProButton dashed>批量操作</ProButton>
-              <ProButton>导出</ProButton>
-            </Space>
-          }
-          columnPersistenceKey="storybook-pro-table-columns"
-          rowSelection={{}}
-          batchActions={[
             {
-              key: 'batch-upgrade',
-              label: '批量升级',
-              type: 'dashed',
-              disabled: (context) => context.selectedRowKeys.length === 0,
-              onClick: () => undefined,
+              key: 'owner',
+              label: '负责人',
+              type: 'input',
+              placeholder: '请输入负责人',
+            },
+            {
+              key: 'status',
+              label: '状态',
+              type: 'select',
+              options: [
+                { value: 'processing', label: '进行中' },
+                { value: 'pending', label: '待处理' },
+                { value: 'done', label: '已完成' },
+              ],
+            },
+            {
+              key: 'budget',
+              label: '预算',
+              type: 'number',
+              componentProps: { min: 0, style: { width: '100%' } },
             },
           ]}
-          visibleColumnKeys={visibleColumnKeys}
-          onVisibleColumnKeysChange={setVisibleColumnKeys}
-          pagination={{ current: 1, pageSize: 5, total: filteredRows.length }}
         />
-      </div>
-    );
-  },
+      </ProDialog>
+    </>
+  );
 };
 
-export const PaginationAndBatchContext: Story = {
-  name: '分页与批量上下文',
+export const 编辑弹窗联动: Story = {
   args: {
-    columns,
-    dataSource,
+    columns: businessColumns,
+    dataSource: allRows,
   },
-  render: () => {
-    const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1']);
-    const [current, setCurrent] = React.useState(1);
-    const [pageSize, setPageSize] = React.useState(2);
-    const [status, setStatus] = React.useState('已选 1 条，等待批量操作');
-
-    return (
-      <div style={{ display: 'grid', gap: 12 }}>
-        <Tag color="green">{status}</Tag>
-
-        <ProTable<Row>
-          columns={columns}
-          dataSource={dataSource}
-          rowKey="id"
-          rowSelection={{
-            selectedRowKeys,
-            onChange: (keys) => {
-              setSelectedRowKeys(keys);
-              setStatus(`当前选中 ${keys.length} 条`);
-            },
-          }}
-          batchActions={[
-            {
-              key: 'clear',
-              label: '清空选择',
-              onClick: (context) => {
-                context.clearSelection();
-                setStatus(`批量上下文：${context.selectedCount} 条已触发清空`);
-              },
-            },
-            {
-              key: 'refresh',
-              label: '触发刷新',
-              type: 'dashed',
-              onClick: (context) => {
-                context.refresh();
-                setStatus(`刷新当前第 ${current} 页，页大小 ${pageSize}`);
-              },
-            },
-          ]}
-          onRefresh={() => setStatus(`刷新动作已触发，当前第 ${current} 页`)}
-          pagination={{ current, pageSize, total: dataSource.length, showSizeChanger: true }}
-          onPageChange={(nextPage, nextPageSize) => {
-            setCurrent(nextPage);
-            setPageSize(nextPageSize);
-            setStatus(`切到第 ${nextPage} 页，每页 ${nextPageSize} 条`);
-          }}
-          onPageSizeChange={(nextPage, nextPageSize) => {
-            setCurrent(nextPage);
-            setPageSize(nextPageSize);
-            setStatus(`切换页大小为 ${nextPageSize}，当前第 ${nextPage} 页`);
-          }}
-        />
-      </div>
-    );
+  parameters: {
+    docs: {
+      source: {
+        code: dialogEditingCode,
+      },
+    },
   },
+  render: () => <DialogEditingDemo />,
 };
-
-export const EdgeCases: Story = {
-  name: '边界场景',
-  args: {
-    columns: [
-      ...columns,
-      {
-        key: 'longText',
-        title: '长文本列',
-        dataIndex: 'name',
-        ellipsis: true,
-        render: (_, row) => `${row.name} - this is a long text used for layout stress test in edge cases.`,
-      },
-    ],
-        dataSource,
-        showRefresh: true,
-        showColumnSetting: true,
-        pagination: { current: 1, pageSize: 2, total: dataSource.length, showSizeChanger: true },
-      },
-    };

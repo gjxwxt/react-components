@@ -22,7 +22,7 @@
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json",
+    "build": "pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json && node ./scripts/copy-assets.mjs",
     "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
     "api:extractor": "api-extractor run --config ./api-extractor.json",
     "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",

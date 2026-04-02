@@ -65,9 +65,19 @@ export interface DynamicFormLocale {
 
 // ─── ProTable ──────────────────────────────────────────────
 export interface ProTableLocale {
+  toolbarLabel: string;
   refreshText: string;
   columnSettingText: string;
   columnSettingPanelLabel: string;
+  emptyText: string;
+  densityText: string;
+  densityLargeText: string;
+  densityMiddleText: string;
+  densitySmallText: string;
+  fullScreenEnterText: string;
+  fullScreenExitText: string;
+  clearSelectionText: string;
+  selectedCountText: (count: number) => string;
 }
 
 // ─── ProECharts ────────────────────────────────────────────

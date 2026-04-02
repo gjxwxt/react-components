@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
-import { ProTable } from '..';
+import { ProTable, type ProTableActionRef } from '..';
 
 type DemoRow = {
   id: string;
@@ -29,11 +29,37 @@ describe('ProTable', () => {
   });
 
   it('renders table rows and custom header extra', () => {
-    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} headerExtra={<span>Header Extra</span>} />);
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        headerExtra={<span>Header Extra</span>}
+      />,
+    );
 
     expect(screen.getByText('Header Extra')).toBeInTheDocument();
     expect(screen.getByText('任务A')).toBeInTheDocument();
     expect(screen.getByText('任务B')).toBeInTheDocument();
+  });
+
+  it('renders default empty illustration and locale text', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={[]} />);
+
+    expect(screen.getByTestId('pro-table--empty-illustration')).toBeInTheDocument();
+    expect(screen.getByText('暂无数据')).toBeInTheDocument();
+  });
+
+  it('allows overriding table emptyText through locale prop', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={[]}
+        locale={{ emptyText: <span>Custom Empty</span> }}
+      />,
+    );
+
+    expect(screen.getByText('Custom Empty')).toBeInTheDocument();
+    expect(screen.queryByTestId('pro-table--empty-illustration')).not.toBeInTheDocument();
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
@@ -93,6 +119,57 @@ describe('ProTable', () => {
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
+  it('loads rows from request automatically when manualRequest is false', async () => {
+    const request = vi.fn().mockResolvedValue({
+      data: [{ id: 'r-1', name: '远程任务', status: '运行中' }],
+      total: 1,
+      success: true,
+    });
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalledWith(expect.objectContaining({ current: 1, pageSize: 10 }));
+      expect(screen.getByText('远程任务')).toBeInTheDocument();
+    });
+  });
+
+  it('supports manual request trigger via actionRef.reload', async () => {
+    const request = vi.fn().mockResolvedValue({
+      data: [{ id: 'r-2', name: '手动加载任务', status: '运行中' }],
+      total: 1,
+      success: true,
+    });
+    const actionRef: React.MutableRefObject<ProTableActionRef | undefined> = {
+      current: undefined,
+    };
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        manualRequest
+        actionRef={actionRef}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    expect(request).not.toHaveBeenCalled();
+
+    await actionRef.current?.reload();
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('手动加载任务')).toBeInTheDocument();
+    });
+  });
+
   it('supports custom action text', () => {
     render(
       <ProTable<DemoRow>
@@ -107,10 +184,30 @@ describe('ProTable', () => {
     expect(screen.getByText('Columns')).toBeInTheDocument();
   });
 
+  it('supports toolbar options for density and fullscreen', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        options={{ reload: false, setting: false, density: true, fullScreen: true }}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-table-density--button')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-table-fullscreen--button')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pro-table-fullscreen--button'));
+    expect(screen.getByText('退出全屏')).toBeInTheDocument();
+  });
+
   it('supports column visibility change from setting panel', async () => {
     const onColumnVisibilityChange = vi.fn();
     render(
-      <ProTable<DemoRow> columns={columns} dataSource={dataSource} onColumnVisibilityChange={onColumnVisibilityChange} />,
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        onColumnVisibilityChange={onColumnVisibilityChange}
+      />,
     );
 
     fireEvent.click(screen.getByText('列设置'));
@@ -126,7 +223,11 @@ describe('ProTable', () => {
   it('keeps user column visibility choice after parent rerender', async () => {
     const onColumnVisibilityChange = vi.fn();
     const { rerender } = render(
-      <ProTable<DemoRow> columns={columns} dataSource={dataSource} onColumnVisibilityChange={onColumnVisibilityChange} />,
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        onColumnVisibilityChange={onColumnVisibilityChange}
+      />,
     );
 
     fireEvent.click(screen.getByText('列设置'));
@@ -166,8 +267,155 @@ describe('ProTable', () => {
     expect(onPageChange).toHaveBeenCalledWith(2, 1);
   });
 
+  it('passes through antd pagination options', () => {
+    const { container } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={[
+          ...dataSource,
+          { id: '3', name: '任务C', status: '待处理' },
+          { id: '4', name: '任务D', status: '进行中' },
+        ]}
+        pagination={{
+          current: 1,
+          pageSize: 1,
+          total: 4,
+          showQuickJumper: true,
+          showLessItems: true,
+        }}
+      />,
+    );
+
+    expect(container.querySelector('.ant-pagination-options-quick-jumper input')).not.toBeNull();
+  });
+
+  it('slices local dataSource when pagination is enabled', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        pagination={{ current: 1, pageSize: 1, total: dataSource.length }}
+      />,
+    );
+
+    expect(screen.getByText('任务A')).toBeInTheDocument();
+    expect(screen.queryByText('任务B')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTitle('2'));
+
+    await waitFor(() => {
+      expect(screen.queryByText('任务A')).not.toBeInTheDocument();
+      expect(screen.getByText('任务B')).toBeInTheDocument();
+    });
+  });
+
+  it('merges built-in searchForm values into request params', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: [{ id: 'r-1', name: '初始结果', status: '运行中' }],
+        total: 1,
+        success: true,
+      })
+      .mockResolvedValueOnce({
+        data: [{ id: 'r-2', name: '筛选结果', status: '已完成' }],
+        total: 1,
+        success: true,
+      });
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        searchForm={{
+          initialValues: { keyword: '任务A' },
+          fields: [{ type: 'text', name: 'keyword', label: '关键词', placeholder: '请输入关键词' }],
+        }}
+        pagination={{ current: 2, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalledWith(
+        expect.objectContaining({ current: 2, pageSize: 10, keyword: '任务A' }),
+      );
+    });
+
+    fireEvent.change(screen.getByPlaceholderText('请输入关键词'), {
+      target: { value: '任务B' },
+    });
+    fireEvent.click(screen.getByText('查询'));
+
+    await waitFor(() => {
+      expect(request).toHaveBeenLastCalledWith(
+        expect.objectContaining({ current: 1, pageSize: 10, keyword: '任务B' }),
+      );
+    });
+  });
+
+  it('derives search form fields from column search config', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: dataSource,
+        total: dataSource.length,
+        success: true,
+      })
+      .mockResolvedValueOnce({
+        data: dataSource.slice(0, 1),
+        total: 1,
+        success: true,
+      });
+
+    render(
+      <ProTable<DemoRow>
+        columns={[
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+            search: {
+              type: 'text',
+              placeholder: '请输入任务名称',
+            },
+          },
+          {
+            key: 'status',
+            title: '状态',
+            dataIndex: 'status',
+            search: {
+              type: 'select',
+              placeholder: '请选择状态',
+              options: [{ value: '运行中', label: '运行中' }],
+              transform: (value) => ({ statusCode: value }),
+            },
+          },
+        ]}
+        request={request}
+        searchForm={{ columns: 2 }}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
+    expect(screen.getByLabelText('名称')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
+      target: { value: '任务A' },
+    });
+    fireEvent.click(screen.getByText('查询'));
+
+    await waitFor(() => {
+      expect(request).toHaveBeenLastCalledWith(
+        expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
+      );
+    });
+  });
+
   it('supports controlled visibleColumnKeys', () => {
-    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} visibleColumnKeys={['name']} />);
+    render(
+      <ProTable<DemoRow> columns={columns} dataSource={dataSource} visibleColumnKeys={['name']} />,
+    );
     expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
   });
@@ -271,13 +519,14 @@ describe('ProTable', () => {
     });
   });
 
-  it('passes selected rows to batch action callback', () => {
+  it('passes selected payloads to batch action callback when configured', () => {
     const onBatchClick = vi.fn();
     render(
       <ProTable<DemoRow>
         columns={columns}
         dataSource={dataSource}
         rowSelection={{ selectedRowKeys: ['1'] }}
+        selectionPayloadKeys={['name', 'status']}
         batchActions={[{ key: 'upgrade', label: '批量升级', onClick: onBatchClick }]}
       />,
     );
@@ -286,7 +535,41 @@ describe('ProTable', () => {
     expect(onBatchClick).toHaveBeenCalledWith(
       expect.objectContaining({
         selectedRowKeys: ['1'],
-        selectedRows: [expect.objectContaining({ id: '1', name: '任务A' })],
+        selectedPayloads: [
+          expect.objectContaining({ selectedRowKey: '1', name: '任务A', status: '运行中' }),
+        ],
+      }),
+    );
+  });
+
+  it('keeps selected payloads across local pagination pages', () => {
+    const onBatchClick = vi.fn();
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={[
+          { id: '1', name: '任务A', status: '运行中' },
+          { id: '2', name: '任务B', status: '已完成' },
+          { id: '3', name: '任务C', status: '待处理' },
+        ]}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1', '2'], preserveSelectedRowKeys: true }}
+        selectionPayloadKeys={['name']}
+        batchActions={[{ key: 'export', label: '导出已选', onClick: onBatchClick }]}
+        pagination={{ current: 2, pageSize: 1, total: 3 }}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-batch-action-export--button'));
+
+    expect(onBatchClick).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selectedRowKeys: ['1', '2'],
+        selectedCount: 2,
+        selectedPayloads: [
+          expect.objectContaining({ selectedRowKey: '1', name: '任务A' }),
+          expect.objectContaining({ selectedRowKey: '2', name: '任务B' }),
+        ],
       }),
     );
   });
@@ -329,6 +612,25 @@ describe('ProTable', () => {
     expect(onRefresh).toHaveBeenCalledTimes(1);
   });
 
+  it('shows selection alert and supports clear action', () => {
+    const onChange = vi.fn();
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'], onChange }}
+      />,
+    );
+
+    expect(screen.getByTestId('pro-table--selection-alert')).toBeInTheDocument();
+    expect(screen.getByText('已选择 1 项')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('pro-table-selection-alert-clear--button'));
+    expect(onChange).toHaveBeenLastCalledWith([], [], expect.objectContaining({ type: 'none' }));
+  });
+
   it('provides standardized batch context in controlled mode', () => {
     const onBatchClick = vi.fn();
     render(
@@ -337,6 +639,7 @@ describe('ProTable', () => {
         dataSource={dataSource}
         rowKey="id"
         rowSelection={{ selectedRowKeys: ['1'] }}
+        selectionPayloadKeys={['name']}
         batchActions={[{ key: 'sync', label: '批量同步', onClick: onBatchClick }]}
       />,
     );
@@ -347,13 +650,13 @@ describe('ProTable', () => {
         selectedRowKeys: ['1'],
         selectedCount: 1,
         hasSelection: true,
-        selectedRows: [expect.objectContaining({ id: '1', name: '任务A' })],
+        selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A' })],
         clearSelection: expect.any(Function),
       }),
     );
   });
 
-  it('derives batch selectedRows from the latest data source after rerender', () => {
+  it('derives batch selectedPayloads from the latest data source after rerender', () => {
     const onBatchClick = vi.fn();
     const { rerender } = render(
       <ProTable<DemoRow>
@@ -361,6 +664,7 @@ describe('ProTable', () => {
         dataSource={dataSource}
         rowKey="id"
         rowSelection={{ selectedRowKeys: ['1'] }}
+        selectionPayloadKeys={['name']}
         batchActions={[{ key: 'inspect', label: '查看上下文', onClick: onBatchClick }]}
       />,
     );
@@ -374,6 +678,7 @@ describe('ProTable', () => {
         ]}
         rowKey="id"
         rowSelection={{ selectedRowKeys: ['1'] }}
+        selectionPayloadKeys={['name']}
         batchActions={[{ key: 'inspect', label: '查看上下文', onClick: onBatchClick }]}
       />,
     );
@@ -382,7 +687,7 @@ describe('ProTable', () => {
 
     expect(onBatchClick).toHaveBeenCalledWith(
       expect.objectContaining({
-        selectedRows: [expect.objectContaining({ id: '1', name: '任务A-最新' })],
+        selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A-最新' })],
       }),
     );
   });
@@ -460,7 +765,7 @@ describe('ProTable', () => {
     expect(onBatchClick).toHaveBeenCalledWith(
       expect.objectContaining({
         selectedRowKeys: [],
-        selectedRows: [],
+        selectedPayloads: [],
         selectedCount: 0,
         hasSelection: false,
       }),

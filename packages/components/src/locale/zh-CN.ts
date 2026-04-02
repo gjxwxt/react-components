@@ -51,9 +51,19 @@ const zhCN: ProComponentsLocale = {
   },
 
   ProTable: {
+    toolbarLabel: '表格工具栏',
     refreshText: '刷新',
     columnSettingText: '列设置',
     columnSettingPanelLabel: '列设置面板',
+    emptyText: '暂无数据',
+    densityText: '密度',
+    densityLargeText: '默认',
+    densityMiddleText: '中等',
+    densitySmallText: '紧凑',
+    fullScreenEnterText: '全屏',
+    fullScreenExitText: '退出全屏',
+    clearSelectionText: '取消选择',
+    selectedCountText: (count) => `已选择 ${count} 项`,
   },
 
   ProECharts: {

@@ -6,6 +6,7 @@
 import type { AlertProps } from 'antd';
 import type { ButtonProps } from 'antd';
 import type { CardProps } from 'antd';
+import type { ColumnType } from 'antd/es/table';
 import { ComponentProps } from 'react';
 import type { ConfigProviderProps } from 'antd';
 import type { CSSProperties } from 'react';
@@ -26,6 +27,7 @@ import type { SelectProps } from 'antd';
 import type { StepProps } from 'antd';
 import type { StepsProps } from 'antd';
 import { StyleProvider } from 'antd-style';
+import type { TablePaginationConfig } from 'antd';
 import type { TableProps } from 'antd';
 import type { ThemeConfig } from 'antd';
 import type { TooltipProps } from 'antd';
@@ -847,11 +849,21 @@ export const ProTable: <T extends object = Record<string, unknown>>(
 ) => React_2.JSX.Element;
 
 // @public (undocumented)
-export interface ProTableBatchAction<T extends object = Record<string, unknown>> {
+export interface ProTableActionRef {
+  // (undocumented)
+  clearSelected: () => void;
+  // (undocumented)
+  reload: () => Promise<void>;
+  // (undocumented)
+  reset: () => Promise<void>;
+}
+
+// @public (undocumented)
+export interface ProTableBatchAction {
   // (undocumented)
   danger?: boolean;
   // (undocumented)
-  disabled?: boolean | ((context: ProTableBatchActionContext<T>) => boolean);
+  disabled?: boolean | ((context: ProTableBatchActionContext) => boolean);
   // (undocumented)
   key: string;
   // (undocumented)
@@ -859,13 +871,13 @@ export interface ProTableBatchAction<T extends object = Record<string, unknown>>
   // (undocumented)
   loading?: boolean;
   // (undocumented)
-  onClick: (context: ProTableBatchActionContext<T>) => void;
+  onClick: (context: ProTableBatchActionContext) => void;
   // (undocumented)
   type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
 }
 
 // @public (undocumented)
-export interface ProTableBatchActionContext<T extends object = Record<string, unknown>> {
+export interface ProTableBatchActionContext {
   // (undocumented)
   clearSelection: () => void;
   // (undocumented)
@@ -875,19 +887,22 @@ export interface ProTableBatchActionContext<T extends object = Record<string, un
   // (undocumented)
   selectedCount: number;
   // (undocumented)
-  selectedRowKeys: React_2.Key[];
+  selectedPayloads: ProTableSelectionPayload[];
   // (undocumented)
-  selectedRows: T[];
+  selectedRowKeys: React_2.Key[];
 }
 
 // @public (undocumented)
-export interface ProTableColumn<T extends object = Record<string, unknown>> {
+export interface ProTableColumn<T extends object = Record<string, unknown>> extends Omit<
+  ColumnType<T>,
+  'key' | 'dataIndex' | 'render' | 'ellipsis'
+> {
+  // (undocumented)
+  children?: ProTableColumn<T>[];
   // (undocumented)
   dataIndex?: string;
   // (undocumented)
-  ellipsis?: boolean;
-  // (undocumented)
-  fixed?: 'left' | 'right';
+  ellipsis?: ColumnType<T>['ellipsis'];
   // (undocumented)
   hidden?: boolean;
   // (undocumented)
@@ -895,34 +910,56 @@ export interface ProTableColumn<T extends object = Record<string, unknown>> {
   // (undocumented)
   render?: (value: unknown, record: T, index: number) => React_2.ReactNode;
   // (undocumented)
-  title: React_2.ReactNode;
+  search?: boolean | ProTableColumnSearchConfig;
+}
+
+// @public (undocumented)
+export interface ProTableColumnSearchConfig extends Omit<
+  Partial<SearchFormField>,
+  'name' | 'label'
+> {
   // (undocumented)
-  width?: number | string;
+  label?: string;
+  // (undocumented)
+  name?: string;
+  // (undocumented)
+  order?: number;
+  // (undocumented)
+  transform?: (value: unknown, values: Record<string, unknown>) => Record<string, unknown>;
 }
 
 // @public (undocumented)
 export interface ProTableLocale {
   // (undocumented)
+  clearSelectionText: string;
+  // (undocumented)
   columnSettingPanelLabel: string;
   // (undocumented)
   columnSettingText: string;
   // (undocumented)
+  densityLargeText: string;
+  // (undocumented)
+  densityMiddleText: string;
+  // (undocumented)
+  densitySmallText: string;
+  // (undocumented)
+  densityText: string;
+  // (undocumented)
+  emptyText: string;
+  // (undocumented)
+  fullScreenEnterText: string;
+  // (undocumented)
+  fullScreenExitText: string;
+  // (undocumented)
   refreshText: string;
+  // (undocumented)
+  selectedCountText: (count: number) => string;
+  // (undocumented)
+  toolbarLabel: string;
 }
 
 // @public (undocumented)
-export interface ProTablePagination {
-  // (undocumented)
-  current?: number;
-  // (undocumented)
-  pageSize?: number;
-  // (undocumented)
-  pageSizeOptions?: number[];
-  // (undocumented)
-  showSizeChanger?: boolean;
-  // (undocumented)
-  total?: number;
-}
+export type ProTablePagination = TablePaginationConfig;
 
 // @public (undocumented)
 export interface ProTableProps<T extends object = Record<string, unknown>> extends Omit<
@@ -930,26 +967,88 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   'columns' | 'dataSource' | 'pagination' | 'data-testid'
 > {
   'data-testid'?: string;
-  batchActions?: ProTableBatchAction<T>[];
+  actionRef?: React_2.MutableRefObject<ProTableActionRef | undefined>;
+  batchActions?: ProTableBatchAction[];
   columnPersistenceKey?: string;
   columns: ProTableColumn<T>[];
   columnSettingText?: React_2.ReactNode;
-  dataSource: T[];
+  dataSource?: T[];
   dataTestid?: string;
   defaultVisibleColumnKeys?: string[];
   headerExtra?: React_2.ReactNode;
+  manualRequest?: boolean;
   onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   onPageChange?: (page: number, pageSize: number) => void;
   onPageSizeChange?: (page: number, pageSize: number) => void;
   onRefresh?: () => void;
+  onRequestError?: (error: unknown) => void;
+  onTableSizeChange?: (size: ProTableSize) => void;
   onVisibleColumnKeysChange?: (visibleKeys: string[]) => void;
+  options?: false | ProTableToolbarOptions;
   pagination?: false | ProTablePagination;
+  params?: Record<string, unknown>;
   refreshText?: React_2.ReactNode;
+  request?: ProTableRequest<T>;
   search?: React_2.ReactNode;
+  searchForm?: false | ProTableSearchFormConfig;
+  selectionPayloadKeys?: Array<Extract<keyof T, string>>;
   showColumnSetting?: boolean;
   showRefresh?: boolean;
+  showSelectionAlert?: boolean;
   toolbar?: React_2.ReactNode;
   visibleColumnKeys?: string[];
+}
+
+// @public (undocumented)
+export type ProTableRequest<T extends object = Record<string, unknown>> = (
+  params: {
+    current: number;
+    pageSize: number;
+  } & Record<string, unknown>,
+) => Promise<ProTableRequestResult<T>>;
+
+// @public (undocumented)
+export interface ProTableRequestResult<T extends object = Record<string, unknown>> {
+  // (undocumented)
+  data: T[];
+  // (undocumented)
+  success?: boolean;
+  // (undocumented)
+  total?: number;
+}
+
+// @public (undocumented)
+export interface ProTableSearchFormConfig extends Omit<
+  SearchFormProps,
+  'fields' | 'onSearch' | 'onReset' | 'dataTestid' | 'data-testid'
+> {
+  // (undocumented)
+  fields?: SearchFormField[];
+  // (undocumented)
+  onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+  // (undocumented)
+  onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
+}
+
+// @public (undocumented)
+export type ProTableSelectionPayload = {
+  selectedRowKey: React_2.Key;
+  [key: string]: unknown;
+};
+
+// @public (undocumented)
+export type ProTableSize = 'small' | 'middle' | 'large';
+
+// @public (undocumented)
+export interface ProTableToolbarOptions {
+  // (undocumented)
+  density?: boolean;
+  // (undocumented)
+  fullScreen?: boolean;
+  // (undocumented)
+  reload?: boolean;
+  // (undocumented)
+  setting?: boolean;
 }
 
 // @public (undocumented)
