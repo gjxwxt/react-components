@@ -8,6 +8,29 @@ export const useStyles = createStyles(({ css, token }) => ({
   draggerWrap: css`
     width: 100%;
   `,
+  draggerContent: css`
+    display: grid;
+    justify-items: center;
+    gap: ${token.marginSM}px;
+    padding: ${token.paddingLG}px ${token.paddingSM}px;
+    text-align: center;
+  `,
+  illustration: css`
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    user-select: none;
+  `,
+  dragTitle: css`
+    color: ${token.colorText};
+    font-size: ${token.fontSizeLG}px;
+    margin: 0;
+  `,
+  dragHint: css`
+    color: ${token.colorTextSecondary};
+    font-size: ${token.fontSizeSM}px;
+    margin: 0;
+  `,
   actions: css`
     display: flex;
     justify-content: flex-end;

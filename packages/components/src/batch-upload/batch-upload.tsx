@@ -3,6 +3,8 @@ import { Alert, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 import { createTestId } from '@cvicse/react-utils';
+import uploadIllustration from '../assets/illustrations/batch-upload/upload.svg';
+import uploadedIllustration from '../assets/illustrations/batch-upload/uploaded.svg';
 import { ProButton } from '../pro-button';
 import { useLocale } from '../locale/useLocale';
 import { useStyles } from './style';
@@ -174,6 +176,8 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
 
   const mergedDragHintText =
     dragHintText !== undefined ? dragHintText : locale.dragHint(accept.split(',').join(' / '));
+  const hasSelectedFiles = mergedFileList.length > 0;
+  const dragIllustration = hasSelectedFiles ? uploadedIllustration : uploadIllustration;
 
   const emitComplete = React.useCallback(
     (nextFileList: UploadFile[]) => {
@@ -359,8 +363,17 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           disabled={disabled || mergedUploading}
           {...restProps}
         >
-          <p>{mergedDragText}</p>
-          {mergedDragHintText ? <p>{mergedDragHintText}</p> : null}
+          <div className={styles.draggerContent}>
+            <img
+              src={dragIllustration}
+              alt=""
+              aria-hidden="true"
+              className={styles.illustration}
+              data-testid={createTestId(dataTestid ?? 'batch-upload', 'illustration')}
+            />
+            <p className={styles.dragTitle}>{mergedDragText}</p>
+            {mergedDragHintText ? <p className={styles.dragHint}>{mergedDragHintText}</p> : null}
+          </div>
         </Upload.Dragger>
       </div>
 

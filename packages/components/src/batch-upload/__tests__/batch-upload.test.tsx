@@ -14,6 +14,20 @@ describe('BatchUpload', () => {
   it('renders trigger text', () => {
     render(<BatchUpload />);
     expect(screen.getByText('点击或拖拽文件到此区域上传')).toBeInTheDocument();
+    expect(screen.getByTestId('batch-upload--illustration')).toBeInTheDocument();
+    expect(screen.getByTestId('batch-upload--illustration')).toHaveAttribute(
+      'src',
+      expect.stringContaining('%23CED0D2'),
+    );
+  });
+
+  it('switches illustration when files have been selected', () => {
+    render(<BatchUpload defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]} />);
+
+    expect(screen.getByTestId('batch-upload--illustration')).toHaveAttribute(
+      'src',
+      expect.stringContaining('%23409EFF'),
+    );
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
@@ -105,7 +119,13 @@ describe('BatchUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'done' },
     ];
 
-    render(<BatchUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} onComplete={onComplete} />);
+    render(
+      <BatchUpload
+        defaultFileList={files}
+        onSubmitUpload={onSubmitUpload}
+        onComplete={onComplete}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
@@ -222,15 +242,23 @@ describe('BatchUpload', () => {
 
   it('clears stale error metadata when setFileStatus marks a failed file as done', async () => {
     const onFileListChange = vi.fn();
-    const onSubmitUpload = vi.fn().mockImplementation(
-      async ({ setFileStatus }: { setFileStatus: (uid: string, status: 'done' | 'error', errorMessage?: string) => void }) => {
-        setFileStatus('1', 'done');
-      },
-    );
+    const onSubmitUpload = vi
+      .fn()
+      .mockImplementation(
+        async ({
+          setFileStatus,
+        }: {
+          setFileStatus: (uid: string, status: 'done' | 'error', errorMessage?: string) => void;
+        }) => {
+          setFileStatus('1', 'done');
+        },
+      );
 
     render(
       <BatchUpload
-        defaultFileList={[{ uid: '1', name: 'retry.csv', status: 'error', error: { message: '校验失败' } as Error }]}
+        defaultFileList={[
+          { uid: '1', name: 'retry.csv', status: 'error', error: { message: '校验失败' } as Error },
+        ]}
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
       />,
@@ -262,7 +290,9 @@ describe('BatchUpload', () => {
 
     render(
       <BatchUpload
-        defaultFileList={[{ uid: '1', name: 'late.csv', status: 'error', error: { message: '旧错误' } as Error }]}
+        defaultFileList={[
+          { uid: '1', name: 'late.csv', status: 'error', error: { message: '旧错误' } as Error },
+        ]}
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
         onComplete={onComplete}
