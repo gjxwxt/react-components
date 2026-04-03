@@ -1,28 +1,36 @@
 {
   "name": "@cvicse/react-components",
   "version": "0.1.0",
+  "type": "module",
   "main": "dist/index.js",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./charts": {
       "types": "./dist/charts/index.d.ts",
-      "import": "./dist/charts/index.js"
+      "import": "./dist/charts/index.js",
+      "default": "./dist/charts/index.js"
     },
     "./pro-echarts": {
       "types": "./dist/pro-echarts/index.d.ts",
-      "import": "./dist/pro-echarts/index.js"
+      "import": "./dist/pro-echarts/index.js",
+      "default": "./dist/pro-echarts/index.js"
     }
   },
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "sideEffects": false,
   "scripts": {
-    "build": "pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json && node ./scripts/copy-assets.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json && node ./scripts/copy-assets.mjs",
     "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
     "api:extractor": "api-extractor run --config ./api-extractor.json",
     "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",

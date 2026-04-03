@@ -24,7 +24,7 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
    * - 不传则默认 zh-CN（与现有硬编码行为一致）。
    * - 内置语言包均已内嵌对应 antd locale，一层 Provider 即可同时切换组件库 + antd。
    *
-   * 文案优先级：组件 props > locale 覆盖 > 内置 zh-CN 默认文案。
+   * 文案优先级：组件 props 优先，其次 locale 覆盖，最后回退到内置 zh-CN 默认文案。
    *
    * @example
    * ```tsx

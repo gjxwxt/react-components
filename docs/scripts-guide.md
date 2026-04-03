@@ -37,12 +37,13 @@
 
 ### 1.4 发布与版本
 
-| 命令                     | 用途                      | 备注                             |
-| ------------------------ | ------------------------- | -------------------------------- |
-| `pnpm changeset`         | 生成 changeset            | 记录版本变更意图                 |
-| `pnpm changeset:version` | 版本提升 + changelog 生成 | 发布前执行                       |
-| `pnpm changeset:publish` | 发布 npm 包               | 依赖 registry 配置               |
-| `pnpm release`           | 一键发布流程              | 当前为 `check + build + publish` |
+| 命令                     | 用途                      | 备注                                 |
+| ------------------------ | ------------------------- | ------------------------------------ |
+| `pnpm changeset`         | 生成 changeset            | 记录版本变更意图                     |
+| `pnpm changeset:version` | 版本提升 + changelog 生成 | 发布前执行                           |
+| `pnpm changeset:publish` | 直接执行 Changesets 发包  | 仅建议在已确认 registry 后使用       |
+| `pnpm release:publish`   | 受保护发包入口            | 会阻止发到常见公网 registry / 镜像源 |
+| `pnpm release`           | 一键发布流程              | 当前为 `check + version + publish`   |
 
 ### 1.5 API 兼容与非功能治理
 

@@ -10,6 +10,7 @@ import {
   ProForm,
   ProTable,
   type ProDescriptionSchemaItem,
+  type ProTableBatchActionContext,
   type ProFormRef,
   type ProTableBatchAction,
   type ProTableColumn,
@@ -212,21 +213,21 @@ const ProTableLabPage: React.FC = () => {
     }),
     [filteredRows, selectedKeys.length],
   );
-  const batchActions = React.useMemo<ProTableBatchAction<TableRow>[]>(
+  const batchActions = React.useMemo<ProTableBatchAction[]>(
     () => [
       {
         key: 'upgrade',
         label: '批量升级',
         type: 'dashed',
-        disabled: (context) => !context.hasSelection || batchSubmitting,
+        disabled: (context: ProTableBatchActionContext) => !context.hasSelection || batchSubmitting,
         loading: batchSubmitting,
         onClick: () => setBatchDialogVisible(true),
       },
       {
         key: 'clear',
         label: '清空选择',
-        disabled: (context) => !context.hasSelection || batchSubmitting,
-        onClick: (context) => context.clearSelection(),
+        disabled: (context: ProTableBatchActionContext) => !context.hasSelection || batchSubmitting,
+        onClick: (context: ProTableBatchActionContext) => context.clearSelection(),
       },
     ],
     [batchSubmitting],

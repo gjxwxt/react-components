@@ -28,7 +28,7 @@ export interface ProTreeProps extends Omit<
   onExpand?: TreeProps['onExpand'];
   /**
    * 搜索模式，local 则本地过滤并高亮，remote 则仅抛出 onSearch（由外部异步加载数据）
-   * @default 'local'
+   * 默认值：`'local'`
    */
   searchMode?: 'local' | 'remote';
   /**
@@ -37,7 +37,7 @@ export interface ProTreeProps extends Omit<
   title?: React.ReactNode;
   /**
    * 是否启用类卡片面板外观
-   * @default true
+   * 默认值：`true`
    */
   panel?: boolean;
   /**

@@ -1,7 +1,7 @@
 ﻿import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
 import { ProTable, type ProTableActionRef } from '..';
@@ -22,7 +22,65 @@ const dataSource: DemoRow[] = [
   { id: '2', name: '任务B', status: '已完成' },
 ];
 
+function createMemoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear() {
+      map.clear();
+    },
+    getItem(key: string) {
+      return map.has(key) ? map.get(key)! : null;
+    },
+    key(index: number) {
+      return Array.from(map.keys())[index] ?? null;
+    },
+    removeItem(key: string) {
+      map.delete(key);
+    },
+    setItem(key: string, value: string) {
+      map.set(String(key), String(value));
+    },
+  } as Storage;
+}
+
+const originalWindowStorage = window.localStorage;
+const originalGlobalStorage = globalThis.localStorage;
+
 describe('ProTable', () => {
+  beforeAll(() => {
+    const hasStorageMethods =
+      typeof window.localStorage?.clear === 'function' &&
+      typeof window.localStorage?.setItem === 'function' &&
+      typeof window.localStorage?.getItem === 'function' &&
+      typeof window.localStorage?.removeItem === 'function';
+
+    if (!hasStorageMethods) {
+      const memoryStorage = createMemoryStorage();
+      Object.defineProperty(window, 'localStorage', {
+        value: memoryStorage,
+        configurable: true,
+      });
+      Object.defineProperty(globalThis, 'localStorage', {
+        value: memoryStorage,
+        configurable: true,
+      });
+    }
+  });
+
+  afterAll(() => {
+    Object.defineProperty(window, 'localStorage', {
+      value: originalWindowStorage,
+      configurable: true,
+    });
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: originalGlobalStorage,
+      configurable: true,
+    });
+  });
+
   afterEach(() => {
     cleanup();
     window.localStorage.clear();

@@ -34,17 +34,18 @@
 13. ProTable 定位：`docs/ProTable定位与边界说明.md`
 14. ProTable 后续规划：`docs/ProTable推广建议与后续规划.md`
 15. 企业级页面模板索引：`docs/enterprise-page-template-index.md`
-16. SearchForm + ProTable 标准模板：`docs/search-form-pro-table-template.md`
-17. TreeFilter + ProTable 左树右表模板：`docs/tree-filter-pro-table-template.md`
-18. ProForm + ProDialog 标准模板：`docs/pro-form-pro-dialog-template.md`
-19. 页面级详情 / 编辑模板：`docs/page-detail-edit-template.md`
-20. 页面级导航模板：`docs/navigation-layout-template.md`
+16. SearchForm + ProTable 标准模板：`docs/template/search-form-pro-table-template.md`
+17. TreeFilter + ProTable 左树右表模板：`docs/template/tree-filter-pro-table-template.md`
+18. ProForm + ProDialog 标准模板：`docs/template/pro-form-pro-dialog-template.md`
+19. 页面级详情 / 编辑模板：`docs/template/page-detail-edit-template.md`
+20. 页面级导航模板：`docs/template/navigation-layout-template.md`
 21. ProTable 预研：`docs/pro-table-pre-research.md`
 22. Storybook 约定：`docs/storybook-rules.md`
 23. 脚本命令说明：`docs/scripts-guide.md`
 24. 非功能观测报告：`docs/reports/2026-03-20-nonfunctional-baseline.md`
 25. 图标资源架构与决策：`docs/图标资源架构与决策.md`
 26. 国际化 (I18n) 指南：`docs/i18n-guide.md`
+27. 内网发布与接入指南：`docs/内网发布与接入指南.md`
 
 ## 文档维护约定
 
@@ -66,6 +67,13 @@
 
 1. 重组件优先通过子路径引入，避免主入口体积膨胀。
 2. 图表组件建议使用：`@cvicse/react-components/charts` 或 `@cvicse/react-components/pro-echarts`
+
+## 内网落地建议
+
+1. 当前更适合先做 1 到 2 个业务试点，再扩大推广范围。
+2. 发布前至少执行一次：`pnpm release:check`
+3. `pnpm release` 现在会先做 `changeset:version`，并阻止把包误发到常见公网 registry / 镜像源
+4. 业务接入前请先阅读：`docs/内网发布与接入指南.md`
 
 ## 原子优先规则
 

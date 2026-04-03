@@ -14,13 +14,13 @@
 
 ## 2. 当前可用模板一览
 
-| 模板类型 | 典型组合 | 适用页面 | 主文档 |
-| --- | --- | --- | --- |
-| 标准列表页 | `SearchForm + ProTable` | 查询列表页、任务页、资产页、工单页 | `docs/search-form-pro-table-template.md` |
-| 左树右表页 | `ProTree + SearchForm + ProTable` | 目录页、资源域页面、组织树场景 | `docs/tree-filter-pro-table-template.md` |
-| 弹层表单页 | `ProForm + ProDialog` | 列表内新增、编辑、轻量查看 | `docs/pro-form-pro-dialog-template.md` |
-| 页面级详情 / 编辑页 | `ProPageHeader + ProDescription / ProForm` | 独立详情页、页面级编辑页 | `docs/page-detail-edit-template.md` |
-| 页面级导航页 | `SideBar + ProNavigation + ProPageHeader` | 工作台、平台首页、资源中心、配置中心 | `docs/navigation-layout-template.md` |
+| 模板类型            | 典型组合                                   | 适用页面                             | 主文档                                       |
+| ------------------- | ------------------------------------------ | ------------------------------------ | -------------------------------------------- |
+| 标准列表页          | `SearchForm + ProTable`                    | 查询列表页、任务页、资产页、工单页   | `template/search-form-pro-table-template.md` |
+| 左树右表页          | `ProTree + SearchForm + ProTable`          | 目录页、资源域页面、组织树场景       | `template/tree-filter-pro-table-template.md` |
+| 弹层表单页          | `ProForm + ProDialog`                      | 列表内新增、编辑、轻量查看           | `template/pro-form-pro-dialog-template.md`   |
+| 页面级详情 / 编辑页 | `ProPageHeader + ProDescription / ProForm` | 独立详情页、页面级编辑页             | `template/page-detail-edit-template.md`      |
+| 页面级导航页        | `SideBar + ProNavigation + ProPageHeader`  | 工作台、平台首页、资源中心、配置中心 | `template/navigation-layout-template.md`     |
 
 ## 3. 如何选型
 
@@ -36,7 +36,7 @@
 
 对应模板：
 
-1. [search-form-pro-table-template.md](F:\F-code\infor\cvicse-react-components\docs\search-form-pro-table-template.md)
+1. [search-form-pro-table-template.md](\template\search-form-pro-table-template.md)
 
 ### 3.2 如果你做的是带左侧树筛选的目录页
 
@@ -50,7 +50,7 @@
 
 对应模板：
 
-1. [tree-filter-pro-table-template.md](F:\F-code\infor\cvicse-react-components\docs\tree-filter-pro-table-template.md)
+1. [tree-filter-pro-table-template.md](\template\tree-filter-pro-table-template.md)
 
 ### 3.3 如果你做的是列表页内的新增 / 编辑弹层
 
@@ -64,7 +64,7 @@
 
 对应模板：
 
-1. [pro-form-pro-dialog-template.md](F:\F-code\infor\cvicse-react-components\docs\pro-form-pro-dialog-template.md)
+1. [pro-form-pro-dialog-template.md](\template\pro-form-pro-dialog-template.md)
 
 ### 3.4 如果你做的是独立详情页或页面级编辑页
 
@@ -78,7 +78,7 @@
 
 对应模板：
 
-1. [page-detail-edit-template.md](F:\F-code\infor\cvicse-react-components\docs\page-detail-edit-template.md)
+1. [page-detail-edit-template.md](\template\page-detail-edit-template.md)
 
 ### 3.5 如果你做的是平台级导航壳子页面
 
@@ -92,19 +92,19 @@
 
 对应模板：
 
-1. [navigation-layout-template.md](F:\F-code\infor\cvicse-react-components\docs\navigation-layout-template.md)
+1. [navigation-layout-template.md](\template\navigation-layout-template.md)
 
 ## 4. 选型速查表
 
-| 当前需求 | 推荐模板 | 说明 |
-| --- | --- | --- |
-| 查询 + 分页 + 列表展示 | `SearchForm + ProTable` | 中后台最常见主模板 |
-| 左侧树筛选 + 右侧结果表格 | `ProTree + SearchForm + ProTable` | 目录页和业务域场景主模板 |
-| 列表页中新增一条数据 | `ProForm + ProDialog` | 就地处理，关闭后回到列表 |
-| 列表页中编辑当前记录 | `ProForm + ProDialog` | 轻量编辑优先用弹层 |
-| 点击详情进入独立页面 | `ProPageHeader + ProDescription / ProForm` | 页面级详情模板 |
-| 详情页中切换编辑模式 | `ProPageHeader + ProDescription / ProForm` | 详情态和编辑态双态承载 |
-| 平台首页 / 工作台 / 资源中心壳子 | `SideBar + ProNavigation + ProPageHeader` | 页面级导航模板 |
+| 当前需求                         | 推荐模板                                   | 说明                     |
+| -------------------------------- | ------------------------------------------ | ------------------------ |
+| 查询 + 分页 + 列表展示           | `SearchForm + ProTable`                    | 中后台最常见主模板       |
+| 左侧树筛选 + 右侧结果表格        | `ProTree + SearchForm + ProTable`          | 目录页和业务域场景主模板 |
+| 列表页中新增一条数据             | `ProForm + ProDialog`                      | 就地处理，关闭后回到列表 |
+| 列表页中编辑当前记录             | `ProForm + ProDialog`                      | 轻量编辑优先用弹层       |
+| 点击详情进入独立页面             | `ProPageHeader + ProDescription / ProForm` | 页面级详情模板           |
+| 详情页中切换编辑模式             | `ProPageHeader + ProDescription / ProForm` | 详情态和编辑态双态承载   |
+| 平台首页 / 工作台 / 资源中心壳子 | `SideBar + ProNavigation + ProPageHeader`  | 页面级导航模板           |
 
 ## 5. 模板之间的关系
 
@@ -165,10 +165,8 @@
 
 ## 9. 关联文档
 
-1. [search-form-pro-table-template.md](F:\F-code\infor\cvicse-react-components\docs\search-form-pro-table-template.md)
-2. [tree-filter-pro-table-template.md](F:\F-code\infor\cvicse-react-components\docs\tree-filter-pro-table-template.md)
-3. [pro-form-pro-dialog-template.md](F:\F-code\infor\cvicse-react-components\docs\pro-form-pro-dialog-template.md)
-4. [page-detail-edit-template.md](F:\F-code\infor\cvicse-react-components\docs\page-detail-edit-template.md)
-5. [navigation-layout-template.md](F:\F-code\infor\cvicse-react-components\docs\navigation-layout-template.md)
-6. [react-vs-vue-secondary-development-value-analysis.md](F:\F-code\infor\cvicse-react-components\docs\react-vs-vue-secondary-development-value-analysis.md)
-7. [react-component-library-execution-tasklist.md](F:\F-code\infor\cvicse-react-components\docs\react-component-library-execution-tasklist.md)
+1. [search-form-pro-table-template.md](\template\search-form-pro-table-template.md)
+2. [tree-filter-pro-table-template.md](\template\tree-filter-pro-table-template.md)
+3. [pro-form-pro-dialog-template.md](\template\pro-form-pro-dialog-template.md)
+4. [page-detail-edit-template.md](\template\page-detail-edit-template.md)
+5. [navigation-layout-template.md](\template\navigation-layout-template.md)

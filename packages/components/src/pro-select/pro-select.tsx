@@ -27,13 +27,13 @@ const DEFAULT_FIELD_NAMES: ResolvedFieldNames = {
 export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'> {
   /**
    * 下拉框模式，屏蔽了 combobox 外部不可用模式
-   * @default undefined
+   * 默认值：未设置
    */
   mode?: 'multiple' | 'tags';
   /**
    * 只读模式，仅显示文本标签
    * 开启时 ref 指向外层 span，Select 实例方法不可用
-   * @default false
+   * 默认值：`false`
    */
   readonly?: boolean;
   /**
@@ -42,7 +42,7 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
   onRemoteSearch?: (keyword: string) => Promise<SelectProps['options']>;
   /**
    * 远程搜索防抖延迟（毫秒）
-   * @default 300
+   * 默认值：`300`
    */
   searchDebounce?: number;
   /**
@@ -52,7 +52,7 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
   /**
    * 当选中项文字因宽度受限而省略时，自动显示 Tooltip
    * 仅对单选模式下的 label 生效（基于 antd 5.11+ labelRender）
-   * @default false
+   * 默认值：`false`
    */
   ellipsisTooltip?: boolean;
   /** 测试钩子 ID */

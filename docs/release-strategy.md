@@ -23,14 +23,22 @@
 3. 文档改动且不影响包行为时可不写 changeset。
 4. 多包联动时，所有受影响包必须同时声明。
 
+## 3.1 内网发布约束
+
+1. 发布 registry 不以仓库根 `.npmrc` 为准，而以环境变量 `NPM_REGISTRY_URL` 为准。
+2. 发布凭据通过环境变量 `NPM_TOKEN` 注入，禁止把 token 写入仓库。
+3. GitLab `release` job 必须在受保护分支下手动触发，并由具备内网仓库权限的账号执行。
+4. 若未配置 `NPM_REGISTRY_URL / NPM_TOKEN`，`release` job 必须失败，避免误发到默认 registry。
+5. 本地或 CI 执行 `pnpm release:publish` 时，若当前 registry 指向常见公网 registry / 镜像源，命令必须失败。
+
 ## 4. 发布流程（本地 / CI 一致）
 
-1. 创建变更记录：`pnpm changeset`
-2. 版本提升与 changelog 生成：`pnpm changeset:version`
-3. 质量门禁：`pnpm gate:static`
-4. API 兼容检查：`pnpm api:check`
+1. 质量门禁（lint、ts、单元测试校验）：`pnpm gate:static`
+2. API 兼容检查（build生成.d.ts文件，对比上个版本，检查是否与上个版本不兼容）：`pnpm api:check`
+3. 创建变更记录（记录变更，包括patch还是minor还是major以及变更的具体描述）：`pnpm changeset`
+4. 版本提升与 changelog 生成（根据变更记录生成，修改子包version、生成各包Changelog）：`pnpm changeset:version`
 5. 构建产物：`pnpm build`
-6. 执行发布：`pnpm changeset:publish`
+6. 执行发布（会先校验 registry，再发包）：`pnpm release:publish`
 
 一键发布入口：`pnpm release`
 

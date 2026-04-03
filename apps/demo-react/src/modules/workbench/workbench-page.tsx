@@ -1,11 +1,5 @@
 import React, { Suspense, useEffect, useMemo, useState } from 'react';
-import {
-  BellOutlined,
-  DashboardOutlined,
-  DatabaseOutlined,
-  DeploymentUnitOutlined,
-  SettingOutlined,
-} from '@ant-design/icons';
+import { BellOutlined, DashboardOutlined, DeploymentUnitOutlined } from '@ant-design/icons';
 
 import {
   BatchUpload,
@@ -128,17 +122,6 @@ const WorkbenchPage: React.FC = () => {
     '[09:20] 系统初始化完成，已加载 6 条任务。',
     '[09:24] 进入总览工作台。',
   ]);
-
-  const iconMap = useMemo(
-    () => ({
-      dashboard: <DashboardOutlined />,
-      ops: <DeploymentUnitOutlined />,
-      security: <SettingOutlined />,
-      data: <DatabaseOutlined />,
-      workflow: <DeploymentUnitOutlined />,
-    }),
-    [],
-  );
 
   const activeMeta = TAB_CATALOG[activePath] ?? TAB_CATALOG['/dashboard'];
   const activeTask = tasks.find((item) => item.id === drawerTaskId) ?? null;
@@ -426,7 +409,6 @@ const WorkbenchPage: React.FC = () => {
         <HeaderTags
           routes={tabs}
           activePath={activePath}
-          iconMap={iconMap}
           onTabClick={(path) => openTab(path)}
           onRoutesChange={(routes) => setTabs(routes)}
           onCommand={(command, routes) => {

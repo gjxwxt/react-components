@@ -7,11 +7,7 @@ import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button';
 import { useStyles } from './style';
 
-/**
- * 卡片操作项
- * @property label - 显示文案
- * @property onClick - 点击回调
- */
+/** 卡片操作项。 */
 export interface CardAction {
   /** 操作项显示的文案 */
   label?: React.ReactNode;
@@ -34,7 +30,7 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
   dataTestid?: string;
   /**
    * 卡片阴影显示时机，支持一直显示、悬停显示、从不显示
-   * @default 'never'
+   * 默认值：`'never'`
    */
   shadow?: 'always' | 'hover' | 'never';
 }

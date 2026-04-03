@@ -1,3 +1,9 @@
+import {
+  DashboardOutlined,
+  DatabaseOutlined,
+  DeploymentUnitOutlined,
+  SettingOutlined,
+} from '@ant-design/icons';
 import type { HeaderTagRoute } from '@cvicse/react-components';
 
 export type TaskStatus = 'draft' | 'review' | 'running' | 'blocked' | 'done';
@@ -94,7 +100,7 @@ export const TAB_CATALOG: Record<string, TabMeta> = {
   '/dashboard': {
     path: '/dashboard',
     title: '总览工作台',
-    icon: 'dashboard',
+    icon: DashboardOutlined,
     affix: true,
     moduleFilter: 'all',
     breadcrumb: [
@@ -105,7 +111,7 @@ export const TAB_CATALOG: Record<string, TabMeta> = {
   '/module/ops': {
     path: '/module/ops',
     title: '运维域',
-    icon: 'ops',
+    icon: DeploymentUnitOutlined,
     moduleFilter: 'ops',
     breadcrumb: [
       { path: '/home', name: '首页' },
@@ -116,7 +122,7 @@ export const TAB_CATALOG: Record<string, TabMeta> = {
   '/module/security': {
     path: '/module/security',
     title: '安全域',
-    icon: 'security',
+    icon: SettingOutlined,
     moduleFilter: 'security',
     breadcrumb: [
       { path: '/home', name: '首页' },
@@ -127,7 +133,7 @@ export const TAB_CATALOG: Record<string, TabMeta> = {
   '/module/data': {
     path: '/module/data',
     title: '数据域',
-    icon: 'data',
+    icon: DatabaseOutlined,
     moduleFilter: 'data',
     breadcrumb: [
       { path: '/home', name: '首页' },
@@ -138,7 +144,7 @@ export const TAB_CATALOG: Record<string, TabMeta> = {
   '/workflow': {
     path: '/workflow',
     title: '流程引擎',
-    icon: 'workflow',
+    icon: DeploymentUnitOutlined,
     affix: true,
     moduleFilter: 'workflow',
     breadcrumb: [

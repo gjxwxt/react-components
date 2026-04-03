@@ -69,7 +69,7 @@ export interface ProStepsContextValue {
   prev: () => void;
   /**
    * 跳转到指定步骤
-   * @param index 目标步骤索引
+   * @param index - 目标步骤索引
    */
   goTo: (index: number) => Promise<void>;
   /** 跳转中的加载状态 */
@@ -88,13 +88,13 @@ export interface ProStepsProps extends Omit<StepsProps, 'items' | 'current' | 'o
   onChange?: (current: number) => void;
   /**
    * 非受控模式：初始步骤索引
-   * @default 0
+   * 默认值：`0`
    */
   initialStep?: number;
   /**
    * 是否允许通过点击步骤条直接跳转
    * ⚠️ 仅限制内部手动点击行为。受控模式下外部修改 current 不受此限。
-   * @default false
+   * 默认值：`false`
    */
   allowJump?: boolean;
   /** 完成所有步骤后的回调 */

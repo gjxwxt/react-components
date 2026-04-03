@@ -10,9 +10,14 @@
       "require": "./dist/index.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "restricted"
+  },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "node -e \"console.log('config-react has no test step')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
