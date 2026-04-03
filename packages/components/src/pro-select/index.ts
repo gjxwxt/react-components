@@ -1,1 +1,1 @@
-export * from './pro-select';
+export * from './pro-select.js';

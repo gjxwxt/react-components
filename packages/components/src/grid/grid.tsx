@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useStyles } from './style';
+import { useStyles } from './style/index.js';
 
 type InternalGridProps = GridProps & {
   'data-testid'?: string;

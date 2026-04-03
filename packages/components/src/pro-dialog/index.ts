@@ -1,1 +1,1 @@
-﻿export * from './pro-dialog';
+﻿export * from './pro-dialog.js';

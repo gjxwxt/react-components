@@ -3,11 +3,14 @@ import { DatePicker, Form, Input, InputNumber, Select, Space, Switch, TimePicker
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
-import { useLocale } from '../locale/useLocale';
-import type { ProFormDependency, ProFormField } from '../pro-form';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import {
+  ProComponentsConfigContext,
+  type ProComponentRegistry,
+} from '../pro-config-provider/index.js';
+import { useLocale } from '../locale/useLocale.js';
+import type { ProFormDependency, ProFormField } from '../pro-form/index.js';
+import { useStyles } from './style/index.js';
 
 type RowValues = Record<string, unknown>;
 type HiddenResolver = boolean | ((values: RowValues) => boolean);

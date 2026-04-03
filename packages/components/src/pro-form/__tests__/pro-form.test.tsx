@@ -5,7 +5,7 @@ import { Form } from 'antd';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
-import { ProConfigProvider } from '../../pro-config-provider';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import { ProForm, type ProFormRef } from '..';
 
 describe('ProForm', () => {

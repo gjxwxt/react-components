@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
-import { ProConfigProvider } from '../../pro-config-provider';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import { DynamicForm } from '..';
 
 describe('DynamicForm', () => {
@@ -78,11 +78,7 @@ describe('DynamicForm', () => {
       expect(screen.getByDisplayValue('只剩一行')).toBeInTheDocument();
     });
 
-    ref.current?.setValues([
-      { name: '任务B' },
-      { name: '任务C' },
-      { name: '任务D' },
-    ]);
+    ref.current?.setValues([{ name: '任务B' }, { name: '任务C' }, { name: '任务D' }]);
 
     await waitFor(() => {
       expect(getRowCount(container)).toBe(2);
@@ -190,11 +186,11 @@ describe('DynamicForm', () => {
 
   it('supports component registry from ProConfigProvider', async () => {
     const onSubmit = vi.fn();
-    const RegistryInput: React.FC<{ value?: string; onChange?: (value: string) => void; ['data-testid']?: string }> = ({
-      value,
-      onChange,
-      'data-testid': dataTestId,
-    }) => (
+    const RegistryInput: React.FC<{
+      value?: string;
+      onChange?: (value: string) => void;
+      ['data-testid']?: string;
+    }> = ({ value, onChange, 'data-testid': dataTestId }) => (
       <input
         data-testid={dataTestId}
         value={value ?? ''}
@@ -205,7 +201,14 @@ describe('DynamicForm', () => {
     render(
       <ProConfigProvider componentRegistry={{ 'custom-field': RegistryInput }}>
         <DynamicForm
-          fields={[{ name: 'customName', label: '注册字段', type: 'custom-field', componentProps: { 'data-testid': 'registry-input' } }]}
+          fields={[
+            {
+              name: 'customName',
+              label: '注册字段',
+              type: 'custom-field',
+              componentProps: { 'data-testid': 'registry-input' },
+            },
+          ]}
           onSubmit={onSubmit}
         />
       </ProConfigProvider>,
@@ -252,7 +255,12 @@ describe('DynamicForm', () => {
             ],
           },
           { name: 'template', label: '模板', type: 'select' },
-          { name: 'advancedConfig', label: '高级配置', type: 'input', placeholder: '仅高级模式显示' },
+          {
+            name: 'advancedConfig',
+            label: '高级配置',
+            type: 'input',
+            placeholder: '仅高级模式显示',
+          },
         ]}
       />,
     );

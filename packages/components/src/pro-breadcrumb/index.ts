@@ -1,2 +1,1 @@
-export * from './pro-breadcrumb';
-
+export * from './pro-breadcrumb.js';

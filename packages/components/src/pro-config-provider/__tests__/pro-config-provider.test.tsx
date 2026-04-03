@@ -4,8 +4,8 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ProConfigProvider } from '..';
-import { useLocale } from '../../locale/useLocale';
-import { ProComponentsConfigContext } from '../context';
+import { useLocale } from '../../locale/useLocale.js';
+import { ProComponentsConfigContext } from '../context.js';
 
 function LocaleProbe() {
   const locale = useLocale('ProForm');

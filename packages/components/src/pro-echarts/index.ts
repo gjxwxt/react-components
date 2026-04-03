@@ -1,1 +1,1 @@
-export * from './pro-echarts';
+export * from './pro-echarts.js';

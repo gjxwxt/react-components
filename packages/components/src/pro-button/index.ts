@@ -1,1 +1,1 @@
-﻿export * from './pro-button';
+﻿export * from './pro-button.js';

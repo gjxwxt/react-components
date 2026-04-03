@@ -1,2 +1,1 @@
-export * from './pro-form';
-
+export * from './pro-form.js';

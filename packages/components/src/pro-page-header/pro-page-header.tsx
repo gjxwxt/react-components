@@ -2,8 +2,8 @@ import React from 'react';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import { useStyles } from './style/index.js';
 
 type InternalProPageHeaderProps = ProPageHeaderProps & {
   'data-testid'?: string;

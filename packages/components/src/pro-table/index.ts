@@ -1,1 +1,1 @@
-export * from './pro-table';
+export * from './pro-table.js';

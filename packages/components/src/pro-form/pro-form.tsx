@@ -15,10 +15,13 @@ import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { ProComponentsConfigContext, type ProComponentRegistry } from '../pro-config-provider';
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import {
+  ProComponentsConfigContext,
+  type ProComponentRegistry,
+} from '../pro-config-provider/index.js';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 /** 内置表单字段类型 */
 type ProFormBuiltinFieldType =

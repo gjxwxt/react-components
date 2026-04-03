@@ -1,2 +1,1 @@
-export * from './header-tags';
-
+export * from './header-tags.js';

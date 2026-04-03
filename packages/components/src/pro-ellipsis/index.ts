@@ -1,2 +1,1 @@
-export * from './pro-ellipsis';
-
+export * from './pro-ellipsis.js';

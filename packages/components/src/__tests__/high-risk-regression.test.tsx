@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UploadFile } from 'antd/es/upload/interface';
 
 import './setup';
-import { BatchUpload } from '../batch-upload';
-import { ProECharts } from '../pro-echarts';
-import { ProForm } from '../pro-form';
-import { ProTable, type ProTableColumn } from '../pro-table';
+import { BatchUpload } from '../batch-upload/index.js';
+import { ProECharts } from '../pro-echarts/index.js';
+import { ProForm } from '../pro-form/index.js';
+import { ProTable, type ProTableColumn } from '../pro-table/index.js';
 
 vi.mock('echarts-for-react', () => {
   const MockECharts = React.forwardRef<
@@ -55,17 +55,27 @@ describe('High Risk Regression Scenarios', () => {
           <ProForm
             dataTestid="risk-form"
             submitText="查询"
-            fields={[{ name: 'keyword', label: '关键词', type: 'input', placeholder: '请输入关键词' }]}
+            fields={[
+              { name: 'keyword', label: '关键词', type: 'input', placeholder: '请输入关键词' },
+            ]}
             onSubmit={(values) => {
               const keyword = String(values.keyword ?? '').trim();
               if (!keyword) {
                 setFilteredRows(rows);
                 return;
               }
-              setFilteredRows(rows.filter((item) => item.name.includes(keyword) || item.owner.includes(keyword)));
+              setFilteredRows(
+                rows.filter((item) => item.name.includes(keyword) || item.owner.includes(keyword)),
+              );
             }}
           />
-          <ProTable<TaskRecord> columns={taskColumns} dataSource={filteredRows} pagination={false} rowKey="id" dataTestid="risk-table" />
+          <ProTable<TaskRecord>
+            columns={taskColumns}
+            dataSource={filteredRows}
+            pagination={false}
+            rowKey="id"
+            dataTestid="risk-table"
+          />
         </div>
       );
     };
@@ -85,7 +95,9 @@ describe('High Risk Regression Scenarios', () => {
 
   it('keeps upload-table-chart linkage stable when clearing file list', async () => {
     const UploadPage: React.FC = () => {
-      const [files, setFiles] = React.useState<UploadFile[]>([{ uid: '1', name: 'tasks.xlsx', status: 'done' }]);
+      const [files, setFiles] = React.useState<UploadFile[]>([
+        { uid: '1', name: 'tasks.xlsx', status: 'done' },
+      ]);
       const fileRows = files.map((file) => ({ id: file.uid, name: file.name, owner: '系统导入' }));
       return (
         <div>
@@ -97,7 +109,13 @@ describe('High Risk Regression Scenarios', () => {
               series: [{ type: 'bar', data: [files.length] }],
             }}
           />
-          <ProTable<TaskRecord> columns={taskColumns} dataSource={fileRows} pagination={false} rowKey="id" dataTestid="risk-upload-table" />
+          <ProTable<TaskRecord>
+            columns={taskColumns}
+            dataSource={fileRows}
+            pagination={false}
+            rowKey="id"
+            dataTestid="risk-upload-table"
+          />
         </div>
       );
     };

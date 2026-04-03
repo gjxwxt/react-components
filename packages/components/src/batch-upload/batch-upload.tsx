@@ -5,9 +5,9 @@ import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 import { createTestId } from '@cvicse/react-utils';
 import uploadIllustration from '../assets/illustrations/batch-upload/upload.svg';
 import uploadedIllustration from '../assets/illustrations/batch-upload/uploaded.svg';
-import { ProButton } from '../pro-button';
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 export type BatchUploadResultStatus = 'done' | 'error';
 

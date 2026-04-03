@@ -3,8 +3,8 @@ import { Select, Spin, Tooltip } from 'antd';
 import type { SelectProps } from 'antd';
 import type { DefaultOptionType, LabeledValue, RefSelectProps } from 'antd/es/select';
 import { createTestId } from '@cvicse/react-utils';
-import { useLocale } from '../locale';
-import { useStyles } from './style';
+import { useLocale } from '../locale/index.js';
+import { useStyles } from './style/index.js';
 
 type ProSelectRef = HTMLSpanElement | RefSelectProps;
 type SelectOption = DefaultOptionType;

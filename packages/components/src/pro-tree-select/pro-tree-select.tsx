@@ -3,7 +3,7 @@ import { TreeSelect } from 'antd';
 import type { TreeSelectProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useStyles } from './style';
+import { useStyles } from './style/index.js';
 
 export interface ProTreeSelectProps extends Omit<TreeSelectProps, 'treeData' | 'data-testid'> {
   /** 树形下拉组件的数据源，必传 */

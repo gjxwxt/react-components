@@ -1,2 +1,1 @@
-export * from './pro-page-header';
-
+export * from './pro-page-header.js';

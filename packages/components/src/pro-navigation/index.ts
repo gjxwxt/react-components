@@ -1,2 +1,1 @@
-export * from './pro-navigation';
-
+export * from './pro-navigation.js';

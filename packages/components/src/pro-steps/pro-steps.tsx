@@ -2,8 +2,8 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
 import { Button, Steps } from 'antd';
 import type { StepsProps, StepProps } from 'antd';
 
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 // ─────────────────────────────────────────────
 // Types

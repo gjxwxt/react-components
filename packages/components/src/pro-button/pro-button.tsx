@@ -3,7 +3,7 @@ import { Button } from 'antd';
 import type { ButtonProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useStyles } from './style';
+import { useStyles } from './style/index.js';
 
 type InternalProButtonProps = ProButtonProps & {
   'data-testid'?: string;

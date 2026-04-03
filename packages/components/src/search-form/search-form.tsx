@@ -3,11 +3,11 @@ import { DatePicker, Form, Input, Space } from 'antd';
 import type { FormInstance, FormProps, SelectProps } from 'antd';
 import { SearchOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons';
 
-import { ProButton } from '../pro-button';
-import { ProComponentsConfigContext } from '../pro-config-provider';
-import { useLocale } from '../locale/useLocale';
-import { ProSelect } from '../pro-select';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import { ProComponentsConfigContext } from '../pro-config-provider/index.js';
+import { useLocale } from '../locale/useLocale.js';
+import { ProSelect } from '../pro-select/index.js';
+import { useStyles } from './style/index.js';
 
 type SearchFormBuiltinFieldType = 'text' | 'select' | 'date' | 'dateRange';
 type SearchFormFieldType = SearchFormBuiltinFieldType | string;

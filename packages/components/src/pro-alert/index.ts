@@ -1,2 +1,1 @@
-export * from './pro-alert';
-
+export * from './pro-alert.js';

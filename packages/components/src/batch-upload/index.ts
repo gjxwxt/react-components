@@ -1,2 +1,1 @@
-export * from './batch-upload';
-
+export * from './batch-upload.js';

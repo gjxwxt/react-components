@@ -3,7 +3,7 @@ import { Breadcrumb } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
 
-import { ProEllipsis } from '../pro-ellipsis';
+import { ProEllipsis } from '../pro-ellipsis/index.js';
 
 export interface ProBreadCrumbItem {
   /** 面包屑项的路由路径（唯一标识） */

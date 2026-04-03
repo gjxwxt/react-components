@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
-import { ProConfigProvider } from '../../pro-config-provider';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import { ProTree } from '..';
 
 describe('ProTree', () => {

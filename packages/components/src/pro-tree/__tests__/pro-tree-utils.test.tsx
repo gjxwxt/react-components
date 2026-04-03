@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { describe, expect, it } from 'vitest';
 
-import { highlightKeyword, searchTree } from '../utils';
+import { highlightKeyword, searchTree } from '../utils.js';
 
 describe('pro-tree utils', () => {
   it('keeps the full subtree when the matched node is an ancestor', () => {

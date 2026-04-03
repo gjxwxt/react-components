@@ -4,8 +4,8 @@ import { MoreOutlined } from '@ant-design/icons';
 import type { CardProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import { useStyles } from './style/index.js';
 
 /** 卡片操作项。 */
 export interface CardAction {

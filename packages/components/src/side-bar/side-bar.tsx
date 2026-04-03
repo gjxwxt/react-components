@@ -4,9 +4,9 @@ import type { MenuProps, ThemeConfig } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { ProButton } from '../pro-button/index.js';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 export type SideBarTheme = 'brand' | 'dark' | 'light' | 'solidBrand' | 'default';
 

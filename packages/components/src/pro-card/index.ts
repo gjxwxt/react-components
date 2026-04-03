@@ -1,1 +1,1 @@
-﻿export * from './pro-card';
+﻿export * from './pro-card.js';

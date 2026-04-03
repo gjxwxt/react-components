@@ -1,2 +1,1 @@
-export * from './pro-drawer';
-
+export * from './pro-drawer.js';

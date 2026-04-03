@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Form, Input } from 'antd';
 
 import { ProSteps, useProSteps } from '..';
-import { ProConfigProvider } from '../../pro-config-provider';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import type { ProStepsContextValue } from '..';
 
 describe('ProSteps', () => {

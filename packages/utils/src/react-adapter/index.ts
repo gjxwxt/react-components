@@ -1,4 +1,4 @@
-import { addRoutePrefix, testIdGenerator } from '../core/test-id';
+import { addRoutePrefix, testIdGenerator } from '../core/test-id.js';
 
 export interface ReactRouteLike {
   pathname?: string;
@@ -15,7 +15,9 @@ function normalizeSegment(value: string): string {
 
 export function resolveRouteIdentity(route: ReactRouteLike): string {
   const raw = route.routeName || route.pathname || 'unknown';
-  const cleaned = String(raw).replace(/^\/|\/$/g, '').replace(/\.html$/, '');
+  const cleaned = String(raw)
+    .replace(/^\/|\/$/g, '')
+    .replace(/\.html$/, '');
   return normalizeSegment(cleaned || 'unknown');
 }
 

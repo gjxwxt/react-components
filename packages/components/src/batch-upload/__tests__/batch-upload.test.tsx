@@ -6,7 +6,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import '../../__tests__/setup';
 
 import { BatchUpload } from '..';
-import { ProConfigProvider } from '../..';
+import { ProConfigProvider } from '../../index.js';
 
 describe('BatchUpload', () => {
   afterEach(cleanup);

@@ -12,16 +12,16 @@ import {
 } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button';
-import { useLocale } from '../locale/useLocale';
+import { ProButton } from '../pro-button/index.js';
+import { useLocale } from '../locale/useLocale.js';
 import noDataIllustration from '../assets/illustrations/pro-table/no-data.svg';
 import {
   SearchForm,
   type SearchFormActionMeta,
   type SearchFormField,
   type SearchFormProps,
-} from '../search-form';
-import { useStyles } from './style';
+} from '../search-form/index.js';
+import { useStyles } from './style/index.js';
 
 export interface ProTableColumn<T extends object = Record<string, unknown>> extends Omit<
   ColumnType<T>,

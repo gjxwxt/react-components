@@ -15,9 +15,9 @@ import {
 import type { MenuProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useLocale } from '../locale/useLocale';
-import { ProButton } from '../pro-button';
-import { useStyles } from './style';
+import { useLocale } from '../locale/useLocale.js';
+import { ProButton } from '../pro-button/index.js';
+import { useStyles } from './style/index.js';
 
 export interface ProNavigationMenuItem {
   /** 菜单项标题 */

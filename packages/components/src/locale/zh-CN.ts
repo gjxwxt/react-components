@@ -1,6 +1,6 @@
-import antdZhCN from 'antd/locale/zh_CN';
+import antdZhCN from 'antd/locale/zh_CN.js';
 
-import type { ProComponentsLocale } from './types';
+import type { ProComponentsLocale } from './types.js';
 
 const zhCN: ProComponentsLocale = {
   locale: 'zh-CN',

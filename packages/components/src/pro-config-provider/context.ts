@@ -1,6 +1,6 @@
 import React from 'react';
 
-import type { DeepPartial, ProComponentsLocale } from '../locale/types';
+import type { DeepPartial, ProComponentsLocale } from '../locale/types.js';
 
 export type ProComponentRegistry = Record<string, React.ComponentType<Record<string, unknown>>>;
 

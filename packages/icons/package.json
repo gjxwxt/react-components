@@ -2,24 +2,27 @@
   "name": "@cvicse/icons",
   "version": "0.1.0",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist-cjs/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "node": "./dist-cjs/index.js",
       "import": "./dist/index.js",
+      "require": "./dist-cjs/index.js",
       "default": "./dist/index.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "dist-cjs"
   ],
   "publishConfig": {
     "access": "restricted"
   },
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "build": "node -e \"const fs=require('fs');['dist','dist-cjs'].forEach((d)=>fs.rmSync(d,{recursive:true,force:true}));\" && tsc -p tsconfig.build.json && tsc -p tsconfig.build.cjs.json && node -e \"const fs=require('fs'); fs.mkdirSync('dist-cjs',{recursive:true}); fs.writeFileSync('dist-cjs/package.json', JSON.stringify({type:'commonjs'}, null, 2));\"",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "node -e \"console.log('icons has no test step')\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"

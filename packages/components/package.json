@@ -2,35 +2,42 @@
   "name": "@cvicse/react-components",
   "version": "0.1.0",
   "type": "module",
-  "main": "dist/index.js",
+  "main": "dist-cjs/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "node": "./dist-cjs/index.js",
       "import": "./dist/index.js",
+      "require": "./dist-cjs/index.js",
       "default": "./dist/index.js"
     },
     "./charts": {
       "types": "./dist/charts/index.d.ts",
+      "node": "./dist-cjs/charts/index.js",
       "import": "./dist/charts/index.js",
+      "require": "./dist-cjs/charts/index.js",
       "default": "./dist/charts/index.js"
     },
     "./pro-echarts": {
       "types": "./dist/pro-echarts/index.d.ts",
+      "node": "./dist-cjs/pro-echarts/index.js",
       "import": "./dist/pro-echarts/index.js",
+      "require": "./dist-cjs/pro-echarts/index.js",
       "default": "./dist/pro-echarts/index.js"
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "dist-cjs"
   ],
   "publishConfig": {
     "access": "restricted"
   },
   "sideEffects": false,
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json && node ./scripts/copy-assets.mjs",
+    "build": "node -e \"const fs=require('fs');['dist','dist-cjs'].forEach((d)=>fs.rmSync(d,{recursive:true,force:true}));\" && pnpm --filter @cvicse/react-utils build && tsc -p tsconfig.build.json && tsc -p tsconfig.build.cjs.json && node ./scripts/copy-assets.mjs && node -e \"const fs=require('fs'); fs.mkdirSync('dist-cjs',{recursive:true}); fs.writeFileSync('dist-cjs/package.json', JSON.stringify({type:'commonjs'}, null, 2));\" && node ./scripts/patch-cjs-svg-require.mjs",
     "migration:todo:check": "node ./scripts/check-migration-todos.mjs",
     "api:extractor": "api-extractor run --config ./api-extractor.json",
     "api:check": "pnpm build && pnpm api:extractor && node ./scripts/check-api-whitelist.mjs",

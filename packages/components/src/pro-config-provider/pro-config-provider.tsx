@@ -3,11 +3,11 @@ import { ConfigProvider } from 'antd';
 import type { ConfigProviderProps, ThemeConfig } from 'antd';
 import { StyleProvider } from 'antd-style';
 
-import { GlobalStyle } from '../style/global';
-import type { DeepPartial, ProComponentsLocale } from '../locale/types';
-import { zhCN, localeMap, type ProLocaleKey } from '../locale';
-import { ProComponentsConfigContext, type ProComponentRegistry } from './context';
-import { proThemePresets, type ProThemeKey, type ProThemePreset } from './theme-presets';
+import { GlobalStyle } from '../style/global.js';
+import type { DeepPartial, ProComponentsLocale } from '../locale/types.js';
+import { zhCN, localeMap, type ProLocaleKey } from '../locale/index.js';
+import { ProComponentsConfigContext, type ProComponentRegistry } from './context.js';
+import { proThemePresets, type ProThemeKey, type ProThemePreset } from './theme-presets.js';
 
 export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
   /** 透传给 antd-style StyleProvider 的全局样式属性配置 */

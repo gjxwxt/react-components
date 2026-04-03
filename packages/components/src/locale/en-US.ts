@@ -1,6 +1,6 @@
-import antdEnUS from 'antd/locale/en_US';
+import antdEnUS from 'antd/locale/en_US.js';
 
-import type { ProComponentsLocale } from './types';
+import type { ProComponentsLocale } from './types.js';
 
 const enUS: ProComponentsLocale = {
   locale: 'en-US',

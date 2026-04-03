@@ -4,8 +4,8 @@ import type EChartsReact from 'echarts-for-react';
 import type { EChartsOption, EChartsType } from 'echarts';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 type BaseProps = React.ComponentProps<typeof ReactECharts>;
 

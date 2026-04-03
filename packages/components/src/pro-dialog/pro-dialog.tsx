@@ -3,8 +3,8 @@ import { Button, Modal } from 'antd';
 import type { ModalProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
-import { useLocale } from '../locale/useLocale';
-import { useStyles } from './style';
+import { useLocale } from '../locale/useLocale.js';
+import { useStyles } from './style/index.js';
 
 const DEFAULT_DIALOG_MAX_WIDTH = 720;
 const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';

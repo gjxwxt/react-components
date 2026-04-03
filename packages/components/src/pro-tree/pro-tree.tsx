@@ -5,9 +5,9 @@ import type { TreeProps, TreeDataNode } from 'antd';
 import type { SearchProps } from 'antd/es/input';
 
 import { createTestId } from '@cvicse/react-utils';
-import { getExpandKeysByLevel, searchTree, highlightKeyword } from './utils';
-import { useStyles } from './style';
-import { useLocale } from '../locale';
+import { getExpandKeysByLevel, searchTree, highlightKeyword } from './utils.js';
+import { useStyles } from './style/index.js';
+import { useLocale } from '../locale/index.js';
 
 type ProTreeRef = GetRef<typeof Tree>;
 type ProTreeComponent = React.ForwardRefExoticComponent<

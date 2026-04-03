@@ -1,2 +1,1 @@
-export * from './pro-steps';
-
+export * from './pro-steps.js';
