@@ -114,7 +114,6 @@ export const EnterpriseSidebar: React.FC<EnterpriseSidebarProps> = ({
       title="CVICSE Console"
       icon={<DeploymentUnitOutlined />}
       items={sidebarItems}
-      theme="default"
       selectedKey={selectedKey}
       onSelect={onSelect}
       collapsed={collapsed}

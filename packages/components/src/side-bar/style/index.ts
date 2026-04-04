@@ -76,26 +76,6 @@ export const useStyles = createStyles(({ css, token }) => {
       ${createMenuStateStyles(true)}
     `,
     root: css`
-      /* root 侧栏容器本身 */
-      --cvicse-sidebar-bg: ${token.colorBgContainer};
-      --cvicse-sidebar-border-color: var(
-        --cvicse-border-color-extra-light,
-        ${token.colorBorderSecondary}
-      );
-      --cvicse-sidebar-header-text: ${token.colorText};
-      --cvicse-sidebar-menu-text: ${token.colorText};
-      --cvicse-sidebar-menu-hover-bg: ${token.colorFillTertiary};
-      --cvicse-sidebar-menu-hover-text: ${token.colorText};
-      --cvicse-sidebar-menu-selected-bg: ${token.colorPrimaryBg};
-      --cvicse-sidebar-menu-selected-text: ${token.colorPrimary};
-      --cvicse-sidebar-menu-selected-bar: ${token.colorPrimary};
-      --cvicse-sidebar-menu-parent-open-bg: ${token.colorFillTertiary};
-      --cvicse-sidebar-menu-parent-open-text: ${token.colorText};
-      --cvicse-sidebar-menu-disabled-bg: ${token.colorFillTertiary};
-      --cvicse-sidebar-menu-disabled-text: ${token.colorTextQuaternary};
-      --cvicse-sidebar-footer-toggle-text: ${token.colorText};
-      --cvicse-sidebar-footer-toggle-hover-bg: ${token.colorFillTertiary};
-
       display: flex;
       flex-direction: column;
       border: 1px solid var(--cvicse-sidebar-border-color);

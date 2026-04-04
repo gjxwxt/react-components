@@ -1202,9 +1202,6 @@ export interface SearchFormRef {
 }
 
 // @public (undocumented)
-export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens>;
-
-// @public (undocumented)
 export const SideBar: React_2.FC<SideBarProps>;
 
 // @public (undocumented)
@@ -1227,7 +1224,6 @@ export interface SideBarProps {
   headerRender?: (params: { collapsed: boolean }) => React_2.ReactNode;
   icon?: React_2.ReactNode;
   items: NonNullable<MenuProps['items']>;
-  menuBackgroundColor?: string;
   menuProps?: Omit<
     MenuProps,
     | 'items'
@@ -1245,47 +1241,8 @@ export interface SideBarProps {
   openKeys?: string[];
   selectedKey?: string;
   style?: React_2.CSSProperties;
-  theme?: SideBarTheme;
-  themeTokens?: Partial<SideBarThemeTokens>;
   title?: React_2.ReactNode;
   width?: number;
-}
-
-// @public (undocumented)
-export type SideBarTheme = 'brand' | 'dark' | 'light' | 'solidBrand' | 'default';
-
-// @public (undocumented)
-export interface SideBarThemeTokens {
-  // (undocumented)
-  footerToggleHoverBg: string;
-  // (undocumented)
-  footerToggleTextColor: string;
-  // (undocumented)
-  headerTextColor: string;
-  // (undocumented)
-  menuDisabledBgColor: string;
-  // (undocumented)
-  menuDisabledTextColor: string;
-  // (undocumented)
-  menuHoverBg: string;
-  // (undocumented)
-  menuHoverTextColor: string;
-  // (undocumented)
-  menuParentOpenBg: string;
-  // (undocumented)
-  menuParentOpenTextColor: string;
-  // (undocumented)
-  menuSelectedBarColor: string;
-  // (undocumented)
-  menuSelectedBg: string;
-  // (undocumented)
-  menuSelectedTextColor: string;
-  // (undocumented)
-  menuTextColor: string;
-  // (undocumented)
-  sidebarBg: string;
-  // (undocumented)
-  sidebarBorderColor: string;
 }
 
 // @public (undocumented)

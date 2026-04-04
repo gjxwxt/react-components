@@ -5,6 +5,7 @@ import { Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProPageHeader } from '../src/pro-page-header';
 import { SideBar } from '../src/side-bar';
 import { createObjectTypeDetail } from './story-type-detail';
@@ -65,10 +66,6 @@ const meta = {
           detail: sideBarItemDetail,
         },
       },
-    },
-    theme: {
-      control: 'select',
-      options: ['brand', 'dark', 'light'],
     },
   },
   args: {
@@ -264,33 +261,45 @@ export const InteractionRegression: Story = {
 export const ThemePresets: Story = {
   name: '主题预设',
   render: () => {
+    const [themeKey, setThemeKey] = React.useState<'brand' | 'dark' | 'light'>('brand');
+
     return (
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(220px, 1fr))',
-          gap: 16,
-          padding: 16,
-        }}
-      >
-        <SideBar
-          title="品牌蓝主题"
-          icon={<DashboardOutlined />}
-          items={themedItems}
-          theme="brand"
-        />
-        <SideBar title="深色主题" icon={<DashboardOutlined />} items={themedItems} theme="dark" />
-        <SideBar title="浅色主题" icon={<DashboardOutlined />} items={themedItems} theme="light" />
-      </div>
+      <ProConfigProvider themeKey={themeKey}>
+        <div
+          style={{
+            display: 'grid',
+            gap: 16,
+            padding: 16,
+          }}
+        >
+          <Space wrap>
+            <Tag color="blue">当前主题：{themeKey}</Tag>
+            {(['brand', 'dark', 'light'] as const).map((item) => (
+              <ProButton
+                key={item}
+                type={item === themeKey ? 'primary' : 'default'}
+                onClick={() => setThemeKey(item)}
+              >
+                {item}
+              </ProButton>
+            ))}
+          </Space>
+          <div style={{ maxWidth: 280 }}>
+            <SideBar title="主题预设侧栏" icon={<DashboardOutlined />} items={themedItems} />
+          </div>
+        </div>
+      </ProConfigProvider>
     );
   },
   parameters: {
     docs: {
       source: {
         code: `
-<SideBar theme="brand" items={items} />
-<SideBar theme="dark" items={items} />
-<SideBar theme="light" items={items} />`,
+const [themeKey, setThemeKey] = useState<'brand' | 'dark' | 'light'>('brand');
+
+<ProConfigProvider themeKey={themeKey}>
+  <SideBar items={items} />
+</ProConfigProvider>`,
       },
     },
   },

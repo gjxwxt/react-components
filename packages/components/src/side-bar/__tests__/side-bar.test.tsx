@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
 import { SideBar } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 const items = [
   { key: 'dashboard', label: '总览工作台' },
@@ -87,14 +88,20 @@ describe('SideBar', () => {
     expect(screen.getByTestId('custom-footer')).toBeInTheDocument();
   });
 
-  it('supports built-in theme presets', () => {
-    render(<SideBar title="场景导航" items={items} theme="dark" dataTestid="sidebar" />);
+  it('reads sidebar theme from unified semantic variables instead of component presets', () => {
+    render(
+      <ProConfigProvider themeKey="dark">
+        <SideBar title="场景导航" items={items} dataTestid="sidebar" />
+      </ProConfigProvider>,
+    );
 
     const container = screen.getByTestId('sidebar--container');
-    expect(container).toHaveAttribute('data-theme', 'dark');
+    expect(container).not.toHaveAttribute('data-theme');
     expect(container.getAttribute('style')).toContain(
-      '--cvicse-sidebar-bg: var(--cvicse-theme-sidebar-dark-bg, #171f2d);',
+      '--cvicse-sidebar-bg: var(--cvicse-theme-sidebar-bg, var(--cvicse-color-primary, #1171ff));',
     );
+    expect(container.getAttribute('style')).not.toContain('cvicse-theme-sidebar-dark-bg');
+    expect(container.getAttribute('style')).not.toContain('background-color');
   });
 
   it('falls back to the first selectable leaf menu item in uncontrolled mode', () => {
@@ -168,7 +175,11 @@ describe('SideBar', () => {
   });
 
   it('exposes menu state tokens on container styles', () => {
-    render(<SideBar title="场景导航" items={items} theme="brand" dataTestid="sidebar" />);
+    render(
+      <ProConfigProvider themeKey="brand">
+        <SideBar title="场景导航" items={items} dataTestid="sidebar" />
+      </ProConfigProvider>,
+    );
 
     const container = screen.getByTestId('sidebar--container');
     expect(container.getAttribute('style')).toContain(

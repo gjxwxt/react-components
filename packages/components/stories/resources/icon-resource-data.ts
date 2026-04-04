@@ -11,3696 +11,3700 @@ export interface IconResourceItem {
 
 export const illustrationItems: IconResourceItem[] = [
   {
-    "name": "illustration-analytics",
-    "src": "/resource-svg/illustrations/illustration-analytics.svg",
-    "rawSvg": "<svg width=\"160\" height=\"120\" viewBox=\"0 0 160 120\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"8\" y=\"10\" width=\"144\" height=\"100\" rx=\"12\" fill=\"#F0F5FF\"/>\n  <rect x=\"24\" y=\"78\" width=\"16\" height=\"20\" rx=\"4\" fill=\"#ADC6FF\"/>\n  <rect x=\"52\" y=\"64\" width=\"16\" height=\"34\" rx=\"4\" fill=\"#85A5FF\"/>\n  <rect x=\"80\" y=\"50\" width=\"16\" height=\"48\" rx=\"4\" fill=\"#597EF7\"/>\n  <rect x=\"108\" y=\"36\" width=\"16\" height=\"62\" rx=\"4\" fill=\"#2F54EB\"/>\n  <path d=\"M24 46L53 40L80 46L112 30\" stroke=\"#1D39C4\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n</svg>\n",
-    "snippet": "<svg width=\"160\" height=\"120\" viewBox=\"0 0 160 120\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"8\" y=\"10\" width=\"144\" height=\"100\" rx=\"12\" fill=\"#F0F5FF\"/>\n  <rect x=\"24\" y=\"78\" width=\"16\" height=\"20\" rx=\"4\" fill=\"#ADC6FF\"/>\n  <rect x=\"52\" y=\"64\" width=\"16\" height=\"34\" rx=\"4\" fill=\"#85A5FF\"/>\n  <rect x=\"80\" y=\"50\" width=\"16\" height=\"48\" rx=\"4\" fill=\"#597EF7\"/>\n  <rect x=\"108\" y=\"36\" width=\"16\" height=\"62\" rx=\"4\" fill=\"#2F54EB\"/>\n  <path d=\"M24 46L53 40L80 46L112 30\" stroke=\"#1D39C4\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n</svg>\n"
+    name: 'illustration-analytics',
+    src: '/resource-svg/illustrations/illustration-analytics.svg',
+    rawSvg:
+      '<svg width="160" height="120" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">\n  <rect x="8" y="10" width="144" height="100" rx="12" fill="#F0F5FF"/>\n  <rect x="24" y="78" width="16" height="20" rx="4" fill="#ADC6FF"/>\n  <rect x="52" y="64" width="16" height="34" rx="4" fill="#85A5FF"/>\n  <rect x="80" y="50" width="16" height="48" rx="4" fill="#597EF7"/>\n  <rect x="108" y="36" width="16" height="62" rx="4" fill="#2F54EB"/>\n  <path d="M24 46L53 40L80 46L112 30" stroke="#1D39C4" stroke-width="4" stroke-linecap="round"/>\n</svg>\n',
+    snippet:
+      '<svg width="160" height="120" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">\n  <rect x="8" y="10" width="144" height="100" rx="12" fill="#F0F5FF"/>\n  <rect x="24" y="78" width="16" height="20" rx="4" fill="#ADC6FF"/>\n  <rect x="52" y="64" width="16" height="34" rx="4" fill="#85A5FF"/>\n  <rect x="80" y="50" width="16" height="48" rx="4" fill="#597EF7"/>\n  <rect x="108" y="36" width="16" height="62" rx="4" fill="#2F54EB"/>\n  <path d="M24 46L53 40L80 46L112 30" stroke="#1D39C4" stroke-width="4" stroke-linecap="round"/>\n</svg>\n',
   },
   {
-    "name": "illustration-security",
-    "src": "/resource-svg/illustrations/illustration-security.svg",
-    "rawSvg": "<svg width=\"160\" height=\"120\" viewBox=\"0 0 160 120\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"8\" y=\"10\" width=\"144\" height=\"100\" rx=\"12\" fill=\"#F6FFED\"/>\n  <path d=\"M80 30L112 42V62C112 80 101 93 80 100C59 93 48 80 48 62V42L80 30Z\" fill=\"#52C41A\"/>\n  <circle cx=\"80\" cy=\"63\" r=\"11\" fill=\"white\"/>\n  <path d=\"M80 56V63L85 68\" stroke=\"#52C41A\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <rect x=\"28\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#B7EB8F\"/>\n  <rect x=\"122\" y=\"72\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#B7EB8F\"/>\n</svg>\n",
-    "snippet": "<svg width=\"160\" height=\"120\" viewBox=\"0 0 160 120\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n  <rect x=\"8\" y=\"10\" width=\"144\" height=\"100\" rx=\"12\" fill=\"#F6FFED\"/>\n  <path d=\"M80 30L112 42V62C112 80 101 93 80 100C59 93 48 80 48 62V42L80 30Z\" fill=\"#52C41A\"/>\n  <circle cx=\"80\" cy=\"63\" r=\"11\" fill=\"white\"/>\n  <path d=\"M80 56V63L85 68\" stroke=\"#52C41A\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n  <rect x=\"28\" y=\"44\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#B7EB8F\"/>\n  <rect x=\"122\" y=\"72\" width=\"10\" height=\"10\" rx=\"3\" fill=\"#B7EB8F\"/>\n</svg>\n"
-  }
+    name: 'illustration-security',
+    src: '/resource-svg/illustrations/illustration-security.svg',
+    rawSvg:
+      '<svg width="160" height="120" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">\n  <rect x="8" y="10" width="144" height="100" rx="12" fill="#F6FFED"/>\n  <path d="M80 30L112 42V62C112 80 101 93 80 100C59 93 48 80 48 62V42L80 30Z" fill="#52C41A"/>\n  <circle cx="80" cy="63" r="11" fill="white"/>\n  <path d="M80 56V63L85 68" stroke="#52C41A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>\n  <rect x="28" y="44" width="10" height="10" rx="3" fill="#B7EB8F"/>\n  <rect x="122" y="72" width="10" height="10" rx="3" fill="#B7EB8F"/>\n</svg>\n',
+    snippet:
+      '<svg width="160" height="120" viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">\n  <rect x="8" y="10" width="144" height="100" rx="12" fill="#F6FFED"/>\n  <path d="M80 30L112 42V62C112 80 101 93 80 100C59 93 48 80 48 62V42L80 30Z" fill="#52C41A"/>\n  <circle cx="80" cy="63" r="11" fill="white"/>\n  <path d="M80 56V63L85 68" stroke="#52C41A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>\n  <rect x="28" y="44" width="10" height="10" rx="3" fill="#B7EB8F"/>\n  <rect x="122" y="72" width="10" height="10" rx="3" fill="#B7EB8F"/>\n</svg>\n',
+  },
 ];
 
 export const middlewareBusinessItems: IconResourceItem[] = [
   {
-    "name": "gaojing-mianxing",
-    "src": "",
-    "fontClass": "icon-gaojing-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-gaojing-mianxing\"></i>"
+    name: 'gaojing-mianxing',
+    src: '',
+    fontClass: 'icon-gaojing-mianxing',
+    snippet: '<i class="c-iconfont icon-gaojing-mianxing"></i>',
   },
   {
-    "name": "gaojing-xianxing",
-    "src": "",
-    "fontClass": "icon-gaojing-xianxing",
-    "snippet": "<i class=\"c-iconfont icon-gaojing-xianxing\"></i>"
+    name: 'gaojing-xianxing',
+    src: '',
+    fontClass: 'icon-gaojing-xianxing',
+    snippet: '<i class="c-iconfont icon-gaojing-xianxing"></i>',
   },
   {
-    "name": "guanji-mianxing",
-    "src": "",
-    "fontClass": "icon-guanji-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-guanji-mianxing\"></i>"
+    name: 'guanji-mianxing',
+    src: '',
+    fontClass: 'icon-guanji-mianxing',
+    snippet: '<i class="c-iconfont icon-guanji-mianxing"></i>',
   },
   {
-    "name": "huanfu-mianxing",
-    "src": "",
-    "fontClass": "icon-huanfu-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-huanfu-mianxing\"></i>"
+    name: 'huanfu-mianxing',
+    src: '',
+    fontClass: 'icon-huanfu-mianxing',
+    snippet: '<i class="c-iconfont icon-huanfu-mianxing"></i>',
   },
   {
-    "name": "huanfu-xianxing",
-    "src": "",
-    "fontClass": "icon-huanfu-xianxing",
-    "snippet": "<i class=\"c-iconfont icon-huanfu-xianxing\"></i>"
+    name: 'huanfu-xianxing',
+    src: '',
+    fontClass: 'icon-huanfu-xianxing',
+    snippet: '<i class="c-iconfont icon-huanfu-xianxing"></i>',
   },
   {
-    "name": "quanping-mianxing",
-    "src": "",
-    "fontClass": "icon-quanping-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-quanping-mianxing\"></i>"
+    name: 'quanping-mianxing',
+    src: '',
+    fontClass: 'icon-quanping-mianxing',
+    snippet: '<i class="c-iconfont icon-quanping-mianxing"></i>',
   },
   {
-    "name": "shuaxin-mianxing",
-    "src": "",
-    "fontClass": "icon-shuaxin-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-shuaxin-mianxing\"></i>"
+    name: 'shuaxin-mianxing',
+    src: '',
+    fontClass: 'icon-shuaxin-mianxing',
+    snippet: '<i class="c-iconfont icon-shuaxin-mianxing"></i>',
   },
   {
-    "name": "sousuo-mianxing",
-    "src": "",
-    "fontClass": "icon-sousuo-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-sousuo-mianxing\"></i>"
+    name: 'sousuo-mianxing',
+    src: '',
+    fontClass: 'icon-sousuo-mianxing',
+    snippet: '<i class="c-iconfont icon-sousuo-mianxing"></i>',
   },
   {
-    "name": "tuichu-mianxing",
-    "src": "",
-    "fontClass": "icon-tuichu-mianxing",
-    "snippet": "<i class=\"c-iconfont icon-tuichu-mianxing\"></i>"
+    name: 'tuichu-mianxing',
+    src: '',
+    fontClass: 'icon-tuichu-mianxing',
+    snippet: '<i class="c-iconfont icon-tuichu-mianxing"></i>',
   },
   {
-    "name": "tuichu-xianxing",
-    "src": "",
-    "fontClass": "icon-tuichu-xianxing",
-    "snippet": "<i class=\"c-iconfont icon-tuichu-xianxing\"></i>"
-  }
+    name: 'tuichu-xianxing',
+    src: '',
+    fontClass: 'icon-tuichu-xianxing',
+    snippet: '<i class="c-iconfont icon-tuichu-xianxing"></i>',
+  },
 ];
 
 export const projectInnerItems: IconResourceItem[] = [
   {
-    "name": "source10",
-    "src": "/resource-svg/project-inner/allv/source/source10.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source10.svg"
+    name: 'source10',
+    src: '/resource-svg/project-inner/allv/source/source10.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source10.svg',
   },
   {
-    "name": "source100",
-    "src": "/resource-svg/project-inner/allv/source/source100.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source100.svg"
+    name: 'source100',
+    src: '/resource-svg/project-inner/allv/source/source100.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source100.svg',
   },
   {
-    "name": "source101",
-    "src": "/resource-svg/project-inner/allv/source/source101.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source101.svg"
+    name: 'source101',
+    src: '/resource-svg/project-inner/allv/source/source101.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source101.svg',
   },
   {
-    "name": "source102",
-    "src": "/resource-svg/project-inner/allv/source/source102.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source102.svg"
+    name: 'source102',
+    src: '/resource-svg/project-inner/allv/source/source102.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source102.svg',
   },
   {
-    "name": "source103",
-    "src": "/resource-svg/project-inner/allv/source/source103.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source103.svg"
+    name: 'source103',
+    src: '/resource-svg/project-inner/allv/source/source103.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source103.svg',
   },
   {
-    "name": "source104",
-    "src": "/resource-svg/project-inner/allv/source/source104.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source104.svg"
+    name: 'source104',
+    src: '/resource-svg/project-inner/allv/source/source104.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source104.svg',
   },
   {
-    "name": "source105",
-    "src": "/resource-svg/project-inner/allv/source/source105.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source105.svg"
+    name: 'source105',
+    src: '/resource-svg/project-inner/allv/source/source105.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source105.svg',
   },
   {
-    "name": "source106",
-    "src": "/resource-svg/project-inner/allv/source/source106.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source106.svg"
+    name: 'source106',
+    src: '/resource-svg/project-inner/allv/source/source106.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source106.svg',
   },
   {
-    "name": "source107",
-    "src": "/resource-svg/project-inner/allv/source/source107.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source107.svg"
+    name: 'source107',
+    src: '/resource-svg/project-inner/allv/source/source107.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source107.svg',
   },
   {
-    "name": "source108",
-    "src": "/resource-svg/project-inner/allv/source/source108.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source108.svg"
+    name: 'source108',
+    src: '/resource-svg/project-inner/allv/source/source108.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source108.svg',
   },
   {
-    "name": "source109",
-    "src": "/resource-svg/project-inner/allv/source/source109.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source109.svg"
+    name: 'source109',
+    src: '/resource-svg/project-inner/allv/source/source109.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source109.svg',
   },
   {
-    "name": "source11",
-    "src": "/resource-svg/project-inner/allv/source/source11.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source11.svg"
+    name: 'source11',
+    src: '/resource-svg/project-inner/allv/source/source11.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source11.svg',
   },
   {
-    "name": "source110",
-    "src": "/resource-svg/project-inner/allv/source/source110.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source110.svg"
+    name: 'source110',
+    src: '/resource-svg/project-inner/allv/source/source110.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source110.svg',
   },
   {
-    "name": "source111",
-    "src": "/resource-svg/project-inner/allv/source/source111.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source111.svg"
+    name: 'source111',
+    src: '/resource-svg/project-inner/allv/source/source111.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source111.svg',
   },
   {
-    "name": "source112",
-    "src": "/resource-svg/project-inner/allv/source/source112.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source112.svg"
+    name: 'source112',
+    src: '/resource-svg/project-inner/allv/source/source112.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source112.svg',
   },
   {
-    "name": "source113",
-    "src": "/resource-svg/project-inner/allv/source/source113.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source113.svg"
+    name: 'source113',
+    src: '/resource-svg/project-inner/allv/source/source113.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source113.svg',
   },
   {
-    "name": "source114",
-    "src": "/resource-svg/project-inner/allv/source/source114.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source114.svg"
+    name: 'source114',
+    src: '/resource-svg/project-inner/allv/source/source114.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source114.svg',
   },
   {
-    "name": "source115",
-    "src": "/resource-svg/project-inner/allv/source/source115.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source115.svg"
+    name: 'source115',
+    src: '/resource-svg/project-inner/allv/source/source115.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source115.svg',
   },
   {
-    "name": "source116",
-    "src": "/resource-svg/project-inner/allv/source/source116.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source116.svg"
+    name: 'source116',
+    src: '/resource-svg/project-inner/allv/source/source116.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source116.svg',
   },
   {
-    "name": "source117",
-    "src": "/resource-svg/project-inner/allv/source/source117.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source117.svg"
+    name: 'source117',
+    src: '/resource-svg/project-inner/allv/source/source117.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source117.svg',
   },
   {
-    "name": "source118",
-    "src": "/resource-svg/project-inner/allv/source/source118.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source118.svg"
+    name: 'source118',
+    src: '/resource-svg/project-inner/allv/source/source118.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source118.svg',
   },
   {
-    "name": "source119",
-    "src": "/resource-svg/project-inner/allv/source/source119.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source119.svg"
+    name: 'source119',
+    src: '/resource-svg/project-inner/allv/source/source119.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source119.svg',
   },
   {
-    "name": "source12",
-    "src": "/resource-svg/project-inner/allv/source/source12.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source12.svg"
+    name: 'source12',
+    src: '/resource-svg/project-inner/allv/source/source12.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source12.svg',
   },
   {
-    "name": "source120",
-    "src": "/resource-svg/project-inner/allv/source/source120.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source120.svg"
+    name: 'source120',
+    src: '/resource-svg/project-inner/allv/source/source120.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source120.svg',
   },
   {
-    "name": "source13",
-    "src": "/resource-svg/project-inner/allv/source/source13.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source13.svg"
+    name: 'source13',
+    src: '/resource-svg/project-inner/allv/source/source13.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source13.svg',
   },
   {
-    "name": "source130",
-    "src": "/resource-svg/project-inner/allv/source/source130.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source130.svg"
+    name: 'source130',
+    src: '/resource-svg/project-inner/allv/source/source130.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source130.svg',
   },
   {
-    "name": "source131",
-    "src": "/resource-svg/project-inner/allv/source/source131.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source131.svg"
+    name: 'source131',
+    src: '/resource-svg/project-inner/allv/source/source131.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source131.svg',
   },
   {
-    "name": "source132",
-    "src": "/resource-svg/project-inner/allv/source/source132.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source132.svg"
+    name: 'source132',
+    src: '/resource-svg/project-inner/allv/source/source132.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source132.svg',
   },
   {
-    "name": "source133",
-    "src": "/resource-svg/project-inner/allv/source/source133.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source133.svg"
+    name: 'source133',
+    src: '/resource-svg/project-inner/allv/source/source133.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source133.svg',
   },
   {
-    "name": "source134",
-    "src": "/resource-svg/project-inner/allv/source/source134.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source134.svg"
+    name: 'source134',
+    src: '/resource-svg/project-inner/allv/source/source134.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source134.svg',
   },
   {
-    "name": "source135",
-    "src": "/resource-svg/project-inner/allv/source/source135.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source135.svg"
+    name: 'source135',
+    src: '/resource-svg/project-inner/allv/source/source135.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source135.svg',
   },
   {
-    "name": "source136",
-    "src": "/resource-svg/project-inner/allv/source/source136.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source136.svg"
+    name: 'source136',
+    src: '/resource-svg/project-inner/allv/source/source136.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source136.svg',
   },
   {
-    "name": "source137",
-    "src": "/resource-svg/project-inner/allv/source/source137.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source137.svg"
+    name: 'source137',
+    src: '/resource-svg/project-inner/allv/source/source137.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source137.svg',
   },
   {
-    "name": "source138",
-    "src": "/resource-svg/project-inner/allv/source/source138.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source138.svg"
+    name: 'source138',
+    src: '/resource-svg/project-inner/allv/source/source138.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source138.svg',
   },
   {
-    "name": "source139",
-    "src": "/resource-svg/project-inner/allv/source/source139.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source139.svg"
+    name: 'source139',
+    src: '/resource-svg/project-inner/allv/source/source139.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source139.svg',
   },
   {
-    "name": "source14",
-    "src": "/resource-svg/project-inner/allv/source/source14.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source14.svg"
+    name: 'source14',
+    src: '/resource-svg/project-inner/allv/source/source14.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source14.svg',
   },
   {
-    "name": "source140",
-    "src": "/resource-svg/project-inner/allv/source/source140.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source140.svg"
+    name: 'source140',
+    src: '/resource-svg/project-inner/allv/source/source140.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source140.svg',
   },
   {
-    "name": "source141",
-    "src": "/resource-svg/project-inner/allv/source/source141.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source141.svg"
+    name: 'source141',
+    src: '/resource-svg/project-inner/allv/source/source141.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source141.svg',
   },
   {
-    "name": "source142",
-    "src": "/resource-svg/project-inner/allv/source/source142.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source142.svg"
+    name: 'source142',
+    src: '/resource-svg/project-inner/allv/source/source142.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source142.svg',
   },
   {
-    "name": "source143",
-    "src": "/resource-svg/project-inner/allv/source/source143.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source143.svg"
+    name: 'source143',
+    src: '/resource-svg/project-inner/allv/source/source143.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source143.svg',
   },
   {
-    "name": "source144",
-    "src": "/resource-svg/project-inner/allv/source/source144.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source144.svg"
+    name: 'source144',
+    src: '/resource-svg/project-inner/allv/source/source144.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source144.svg',
   },
   {
-    "name": "source145",
-    "src": "/resource-svg/project-inner/allv/source/source145.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source145.svg"
+    name: 'source145',
+    src: '/resource-svg/project-inner/allv/source/source145.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source145.svg',
   },
   {
-    "name": "source146",
-    "src": "/resource-svg/project-inner/allv/source/source146.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source146.svg"
+    name: 'source146',
+    src: '/resource-svg/project-inner/allv/source/source146.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source146.svg',
   },
   {
-    "name": "source147",
-    "src": "/resource-svg/project-inner/allv/source/source147.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source147.svg"
+    name: 'source147',
+    src: '/resource-svg/project-inner/allv/source/source147.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source147.svg',
   },
   {
-    "name": "source148",
-    "src": "/resource-svg/project-inner/allv/source/source148.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source148.svg"
+    name: 'source148',
+    src: '/resource-svg/project-inner/allv/source/source148.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source148.svg',
   },
   {
-    "name": "source149",
-    "src": "/resource-svg/project-inner/allv/source/source149.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source149.svg"
+    name: 'source149',
+    src: '/resource-svg/project-inner/allv/source/source149.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source149.svg',
   },
   {
-    "name": "source150",
-    "src": "/resource-svg/project-inner/allv/source/source150.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source150.svg"
+    name: 'source150',
+    src: '/resource-svg/project-inner/allv/source/source150.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source150.svg',
   },
   {
-    "name": "source151",
-    "src": "/resource-svg/project-inner/allv/source/source151.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source151.svg"
+    name: 'source151',
+    src: '/resource-svg/project-inner/allv/source/source151.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source151.svg',
   },
   {
-    "name": "source152",
-    "src": "/resource-svg/project-inner/allv/source/source152.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source152.svg"
+    name: 'source152',
+    src: '/resource-svg/project-inner/allv/source/source152.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source152.svg',
   },
   {
-    "name": "source153",
-    "src": "/resource-svg/project-inner/allv/source/source153.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source153.svg"
+    name: 'source153',
+    src: '/resource-svg/project-inner/allv/source/source153.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source153.svg',
   },
   {
-    "name": "source154",
-    "src": "/resource-svg/project-inner/allv/source/source154.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source154.svg"
+    name: 'source154',
+    src: '/resource-svg/project-inner/allv/source/source154.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source154.svg',
   },
   {
-    "name": "source155",
-    "src": "/resource-svg/project-inner/allv/source/source155.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source155.svg"
+    name: 'source155',
+    src: '/resource-svg/project-inner/allv/source/source155.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source155.svg',
   },
   {
-    "name": "source156",
-    "src": "/resource-svg/project-inner/allv/source/source156.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source156.svg"
+    name: 'source156',
+    src: '/resource-svg/project-inner/allv/source/source156.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source156.svg',
   },
   {
-    "name": "source157",
-    "src": "/resource-svg/project-inner/allv/source/source157.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source157.svg"
+    name: 'source157',
+    src: '/resource-svg/project-inner/allv/source/source157.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source157.svg',
   },
   {
-    "name": "source158",
-    "src": "/resource-svg/project-inner/allv/source/source158.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source158.svg"
+    name: 'source158',
+    src: '/resource-svg/project-inner/allv/source/source158.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source158.svg',
   },
   {
-    "name": "source159",
-    "src": "/resource-svg/project-inner/allv/source/source159.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source159.svg"
+    name: 'source159',
+    src: '/resource-svg/project-inner/allv/source/source159.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source159.svg',
   },
   {
-    "name": "source160",
-    "src": "/resource-svg/project-inner/allv/source/source160.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source160.svg"
+    name: 'source160',
+    src: '/resource-svg/project-inner/allv/source/source160.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source160.svg',
   },
   {
-    "name": "source161",
-    "src": "/resource-svg/project-inner/allv/source/source161.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source161.svg"
+    name: 'source161',
+    src: '/resource-svg/project-inner/allv/source/source161.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source161.svg',
   },
   {
-    "name": "source162",
-    "src": "/resource-svg/project-inner/allv/source/source162.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source162.svg"
+    name: 'source162',
+    src: '/resource-svg/project-inner/allv/source/source162.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source162.svg',
   },
   {
-    "name": "source163",
-    "src": "/resource-svg/project-inner/allv/source/source163.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source163.svg"
+    name: 'source163',
+    src: '/resource-svg/project-inner/allv/source/source163.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source163.svg',
   },
   {
-    "name": "source164",
-    "src": "/resource-svg/project-inner/allv/source/source164.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source164.svg"
+    name: 'source164',
+    src: '/resource-svg/project-inner/allv/source/source164.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source164.svg',
   },
   {
-    "name": "source165",
-    "src": "/resource-svg/project-inner/allv/source/source165.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source165.svg"
+    name: 'source165',
+    src: '/resource-svg/project-inner/allv/source/source165.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source165.svg',
   },
   {
-    "name": "source166",
-    "src": "/resource-svg/project-inner/allv/source/source166.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source166.svg"
+    name: 'source166',
+    src: '/resource-svg/project-inner/allv/source/source166.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source166.svg',
   },
   {
-    "name": "source167",
-    "src": "/resource-svg/project-inner/allv/source/source167.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source167.svg"
+    name: 'source167',
+    src: '/resource-svg/project-inner/allv/source/source167.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source167.svg',
   },
   {
-    "name": "source168",
-    "src": "/resource-svg/project-inner/allv/source/source168.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source168.svg"
+    name: 'source168',
+    src: '/resource-svg/project-inner/allv/source/source168.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source168.svg',
   },
   {
-    "name": "source169",
-    "src": "/resource-svg/project-inner/allv/source/source169.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source169.svg"
+    name: 'source169',
+    src: '/resource-svg/project-inner/allv/source/source169.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source169.svg',
   },
   {
-    "name": "source17",
-    "src": "/resource-svg/project-inner/allv/source/source17.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source17.svg"
+    name: 'source17',
+    src: '/resource-svg/project-inner/allv/source/source17.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source17.svg',
   },
   {
-    "name": "source170",
-    "src": "/resource-svg/project-inner/allv/source/source170.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source170.svg"
+    name: 'source170',
+    src: '/resource-svg/project-inner/allv/source/source170.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source170.svg',
   },
   {
-    "name": "source171",
-    "src": "/resource-svg/project-inner/allv/source/source171.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source171.svg"
+    name: 'source171',
+    src: '/resource-svg/project-inner/allv/source/source171.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source171.svg',
   },
   {
-    "name": "source172",
-    "src": "/resource-svg/project-inner/allv/source/source172.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source172.svg"
+    name: 'source172',
+    src: '/resource-svg/project-inner/allv/source/source172.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source172.svg',
   },
   {
-    "name": "source173",
-    "src": "/resource-svg/project-inner/allv/source/source173.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source173.svg"
+    name: 'source173',
+    src: '/resource-svg/project-inner/allv/source/source173.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source173.svg',
   },
   {
-    "name": "source174",
-    "src": "/resource-svg/project-inner/allv/source/source174.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source174.svg"
+    name: 'source174',
+    src: '/resource-svg/project-inner/allv/source/source174.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source174.svg',
   },
   {
-    "name": "source175",
-    "src": "/resource-svg/project-inner/allv/source/source175.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source175.svg"
+    name: 'source175',
+    src: '/resource-svg/project-inner/allv/source/source175.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source175.svg',
   },
   {
-    "name": "source176",
-    "src": "/resource-svg/project-inner/allv/source/source176.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source176.svg"
+    name: 'source176',
+    src: '/resource-svg/project-inner/allv/source/source176.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source176.svg',
   },
   {
-    "name": "source177",
-    "src": "/resource-svg/project-inner/allv/source/source177.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source177.svg"
+    name: 'source177',
+    src: '/resource-svg/project-inner/allv/source/source177.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source177.svg',
   },
   {
-    "name": "source178",
-    "src": "/resource-svg/project-inner/allv/source/source178.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source178.svg"
+    name: 'source178',
+    src: '/resource-svg/project-inner/allv/source/source178.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source178.svg',
   },
   {
-    "name": "source179",
-    "src": "/resource-svg/project-inner/allv/source/source179.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source179.svg"
+    name: 'source179',
+    src: '/resource-svg/project-inner/allv/source/source179.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source179.svg',
   },
   {
-    "name": "source18",
-    "src": "/resource-svg/project-inner/allv/source/source18.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source18.svg"
+    name: 'source18',
+    src: '/resource-svg/project-inner/allv/source/source18.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source18.svg',
   },
   {
-    "name": "source180",
-    "src": "/resource-svg/project-inner/allv/source/source180.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source180.svg"
+    name: 'source180',
+    src: '/resource-svg/project-inner/allv/source/source180.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source180.svg',
   },
   {
-    "name": "source181",
-    "src": "/resource-svg/project-inner/allv/source/source181.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source181.svg"
+    name: 'source181',
+    src: '/resource-svg/project-inner/allv/source/source181.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source181.svg',
   },
   {
-    "name": "source182",
-    "src": "/resource-svg/project-inner/allv/source/source182.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source182.svg"
+    name: 'source182',
+    src: '/resource-svg/project-inner/allv/source/source182.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source182.svg',
   },
   {
-    "name": "source183",
-    "src": "/resource-svg/project-inner/allv/source/source183.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source183.svg"
+    name: 'source183',
+    src: '/resource-svg/project-inner/allv/source/source183.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source183.svg',
   },
   {
-    "name": "source184",
-    "src": "/resource-svg/project-inner/allv/source/source184.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source184.svg"
+    name: 'source184',
+    src: '/resource-svg/project-inner/allv/source/source184.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source184.svg',
   },
   {
-    "name": "source185",
-    "src": "/resource-svg/project-inner/allv/source/source185.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source185.svg"
+    name: 'source185',
+    src: '/resource-svg/project-inner/allv/source/source185.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source185.svg',
   },
   {
-    "name": "source186",
-    "src": "/resource-svg/project-inner/allv/source/source186.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source186.svg"
+    name: 'source186',
+    src: '/resource-svg/project-inner/allv/source/source186.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source186.svg',
   },
   {
-    "name": "source187",
-    "src": "/resource-svg/project-inner/allv/source/source187.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source187.svg"
+    name: 'source187',
+    src: '/resource-svg/project-inner/allv/source/source187.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source187.svg',
   },
   {
-    "name": "source188",
-    "src": "/resource-svg/project-inner/allv/source/source188.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source188.svg"
+    name: 'source188',
+    src: '/resource-svg/project-inner/allv/source/source188.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source188.svg',
   },
   {
-    "name": "source189",
-    "src": "/resource-svg/project-inner/allv/source/source189.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source189.svg"
+    name: 'source189',
+    src: '/resource-svg/project-inner/allv/source/source189.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source189.svg',
   },
   {
-    "name": "source19",
-    "src": "/resource-svg/project-inner/allv/source/source19.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source19.svg"
+    name: 'source19',
+    src: '/resource-svg/project-inner/allv/source/source19.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source19.svg',
   },
   {
-    "name": "source190",
-    "src": "/resource-svg/project-inner/allv/source/source190.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source190.svg"
+    name: 'source190',
+    src: '/resource-svg/project-inner/allv/source/source190.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source190.svg',
   },
   {
-    "name": "source191",
-    "src": "/resource-svg/project-inner/allv/source/source191.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source191.svg"
+    name: 'source191',
+    src: '/resource-svg/project-inner/allv/source/source191.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source191.svg',
   },
   {
-    "name": "source192",
-    "src": "/resource-svg/project-inner/allv/source/source192.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source192.svg"
+    name: 'source192',
+    src: '/resource-svg/project-inner/allv/source/source192.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source192.svg',
   },
   {
-    "name": "source193",
-    "src": "/resource-svg/project-inner/allv/source/source193.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source193.svg"
+    name: 'source193',
+    src: '/resource-svg/project-inner/allv/source/source193.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source193.svg',
   },
   {
-    "name": "source194",
-    "src": "/resource-svg/project-inner/allv/source/source194.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source194.svg"
+    name: 'source194',
+    src: '/resource-svg/project-inner/allv/source/source194.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source194.svg',
   },
   {
-    "name": "source195",
-    "src": "/resource-svg/project-inner/allv/source/source195.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source195.svg"
+    name: 'source195',
+    src: '/resource-svg/project-inner/allv/source/source195.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source195.svg',
   },
   {
-    "name": "source196",
-    "src": "/resource-svg/project-inner/allv/source/source196.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source196.svg"
+    name: 'source196',
+    src: '/resource-svg/project-inner/allv/source/source196.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source196.svg',
   },
   {
-    "name": "source197",
-    "src": "/resource-svg/project-inner/allv/source/source197.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source197.svg"
+    name: 'source197',
+    src: '/resource-svg/project-inner/allv/source/source197.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source197.svg',
   },
   {
-    "name": "source198",
-    "src": "/resource-svg/project-inner/allv/source/source198.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source198.svg"
+    name: 'source198',
+    src: '/resource-svg/project-inner/allv/source/source198.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source198.svg',
   },
   {
-    "name": "source199",
-    "src": "/resource-svg/project-inner/allv/source/source199.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source199.svg"
+    name: 'source199',
+    src: '/resource-svg/project-inner/allv/source/source199.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source199.svg',
   },
   {
-    "name": "source2",
-    "src": "/resource-svg/project-inner/allv/source/source2.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source2.svg"
+    name: 'source2',
+    src: '/resource-svg/project-inner/allv/source/source2.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source2.svg',
   },
   {
-    "name": "source200",
-    "src": "/resource-svg/project-inner/allv/source/source200.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source200.svg"
+    name: 'source200',
+    src: '/resource-svg/project-inner/allv/source/source200.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source200.svg',
   },
   {
-    "name": "source201",
-    "src": "/resource-svg/project-inner/allv/source/source201.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source201.svg"
+    name: 'source201',
+    src: '/resource-svg/project-inner/allv/source/source201.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source201.svg',
   },
   {
-    "name": "source202",
-    "src": "/resource-svg/project-inner/allv/source/source202.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source202.svg"
+    name: 'source202',
+    src: '/resource-svg/project-inner/allv/source/source202.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source202.svg',
   },
   {
-    "name": "source203",
-    "src": "/resource-svg/project-inner/allv/source/source203.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source203.svg"
+    name: 'source203',
+    src: '/resource-svg/project-inner/allv/source/source203.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source203.svg',
   },
   {
-    "name": "source204",
-    "src": "/resource-svg/project-inner/allv/source/source204.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source204.svg"
+    name: 'source204',
+    src: '/resource-svg/project-inner/allv/source/source204.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source204.svg',
   },
   {
-    "name": "source205",
-    "src": "/resource-svg/project-inner/allv/source/source205.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source205.svg"
+    name: 'source205',
+    src: '/resource-svg/project-inner/allv/source/source205.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source205.svg',
   },
   {
-    "name": "source206",
-    "src": "/resource-svg/project-inner/allv/source/source206.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source206.svg"
+    name: 'source206',
+    src: '/resource-svg/project-inner/allv/source/source206.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source206.svg',
   },
   {
-    "name": "source207",
-    "src": "/resource-svg/project-inner/allv/source/source207.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source207.svg"
+    name: 'source207',
+    src: '/resource-svg/project-inner/allv/source/source207.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source207.svg',
   },
   {
-    "name": "source208",
-    "src": "/resource-svg/project-inner/allv/source/source208.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source208.svg"
+    name: 'source208',
+    src: '/resource-svg/project-inner/allv/source/source208.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source208.svg',
   },
   {
-    "name": "source209",
-    "src": "/resource-svg/project-inner/allv/source/source209.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source209.svg"
+    name: 'source209',
+    src: '/resource-svg/project-inner/allv/source/source209.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source209.svg',
   },
   {
-    "name": "source21",
-    "src": "/resource-svg/project-inner/allv/source/source21.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source21.svg"
+    name: 'source21',
+    src: '/resource-svg/project-inner/allv/source/source21.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source21.svg',
   },
   {
-    "name": "source210",
-    "src": "/resource-svg/project-inner/allv/source/source210.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source210.svg"
+    name: 'source210',
+    src: '/resource-svg/project-inner/allv/source/source210.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source210.svg',
   },
   {
-    "name": "source211",
-    "src": "/resource-svg/project-inner/allv/source/source211.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source211.svg"
+    name: 'source211',
+    src: '/resource-svg/project-inner/allv/source/source211.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source211.svg',
   },
   {
-    "name": "source212",
-    "src": "/resource-svg/project-inner/allv/source/source212.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source212.svg"
+    name: 'source212',
+    src: '/resource-svg/project-inner/allv/source/source212.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source212.svg',
   },
   {
-    "name": "source213",
-    "src": "/resource-svg/project-inner/allv/source/source213.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source213.svg"
+    name: 'source213',
+    src: '/resource-svg/project-inner/allv/source/source213.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source213.svg',
   },
   {
-    "name": "source214",
-    "src": "/resource-svg/project-inner/allv/source/source214.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source214.svg"
+    name: 'source214',
+    src: '/resource-svg/project-inner/allv/source/source214.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source214.svg',
   },
   {
-    "name": "source215",
-    "src": "/resource-svg/project-inner/allv/source/source215.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source215.svg"
+    name: 'source215',
+    src: '/resource-svg/project-inner/allv/source/source215.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source215.svg',
   },
   {
-    "name": "source216",
-    "src": "/resource-svg/project-inner/allv/source/source216.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source216.svg"
+    name: 'source216',
+    src: '/resource-svg/project-inner/allv/source/source216.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source216.svg',
   },
   {
-    "name": "source217",
-    "src": "/resource-svg/project-inner/allv/source/source217.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source217.svg"
+    name: 'source217',
+    src: '/resource-svg/project-inner/allv/source/source217.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source217.svg',
   },
   {
-    "name": "source218",
-    "src": "/resource-svg/project-inner/allv/source/source218.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source218.svg"
+    name: 'source218',
+    src: '/resource-svg/project-inner/allv/source/source218.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source218.svg',
   },
   {
-    "name": "source219",
-    "src": "/resource-svg/project-inner/allv/source/source219.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source219.svg"
+    name: 'source219',
+    src: '/resource-svg/project-inner/allv/source/source219.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source219.svg',
   },
   {
-    "name": "source22",
-    "src": "/resource-svg/project-inner/allv/source/source22.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source22.svg"
+    name: 'source22',
+    src: '/resource-svg/project-inner/allv/source/source22.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source22.svg',
   },
   {
-    "name": "source220",
-    "src": "/resource-svg/project-inner/allv/source/source220.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source220.svg"
+    name: 'source220',
+    src: '/resource-svg/project-inner/allv/source/source220.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source220.svg',
   },
   {
-    "name": "source221",
-    "src": "/resource-svg/project-inner/allv/source/source221.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source221.svg"
+    name: 'source221',
+    src: '/resource-svg/project-inner/allv/source/source221.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source221.svg',
   },
   {
-    "name": "source222",
-    "src": "/resource-svg/project-inner/allv/source/source222.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source222.svg"
+    name: 'source222',
+    src: '/resource-svg/project-inner/allv/source/source222.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source222.svg',
   },
   {
-    "name": "source223",
-    "src": "/resource-svg/project-inner/allv/source/source223.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source223.svg"
+    name: 'source223',
+    src: '/resource-svg/project-inner/allv/source/source223.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source223.svg',
   },
   {
-    "name": "source224",
-    "src": "/resource-svg/project-inner/allv/source/source224.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source224.svg"
+    name: 'source224',
+    src: '/resource-svg/project-inner/allv/source/source224.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source224.svg',
   },
   {
-    "name": "source225",
-    "src": "/resource-svg/project-inner/allv/source/source225.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source225.svg"
+    name: 'source225',
+    src: '/resource-svg/project-inner/allv/source/source225.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source225.svg',
   },
   {
-    "name": "source226",
-    "src": "/resource-svg/project-inner/allv/source/source226.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source226.svg"
+    name: 'source226',
+    src: '/resource-svg/project-inner/allv/source/source226.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source226.svg',
   },
   {
-    "name": "source227",
-    "src": "/resource-svg/project-inner/allv/source/source227.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source227.svg"
+    name: 'source227',
+    src: '/resource-svg/project-inner/allv/source/source227.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source227.svg',
   },
   {
-    "name": "source228",
-    "src": "/resource-svg/project-inner/allv/source/source228.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source228.svg"
+    name: 'source228',
+    src: '/resource-svg/project-inner/allv/source/source228.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source228.svg',
   },
   {
-    "name": "source229",
-    "src": "/resource-svg/project-inner/allv/source/source229.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source229.svg"
+    name: 'source229',
+    src: '/resource-svg/project-inner/allv/source/source229.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source229.svg',
   },
   {
-    "name": "source23",
-    "src": "/resource-svg/project-inner/allv/source/source23.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source23.svg"
+    name: 'source23',
+    src: '/resource-svg/project-inner/allv/source/source23.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source23.svg',
   },
   {
-    "name": "source230",
-    "src": "/resource-svg/project-inner/allv/source/source230.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source230.svg"
+    name: 'source230',
+    src: '/resource-svg/project-inner/allv/source/source230.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source230.svg',
   },
   {
-    "name": "source231",
-    "src": "/resource-svg/project-inner/allv/source/source231.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source231.svg"
+    name: 'source231',
+    src: '/resource-svg/project-inner/allv/source/source231.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source231.svg',
   },
   {
-    "name": "source232",
-    "src": "/resource-svg/project-inner/allv/source/source232.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source232.svg"
+    name: 'source232',
+    src: '/resource-svg/project-inner/allv/source/source232.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source232.svg',
   },
   {
-    "name": "source233",
-    "src": "/resource-svg/project-inner/allv/source/source233.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source233.svg"
+    name: 'source233',
+    src: '/resource-svg/project-inner/allv/source/source233.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source233.svg',
   },
   {
-    "name": "source234",
-    "src": "/resource-svg/project-inner/allv/source/source234.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source234.svg"
+    name: 'source234',
+    src: '/resource-svg/project-inner/allv/source/source234.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source234.svg',
   },
   {
-    "name": "source235",
-    "src": "/resource-svg/project-inner/allv/source/source235.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source235.svg"
+    name: 'source235',
+    src: '/resource-svg/project-inner/allv/source/source235.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source235.svg',
   },
   {
-    "name": "source236",
-    "src": "/resource-svg/project-inner/allv/source/source236.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source236.svg"
+    name: 'source236',
+    src: '/resource-svg/project-inner/allv/source/source236.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source236.svg',
   },
   {
-    "name": "source237",
-    "src": "/resource-svg/project-inner/allv/source/source237.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source237.svg"
+    name: 'source237',
+    src: '/resource-svg/project-inner/allv/source/source237.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source237.svg',
   },
   {
-    "name": "source238",
-    "src": "/resource-svg/project-inner/allv/source/source238.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source238.svg"
+    name: 'source238',
+    src: '/resource-svg/project-inner/allv/source/source238.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source238.svg',
   },
   {
-    "name": "source24",
-    "src": "/resource-svg/project-inner/allv/source/source24.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source24.svg"
+    name: 'source24',
+    src: '/resource-svg/project-inner/allv/source/source24.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source24.svg',
   },
   {
-    "name": "source25",
-    "src": "/resource-svg/project-inner/allv/source/source25.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source25.svg"
+    name: 'source25',
+    src: '/resource-svg/project-inner/allv/source/source25.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source25.svg',
   },
   {
-    "name": "source26",
-    "src": "/resource-svg/project-inner/allv/source/source26.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source26.svg"
+    name: 'source26',
+    src: '/resource-svg/project-inner/allv/source/source26.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source26.svg',
   },
   {
-    "name": "source27",
-    "src": "/resource-svg/project-inner/allv/source/source27.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source27.svg"
+    name: 'source27',
+    src: '/resource-svg/project-inner/allv/source/source27.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source27.svg',
   },
   {
-    "name": "source28",
-    "src": "/resource-svg/project-inner/allv/source/source28.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source28.svg"
+    name: 'source28',
+    src: '/resource-svg/project-inner/allv/source/source28.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source28.svg',
   },
   {
-    "name": "source29",
-    "src": "/resource-svg/project-inner/allv/source/source29.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source29.svg"
+    name: 'source29',
+    src: '/resource-svg/project-inner/allv/source/source29.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source29.svg',
   },
   {
-    "name": "source3",
-    "src": "/resource-svg/project-inner/allv/source/source3.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source3.svg"
+    name: 'source3',
+    src: '/resource-svg/project-inner/allv/source/source3.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source3.svg',
   },
   {
-    "name": "source30",
-    "src": "/resource-svg/project-inner/allv/source/source30.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source30.svg"
+    name: 'source30',
+    src: '/resource-svg/project-inner/allv/source/source30.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source30.svg',
   },
   {
-    "name": "source31",
-    "src": "/resource-svg/project-inner/allv/source/source31.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source31.svg"
+    name: 'source31',
+    src: '/resource-svg/project-inner/allv/source/source31.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source31.svg',
   },
   {
-    "name": "source32",
-    "src": "/resource-svg/project-inner/allv/source/source32.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source32.svg"
+    name: 'source32',
+    src: '/resource-svg/project-inner/allv/source/source32.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source32.svg',
   },
   {
-    "name": "source33",
-    "src": "/resource-svg/project-inner/allv/source/source33.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source33.svg"
+    name: 'source33',
+    src: '/resource-svg/project-inner/allv/source/source33.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source33.svg',
   },
   {
-    "name": "source34",
-    "src": "/resource-svg/project-inner/allv/source/source34.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source34.svg"
+    name: 'source34',
+    src: '/resource-svg/project-inner/allv/source/source34.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source34.svg',
   },
   {
-    "name": "source35",
-    "src": "/resource-svg/project-inner/allv/source/source35.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source35.svg"
+    name: 'source35',
+    src: '/resource-svg/project-inner/allv/source/source35.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source35.svg',
   },
   {
-    "name": "source36",
-    "src": "/resource-svg/project-inner/allv/source/source36.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source36.svg"
+    name: 'source36',
+    src: '/resource-svg/project-inner/allv/source/source36.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source36.svg',
   },
   {
-    "name": "source37",
-    "src": "/resource-svg/project-inner/allv/source/source37.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source37.svg"
+    name: 'source37',
+    src: '/resource-svg/project-inner/allv/source/source37.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source37.svg',
   },
   {
-    "name": "source38",
-    "src": "/resource-svg/project-inner/allv/source/source38.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source38.svg"
+    name: 'source38',
+    src: '/resource-svg/project-inner/allv/source/source38.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source38.svg',
   },
   {
-    "name": "source39",
-    "src": "/resource-svg/project-inner/allv/source/source39.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source39.svg"
+    name: 'source39',
+    src: '/resource-svg/project-inner/allv/source/source39.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source39.svg',
   },
   {
-    "name": "source4",
-    "src": "/resource-svg/project-inner/allv/source/source4.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source4.svg"
+    name: 'source4',
+    src: '/resource-svg/project-inner/allv/source/source4.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source4.svg',
   },
   {
-    "name": "source40",
-    "src": "/resource-svg/project-inner/allv/source/source40.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source40.svg"
+    name: 'source40',
+    src: '/resource-svg/project-inner/allv/source/source40.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source40.svg',
   },
   {
-    "name": "source41",
-    "src": "/resource-svg/project-inner/allv/source/source41.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source41.svg"
+    name: 'source41',
+    src: '/resource-svg/project-inner/allv/source/source41.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source41.svg',
   },
   {
-    "name": "source42",
-    "src": "/resource-svg/project-inner/allv/source/source42.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source42.svg"
+    name: 'source42',
+    src: '/resource-svg/project-inner/allv/source/source42.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source42.svg',
   },
   {
-    "name": "source43",
-    "src": "/resource-svg/project-inner/allv/source/source43.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source43.svg"
+    name: 'source43',
+    src: '/resource-svg/project-inner/allv/source/source43.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source43.svg',
   },
   {
-    "name": "source44",
-    "src": "/resource-svg/project-inner/allv/source/source44.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source44.svg"
+    name: 'source44',
+    src: '/resource-svg/project-inner/allv/source/source44.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source44.svg',
   },
   {
-    "name": "source45",
-    "src": "/resource-svg/project-inner/allv/source/source45.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source45.svg"
+    name: 'source45',
+    src: '/resource-svg/project-inner/allv/source/source45.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source45.svg',
   },
   {
-    "name": "source46",
-    "src": "/resource-svg/project-inner/allv/source/source46.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source46.svg"
+    name: 'source46',
+    src: '/resource-svg/project-inner/allv/source/source46.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source46.svg',
   },
   {
-    "name": "source47",
-    "src": "/resource-svg/project-inner/allv/source/source47.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source47.svg"
+    name: 'source47',
+    src: '/resource-svg/project-inner/allv/source/source47.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source47.svg',
   },
   {
-    "name": "source48",
-    "src": "/resource-svg/project-inner/allv/source/source48.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source48.svg"
+    name: 'source48',
+    src: '/resource-svg/project-inner/allv/source/source48.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source48.svg',
   },
   {
-    "name": "source49",
-    "src": "/resource-svg/project-inner/allv/source/source49.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source49.svg"
+    name: 'source49',
+    src: '/resource-svg/project-inner/allv/source/source49.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source49.svg',
   },
   {
-    "name": "source5",
-    "src": "/resource-svg/project-inner/allv/source/source5.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source5.svg"
+    name: 'source5',
+    src: '/resource-svg/project-inner/allv/source/source5.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source5.svg',
   },
   {
-    "name": "source50",
-    "src": "/resource-svg/project-inner/allv/source/source50.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source50.svg"
+    name: 'source50',
+    src: '/resource-svg/project-inner/allv/source/source50.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source50.svg',
   },
   {
-    "name": "source51",
-    "src": "/resource-svg/project-inner/allv/source/source51.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source51.svg"
+    name: 'source51',
+    src: '/resource-svg/project-inner/allv/source/source51.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source51.svg',
   },
   {
-    "name": "source52",
-    "src": "/resource-svg/project-inner/allv/source/source52.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source52.svg"
+    name: 'source52',
+    src: '/resource-svg/project-inner/allv/source/source52.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source52.svg',
   },
   {
-    "name": "source53",
-    "src": "/resource-svg/project-inner/allv/source/source53.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source53.svg"
+    name: 'source53',
+    src: '/resource-svg/project-inner/allv/source/source53.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source53.svg',
   },
   {
-    "name": "source54",
-    "src": "/resource-svg/project-inner/allv/source/source54.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source54.svg"
+    name: 'source54',
+    src: '/resource-svg/project-inner/allv/source/source54.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source54.svg',
   },
   {
-    "name": "source55",
-    "src": "/resource-svg/project-inner/allv/source/source55.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source55.svg"
+    name: 'source55',
+    src: '/resource-svg/project-inner/allv/source/source55.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source55.svg',
   },
   {
-    "name": "source56",
-    "src": "/resource-svg/project-inner/allv/source/source56.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source56.svg"
+    name: 'source56',
+    src: '/resource-svg/project-inner/allv/source/source56.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source56.svg',
   },
   {
-    "name": "source57",
-    "src": "/resource-svg/project-inner/allv/source/source57.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source57.svg"
+    name: 'source57',
+    src: '/resource-svg/project-inner/allv/source/source57.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source57.svg',
   },
   {
-    "name": "source58",
-    "src": "/resource-svg/project-inner/allv/source/source58.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source58.svg"
+    name: 'source58',
+    src: '/resource-svg/project-inner/allv/source/source58.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source58.svg',
   },
   {
-    "name": "source59",
-    "src": "/resource-svg/project-inner/allv/source/source59.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source59.svg"
+    name: 'source59',
+    src: '/resource-svg/project-inner/allv/source/source59.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source59.svg',
   },
   {
-    "name": "source6",
-    "src": "/resource-svg/project-inner/allv/source/source6.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source6.svg"
+    name: 'source6',
+    src: '/resource-svg/project-inner/allv/source/source6.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source6.svg',
   },
   {
-    "name": "source60",
-    "src": "/resource-svg/project-inner/allv/source/source60.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source60.svg"
+    name: 'source60',
+    src: '/resource-svg/project-inner/allv/source/source60.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source60.svg',
   },
   {
-    "name": "source61",
-    "src": "/resource-svg/project-inner/allv/source/source61.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source61.svg"
+    name: 'source61',
+    src: '/resource-svg/project-inner/allv/source/source61.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source61.svg',
   },
   {
-    "name": "source62",
-    "src": "/resource-svg/project-inner/allv/source/source62.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source62.svg"
+    name: 'source62',
+    src: '/resource-svg/project-inner/allv/source/source62.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source62.svg',
   },
   {
-    "name": "source63",
-    "src": "/resource-svg/project-inner/allv/source/source63.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source63.svg"
+    name: 'source63',
+    src: '/resource-svg/project-inner/allv/source/source63.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source63.svg',
   },
   {
-    "name": "source64",
-    "src": "/resource-svg/project-inner/allv/source/source64.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source64.svg"
+    name: 'source64',
+    src: '/resource-svg/project-inner/allv/source/source64.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source64.svg',
   },
   {
-    "name": "source65",
-    "src": "/resource-svg/project-inner/allv/source/source65.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source65.svg"
+    name: 'source65',
+    src: '/resource-svg/project-inner/allv/source/source65.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source65.svg',
   },
   {
-    "name": "source66",
-    "src": "/resource-svg/project-inner/allv/source/source66.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source66.svg"
+    name: 'source66',
+    src: '/resource-svg/project-inner/allv/source/source66.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source66.svg',
   },
   {
-    "name": "source67",
-    "src": "/resource-svg/project-inner/allv/source/source67.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source67.svg"
+    name: 'source67',
+    src: '/resource-svg/project-inner/allv/source/source67.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source67.svg',
   },
   {
-    "name": "source68",
-    "src": "/resource-svg/project-inner/allv/source/source68.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source68.svg"
+    name: 'source68',
+    src: '/resource-svg/project-inner/allv/source/source68.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source68.svg',
   },
   {
-    "name": "source69",
-    "src": "/resource-svg/project-inner/allv/source/source69.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source69.svg"
+    name: 'source69',
+    src: '/resource-svg/project-inner/allv/source/source69.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source69.svg',
   },
   {
-    "name": "source7",
-    "src": "/resource-svg/project-inner/allv/source/source7.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source7.svg"
+    name: 'source7',
+    src: '/resource-svg/project-inner/allv/source/source7.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source7.svg',
   },
   {
-    "name": "source70",
-    "src": "/resource-svg/project-inner/allv/source/source70.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source70.svg"
+    name: 'source70',
+    src: '/resource-svg/project-inner/allv/source/source70.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source70.svg',
   },
   {
-    "name": "source71",
-    "src": "/resource-svg/project-inner/allv/source/source71.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source71.svg"
+    name: 'source71',
+    src: '/resource-svg/project-inner/allv/source/source71.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source71.svg',
   },
   {
-    "name": "source72",
-    "src": "/resource-svg/project-inner/allv/source/source72.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source72.svg"
+    name: 'source72',
+    src: '/resource-svg/project-inner/allv/source/source72.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source72.svg',
   },
   {
-    "name": "source73",
-    "src": "/resource-svg/project-inner/allv/source/source73.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source73.svg"
+    name: 'source73',
+    src: '/resource-svg/project-inner/allv/source/source73.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source73.svg',
   },
   {
-    "name": "source74",
-    "src": "/resource-svg/project-inner/allv/source/source74.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source74.svg"
+    name: 'source74',
+    src: '/resource-svg/project-inner/allv/source/source74.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source74.svg',
   },
   {
-    "name": "source75",
-    "src": "/resource-svg/project-inner/allv/source/source75.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source75.svg"
+    name: 'source75',
+    src: '/resource-svg/project-inner/allv/source/source75.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source75.svg',
   },
   {
-    "name": "source76",
-    "src": "/resource-svg/project-inner/allv/source/source76.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source76.svg"
+    name: 'source76',
+    src: '/resource-svg/project-inner/allv/source/source76.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source76.svg',
   },
   {
-    "name": "source77",
-    "src": "/resource-svg/project-inner/allv/source/source77.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source77.svg"
+    name: 'source77',
+    src: '/resource-svg/project-inner/allv/source/source77.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source77.svg',
   },
   {
-    "name": "source78",
-    "src": "/resource-svg/project-inner/allv/source/source78.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source78.svg"
+    name: 'source78',
+    src: '/resource-svg/project-inner/allv/source/source78.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source78.svg',
   },
   {
-    "name": "source79",
-    "src": "/resource-svg/project-inner/allv/source/source79.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source79.svg"
+    name: 'source79',
+    src: '/resource-svg/project-inner/allv/source/source79.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source79.svg',
   },
   {
-    "name": "source8",
-    "src": "/resource-svg/project-inner/allv/source/source8.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source8.svg"
+    name: 'source8',
+    src: '/resource-svg/project-inner/allv/source/source8.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source8.svg',
   },
   {
-    "name": "source80",
-    "src": "/resource-svg/project-inner/allv/source/source80.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source80.svg"
+    name: 'source80',
+    src: '/resource-svg/project-inner/allv/source/source80.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source80.svg',
   },
   {
-    "name": "source81",
-    "src": "/resource-svg/project-inner/allv/source/source81.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source81.svg"
+    name: 'source81',
+    src: '/resource-svg/project-inner/allv/source/source81.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source81.svg',
   },
   {
-    "name": "source82",
-    "src": "/resource-svg/project-inner/allv/source/source82.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source82.svg"
+    name: 'source82',
+    src: '/resource-svg/project-inner/allv/source/source82.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source82.svg',
   },
   {
-    "name": "source83",
-    "src": "/resource-svg/project-inner/allv/source/source83.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source83.svg"
+    name: 'source83',
+    src: '/resource-svg/project-inner/allv/source/source83.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source83.svg',
   },
   {
-    "name": "source84",
-    "src": "/resource-svg/project-inner/allv/source/source84.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source84.svg"
+    name: 'source84',
+    src: '/resource-svg/project-inner/allv/source/source84.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source84.svg',
   },
   {
-    "name": "source85",
-    "src": "/resource-svg/project-inner/allv/source/source85.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source85.svg"
+    name: 'source85',
+    src: '/resource-svg/project-inner/allv/source/source85.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source85.svg',
   },
   {
-    "name": "source86",
-    "src": "/resource-svg/project-inner/allv/source/source86.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source86.svg"
+    name: 'source86',
+    src: '/resource-svg/project-inner/allv/source/source86.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source86.svg',
   },
   {
-    "name": "source87",
-    "src": "/resource-svg/project-inner/allv/source/source87.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source87.svg"
+    name: 'source87',
+    src: '/resource-svg/project-inner/allv/source/source87.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source87.svg',
   },
   {
-    "name": "source88",
-    "src": "/resource-svg/project-inner/allv/source/source88.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source88.svg"
+    name: 'source88',
+    src: '/resource-svg/project-inner/allv/source/source88.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source88.svg',
   },
   {
-    "name": "source89",
-    "src": "/resource-svg/project-inner/allv/source/source89.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source89.svg"
+    name: 'source89',
+    src: '/resource-svg/project-inner/allv/source/source89.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source89.svg',
   },
   {
-    "name": "source9",
-    "src": "/resource-svg/project-inner/allv/source/source9.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source9.svg"
+    name: 'source9',
+    src: '/resource-svg/project-inner/allv/source/source9.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source9.svg',
   },
   {
-    "name": "source90",
-    "src": "/resource-svg/project-inner/allv/source/source90.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source90.svg"
+    name: 'source90',
+    src: '/resource-svg/project-inner/allv/source/source90.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source90.svg',
   },
   {
-    "name": "source91",
-    "src": "/resource-svg/project-inner/allv/source/source91.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source91.svg"
+    name: 'source91',
+    src: '/resource-svg/project-inner/allv/source/source91.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source91.svg',
   },
   {
-    "name": "source92",
-    "src": "/resource-svg/project-inner/allv/source/source92.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source92.svg"
+    name: 'source92',
+    src: '/resource-svg/project-inner/allv/source/source92.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source92.svg',
   },
   {
-    "name": "source93",
-    "src": "/resource-svg/project-inner/allv/source/source93.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source93.svg"
+    name: 'source93',
+    src: '/resource-svg/project-inner/allv/source/source93.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source93.svg',
   },
   {
-    "name": "source94",
-    "src": "/resource-svg/project-inner/allv/source/source94.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source94.svg"
+    name: 'source94',
+    src: '/resource-svg/project-inner/allv/source/source94.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source94.svg',
   },
   {
-    "name": "source95",
-    "src": "/resource-svg/project-inner/allv/source/source95.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source95.svg"
+    name: 'source95',
+    src: '/resource-svg/project-inner/allv/source/source95.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source95.svg',
   },
   {
-    "name": "source96",
-    "src": "/resource-svg/project-inner/allv/source/source96.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source96.svg"
+    name: 'source96',
+    src: '/resource-svg/project-inner/allv/source/source96.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source96.svg',
   },
   {
-    "name": "source97",
-    "src": "/resource-svg/project-inner/allv/source/source97.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source97.svg"
+    name: 'source97',
+    src: '/resource-svg/project-inner/allv/source/source97.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source97.svg',
   },
   {
-    "name": "source98",
-    "src": "/resource-svg/project-inner/allv/source/source98.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source98.svg"
+    name: 'source98',
+    src: '/resource-svg/project-inner/allv/source/source98.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source98.svg',
   },
   {
-    "name": "source99",
-    "src": "/resource-svg/project-inner/allv/source/source99.svg",
-    "snippet": "/resource-svg/project-inner/allv/source/source99.svg"
+    name: 'source99',
+    src: '/resource-svg/project-inner/allv/source/source99.svg',
+    snippet: '/resource-svg/project-inner/allv/source/source99.svg',
   },
   {
-    "name": "anquanfuwuzongshu",
-    "src": "/resource-svg/project-inner/cloudmangement/anquanfuwuzongshu.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/anquanfuwuzongshu.svg"
+    name: 'anquanfuwuzongshu',
+    src: '/resource-svg/project-inner/cloudmangement/anquanfuwuzongshu.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/anquanfuwuzongshu.svg',
   },
   {
-    "name": "anquanyuan",
-    "src": "/resource-svg/project-inner/cloudmangement/anquanyuan.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/anquanyuan.svg"
+    name: 'anquanyuan',
+    src: '/resource-svg/project-inner/cloudmangement/anquanyuan.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/anquanyuan.svg',
   },
   {
-    "name": "caozuoyuan1",
-    "src": "/resource-svg/project-inner/cloudmangement/caozuoyuan1.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/caozuoyuan1.svg"
+    name: 'caozuoyuan1',
+    src: '/resource-svg/project-inner/cloudmangement/caozuoyuan1.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/caozuoyuan1.svg',
   },
   {
-    "name": "jiankangfuwucolor",
-    "src": "/resource-svg/project-inner/cloudmangement/jiankangfuwucolor.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/jiankangfuwucolor.svg"
+    name: 'jiankangfuwucolor',
+    src: '/resource-svg/project-inner/cloudmangement/jiankangfuwucolor.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/jiankangfuwucolor.svg',
   },
   {
-    "name": "Refunded",
-    "src": "/resource-svg/project-inner/cloudmangement/Refunded.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/Refunded.svg"
+    name: 'refunded',
+    src: '/resource-svg/project-inner/cloudmangement/refunded.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/refunded.svg',
   },
   {
-    "name": "shenjiyuan",
-    "src": "/resource-svg/project-inner/cloudmangement/shenjiyuan.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/shenjiyuan.svg"
+    name: 'shenjiyuan',
+    src: '/resource-svg/project-inner/cloudmangement/shenjiyuan.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/shenjiyuan.svg',
   },
   {
-    "name": "shijiandaoqicolor",
-    "src": "/resource-svg/project-inner/cloudmangement/shijiandaoqicolor.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/shijiandaoqicolor.svg"
+    name: 'shijiandaoqicolor',
+    src: '/resource-svg/project-inner/cloudmangement/shijiandaoqicolor.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/shijiandaoqicolor.svg',
   },
   {
-    "name": "yichang-fuwuzhuangtai",
-    "src": "/resource-svg/project-inner/cloudmangement/yichang-fuwuzhuangtai.svg",
-    "snippet": "/resource-svg/project-inner/cloudmangement/yichang-fuwuzhuangtai.svg"
+    name: 'yichang-fuwuzhuangtai',
+    src: '/resource-svg/project-inner/cloudmangement/yichang-fuwuzhuangtai.svg',
+    snippet: '/resource-svg/project-inner/cloudmangement/yichang-fuwuzhuangtai.svg',
   },
   {
-    "name": "decision",
-    "src": "/resource-svg/project-inner/datadome/flow/decision.svg",
-    "snippet": "/resource-svg/project-inner/datadome/flow/decision.svg"
+    name: 'decision',
+    src: '/resource-svg/project-inner/datadome/flow/decision.svg',
+    snippet: '/resource-svg/project-inner/datadome/flow/decision.svg',
   },
   {
-    "name": "model",
-    "src": "/resource-svg/project-inner/datadome/flow/model.svg",
-    "snippet": "/resource-svg/project-inner/datadome/flow/model.svg"
+    name: 'model',
+    src: '/resource-svg/project-inner/datadome/flow/model.svg',
+    snippet: '/resource-svg/project-inner/datadome/flow/model.svg',
   },
   {
-    "name": "normal",
-    "src": "/resource-svg/project-inner/datadome/flow/normal.svg",
-    "snippet": "/resource-svg/project-inner/datadome/flow/normal.svg"
+    name: 'normal',
+    src: '/resource-svg/project-inner/datadome/flow/normal.svg',
+    snippet: '/resource-svg/project-inner/datadome/flow/normal.svg',
   },
   {
-    "name": "start",
-    "src": "/resource-svg/project-inner/datadome/flow/start.svg",
-    "snippet": "/resource-svg/project-inner/datadome/flow/start.svg"
+    name: 'start',
+    src: '/resource-svg/project-inner/datadome/flow/start.svg',
+    snippet: '/resource-svg/project-inner/datadome/flow/start.svg',
   },
   {
-    "name": "bank",
-    "src": "/resource-svg/project-inner/datadome/koni/bank.svg",
-    "snippet": "/resource-svg/project-inner/datadome/koni/bank.svg"
+    name: 'bank',
+    src: '/resource-svg/project-inner/datadome/koni/bank.svg',
+    snippet: '/resource-svg/project-inner/datadome/koni/bank.svg',
   },
   {
-    "name": "country",
-    "src": "/resource-svg/project-inner/datadome/koni/country.svg",
-    "snippet": "/resource-svg/project-inner/datadome/koni/country.svg"
+    name: 'country',
+    src: '/resource-svg/project-inner/datadome/koni/country.svg',
+    snippet: '/resource-svg/project-inner/datadome/koni/country.svg',
   },
   {
-    "name": "icon",
-    "src": "/resource-svg/project-inner/datadome/koni/icon.svg",
-    "snippet": "/resource-svg/project-inner/datadome/koni/icon.svg"
+    name: 'icon',
+    src: '/resource-svg/project-inner/datadome/koni/icon.svg',
+    snippet: '/resource-svg/project-inner/datadome/koni/icon.svg',
   },
   {
-    "name": "person",
-    "src": "/resource-svg/project-inner/datadome/koni/person.svg",
-    "snippet": "/resource-svg/project-inner/datadome/koni/person.svg"
+    name: 'person',
+    src: '/resource-svg/project-inner/datadome/koni/person.svg',
+    snippet: '/resource-svg/project-inner/datadome/koni/person.svg',
   },
   {
-    "name": "logo",
-    "src": "/resource-svg/project-inner/datadome/logo.svg",
-    "snippet": "/resource-svg/project-inner/datadome/logo.svg"
+    name: 'logo',
+    src: '/resource-svg/project-inner/datadome/logo.svg',
+    snippet: '/resource-svg/project-inner/datadome/logo.svg',
   },
   {
-    "name": "publish",
-    "src": "/resource-svg/project-inner/datadome/ML/MLModal/publish.svg",
-    "snippet": "/resource-svg/project-inner/datadome/ML/MLModal/publish.svg"
+    name: 'publish',
+    src: '/resource-svg/project-inner/datadome/ML/MLModal/publish.svg',
+    snippet: '/resource-svg/project-inner/datadome/ML/MLModal/publish.svg',
   },
   {
-    "name": "grid",
-    "src": "/resource-svg/project-inner/dome_analysis/images/grid.svg",
-    "snippet": "/resource-svg/project-inner/dome_analysis/images/grid.svg"
+    name: 'grid',
+    src: '/resource-svg/project-inner/dome_analysis/images/grid.svg',
+    snippet: '/resource-svg/project-inner/dome_analysis/images/grid.svg',
   },
   {
-    "name": "loading",
-    "src": "/resource-svg/project-inner/dome_analysis/images/loading.svg",
-    "snippet": "/resource-svg/project-inner/dome_analysis/images/loading.svg"
+    name: 'loading',
+    src: '/resource-svg/project-inner/dome_analysis/images/loading.svg',
+    snippet: '/resource-svg/project-inner/dome_analysis/images/loading.svg',
   },
   {
-    "name": "logo",
-    "src": "/resource-svg/project-inner/dome_analysis/images/logo.svg",
-    "snippet": "/resource-svg/project-inner/dome_analysis/images/logo.svg"
+    name: 'logo',
+    src: '/resource-svg/project-inner/dome_analysis/images/logo.svg',
+    snippet: '/resource-svg/project-inner/dome_analysis/images/logo.svg',
   },
   {
-    "name": "dashboard",
-    "src": "/resource-svg/project-inner/hcmq/dashboard.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/dashboard.svg"
+    name: 'dashboard',
+    src: '/resource-svg/project-inner/hcmq/dashboard.svg',
+    snippet: '/resource-svg/project-inner/hcmq/dashboard.svg',
   },
   {
-    "name": "example",
-    "src": "/resource-svg/project-inner/hcmq/example.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/example.svg"
+    name: 'example',
+    src: '/resource-svg/project-inner/hcmq/example.svg',
+    snippet: '/resource-svg/project-inner/hcmq/example.svg',
   },
   {
-    "name": "eye-open",
-    "src": "/resource-svg/project-inner/hcmq/eye-open.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/eye-open.svg"
+    name: 'eye-open',
+    src: '/resource-svg/project-inner/hcmq/eye-open.svg',
+    snippet: '/resource-svg/project-inner/hcmq/eye-open.svg',
   },
   {
-    "name": "eye",
-    "src": "/resource-svg/project-inner/hcmq/eye.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/eye.svg"
+    name: 'eye',
+    src: '/resource-svg/project-inner/hcmq/eye.svg',
+    snippet: '/resource-svg/project-inner/hcmq/eye.svg',
   },
   {
-    "name": "form",
-    "src": "/resource-svg/project-inner/hcmq/form.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/form.svg"
+    name: 'form',
+    src: '/resource-svg/project-inner/hcmq/form.svg',
+    snippet: '/resource-svg/project-inner/hcmq/form.svg',
   },
   {
-    "name": "link",
-    "src": "/resource-svg/project-inner/hcmq/link.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/link.svg"
+    name: 'link',
+    src: '/resource-svg/project-inner/hcmq/link.svg',
+    snippet: '/resource-svg/project-inner/hcmq/link.svg',
   },
   {
-    "name": "nested",
-    "src": "/resource-svg/project-inner/hcmq/nested.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/nested.svg"
+    name: 'nested',
+    src: '/resource-svg/project-inner/hcmq/nested.svg',
+    snippet: '/resource-svg/project-inner/hcmq/nested.svg',
   },
   {
-    "name": "password",
-    "src": "/resource-svg/project-inner/hcmq/password.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/password.svg"
+    name: 'password',
+    src: '/resource-svg/project-inner/hcmq/password.svg',
+    snippet: '/resource-svg/project-inner/hcmq/password.svg',
   },
   {
-    "name": "table",
-    "src": "/resource-svg/project-inner/hcmq/table.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/table.svg"
+    name: 'table',
+    src: '/resource-svg/project-inner/hcmq/table.svg',
+    snippet: '/resource-svg/project-inner/hcmq/table.svg',
   },
   {
-    "name": "tree",
-    "src": "/resource-svg/project-inner/hcmq/tree.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/tree.svg"
+    name: 'tree',
+    src: '/resource-svg/project-inner/hcmq/tree.svg',
+    snippet: '/resource-svg/project-inner/hcmq/tree.svg',
   },
   {
-    "name": "user",
-    "src": "/resource-svg/project-inner/hcmq/user.svg",
-    "snippet": "/resource-svg/project-inner/hcmq/user.svg"
+    name: 'user',
+    src: '/resource-svg/project-inner/hcmq/user.svg',
+    snippet: '/resource-svg/project-inner/hcmq/user.svg',
   },
   {
-    "name": "404",
-    "src": "/resource-svg/project-inner/icmq/404.svg",
-    "snippet": "/resource-svg/project-inner/icmq/404.svg"
+    name: '404',
+    src: '/resource-svg/project-inner/icmq/404.svg',
+    snippet: '/resource-svg/project-inner/icmq/404.svg',
   },
   {
-    "name": "bug",
-    "src": "/resource-svg/project-inner/icmq/bug.svg",
-    "snippet": "/resource-svg/project-inner/icmq/bug.svg"
+    name: 'bug',
+    src: '/resource-svg/project-inner/icmq/bug.svg',
+    snippet: '/resource-svg/project-inner/icmq/bug.svg',
   },
   {
-    "name": "chart",
-    "src": "/resource-svg/project-inner/icmq/chart.svg",
-    "snippet": "/resource-svg/project-inner/icmq/chart.svg"
+    name: 'chart',
+    src: '/resource-svg/project-inner/icmq/chart.svg',
+    snippet: '/resource-svg/project-inner/icmq/chart.svg',
   },
   {
-    "name": "clipboard",
-    "src": "/resource-svg/project-inner/icmq/clipboard.svg",
-    "snippet": "/resource-svg/project-inner/icmq/clipboard.svg"
+    name: 'clipboard',
+    src: '/resource-svg/project-inner/icmq/clipboard.svg',
+    snippet: '/resource-svg/project-inner/icmq/clipboard.svg',
   },
   {
-    "name": "component",
-    "src": "/resource-svg/project-inner/icmq/component.svg",
-    "snippet": "/resource-svg/project-inner/icmq/component.svg"
+    name: 'component',
+    src: '/resource-svg/project-inner/icmq/component.svg',
+    snippet: '/resource-svg/project-inner/icmq/component.svg',
   },
   {
-    "name": "dashboard",
-    "src": "/resource-svg/project-inner/icmq/dashboard.svg",
-    "snippet": "/resource-svg/project-inner/icmq/dashboard.svg"
+    name: 'dashboard',
+    src: '/resource-svg/project-inner/icmq/dashboard.svg',
+    snippet: '/resource-svg/project-inner/icmq/dashboard.svg',
   },
   {
-    "name": "documentation",
-    "src": "/resource-svg/project-inner/icmq/documentation.svg",
-    "snippet": "/resource-svg/project-inner/icmq/documentation.svg"
+    name: 'documentation',
+    src: '/resource-svg/project-inner/icmq/documentation.svg',
+    snippet: '/resource-svg/project-inner/icmq/documentation.svg',
   },
   {
-    "name": "drag",
-    "src": "/resource-svg/project-inner/icmq/drag.svg",
-    "snippet": "/resource-svg/project-inner/icmq/drag.svg"
+    name: 'drag',
+    src: '/resource-svg/project-inner/icmq/drag.svg',
+    snippet: '/resource-svg/project-inner/icmq/drag.svg',
   },
   {
-    "name": "edit",
-    "src": "/resource-svg/project-inner/icmq/edit.svg",
-    "snippet": "/resource-svg/project-inner/icmq/edit.svg"
+    name: 'edit',
+    src: '/resource-svg/project-inner/icmq/edit.svg',
+    snippet: '/resource-svg/project-inner/icmq/edit.svg',
   },
   {
-    "name": "email",
-    "src": "/resource-svg/project-inner/icmq/email.svg",
-    "snippet": "/resource-svg/project-inner/icmq/email.svg"
+    name: 'email',
+    src: '/resource-svg/project-inner/icmq/email.svg',
+    snippet: '/resource-svg/project-inner/icmq/email.svg',
   },
   {
-    "name": "example",
-    "src": "/resource-svg/project-inner/icmq/example.svg",
-    "snippet": "/resource-svg/project-inner/icmq/example.svg"
+    name: 'example',
+    src: '/resource-svg/project-inner/icmq/example.svg',
+    snippet: '/resource-svg/project-inner/icmq/example.svg',
   },
   {
-    "name": "excel",
-    "src": "/resource-svg/project-inner/icmq/excel.svg",
-    "snippet": "/resource-svg/project-inner/icmq/excel.svg"
+    name: 'excel',
+    src: '/resource-svg/project-inner/icmq/excel.svg',
+    snippet: '/resource-svg/project-inner/icmq/excel.svg',
   },
   {
-    "name": "eye-open",
-    "src": "/resource-svg/project-inner/icmq/eye-open.svg",
-    "snippet": "/resource-svg/project-inner/icmq/eye-open.svg"
+    name: 'eye-open',
+    src: '/resource-svg/project-inner/icmq/eye-open.svg',
+    snippet: '/resource-svg/project-inner/icmq/eye-open.svg',
   },
   {
-    "name": "eye",
-    "src": "/resource-svg/project-inner/icmq/eye.svg",
-    "snippet": "/resource-svg/project-inner/icmq/eye.svg"
+    name: 'eye',
+    src: '/resource-svg/project-inner/icmq/eye.svg',
+    snippet: '/resource-svg/project-inner/icmq/eye.svg',
   },
   {
-    "name": "form",
-    "src": "/resource-svg/project-inner/icmq/form.svg",
-    "snippet": "/resource-svg/project-inner/icmq/form.svg"
+    name: 'form',
+    src: '/resource-svg/project-inner/icmq/form.svg',
+    snippet: '/resource-svg/project-inner/icmq/form.svg',
   },
   {
-    "name": "github",
-    "src": "/resource-svg/project-inner/icmq/github.svg",
-    "snippet": "/resource-svg/project-inner/icmq/github.svg"
+    name: 'github',
+    src: '/resource-svg/project-inner/icmq/github.svg',
+    snippet: '/resource-svg/project-inner/icmq/github.svg',
   },
   {
-    "name": "guide 2",
-    "src": "/resource-svg/project-inner/icmq/guide 2.svg",
-    "snippet": "/resource-svg/project-inner/icmq/guide 2.svg"
+    name: 'guide 2',
+    src: '/resource-svg/project-inner/icmq/guide 2.svg',
+    snippet: '/resource-svg/project-inner/icmq/guide 2.svg',
   },
   {
-    "name": "guide",
-    "src": "/resource-svg/project-inner/icmq/guide.svg",
-    "snippet": "/resource-svg/project-inner/icmq/guide.svg"
+    name: 'guide',
+    src: '/resource-svg/project-inner/icmq/guide.svg',
+    snippet: '/resource-svg/project-inner/icmq/guide.svg',
   },
   {
-    "name": "icon",
-    "src": "/resource-svg/project-inner/icmq/icon.svg",
-    "snippet": "/resource-svg/project-inner/icmq/icon.svg"
+    name: 'icon',
+    src: '/resource-svg/project-inner/icmq/icon.svg',
+    snippet: '/resource-svg/project-inner/icmq/icon.svg',
   },
   {
-    "name": "international",
-    "src": "/resource-svg/project-inner/icmq/international.svg",
-    "snippet": "/resource-svg/project-inner/icmq/international.svg"
+    name: 'international',
+    src: '/resource-svg/project-inner/icmq/international.svg',
+    snippet: '/resource-svg/project-inner/icmq/international.svg',
   },
   {
-    "name": "language",
-    "src": "/resource-svg/project-inner/icmq/language.svg",
-    "snippet": "/resource-svg/project-inner/icmq/language.svg"
+    name: 'language',
+    src: '/resource-svg/project-inner/icmq/language.svg',
+    snippet: '/resource-svg/project-inner/icmq/language.svg',
   },
   {
-    "name": "link",
-    "src": "/resource-svg/project-inner/icmq/link.svg",
-    "snippet": "/resource-svg/project-inner/icmq/link.svg"
+    name: 'link',
+    src: '/resource-svg/project-inner/icmq/link.svg',
+    snippet: '/resource-svg/project-inner/icmq/link.svg',
   },
   {
-    "name": "list",
-    "src": "/resource-svg/project-inner/icmq/list.svg",
-    "snippet": "/resource-svg/project-inner/icmq/list.svg"
+    name: 'list',
+    src: '/resource-svg/project-inner/icmq/list.svg',
+    snippet: '/resource-svg/project-inner/icmq/list.svg',
   },
   {
-    "name": "lock",
-    "src": "/resource-svg/project-inner/icmq/lock.svg",
-    "snippet": "/resource-svg/project-inner/icmq/lock.svg"
+    name: 'lock',
+    src: '/resource-svg/project-inner/icmq/lock.svg',
+    snippet: '/resource-svg/project-inner/icmq/lock.svg',
   },
   {
-    "name": "message",
-    "src": "/resource-svg/project-inner/icmq/message.svg",
-    "snippet": "/resource-svg/project-inner/icmq/message.svg"
+    name: 'message',
+    src: '/resource-svg/project-inner/icmq/message.svg',
+    snippet: '/resource-svg/project-inner/icmq/message.svg',
   },
   {
-    "name": "money",
-    "src": "/resource-svg/project-inner/icmq/money.svg",
-    "snippet": "/resource-svg/project-inner/icmq/money.svg"
+    name: 'money',
+    src: '/resource-svg/project-inner/icmq/money.svg',
+    snippet: '/resource-svg/project-inner/icmq/money.svg',
   },
   {
-    "name": "nested",
-    "src": "/resource-svg/project-inner/icmq/nested.svg",
-    "snippet": "/resource-svg/project-inner/icmq/nested.svg"
+    name: 'nested',
+    src: '/resource-svg/project-inner/icmq/nested.svg',
+    snippet: '/resource-svg/project-inner/icmq/nested.svg',
   },
   {
-    "name": "password",
-    "src": "/resource-svg/project-inner/icmq/password.svg",
-    "snippet": "/resource-svg/project-inner/icmq/password.svg"
+    name: 'password',
+    src: '/resource-svg/project-inner/icmq/password.svg',
+    snippet: '/resource-svg/project-inner/icmq/password.svg',
   },
   {
-    "name": "people",
-    "src": "/resource-svg/project-inner/icmq/people.svg",
-    "snippet": "/resource-svg/project-inner/icmq/people.svg"
+    name: 'people',
+    src: '/resource-svg/project-inner/icmq/people.svg',
+    snippet: '/resource-svg/project-inner/icmq/people.svg',
   },
   {
-    "name": "peoples",
-    "src": "/resource-svg/project-inner/icmq/peoples.svg",
-    "snippet": "/resource-svg/project-inner/icmq/peoples.svg"
+    name: 'peoples',
+    src: '/resource-svg/project-inner/icmq/peoples.svg',
+    snippet: '/resource-svg/project-inner/icmq/peoples.svg',
   },
   {
-    "name": "qq",
-    "src": "/resource-svg/project-inner/icmq/qq.svg",
-    "snippet": "/resource-svg/project-inner/icmq/qq.svg"
+    name: 'qq',
+    src: '/resource-svg/project-inner/icmq/qq.svg',
+    snippet: '/resource-svg/project-inner/icmq/qq.svg',
   },
   {
-    "name": "shopping",
-    "src": "/resource-svg/project-inner/icmq/shopping.svg",
-    "snippet": "/resource-svg/project-inner/icmq/shopping.svg"
+    name: 'shopping',
+    src: '/resource-svg/project-inner/icmq/shopping.svg',
+    snippet: '/resource-svg/project-inner/icmq/shopping.svg',
   },
   {
-    "name": "size",
-    "src": "/resource-svg/project-inner/icmq/size.svg",
-    "snippet": "/resource-svg/project-inner/icmq/size.svg"
+    name: 'size',
+    src: '/resource-svg/project-inner/icmq/size.svg',
+    snippet: '/resource-svg/project-inner/icmq/size.svg',
   },
   {
-    "name": "star",
-    "src": "/resource-svg/project-inner/icmq/star.svg",
-    "snippet": "/resource-svg/project-inner/icmq/star.svg"
+    name: 'star',
+    src: '/resource-svg/project-inner/icmq/star.svg',
+    snippet: '/resource-svg/project-inner/icmq/star.svg',
   },
   {
-    "name": "tab",
-    "src": "/resource-svg/project-inner/icmq/tab.svg",
-    "snippet": "/resource-svg/project-inner/icmq/tab.svg"
+    name: 'tab',
+    src: '/resource-svg/project-inner/icmq/tab.svg',
+    snippet: '/resource-svg/project-inner/icmq/tab.svg',
   },
   {
-    "name": "table",
-    "src": "/resource-svg/project-inner/icmq/table.svg",
-    "snippet": "/resource-svg/project-inner/icmq/table.svg"
+    name: 'table',
+    src: '/resource-svg/project-inner/icmq/table.svg',
+    snippet: '/resource-svg/project-inner/icmq/table.svg',
   },
   {
-    "name": "theme",
-    "src": "/resource-svg/project-inner/icmq/theme.svg",
-    "snippet": "/resource-svg/project-inner/icmq/theme.svg"
+    name: 'theme',
+    src: '/resource-svg/project-inner/icmq/theme.svg',
+    snippet: '/resource-svg/project-inner/icmq/theme.svg',
   },
   {
-    "name": "tree",
-    "src": "/resource-svg/project-inner/icmq/tree.svg",
-    "snippet": "/resource-svg/project-inner/icmq/tree.svg"
+    name: 'tree',
+    src: '/resource-svg/project-inner/icmq/tree.svg',
+    snippet: '/resource-svg/project-inner/icmq/tree.svg',
   },
   {
-    "name": "user",
-    "src": "/resource-svg/project-inner/icmq/user.svg",
-    "snippet": "/resource-svg/project-inner/icmq/user.svg"
+    name: 'user',
+    src: '/resource-svg/project-inner/icmq/user.svg',
+    snippet: '/resource-svg/project-inner/icmq/user.svg',
   },
   {
-    "name": "wechat",
-    "src": "/resource-svg/project-inner/icmq/wechat.svg",
-    "snippet": "/resource-svg/project-inner/icmq/wechat.svg"
+    name: 'wechat',
+    src: '/resource-svg/project-inner/icmq/wechat.svg',
+    snippet: '/resource-svg/project-inner/icmq/wechat.svg',
   },
   {
-    "name": "zip",
-    "src": "/resource-svg/project-inner/icmq/zip.svg",
-    "snippet": "/resource-svg/project-inner/icmq/zip.svg"
+    name: 'zip',
+    src: '/resource-svg/project-inner/icmq/zip.svg',
+    snippet: '/resource-svg/project-inner/icmq/zip.svg',
   },
   {
-    "name": "activemq",
-    "src": "/resource-svg/project-inner/ipaas/activemq.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/activemq.svg"
+    name: 'activemq',
+    src: '/resource-svg/project-inner/ipaas/activemq.svg',
+    snippet: '/resource-svg/project-inner/ipaas/activemq.svg',
   },
   {
-    "name": "apiService",
-    "src": "/resource-svg/project-inner/ipaas/apiService.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/apiService.svg"
+    name: 'apiservice',
+    src: '/resource-svg/project-inner/ipaas/apiservice.svg',
+    snippet: '/resource-svg/project-inner/ipaas/apiservice.svg',
   },
   {
-    "name": "apply",
-    "src": "/resource-svg/project-inner/ipaas/apply.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/apply.svg"
+    name: 'apply',
+    src: '/resource-svg/project-inner/ipaas/apply.svg',
+    snippet: '/resource-svg/project-inner/ipaas/apply.svg',
   },
   {
-    "name": "backlog",
-    "src": "/resource-svg/project-inner/ipaas/backlog.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/backlog.svg"
+    name: 'backlog',
+    src: '/resource-svg/project-inner/ipaas/backlog.svg',
+    snippet: '/resource-svg/project-inner/ipaas/backlog.svg',
   },
   {
-    "name": "database",
-    "src": "/resource-svg/project-inner/ipaas/database.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/database.svg"
+    name: 'database',
+    src: '/resource-svg/project-inner/ipaas/database.svg',
+    snippet: '/resource-svg/project-inner/ipaas/database.svg',
   },
   {
-    "name": "db2",
-    "src": "/resource-svg/project-inner/ipaas/db2.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/db2.svg"
+    name: 'db2',
+    src: '/resource-svg/project-inner/ipaas/db2.svg',
+    snippet: '/resource-svg/project-inner/ipaas/db2.svg',
   },
   {
-    "name": "dm",
-    "src": "/resource-svg/project-inner/ipaas/dm.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/dm.svg"
+    name: 'dm',
+    src: '/resource-svg/project-inner/ipaas/dm.svg',
+    snippet: '/resource-svg/project-inner/ipaas/dm.svg',
   },
   {
-    "name": "DolphinDB",
-    "src": "/resource-svg/project-inner/ipaas/DolphinDB.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/DolphinDB.svg"
+    name: 'dolphindb',
+    src: '/resource-svg/project-inner/ipaas/dolphindb.svg',
+    snippet: '/resource-svg/project-inner/ipaas/dolphindb.svg',
   },
   {
-    "name": "doris",
-    "src": "/resource-svg/project-inner/ipaas/doris.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/doris.svg"
+    name: 'doris',
+    src: '/resource-svg/project-inner/ipaas/doris.svg',
+    snippet: '/resource-svg/project-inner/ipaas/doris.svg',
   },
   {
-    "name": "dubbo",
-    "src": "/resource-svg/project-inner/ipaas/dubbo.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/dubbo.svg"
+    name: 'dubbo',
+    src: '/resource-svg/project-inner/ipaas/dubbo.svg',
+    snippet: '/resource-svg/project-inner/ipaas/dubbo.svg',
   },
   {
-    "name": "end",
-    "src": "/resource-svg/project-inner/ipaas/end.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/end.svg"
+    name: 'end',
+    src: '/resource-svg/project-inner/ipaas/end.svg',
+    snippet: '/resource-svg/project-inner/ipaas/end.svg',
   },
   {
-    "name": "eureka",
-    "src": "/resource-svg/project-inner/ipaas/eureka.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/eureka.svg"
+    name: 'eureka',
+    src: '/resource-svg/project-inner/ipaas/eureka.svg',
+    snippet: '/resource-svg/project-inner/ipaas/eureka.svg',
   },
   {
-    "name": "file",
-    "src": "/resource-svg/project-inner/ipaas/file.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/file.svg"
+    name: 'file',
+    src: '/resource-svg/project-inner/ipaas/file.svg',
+    snippet: '/resource-svg/project-inner/ipaas/file.svg',
   },
   {
-    "name": "fileDownload",
-    "src": "/resource-svg/project-inner/ipaas/fileDownload.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/fileDownload.svg"
+    name: 'filedownload',
+    src: '/resource-svg/project-inner/ipaas/filedownload.svg',
+    snippet: '/resource-svg/project-inner/ipaas/filedownload.svg',
   },
   {
-    "name": "fileUpload",
-    "src": "/resource-svg/project-inner/ipaas/fileUpload.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/fileUpload.svg"
+    name: 'fileupload',
+    src: '/resource-svg/project-inner/ipaas/fileupload.svg',
+    snippet: '/resource-svg/project-inner/ipaas/fileupload.svg',
   },
   {
-    "name": "ftp",
-    "src": "/resource-svg/project-inner/ipaas/ftp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/ftp.svg"
+    name: 'ftp',
+    src: '/resource-svg/project-inner/ipaas/ftp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/ftp.svg',
   },
   {
-    "name": "gbase",
-    "src": "/resource-svg/project-inner/ipaas/gbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/gbase.svg"
+    name: 'gbase',
+    src: '/resource-svg/project-inner/ipaas/gbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/gbase.svg',
   },
   {
-    "name": "h2",
-    "src": "/resource-svg/project-inner/ipaas/h2.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/h2.svg"
+    name: 'h2',
+    src: '/resource-svg/project-inner/ipaas/h2.svg',
+    snippet: '/resource-svg/project-inner/ipaas/h2.svg',
   },
   {
-    "name": "hbase",
-    "src": "/resource-svg/project-inner/ipaas/hbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/hbase.svg"
+    name: 'hbase',
+    src: '/resource-svg/project-inner/ipaas/hbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/hbase.svg',
   },
   {
-    "name": "hcmq",
-    "src": "/resource-svg/project-inner/ipaas/hcmq.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/hcmq.svg"
+    name: 'hcmq',
+    src: '/resource-svg/project-inner/ipaas/hcmq.svg',
+    snippet: '/resource-svg/project-inner/ipaas/hcmq.svg',
   },
   {
-    "name": "hdfs",
-    "src": "/resource-svg/project-inner/ipaas/hdfs.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/hdfs.svg"
+    name: 'hdfs',
+    src: '/resource-svg/project-inner/ipaas/hdfs.svg',
+    snippet: '/resource-svg/project-inner/ipaas/hdfs.svg',
   },
   {
-    "name": "highgo",
-    "src": "/resource-svg/project-inner/ipaas/highgo.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/highgo.svg"
+    name: 'highgo',
+    src: '/resource-svg/project-inner/ipaas/highgo.svg',
+    snippet: '/resource-svg/project-inner/ipaas/highgo.svg',
   },
   {
-    "name": "hive",
-    "src": "/resource-svg/project-inner/ipaas/hive.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/hive.svg"
+    name: 'hive',
+    src: '/resource-svg/project-inner/ipaas/hive.svg',
+    snippet: '/resource-svg/project-inner/ipaas/hive.svg',
   },
   {
-    "name": "HL7",
-    "src": "/resource-svg/project-inner/ipaas/HL7.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/HL7.svg"
+    name: 'hl7',
+    src: '/resource-svg/project-inner/ipaas/hl7.svg',
+    snippet: '/resource-svg/project-inner/ipaas/hl7.svg',
   },
   {
-    "name": "HTTP",
-    "src": "/resource-svg/project-inner/ipaas/HTTP.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/HTTP.svg"
+    name: 'http',
+    src: '/resource-svg/project-inner/ipaas/http.svg',
+    snippet: '/resource-svg/project-inner/ipaas/http.svg',
   },
   {
-    "name": "httpclient",
-    "src": "/resource-svg/project-inner/ipaas/httpclient.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/httpclient.svg"
+    name: 'httpclient',
+    src: '/resource-svg/project-inner/ipaas/httpclient.svg',
+    snippet: '/resource-svg/project-inner/ipaas/httpclient.svg',
   },
   {
-    "name": "httpDownloadFile",
-    "src": "/resource-svg/project-inner/ipaas/httpDownloadFile.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/httpDownloadFile.svg"
+    name: 'httpdownloadfile',
+    src: '/resource-svg/project-inner/ipaas/httpdownloadfile.svg',
+    snippet: '/resource-svg/project-inner/ipaas/httpdownloadfile.svg',
   },
   {
-    "name": "httpResponse",
-    "src": "/resource-svg/project-inner/ipaas/httpResponse.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/httpResponse.svg"
+    name: 'httpresponse',
+    src: '/resource-svg/project-inner/ipaas/httpresponse.svg',
+    snippet: '/resource-svg/project-inner/ipaas/httpresponse.svg',
   },
   {
-    "name": "httpUploadFile",
-    "src": "/resource-svg/project-inner/ipaas/httpUploadFile.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/httpUploadFile.svg"
+    name: 'httpuploadfile',
+    src: '/resource-svg/project-inner/ipaas/httpuploadfile.svg',
+    snippet: '/resource-svg/project-inner/ipaas/httpuploadfile.svg',
   },
   {
-    "name": "icon-api-all",
-    "src": "/resource-svg/project-inner/ipaas/icon-api-all.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-api-all.svg"
+    name: 'icon-api-all',
+    src: '/resource-svg/project-inner/ipaas/icon-api-all.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-api-all.svg',
   },
   {
-    "name": "icon-api-out",
-    "src": "/resource-svg/project-inner/ipaas/icon-api-out.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-api-out.svg"
+    name: 'icon-api-out',
+    src: '/resource-svg/project-inner/ipaas/icon-api-out.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-api-out.svg',
   },
   {
-    "name": "icon-avg-time",
-    "src": "/resource-svg/project-inner/ipaas/icon-avg-time.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-avg-time.svg"
+    name: 'icon-avg-time',
+    src: '/resource-svg/project-inner/ipaas/icon-avg-time.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-avg-time.svg',
   },
   {
-    "name": "icon-code",
-    "src": "/resource-svg/project-inner/ipaas/icon-code.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-code.svg"
+    name: 'icon-code',
+    src: '/resource-svg/project-inner/ipaas/icon-code.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-code.svg',
   },
   {
-    "name": "icon-csharp",
-    "src": "/resource-svg/project-inner/ipaas/icon-csharp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-csharp.svg"
+    name: 'icon-csharp',
+    src: '/resource-svg/project-inner/ipaas/icon-csharp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-csharp.svg',
   },
   {
-    "name": "icon-fitview",
-    "src": "/resource-svg/project-inner/ipaas/icon-fitview.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-fitview.svg"
+    name: 'icon-fitview',
+    src: '/resource-svg/project-inner/ipaas/icon-fitview.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-fitview.svg',
   },
   {
-    "name": "icon-go",
-    "src": "/resource-svg/project-inner/ipaas/icon-go.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-go.svg"
+    name: 'icon-go',
+    src: '/resource-svg/project-inner/ipaas/icon-go.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-go.svg',
   },
   {
-    "name": "icon-java",
-    "src": "/resource-svg/project-inner/ipaas/icon-java.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-java.svg"
+    name: 'icon-java',
+    src: '/resource-svg/project-inner/ipaas/icon-java.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-java.svg',
   },
   {
-    "name": "icon-javascript",
-    "src": "/resource-svg/project-inner/ipaas/icon-javascript.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-javascript.svg"
+    name: 'icon-javascript',
+    src: '/resource-svg/project-inner/ipaas/icon-javascript.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-javascript.svg',
   },
   {
-    "name": "icon-json",
-    "src": "/resource-svg/project-inner/ipaas/icon-json.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-json.svg"
+    name: 'icon-json',
+    src: '/resource-svg/project-inner/ipaas/icon-json.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-json.svg',
   },
   {
-    "name": "icon-out-service",
-    "src": "/resource-svg/project-inner/ipaas/icon-out-service.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-out-service.svg"
+    name: 'icon-out-service',
+    src: '/resource-svg/project-inner/ipaas/icon-out-service.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-out-service.svg',
   },
   {
-    "name": "icon-php",
-    "src": "/resource-svg/project-inner/ipaas/icon-php.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-php.svg"
+    name: 'icon-php',
+    src: '/resource-svg/project-inner/ipaas/icon-php.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-php.svg',
   },
   {
-    "name": "icon-python",
-    "src": "/resource-svg/project-inner/ipaas/icon-python.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-python.svg"
+    name: 'icon-python',
+    src: '/resource-svg/project-inner/ipaas/icon-python.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-python.svg',
   },
   {
-    "name": "icon-req-count",
-    "src": "/resource-svg/project-inner/ipaas/icon-req-count.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-req-count.svg"
+    name: 'icon-req-count',
+    src: '/resource-svg/project-inner/ipaas/icon-req-count.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-req-count.svg',
   },
   {
-    "name": "icon-reset",
-    "src": "/resource-svg/project-inner/ipaas/icon-reset.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-reset.svg"
+    name: 'icon-reset',
+    src: '/resource-svg/project-inner/ipaas/icon-reset.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-reset.svg',
   },
   {
-    "name": "icon-service",
-    "src": "/resource-svg/project-inner/ipaas/icon-service.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-service.svg"
+    name: 'icon-service',
+    src: '/resource-svg/project-inner/ipaas/icon-service.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-service.svg',
   },
   {
-    "name": "icon-typescript",
-    "src": "/resource-svg/project-inner/ipaas/icon-typescript.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-typescript.svg"
+    name: 'icon-typescript',
+    src: '/resource-svg/project-inner/ipaas/icon-typescript.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-typescript.svg',
   },
   {
-    "name": "icon-user",
-    "src": "/resource-svg/project-inner/ipaas/icon-user.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/icon-user.svg"
+    name: 'icon-user',
+    src: '/resource-svg/project-inner/ipaas/icon-user.svg',
+    snippet: '/resource-svg/project-inner/ipaas/icon-user.svg',
   },
   {
-    "name": "inforbus",
-    "src": "/resource-svg/project-inner/ipaas/inforbus.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/inforbus.svg"
+    name: 'inforbus',
+    src: '/resource-svg/project-inner/ipaas/inforbus.svg',
+    snippet: '/resource-svg/project-inner/ipaas/inforbus.svg',
   },
   {
-    "name": "jms",
-    "src": "/resource-svg/project-inner/ipaas/jms.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/jms.svg"
+    name: 'jms',
+    src: '/resource-svg/project-inner/ipaas/jms.svg',
+    snippet: '/resource-svg/project-inner/ipaas/jms.svg',
   },
   {
-    "name": "kafka",
-    "src": "/resource-svg/project-inner/ipaas/kafka.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/kafka.svg"
+    name: 'kafka',
+    src: '/resource-svg/project-inner/ipaas/kafka.svg',
+    snippet: '/resource-svg/project-inner/ipaas/kafka.svg',
   },
   {
-    "name": "kingbase",
-    "src": "/resource-svg/project-inner/ipaas/kingbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/kingbase.svg"
+    name: 'kingbase',
+    src: '/resource-svg/project-inner/ipaas/kingbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/kingbase.svg',
   },
   {
-    "name": "logo",
-    "src": "/resource-svg/project-inner/ipaas/logo.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/logo.svg"
+    name: 'logo',
+    src: '/resource-svg/project-inner/ipaas/logo.svg',
+    snippet: '/resource-svg/project-inner/ipaas/logo.svg',
   },
   {
-    "name": "mail",
-    "src": "/resource-svg/project-inner/ipaas/mail.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/mail.svg"
+    name: 'mail',
+    src: '/resource-svg/project-inner/ipaas/mail.svg',
+    snippet: '/resource-svg/project-inner/ipaas/mail.svg',
   },
   {
-    "name": "mongodb",
-    "src": "/resource-svg/project-inner/ipaas/mongodb.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/mongodb.svg"
+    name: 'mongodb',
+    src: '/resource-svg/project-inner/ipaas/mongodb.svg',
+    snippet: '/resource-svg/project-inner/ipaas/mongodb.svg',
   },
   {
-    "name": "mqtt",
-    "src": "/resource-svg/project-inner/ipaas/mqtt.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/mqtt.svg"
+    name: 'mqtt',
+    src: '/resource-svg/project-inner/ipaas/mqtt.svg',
+    snippet: '/resource-svg/project-inner/ipaas/mqtt.svg',
   },
   {
-    "name": "mysql",
-    "src": "/resource-svg/project-inner/ipaas/mysql.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/mysql.svg"
+    name: 'mysql',
+    src: '/resource-svg/project-inner/ipaas/mysql.svg',
+    snippet: '/resource-svg/project-inner/ipaas/mysql.svg',
   },
   {
-    "name": "nacos",
-    "src": "/resource-svg/project-inner/ipaas/nacos.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/nacos.svg"
+    name: 'nacos',
+    src: '/resource-svg/project-inner/ipaas/nacos.svg',
+    snippet: '/resource-svg/project-inner/ipaas/nacos.svg',
   },
   {
-    "name": "oracle",
-    "src": "/resource-svg/project-inner/ipaas/oracle.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/oracle.svg"
+    name: 'oracle',
+    src: '/resource-svg/project-inner/ipaas/oracle.svg',
+    snippet: '/resource-svg/project-inner/ipaas/oracle.svg',
   },
   {
-    "name": "oscar",
-    "src": "/resource-svg/project-inner/ipaas/oscar.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/oscar.svg"
+    name: 'oscar',
+    src: '/resource-svg/project-inner/ipaas/oscar.svg',
+    snippet: '/resource-svg/project-inner/ipaas/oscar.svg',
   },
   {
-    "name": "plus",
-    "src": "/resource-svg/project-inner/ipaas/plus.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/plus.svg"
+    name: 'plus',
+    src: '/resource-svg/project-inner/ipaas/plus.svg',
+    snippet: '/resource-svg/project-inner/ipaas/plus.svg',
   },
   {
-    "name": "postgresql",
-    "src": "/resource-svg/project-inner/ipaas/postgresql.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/postgresql.svg"
+    name: 'postgresql',
+    src: '/resource-svg/project-inner/ipaas/postgresql.svg',
+    snippet: '/resource-svg/project-inner/ipaas/postgresql.svg',
   },
   {
-    "name": "SAP",
-    "src": "/resource-svg/project-inner/ipaas/SAP.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/SAP.svg"
+    name: 'sap',
+    src: '/resource-svg/project-inner/ipaas/sap.svg',
+    snippet: '/resource-svg/project-inner/ipaas/sap.svg',
   },
   {
-    "name": "socket",
-    "src": "/resource-svg/project-inner/ipaas/socket.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/socket.svg"
+    name: 'socket',
+    src: '/resource-svg/project-inner/ipaas/socket.svg',
+    snippet: '/resource-svg/project-inner/ipaas/socket.svg',
   },
   {
-    "name": "sqlserver",
-    "src": "/resource-svg/project-inner/ipaas/sqlserver.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/sqlserver.svg"
+    name: 'sqlserver',
+    src: '/resource-svg/project-inner/ipaas/sqlserver.svg',
+    snippet: '/resource-svg/project-inner/ipaas/sqlserver.svg',
   },
   {
-    "name": "activemq",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/activemq.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/activemq.svg"
+    name: 'activemq',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/activemq.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/activemq.svg',
   },
   {
-    "name": "apiService",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/apiService.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/apiService.svg"
+    name: 'apiService',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/apiService.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/apiService.svg',
   },
   {
-    "name": "apply",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/apply.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/apply.svg"
+    name: 'apply',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/apply.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/apply.svg',
   },
   {
-    "name": "backlog",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/backlog.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/backlog.svg"
+    name: 'backlog',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/backlog.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/backlog.svg',
   },
   {
-    "name": "database",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/database.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/database.svg"
+    name: 'database',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/database.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/database.svg',
   },
   {
-    "name": "db2",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/db2.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/db2.svg"
+    name: 'db2',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/db2.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/db2.svg',
   },
   {
-    "name": "dm",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/dm.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/dm.svg"
+    name: 'dm',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/dm.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/dm.svg',
   },
   {
-    "name": "DolphinDB",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/DolphinDB.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/DolphinDB.svg"
+    name: 'DolphinDB',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/DolphinDB.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/DolphinDB.svg',
   },
   {
-    "name": "doris",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/doris.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/doris.svg"
+    name: 'doris',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/doris.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/doris.svg',
   },
   {
-    "name": "dubbo",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/dubbo.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/dubbo.svg"
+    name: 'dubbo',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/dubbo.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/dubbo.svg',
   },
   {
-    "name": "end",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/end.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/end.svg"
+    name: 'end',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/end.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/end.svg',
   },
   {
-    "name": "eureka",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/eureka.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/eureka.svg"
+    name: 'eureka',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/eureka.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/eureka.svg',
   },
   {
-    "name": "file",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/file.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/file.svg"
+    name: 'file',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/file.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/file.svg',
   },
   {
-    "name": "fileDownload",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/fileDownload.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/fileDownload.svg"
+    name: 'fileDownload',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/fileDownload.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/fileDownload.svg',
   },
   {
-    "name": "fileUpload",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/fileUpload.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/fileUpload.svg"
+    name: 'fileUpload',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/fileUpload.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/fileUpload.svg',
   },
   {
-    "name": "ftp",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/ftp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/ftp.svg"
+    name: 'ftp',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/ftp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/ftp.svg',
   },
   {
-    "name": "gbase",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/gbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/gbase.svg"
+    name: 'gbase',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/gbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/gbase.svg',
   },
   {
-    "name": "h2",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/h2.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/h2.svg"
+    name: 'h2',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/h2.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/h2.svg',
   },
   {
-    "name": "hbase",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/hbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/hbase.svg"
+    name: 'hbase',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/hbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/hbase.svg',
   },
   {
-    "name": "hcmq",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/hcmq.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/hcmq.svg"
+    name: 'hcmq',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/hcmq.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/hcmq.svg',
   },
   {
-    "name": "hdfs",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/hdfs.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/hdfs.svg"
+    name: 'hdfs',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/hdfs.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/hdfs.svg',
   },
   {
-    "name": "highgo",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/highgo.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/highgo.svg"
+    name: 'highgo',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/highgo.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/highgo.svg',
   },
   {
-    "name": "hive",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/hive.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/hive.svg"
+    name: 'hive',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/hive.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/hive.svg',
   },
   {
-    "name": "HL7",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/HL7.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/HL7.svg"
+    name: 'HL7',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/HL7.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/HL7.svg',
   },
   {
-    "name": "HTTP",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/HTTP.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/HTTP.svg"
+    name: 'HTTP',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/HTTP.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/HTTP.svg',
   },
   {
-    "name": "httpclient",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/httpclient.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/httpclient.svg"
+    name: 'httpclient',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/httpclient.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/httpclient.svg',
   },
   {
-    "name": "httpDownloadFile",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/httpDownloadFile.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/httpDownloadFile.svg"
+    name: 'httpDownloadFile',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/httpDownloadFile.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/httpDownloadFile.svg',
   },
   {
-    "name": "httpResponse",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/httpResponse.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/httpResponse.svg"
+    name: 'httpResponse',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/httpResponse.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/httpResponse.svg',
   },
   {
-    "name": "httpUploadFile",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/httpUploadFile.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/httpUploadFile.svg"
+    name: 'httpUploadFile',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/httpUploadFile.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/httpUploadFile.svg',
   },
   {
-    "name": "icon-api-all",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-api-all.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-api-all.svg"
+    name: 'icon-api-all',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-api-all.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-api-all.svg',
   },
   {
-    "name": "icon-api-out",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-api-out.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-api-out.svg"
+    name: 'icon-api-out',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-api-out.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-api-out.svg',
   },
   {
-    "name": "icon-avg-time",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-avg-time.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-avg-time.svg"
+    name: 'icon-avg-time',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-avg-time.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-avg-time.svg',
   },
   {
-    "name": "icon-code",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-code.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-code.svg"
+    name: 'icon-code',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-code.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-code.svg',
   },
   {
-    "name": "icon-csharp",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-csharp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-csharp.svg"
+    name: 'icon-csharp',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-csharp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-csharp.svg',
   },
   {
-    "name": "icon-fitview",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-fitview.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-fitview.svg"
+    name: 'icon-fitview',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-fitview.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-fitview.svg',
   },
   {
-    "name": "icon-go",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-go.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-go.svg"
+    name: 'icon-go',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-go.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-go.svg',
   },
   {
-    "name": "icon-java",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-java.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-java.svg"
+    name: 'icon-java',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-java.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-java.svg',
   },
   {
-    "name": "icon-javascript",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-javascript.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-javascript.svg"
+    name: 'icon-javascript',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-javascript.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-javascript.svg',
   },
   {
-    "name": "icon-json",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-json.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-json.svg"
+    name: 'icon-json',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-json.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-json.svg',
   },
   {
-    "name": "icon-out-service",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-out-service.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-out-service.svg"
+    name: 'icon-out-service',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-out-service.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-out-service.svg',
   },
   {
-    "name": "icon-php",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-php.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-php.svg"
+    name: 'icon-php',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-php.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-php.svg',
   },
   {
-    "name": "icon-python",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-python.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-python.svg"
+    name: 'icon-python',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-python.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-python.svg',
   },
   {
-    "name": "icon-req-count",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-req-count.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-req-count.svg"
+    name: 'icon-req-count',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-req-count.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-req-count.svg',
   },
   {
-    "name": "icon-reset",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-reset.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-reset.svg"
+    name: 'icon-reset',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-reset.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-reset.svg',
   },
   {
-    "name": "icon-service",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-service.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-service.svg"
+    name: 'icon-service',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-service.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-service.svg',
   },
   {
-    "name": "icon-typescript",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-typescript.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-typescript.svg"
+    name: 'icon-typescript',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-typescript.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-typescript.svg',
   },
   {
-    "name": "icon-user",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/icon-user.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/icon-user.svg"
+    name: 'icon-user',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/icon-user.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/icon-user.svg',
   },
   {
-    "name": "inforbus",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/inforbus.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/inforbus.svg"
+    name: 'inforbus',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/inforbus.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/inforbus.svg',
   },
   {
-    "name": "jms",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/jms.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/jms.svg"
+    name: 'jms',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/jms.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/jms.svg',
   },
   {
-    "name": "kafka",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/kafka.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/kafka.svg"
+    name: 'kafka',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/kafka.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/kafka.svg',
   },
   {
-    "name": "kingbase",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/kingbase.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/kingbase.svg"
+    name: 'kingbase',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/kingbase.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/kingbase.svg',
   },
   {
-    "name": "mail",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/mail.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/mail.svg"
+    name: 'mail',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/mail.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/mail.svg',
   },
   {
-    "name": "mongodb",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/mongodb.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/mongodb.svg"
+    name: 'mongodb',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/mongodb.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/mongodb.svg',
   },
   {
-    "name": "mqtt",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/mqtt.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/mqtt.svg"
+    name: 'mqtt',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/mqtt.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/mqtt.svg',
   },
   {
-    "name": "mysql",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/mysql.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/mysql.svg"
+    name: 'mysql',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/mysql.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/mysql.svg',
   },
   {
-    "name": "nacos",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/nacos.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/nacos.svg"
+    name: 'nacos',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/nacos.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/nacos.svg',
   },
   {
-    "name": "oracle",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/oracle.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/oracle.svg"
+    name: 'oracle',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/oracle.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/oracle.svg',
   },
   {
-    "name": "oscar",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/oscar.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/oscar.svg"
+    name: 'oscar',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/oscar.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/oscar.svg',
   },
   {
-    "name": "plus",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/plus.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/plus.svg"
+    name: 'plus',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/plus.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/plus.svg',
   },
   {
-    "name": "postgresql",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/postgresql.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/postgresql.svg"
+    name: 'postgresql',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/postgresql.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/postgresql.svg',
   },
   {
-    "name": "SAP",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/SAP.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/SAP.svg"
+    name: 'SAP',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/SAP.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/SAP.svg',
   },
   {
-    "name": "socket",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/socket.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/socket.svg"
+    name: 'socket',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/socket.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/socket.svg',
   },
   {
-    "name": "sqlserver",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/sqlserver.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/sqlserver.svg"
+    name: 'sqlserver',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/sqlserver.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/sqlserver.svg',
   },
   {
-    "name": "tcp",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/tcp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/tcp.svg"
+    name: 'tcp',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/tcp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/tcp.svg',
   },
   {
-    "name": "timer",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/timer.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/timer.svg"
+    name: 'timer',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/timer.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/timer.svg',
   },
   {
-    "name": "udp",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/udp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/udp.svg"
+    name: 'udp',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/udp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/udp.svg',
   },
   {
-    "name": "webservice",
-    "src": "/resource-svg/project-inner/ipaas/svgIcons/webservice.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/svgIcons/webservice.svg"
+    name: 'webservice',
+    src: '/resource-svg/project-inner/ipaas/svgIcons/webservice.svg',
+    snippet: '/resource-svg/project-inner/ipaas/svgIcons/webservice.svg',
   },
   {
-    "name": "tcp",
-    "src": "/resource-svg/project-inner/ipaas/tcp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/tcp.svg"
+    name: 'tcp',
+    src: '/resource-svg/project-inner/ipaas/tcp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/tcp.svg',
   },
   {
-    "name": "timer",
-    "src": "/resource-svg/project-inner/ipaas/timer.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/timer.svg"
+    name: 'timer',
+    src: '/resource-svg/project-inner/ipaas/timer.svg',
+    snippet: '/resource-svg/project-inner/ipaas/timer.svg',
   },
   {
-    "name": "udp",
-    "src": "/resource-svg/project-inner/ipaas/udp.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/udp.svg"
+    name: 'udp',
+    src: '/resource-svg/project-inner/ipaas/udp.svg',
+    snippet: '/resource-svg/project-inner/ipaas/udp.svg',
   },
   {
-    "name": "webservice",
-    "src": "/resource-svg/project-inner/ipaas/webservice.svg",
-    "snippet": "/resource-svg/project-inner/ipaas/webservice.svg"
+    name: 'webservice',
+    src: '/resource-svg/project-inner/ipaas/webservice.svg',
+    snippet: '/resource-svg/project-inner/ipaas/webservice.svg',
   },
   {
-    "name": "iconfont",
-    "src": "/resource-svg/project-inner/lb/iconfont.svg",
-    "snippet": "/resource-svg/project-inner/lb/iconfont.svg"
+    name: 'iconfont',
+    src: '/resource-svg/project-inner/lb/iconfont.svg',
+    snippet: '/resource-svg/project-inner/lb/iconfont.svg',
   },
   {
-    "name": "databese",
-    "src": "/resource-svg/project-inner/mq/databese.svg",
-    "snippet": "/resource-svg/project-inner/mq/databese.svg"
+    name: 'databese',
+    src: '/resource-svg/project-inner/mq/databese.svg',
+    snippet: '/resource-svg/project-inner/mq/databese.svg',
   },
   {
-    "name": "mqerror",
-    "src": "/resource-svg/project-inner/mq/mqerror.svg",
-    "snippet": "/resource-svg/project-inner/mq/mqerror.svg"
+    name: 'mqerror',
+    src: '/resource-svg/project-inner/mq/mqerror.svg',
+    snippet: '/resource-svg/project-inner/mq/mqerror.svg',
   },
   {
-    "name": "nodems",
-    "src": "/resource-svg/project-inner/mq/nodems.svg",
-    "snippet": "/resource-svg/project-inner/mq/nodems.svg"
+    name: 'nodems',
+    src: '/resource-svg/project-inner/mq/nodems.svg',
+    snippet: '/resource-svg/project-inner/mq/nodems.svg',
   },
   {
-    "name": "nodeoff",
-    "src": "/resource-svg/project-inner/mq/nodeoff.svg",
-    "snippet": "/resource-svg/project-inner/mq/nodeoff.svg"
+    name: 'nodeoff',
+    src: '/resource-svg/project-inner/mq/nodeoff.svg',
+    snippet: '/resource-svg/project-inner/mq/nodeoff.svg',
   },
   {
-    "name": "nodeon",
-    "src": "/resource-svg/project-inner/mq/nodeon.svg",
-    "snippet": "/resource-svg/project-inner/mq/nodeon.svg"
+    name: 'nodeon',
+    src: '/resource-svg/project-inner/mq/nodeon.svg',
+    snippet: '/resource-svg/project-inner/mq/nodeon.svg',
   },
   {
-    "name": "qqq",
-    "src": "/resource-svg/project-inner/mq/qqq.svg",
-    "snippet": "/resource-svg/project-inner/mq/qqq.svg"
+    name: 'qqq',
+    src: '/resource-svg/project-inner/mq/qqq.svg',
+    snippet: '/resource-svg/project-inner/mq/qqq.svg',
   },
   {
-    "name": "logo-elastic-search-color-64",
-    "src": "/resource-svg/project-inner/paas/logo-elastic-search-color-64.svg",
-    "snippet": "/resource-svg/project-inner/paas/logo-elastic-search-color-64.svg"
+    name: 'logo-elastic-search-color-64',
+    src: '/resource-svg/project-inner/paas/logo-elastic-search-color-64.svg',
+    snippet: '/resource-svg/project-inner/paas/logo-elastic-search-color-64.svg',
   },
   {
-    "name": "logo-light.66b4893e",
-    "src": "/resource-svg/project-inner/paas/logo-light.66b4893e.svg",
-    "snippet": "/resource-svg/project-inner/paas/logo-light.66b4893e.svg"
+    name: 'logo-light.66b4893e',
+    src: '/resource-svg/project-inner/paas/logo-light.66b4893e.svg',
+    snippet: '/resource-svg/project-inner/paas/logo-light.66b4893e.svg',
   },
   {
-    "name": "_gongju",
-    "src": "/resource-svg/project-inner/sdt_mobile/_gongju.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/_gongju.svg"
+    name: '_gongju',
+    src: '/resource-svg/project-inner/sdt_mobile/_gongju.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/_gongju.svg',
   },
   {
-    "name": "cunruzijin",
-    "src": "/resource-svg/project-inner/sdt_mobile/cunruzijin.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/cunruzijin.svg"
+    name: 'cunruzijin',
+    src: '/resource-svg/project-inner/sdt_mobile/cunruzijin.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/cunruzijin.svg',
   },
   {
-    "name": "drxx02",
-    "src": "/resource-svg/project-inner/sdt_mobile/drxx02.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/drxx02.svg"
+    name: 'drxx02',
+    src: '/resource-svg/project-inner/sdt_mobile/drxx02.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/drxx02.svg',
   },
   {
-    "name": "duanshipingongju",
-    "src": "/resource-svg/project-inner/sdt_mobile/duanshipingongju.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/duanshipingongju.svg"
+    name: 'duanshipingongju',
+    src: '/resource-svg/project-inner/sdt_mobile/duanshipingongju.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/duanshipingongju.svg',
   },
   {
-    "name": "messageBlue",
-    "src": "/resource-svg/project-inner/sdt_mobile/messageBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/messageBlue.svg"
+    name: 'messageblue',
+    src: '/resource-svg/project-inner/sdt_mobile/messageblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/messageblue.svg',
   },
   {
-    "name": "messageCyan",
-    "src": "/resource-svg/project-inner/sdt_mobile/messageCyan.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/messageCyan.svg"
+    name: 'messagecyan',
+    src: '/resource-svg/project-inner/sdt_mobile/messagecyan.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/messagecyan.svg',
   },
   {
-    "name": "messageGreen",
-    "src": "/resource-svg/project-inner/sdt_mobile/messageGreen.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/messageGreen.svg"
+    name: 'messagegreen',
+    src: '/resource-svg/project-inner/sdt_mobile/messagegreen.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/messagegreen.svg',
   },
   {
-    "name": "messageRed",
-    "src": "/resource-svg/project-inner/sdt_mobile/messageRed.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/messageRed.svg"
+    name: 'messagered',
+    src: '/resource-svg/project-inner/sdt_mobile/messagered.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/messagered.svg',
   },
   {
-    "name": "searchBlue",
-    "src": "/resource-svg/project-inner/sdt_mobile/searchBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/searchBlue.svg"
+    name: 'searchblue',
+    src: '/resource-svg/project-inner/sdt_mobile/searchblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/searchblue.svg',
   },
   {
-    "name": "searchCyan",
-    "src": "/resource-svg/project-inner/sdt_mobile/searchCyan.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/searchCyan.svg"
+    name: 'searchcyan',
+    src: '/resource-svg/project-inner/sdt_mobile/searchcyan.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/searchcyan.svg',
   },
   {
-    "name": "searchGreen",
-    "src": "/resource-svg/project-inner/sdt_mobile/searchGreen.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/searchGreen.svg"
+    name: 'searchgreen',
+    src: '/resource-svg/project-inner/sdt_mobile/searchgreen.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/searchgreen.svg',
   },
   {
-    "name": "searchRed",
-    "src": "/resource-svg/project-inner/sdt_mobile/searchRed.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/searchRed.svg"
+    name: 'searchred',
+    src: '/resource-svg/project-inner/sdt_mobile/searchred.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/searchred.svg',
   },
   {
-    "name": "searchWhite",
-    "src": "/resource-svg/project-inner/sdt_mobile/searchWhite.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/searchWhite.svg"
+    name: 'searchwhite',
+    src: '/resource-svg/project-inner/sdt_mobile/searchwhite.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/searchwhite.svg',
   },
   {
-    "name": "settingBlue",
-    "src": "/resource-svg/project-inner/sdt_mobile/settingBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/settingBlue.svg"
+    name: 'settingblue',
+    src: '/resource-svg/project-inner/sdt_mobile/settingblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/settingblue.svg',
   },
   {
-    "name": "settingCyan",
-    "src": "/resource-svg/project-inner/sdt_mobile/settingCyan.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/settingCyan.svg"
+    name: 'settingcyan',
+    src: '/resource-svg/project-inner/sdt_mobile/settingcyan.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/settingcyan.svg',
   },
   {
-    "name": "settingGreen",
-    "src": "/resource-svg/project-inner/sdt_mobile/settingGreen.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/settingGreen.svg"
+    name: 'settinggreen',
+    src: '/resource-svg/project-inner/sdt_mobile/settinggreen.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/settinggreen.svg',
   },
   {
-    "name": "settingRed",
-    "src": "/resource-svg/project-inner/sdt_mobile/settingRed.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/settingRed.svg"
+    name: 'settingred',
+    src: '/resource-svg/project-inner/sdt_mobile/settingred.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/settingred.svg',
   },
   {
-    "name": "settingWhite",
-    "src": "/resource-svg/project-inner/sdt_mobile/settingWhite.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/settingWhite.svg"
+    name: 'settingwhite',
+    src: '/resource-svg/project-inner/sdt_mobile/settingwhite.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/settingwhite.svg',
   },
   {
-    "name": "xitong",
-    "src": "/resource-svg/project-inner/sdt_mobile/xitong.svg",
-    "snippet": "/resource-svg/project-inner/sdt_mobile/xitong.svg"
+    name: 'xitong',
+    src: '/resource-svg/project-inner/sdt_mobile/xitong.svg',
+    snippet: '/resource-svg/project-inner/sdt_mobile/xitong.svg',
   },
   {
-    "name": "_gongju",
-    "src": "/resource-svg/project-inner/sdt_pc/_gongju.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/_gongju.svg"
+    name: '_gongju',
+    src: '/resource-svg/project-inner/sdt_pc/_gongju.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/_gongju.svg',
   },
   {
-    "name": "active_date",
-    "src": "/resource-svg/project-inner/sdt_pc/active_date.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/active_date.svg"
+    name: 'active_date',
+    src: '/resource-svg/project-inner/sdt_pc/active_date.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/active_date.svg',
   },
   {
-    "name": "active_fire",
-    "src": "/resource-svg/project-inner/sdt_pc/active_fire.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/active_fire.svg"
+    name: 'active_fire',
+    src: '/resource-svg/project-inner/sdt_pc/active_fire.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/active_fire.svg',
   },
   {
-    "name": "appTJ",
-    "src": "/resource-svg/project-inner/sdt_pc/appTJ.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/appTJ.svg"
+    name: 'apptj',
+    src: '/resource-svg/project-inner/sdt_pc/apptj.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/apptj.svg',
   },
   {
-    "name": "chuangjianyingyong",
-    "src": "/resource-svg/project-inner/sdt_pc/chuangjianyingyong.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/chuangjianyingyong.svg"
+    name: 'chuangjianyingyong',
+    src: '/resource-svg/project-inner/sdt_pc/chuangjianyingyong.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/chuangjianyingyong.svg',
   },
   {
-    "name": "cunruzijin",
-    "src": "/resource-svg/project-inner/sdt_pc/cunruzijin.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/cunruzijin.svg"
+    name: 'cunruzijin',
+    src: '/resource-svg/project-inner/sdt_pc/cunruzijin.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/cunruzijin.svg',
   },
   {
-    "name": "dbTJ",
-    "src": "/resource-svg/project-inner/sdt_pc/dbTJ.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/dbTJ.svg"
+    name: 'dbtj',
+    src: '/resource-svg/project-inner/sdt_pc/dbtj.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/dbtj.svg',
   },
   {
-    "name": "dianji",
-    "src": "/resource-svg/project-inner/sdt_pc/dianji.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/dianji.svg"
+    name: 'dianji',
+    src: '/resource-svg/project-inner/sdt_pc/dianji.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/dianji.svg',
   },
   {
-    "name": "download",
-    "src": "/resource-svg/project-inner/sdt_pc/download.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/download.svg"
+    name: 'download',
+    src: '/resource-svg/project-inner/sdt_pc/download.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/download.svg',
   },
   {
-    "name": "downloadcolor",
-    "src": "/resource-svg/project-inner/sdt_pc/downloadcolor.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/downloadcolor.svg"
+    name: 'downloadcolor',
+    src: '/resource-svg/project-inner/sdt_pc/downloadcolor.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/downloadcolor.svg',
   },
   {
-    "name": "drxx02",
-    "src": "/resource-svg/project-inner/sdt_pc/drxx02.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/drxx02.svg"
+    name: 'drxx02',
+    src: '/resource-svg/project-inner/sdt_pc/drxx02.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/drxx02.svg',
   },
   {
-    "name": "duanshipingongju",
-    "src": "/resource-svg/project-inner/sdt_pc/duanshipingongju.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/duanshipingongju.svg"
+    name: 'duanshipingongju',
+    src: '/resource-svg/project-inner/sdt_pc/duanshipingongju.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/duanshipingongju.svg',
   },
   {
-    "name": "exit",
-    "src": "/resource-svg/project-inner/sdt_pc/exit.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/exit.svg"
+    name: 'exit',
+    src: '/resource-svg/project-inner/sdt_pc/exit.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/exit.svg',
   },
   {
-    "name": "file_7Z",
-    "src": "/resource-svg/project-inner/sdt_pc/file_7Z.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_7Z.svg"
+    name: 'file_7Z',
+    src: '/resource-svg/project-inner/sdt_pc/file_7Z.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_7Z.svg',
   },
   {
-    "name": "file_agency",
-    "src": "/resource-svg/project-inner/sdt_pc/file_agency.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_agency.svg"
+    name: 'file_agency',
+    src: '/resource-svg/project-inner/sdt_pc/file_agency.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_agency.svg',
   },
   {
-    "name": "file_agencycolor",
-    "src": "/resource-svg/project-inner/sdt_pc/file_agencycolor.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_agencycolor.svg"
+    name: 'file_agencycolor',
+    src: '/resource-svg/project-inner/sdt_pc/file_agencycolor.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_agencycolor.svg',
   },
   {
-    "name": "file_AI",
-    "src": "/resource-svg/project-inner/sdt_pc/file_AI.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_AI.svg"
+    name: 'file_AI',
+    src: '/resource-svg/project-inner/sdt_pc/file_AI.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_AI.svg',
   },
   {
-    "name": "file_AVI",
-    "src": "/resource-svg/project-inner/sdt_pc/file_AVI.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_AVI.svg"
+    name: 'file_AVI',
+    src: '/resource-svg/project-inner/sdt_pc/file_AVI.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_AVI.svg',
   },
   {
-    "name": "file_BMP",
-    "src": "/resource-svg/project-inner/sdt_pc/file_BMP.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_BMP.svg"
+    name: 'file_BMP',
+    src: '/resource-svg/project-inner/sdt_pc/file_BMP.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_BMP.svg',
   },
   {
-    "name": "file_common",
-    "src": "/resource-svg/project-inner/sdt_pc/file_common.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_common.svg"
+    name: 'file_common',
+    src: '/resource-svg/project-inner/sdt_pc/file_common.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_common.svg',
   },
   {
-    "name": "file_CSV",
-    "src": "/resource-svg/project-inner/sdt_pc/file_CSV.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_CSV.svg"
+    name: 'file_CSV',
+    src: '/resource-svg/project-inner/sdt_pc/file_CSV.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_CSV.svg',
   },
   {
-    "name": "file_DOC",
-    "src": "/resource-svg/project-inner/sdt_pc/file_DOC.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_DOC.svg"
+    name: 'file_DOC',
+    src: '/resource-svg/project-inner/sdt_pc/file_DOC.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_DOC.svg',
   },
   {
-    "name": "file_DOCX",
-    "src": "/resource-svg/project-inner/sdt_pc/file_DOCX.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_DOCX.svg"
+    name: 'file_DOCX',
+    src: '/resource-svg/project-inner/sdt_pc/file_DOCX.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_DOCX.svg',
   },
   {
-    "name": "file_edit",
-    "src": "/resource-svg/project-inner/sdt_pc/file_edit.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_edit.svg"
+    name: 'file_edit',
+    src: '/resource-svg/project-inner/sdt_pc/file_edit.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_edit.svg',
   },
   {
-    "name": "file_EPS",
-    "src": "/resource-svg/project-inner/sdt_pc/file_EPS.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_EPS.svg"
+    name: 'file_EPS',
+    src: '/resource-svg/project-inner/sdt_pc/file_EPS.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_EPS.svg',
   },
   {
-    "name": "file_EXE",
-    "src": "/resource-svg/project-inner/sdt_pc/file_EXE.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_EXE.svg"
+    name: 'file_EXE',
+    src: '/resource-svg/project-inner/sdt_pc/file_EXE.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_EXE.svg',
   },
   {
-    "name": "file_FLV",
-    "src": "/resource-svg/project-inner/sdt_pc/file_FLV.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_FLV.svg"
+    name: 'file_FLV',
+    src: '/resource-svg/project-inner/sdt_pc/file_FLV.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_FLV.svg',
   },
   {
-    "name": "file_GIF",
-    "src": "/resource-svg/project-inner/sdt_pc/file_GIF.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_GIF.svg"
+    name: 'file_GIF',
+    src: '/resource-svg/project-inner/sdt_pc/file_GIF.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_GIF.svg',
   },
   {
-    "name": "file_HTML",
-    "src": "/resource-svg/project-inner/sdt_pc/file_HTML.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_HTML.svg"
+    name: 'file_HTML',
+    src: '/resource-svg/project-inner/sdt_pc/file_HTML.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_HTML.svg',
   },
   {
-    "name": "file_JAR",
-    "src": "/resource-svg/project-inner/sdt_pc/file_JAR.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_JAR.svg"
+    name: 'file_JAR',
+    src: '/resource-svg/project-inner/sdt_pc/file_JAR.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_JAR.svg',
   },
   {
-    "name": "file_JPEG",
-    "src": "/resource-svg/project-inner/sdt_pc/file_JPEG.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_JPEG.svg"
+    name: 'file_JPEG',
+    src: '/resource-svg/project-inner/sdt_pc/file_JPEG.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_JPEG.svg',
   },
   {
-    "name": "file_JPG",
-    "src": "/resource-svg/project-inner/sdt_pc/file_JPG.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_JPG.svg"
+    name: 'file_JPG',
+    src: '/resource-svg/project-inner/sdt_pc/file_JPG.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_JPG.svg',
   },
   {
-    "name": "file_KEYNOTE",
-    "src": "/resource-svg/project-inner/sdt_pc/file_KEYNOTE.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_KEYNOTE.svg"
+    name: 'file_KEYNOTE',
+    src: '/resource-svg/project-inner/sdt_pc/file_KEYNOTE.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_KEYNOTE.svg',
   },
   {
-    "name": "file_loading",
-    "src": "/resource-svg/project-inner/sdt_pc/file_loading.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_loading.svg"
+    name: 'file_loading',
+    src: '/resource-svg/project-inner/sdt_pc/file_loading.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_loading.svg',
   },
   {
-    "name": "file_MOV",
-    "src": "/resource-svg/project-inner/sdt_pc/file_MOV.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_MOV.svg"
+    name: 'file_MOV',
+    src: '/resource-svg/project-inner/sdt_pc/file_MOV.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_MOV.svg',
   },
   {
-    "name": "file_MP3",
-    "src": "/resource-svg/project-inner/sdt_pc/file_MP3.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_MP3.svg"
+    name: 'file_MP3',
+    src: '/resource-svg/project-inner/sdt_pc/file_MP3.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_MP3.svg',
   },
   {
-    "name": "file_MP4",
-    "src": "/resource-svg/project-inner/sdt_pc/file_MP4.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_MP4.svg"
+    name: 'file_MP4',
+    src: '/resource-svg/project-inner/sdt_pc/file_MP4.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_MP4.svg',
   },
   {
-    "name": "file_OFD",
-    "src": "/resource-svg/project-inner/sdt_pc/file_OFD.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_OFD.svg"
+    name: 'file_OFD',
+    src: '/resource-svg/project-inner/sdt_pc/file_OFD.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_OFD.svg',
   },
   {
-    "name": "file_PDF",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PDF.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PDF.svg"
+    name: 'file_PDF',
+    src: '/resource-svg/project-inner/sdt_pc/file_PDF.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PDF.svg',
   },
   {
-    "name": "file_PNG",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PNG.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PNG.svg"
+    name: 'file_PNG',
+    src: '/resource-svg/project-inner/sdt_pc/file_PNG.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PNG.svg',
   },
   {
-    "name": "file_PPT",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PPT.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PPT.svg"
+    name: 'file_PPT',
+    src: '/resource-svg/project-inner/sdt_pc/file_PPT.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PPT.svg',
   },
   {
-    "name": "file_PPTX",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PPTX.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PPTX.svg"
+    name: 'file_PPTX',
+    src: '/resource-svg/project-inner/sdt_pc/file_PPTX.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PPTX.svg',
   },
   {
-    "name": "file_PSB",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PSB.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PSB.svg"
+    name: 'file_PSB',
+    src: '/resource-svg/project-inner/sdt_pc/file_PSB.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PSB.svg',
   },
   {
-    "name": "file_PSD",
-    "src": "/resource-svg/project-inner/sdt_pc/file_PSD.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_PSD.svg"
+    name: 'file_PSD',
+    src: '/resource-svg/project-inner/sdt_pc/file_PSD.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_PSD.svg',
   },
   {
-    "name": "file_RAR",
-    "src": "/resource-svg/project-inner/sdt_pc/file_RAR.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_RAR.svg"
+    name: 'file_RAR',
+    src: '/resource-svg/project-inner/sdt_pc/file_RAR.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_RAR.svg',
   },
   {
-    "name": "file_relevance",
-    "src": "/resource-svg/project-inner/sdt_pc/file_relevance.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_relevance.svg"
+    name: 'file_relevance',
+    src: '/resource-svg/project-inner/sdt_pc/file_relevance.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_relevance.svg',
   },
   {
-    "name": "file_RM",
-    "src": "/resource-svg/project-inner/sdt_pc/file_RM.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_RM.svg"
+    name: 'file_RM',
+    src: '/resource-svg/project-inner/sdt_pc/file_RM.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_RM.svg',
   },
   {
-    "name": "file_RP",
-    "src": "/resource-svg/project-inner/sdt_pc/file_RP.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_RP.svg"
+    name: 'file_RP',
+    src: '/resource-svg/project-inner/sdt_pc/file_RP.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_RP.svg',
   },
   {
-    "name": "file_SVG",
-    "src": "/resource-svg/project-inner/sdt_pc/file_SVG.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_SVG.svg"
+    name: 'file_SVG',
+    src: '/resource-svg/project-inner/sdt_pc/file_SVG.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_SVG.svg',
   },
   {
-    "name": "file_SWF",
-    "src": "/resource-svg/project-inner/sdt_pc/file_SWF.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_SWF.svg"
+    name: 'file_SWF',
+    src: '/resource-svg/project-inner/sdt_pc/file_SWF.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_SWF.svg',
   },
   {
-    "name": "file_t",
-    "src": "/resource-svg/project-inner/sdt_pc/file_t.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_t.svg"
+    name: 'file_t',
+    src: '/resource-svg/project-inner/sdt_pc/file_t.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_t.svg',
   },
   {
-    "name": "file_t2",
-    "src": "/resource-svg/project-inner/sdt_pc/file_t2.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_t2.svg"
+    name: 'file_t2',
+    src: '/resource-svg/project-inner/sdt_pc/file_t2.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_t2.svg',
   },
   {
-    "name": "file_TAR",
-    "src": "/resource-svg/project-inner/sdt_pc/file_TAR.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_TAR.svg"
+    name: 'file_TAR',
+    src: '/resource-svg/project-inner/sdt_pc/file_TAR.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_TAR.svg',
   },
   {
-    "name": "file_TIF",
-    "src": "/resource-svg/project-inner/sdt_pc/file_TIF.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_TIF.svg"
+    name: 'file_TIF',
+    src: '/resource-svg/project-inner/sdt_pc/file_TIF.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_TIF.svg',
   },
   {
-    "name": "file_top",
-    "src": "/resource-svg/project-inner/sdt_pc/file_top.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_top.svg"
+    name: 'file_top',
+    src: '/resource-svg/project-inner/sdt_pc/file_top.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_top.svg',
   },
   {
-    "name": "file_topcolor",
-    "src": "/resource-svg/project-inner/sdt_pc/file_topcolor.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_topcolor.svg"
+    name: 'file_topcolor',
+    src: '/resource-svg/project-inner/sdt_pc/file_topcolor.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_topcolor.svg',
   },
   {
-    "name": "file_TXT",
-    "src": "/resource-svg/project-inner/sdt_pc/file_TXT.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_TXT.svg"
+    name: 'file_TXT',
+    src: '/resource-svg/project-inner/sdt_pc/file_TXT.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_TXT.svg',
   },
   {
-    "name": "file_WEBP",
-    "src": "/resource-svg/project-inner/sdt_pc/file_WEBP.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_WEBP.svg"
+    name: 'file_WEBP',
+    src: '/resource-svg/project-inner/sdt_pc/file_WEBP.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_WEBP.svg',
   },
   {
-    "name": "file_WPS",
-    "src": "/resource-svg/project-inner/sdt_pc/file_WPS.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_WPS.svg"
+    name: 'file_WPS',
+    src: '/resource-svg/project-inner/sdt_pc/file_WPS.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_WPS.svg',
   },
   {
-    "name": "file_XLS",
-    "src": "/resource-svg/project-inner/sdt_pc/file_XLS.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_XLS.svg"
+    name: 'file_XLS',
+    src: '/resource-svg/project-inner/sdt_pc/file_XLS.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_XLS.svg',
   },
   {
-    "name": "file_XLSX",
-    "src": "/resource-svg/project-inner/sdt_pc/file_XLSX.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_XLSX.svg"
+    name: 'file_XLSX',
+    src: '/resource-svg/project-inner/sdt_pc/file_XLSX.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_XLSX.svg',
   },
   {
-    "name": "file_XSL",
-    "src": "/resource-svg/project-inner/sdt_pc/file_XSL.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_XSL.svg"
+    name: 'file_XSL',
+    src: '/resource-svg/project-inner/sdt_pc/file_XSL.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_XSL.svg',
   },
   {
-    "name": "file_ZIP",
-    "src": "/resource-svg/project-inner/sdt_pc/file_ZIP.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file_ZIP.svg"
+    name: 'file_ZIP',
+    src: '/resource-svg/project-inner/sdt_pc/file_ZIP.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file_ZIP.svg',
   },
   {
-    "name": "file",
-    "src": "/resource-svg/project-inner/sdt_pc/file.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/file.svg"
+    name: 'file',
+    src: '/resource-svg/project-inner/sdt_pc/file.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/file.svg',
   },
   {
-    "name": "filemanager1",
-    "src": "/resource-svg/project-inner/sdt_pc/filemanager1.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/filemanager1.svg"
+    name: 'filemanager1',
+    src: '/resource-svg/project-inner/sdt_pc/filemanager1.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/filemanager1.svg',
   },
   {
-    "name": "fileSec",
-    "src": "/resource-svg/project-inner/sdt_pc/fileSec.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/fileSec.svg"
+    name: 'filesec',
+    src: '/resource-svg/project-inner/sdt_pc/filesec.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/filesec.svg',
   },
   {
-    "name": "fileupload",
-    "src": "/resource-svg/project-inner/sdt_pc/fileupload.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/fileupload.svg"
+    name: 'fileupload',
+    src: '/resource-svg/project-inner/sdt_pc/fileupload.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/fileupload.svg',
   },
   {
-    "name": "folder",
-    "src": "/resource-svg/project-inner/sdt_pc/folder.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/folder.svg"
+    name: 'folder',
+    src: '/resource-svg/project-inner/sdt_pc/folder.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/folder.svg',
   },
   {
-    "name": "home",
-    "src": "/resource-svg/project-inner/sdt_pc/home.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/home.svg"
+    name: 'home',
+    src: '/resource-svg/project-inner/sdt_pc/home.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/home.svg',
   },
   {
-    "name": "homelogoBlue",
-    "src": "/resource-svg/project-inner/sdt_pc/homelogoBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/homelogoBlue.svg"
+    name: 'homelogoblue',
+    src: '/resource-svg/project-inner/sdt_pc/homelogoblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/homelogoblue.svg',
   },
   {
-    "name": "homelogoCyan",
-    "src": "/resource-svg/project-inner/sdt_pc/homelogoCyan.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/homelogoCyan.svg"
+    name: 'homelogocyan',
+    src: '/resource-svg/project-inner/sdt_pc/homelogocyan.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/homelogocyan.svg',
   },
   {
-    "name": "homelogoGreen",
-    "src": "/resource-svg/project-inner/sdt_pc/homelogoGreen.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/homelogoGreen.svg"
+    name: 'homelogogreen',
+    src: '/resource-svg/project-inner/sdt_pc/homelogogreen.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/homelogogreen.svg',
   },
   {
-    "name": "homelogoRed",
-    "src": "/resource-svg/project-inner/sdt_pc/homelogoRed.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/homelogoRed.svg"
+    name: 'homelogored',
+    src: '/resource-svg/project-inner/sdt_pc/homelogored.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/homelogored.svg',
   },
   {
-    "name": "LogoWhite",
-    "src": "/resource-svg/project-inner/sdt_pc/LogoWhite.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/LogoWhite.svg"
+    name: 'logowhite',
+    src: '/resource-svg/project-inner/sdt_pc/logowhite.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/logowhite.svg',
   },
   {
-    "name": "searchBlue",
-    "src": "/resource-svg/project-inner/sdt_pc/searchBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/searchBlue.svg"
+    name: 'searchblue',
+    src: '/resource-svg/project-inner/sdt_pc/searchblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/searchblue.svg',
   },
   {
-    "name": "searchWhite",
-    "src": "/resource-svg/project-inner/sdt_pc/searchWhite.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/searchWhite.svg"
+    name: 'searchwhite',
+    src: '/resource-svg/project-inner/sdt_pc/searchwhite.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/searchwhite.svg',
   },
   {
-    "name": "syshome",
-    "src": "/resource-svg/project-inner/sdt_pc/syshome.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/syshome.svg"
+    name: 'syshome',
+    src: '/resource-svg/project-inner/sdt_pc/syshome.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/syshome.svg',
   },
   {
-    "name": "syshome1",
-    "src": "/resource-svg/project-inner/sdt_pc/syshome1.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/syshome1.svg"
+    name: 'syshome1',
+    src: '/resource-svg/project-inner/sdt_pc/syshome1.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/syshome1.svg',
   },
   {
-    "name": "toolTJ",
-    "src": "/resource-svg/project-inner/sdt_pc/toolTJ.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/toolTJ.svg"
+    name: 'tooltj',
+    src: '/resource-svg/project-inner/sdt_pc/tooltj.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/tooltj.svg',
   },
   {
-    "name": "waveBlue",
-    "src": "/resource-svg/project-inner/sdt_pc/waveBlue.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/waveBlue.svg"
+    name: 'waveblue',
+    src: '/resource-svg/project-inner/sdt_pc/waveblue.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/waveblue.svg',
   },
   {
-    "name": "waveCyan",
-    "src": "/resource-svg/project-inner/sdt_pc/waveCyan.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/waveCyan.svg"
+    name: 'wavecyan',
+    src: '/resource-svg/project-inner/sdt_pc/wavecyan.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/wavecyan.svg',
   },
   {
-    "name": "waveGreen",
-    "src": "/resource-svg/project-inner/sdt_pc/waveGreen.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/waveGreen.svg"
+    name: 'wavegreen',
+    src: '/resource-svg/project-inner/sdt_pc/wavegreen.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/wavegreen.svg',
   },
   {
-    "name": "waveRed",
-    "src": "/resource-svg/project-inner/sdt_pc/waveRed.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/waveRed.svg"
+    name: 'wavered',
+    src: '/resource-svg/project-inner/sdt_pc/wavered.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/wavered.svg',
   },
   {
-    "name": "xitong",
-    "src": "/resource-svg/project-inner/sdt_pc/xitong.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/xitong.svg"
+    name: 'xitong',
+    src: '/resource-svg/project-inner/sdt_pc/xitong.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/xitong.svg',
   },
   {
-    "name": "yingyong",
-    "src": "/resource-svg/project-inner/sdt_pc/yingyong.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/yingyong.svg"
+    name: 'yingyong',
+    src: '/resource-svg/project-inner/sdt_pc/yingyong.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/yingyong.svg',
   },
   {
-    "name": "yingyongxuanzhong",
-    "src": "/resource-svg/project-inner/sdt_pc/yingyongxuanzhong.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/yingyongxuanzhong.svg"
+    name: 'yingyongxuanzhong',
+    src: '/resource-svg/project-inner/sdt_pc/yingyongxuanzhong.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/yingyongxuanzhong.svg',
   },
   {
-    "name": "yonghu",
-    "src": "/resource-svg/project-inner/sdt_pc/yonghu.svg",
-    "snippet": "/resource-svg/project-inner/sdt_pc/yonghu.svg"
+    name: 'yonghu',
+    src: '/resource-svg/project-inner/sdt_pc/yonghu.svg',
+    snippet: '/resource-svg/project-inner/sdt_pc/yonghu.svg',
   },
   {
-    "name": "404",
-    "src": "/resource-svg/project-inner/ump/404.svg",
-    "snippet": "/resource-svg/project-inner/ump/404.svg"
+    name: '404',
+    src: '/resource-svg/project-inner/ump/404.svg',
+    snippet: '/resource-svg/project-inner/ump/404.svg',
   },
   {
-    "name": "背景1",
-    "src": "/resource-svg/project-inner/ump/背景1.svg",
-    "snippet": "/resource-svg/project-inner/ump/背景1.svg"
+    name: 'add_circle',
+    src: '/resource-svg/project-inner/ump/add_circle.svg',
+    snippet: '/resource-svg/project-inner/ump/add_circle.svg',
   },
   {
-    "name": "背景2",
-    "src": "/resource-svg/project-inner/ump/背景2.svg",
-    "snippet": "/resource-svg/project-inner/ump/背景2.svg"
+    name: 'add_fill',
+    src: '/resource-svg/project-inner/ump/add_fill.svg',
+    snippet: '/resource-svg/project-inner/ump/add_fill.svg',
   },
   {
-    "name": "顶部1",
-    "src": "/resource-svg/project-inner/ump/顶部1.svg",
-    "snippet": "/resource-svg/project-inner/ump/顶部1.svg"
+    name: 'add',
+    src: '/resource-svg/project-inner/ump/add.svg',
+    snippet: '/resource-svg/project-inner/ump/add.svg',
   },
   {
-    "name": "顶部2",
-    "src": "/resource-svg/project-inner/ump/顶部2.svg",
-    "snippet": "/resource-svg/project-inner/ump/顶部2.svg"
+    name: 'all_inbox',
+    src: '/resource-svg/project-inner/ump/all_inbox.svg',
+    snippet: '/resource-svg/project-inner/ump/all_inbox.svg',
   },
   {
-    "name": "顶部3",
-    "src": "/resource-svg/project-inner/ump/顶部3.svg",
-    "snippet": "/resource-svg/project-inner/ump/顶部3.svg"
+    name: 'all',
+    src: '/resource-svg/project-inner/ump/all.svg',
+    snippet: '/resource-svg/project-inner/ump/all.svg',
   },
   {
-    "name": "读",
-    "src": "/resource-svg/project-inner/ump/读.svg",
-    "snippet": "/resource-svg/project-inner/ump/读.svg"
+    name: 'angle-double-left',
+    src: '/resource-svg/project-inner/ump/angle-double-left.svg',
+    snippet: '/resource-svg/project-inner/ump/angle-double-left.svg',
   },
   {
-    "name": "服务器基本信息",
-    "src": "/resource-svg/project-inner/ump/服务器基本信息.svg",
-    "snippet": "/resource-svg/project-inner/ump/服务器基本信息.svg"
+    name: 'angle-double-right',
+    src: '/resource-svg/project-inner/ump/angle-double-right.svg',
+    snippet: '/resource-svg/project-inner/ump/angle-double-right.svg',
   },
   {
-    "name": "进程数",
-    "src": "/resource-svg/project-inner/ump/进程数.svg",
-    "snippet": "/resource-svg/project-inner/ump/进程数.svg"
+    name: 'arrow-down',
+    src: '/resource-svg/project-inner/ump/arrow-down.svg',
+    snippet: '/resource-svg/project-inner/ump/arrow-down.svg',
   },
   {
-    "name": "蓝方块",
-    "src": "/resource-svg/project-inner/ump/蓝方块.svg",
-    "snippet": "/resource-svg/project-inner/ump/蓝方块.svg"
+    name: 'assignment',
+    src: '/resource-svg/project-inner/ump/assignment.svg',
+    snippet: '/resource-svg/project-inner/ump/assignment.svg',
   },
   {
-    "name": "无法连接",
-    "src": "/resource-svg/project-inner/ump/无法连接.svg",
-    "snippet": "/resource-svg/project-inner/ump/无法连接.svg"
+    name: 'av_timer',
+    src: '/resource-svg/project-inner/ump/av_timer.svg',
+    snippet: '/resource-svg/project-inner/ump/av_timer.svg',
   },
   {
-    "name": "物理内存",
-    "src": "/resource-svg/project-inner/ump/物理内存.svg",
-    "snippet": "/resource-svg/project-inner/ump/物理内存.svg"
+    name: 'bug',
+    src: '/resource-svg/project-inner/ump/bug.svg',
+    snippet: '/resource-svg/project-inner/ump/bug.svg',
   },
   {
-    "name": "写",
-    "src": "/resource-svg/project-inner/ump/写.svg",
-    "snippet": "/resource-svg/project-inner/ump/写.svg"
+    name: 'build',
+    src: '/resource-svg/project-inner/ump/build.svg',
+    snippet: '/resource-svg/project-inner/ump/build.svg',
   },
   {
-    "name": "形状结合",
-    "src": "/resource-svg/project-inner/ump/形状结合.svg",
-    "snippet": "/resource-svg/project-inner/ump/形状结合.svg"
+    name: 'button',
+    src: '/resource-svg/project-inner/ump/button.svg',
+    snippet: '/resource-svg/project-inner/ump/button.svg',
   },
   {
-    "name": "虚拟内存",
-    "src": "/resource-svg/project-inner/ump/虚拟内存.svg",
-    "snippet": "/resource-svg/project-inner/ump/虚拟内存.svg"
+    name: 'cancel',
+    src: '/resource-svg/project-inner/ump/cancel.svg',
+    snippet: '/resource-svg/project-inner/ump/cancel.svg',
   },
   {
-    "name": "严重告警",
-    "src": "/resource-svg/project-inner/ump/严重告警.svg",
-    "snippet": "/resource-svg/project-inner/ump/严重告警.svg"
+    name: 'cascader',
+    src: '/resource-svg/project-inner/ump/cascader.svg',
+    snippet: '/resource-svg/project-inner/ump/cascader.svg',
   },
   {
-    "name": "一般告警",
-    "src": "/resource-svg/project-inner/ump/一般告警.svg",
-    "snippet": "/resource-svg/project-inner/ump/一般告警.svg"
+    name: 'chart',
+    src: '/resource-svg/project-inner/ump/chart.svg',
+    snippet: '/resource-svg/project-inner/ump/chart.svg',
   },
   {
-    "name": "正常状态",
-    "src": "/resource-svg/project-inner/ump/正常状态.svg",
-    "snippet": "/resource-svg/project-inner/ump/正常状态.svg"
+    name: 'checkbox',
+    src: '/resource-svg/project-inner/ump/checkbox.svg',
+    snippet: '/resource-svg/project-inner/ump/checkbox.svg',
   },
   {
-    "name": "正方体",
-    "src": "/resource-svg/project-inner/ump/正方体.svg",
-    "snippet": "/resource-svg/project-inner/ump/正方体.svg"
+    name: 'chevron-left',
+    src: '/resource-svg/project-inner/ump/chevron-left.svg',
+    snippet: '/resource-svg/project-inner/ump/chevron-left.svg',
   },
   {
-    "name": "add_circle",
-    "src": "/resource-svg/project-inner/ump/add_circle.svg",
-    "snippet": "/resource-svg/project-inner/ump/add_circle.svg"
+    name: 'chevron-right',
+    src: '/resource-svg/project-inner/ump/chevron-right.svg',
+    snippet: '/resource-svg/project-inner/ump/chevron-right.svg',
   },
   {
-    "name": "add_fill",
-    "src": "/resource-svg/project-inner/ump/add_fill.svg",
-    "snippet": "/resource-svg/project-inner/ump/add_fill.svg"
+    name: 'clipboard',
+    src: '/resource-svg/project-inner/ump/clipboard.svg',
+    snippet: '/resource-svg/project-inner/ump/clipboard.svg',
   },
   {
-    "name": "add",
-    "src": "/resource-svg/project-inner/ump/add.svg",
-    "snippet": "/resource-svg/project-inner/ump/add.svg"
+    name: 'cloud_queue',
+    src: '/resource-svg/project-inner/ump/cloud_queue.svg',
+    snippet: '/resource-svg/project-inner/ump/cloud_queue.svg',
   },
   {
-    "name": "all_inbox",
-    "src": "/resource-svg/project-inner/ump/all_inbox.svg",
-    "snippet": "/resource-svg/project-inner/ump/all_inbox.svg"
+    name: 'code',
+    src: '/resource-svg/project-inner/ump/code.svg',
+    snippet: '/resource-svg/project-inner/ump/code.svg',
   },
   {
-    "name": "all",
-    "src": "/resource-svg/project-inner/ump/all.svg",
-    "snippet": "/resource-svg/project-inner/ump/all.svg"
+    name: 'color',
+    src: '/resource-svg/project-inner/ump/color.svg',
+    snippet: '/resource-svg/project-inner/ump/color.svg',
   },
   {
-    "name": "angle-double-left",
-    "src": "/resource-svg/project-inner/ump/angle-double-left.svg",
-    "snippet": "/resource-svg/project-inner/ump/angle-double-left.svg"
+    name: 'commonwarn',
+    src: '/resource-svg/project-inner/ump/commonwarn.svg',
+    snippet: '/resource-svg/project-inner/ump/commonwarn.svg',
   },
   {
-    "name": "angle-double-right",
-    "src": "/resource-svg/project-inner/ump/angle-double-right.svg",
-    "snippet": "/resource-svg/project-inner/ump/angle-double-right.svg"
+    name: 'component',
+    src: '/resource-svg/project-inner/ump/component.svg',
+    snippet: '/resource-svg/project-inner/ump/component.svg',
   },
   {
-    "name": "arrow-down",
-    "src": "/resource-svg/project-inner/ump/arrow-down.svg",
-    "snippet": "/resource-svg/project-inner/ump/arrow-down.svg"
+    name: 'control',
+    src: '/resource-svg/project-inner/ump/control.svg',
+    snippet: '/resource-svg/project-inner/ump/control.svg',
   },
   {
-    "name": "assignment",
-    "src": "/resource-svg/project-inner/ump/assignment.svg",
-    "snippet": "/resource-svg/project-inner/ump/assignment.svg"
+    name: 'dashboard_customize',
+    src: '/resource-svg/project-inner/ump/dashboard_customize.svg',
+    snippet: '/resource-svg/project-inner/ump/dashboard_customize.svg',
   },
   {
-    "name": "av_timer",
-    "src": "/resource-svg/project-inner/ump/av_timer.svg",
-    "snippet": "/resource-svg/project-inner/ump/av_timer.svg"
+    name: 'dashboard',
+    src: '/resource-svg/project-inner/ump/dashboard.svg',
+    snippet: '/resource-svg/project-inner/ump/dashboard.svg',
   },
   {
-    "name": "bug",
-    "src": "/resource-svg/project-inner/ump/bug.svg",
-    "snippet": "/resource-svg/project-inner/ump/bug.svg"
+    name: 'date-range',
+    src: '/resource-svg/project-inner/ump/date-range.svg',
+    snippet: '/resource-svg/project-inner/ump/date-range.svg',
   },
   {
-    "name": "build",
-    "src": "/resource-svg/project-inner/ump/build.svg",
-    "snippet": "/resource-svg/project-inner/ump/build.svg"
+    name: 'date',
+    src: '/resource-svg/project-inner/ump/date.svg',
+    snippet: '/resource-svg/project-inner/ump/date.svg',
   },
   {
-    "name": "button",
-    "src": "/resource-svg/project-inner/ump/button.svg",
-    "snippet": "/resource-svg/project-inner/ump/button.svg"
+    name: 'demand',
+    src: '/resource-svg/project-inner/ump/demand.svg',
+    snippet: '/resource-svg/project-inner/ump/demand.svg',
   },
   {
-    "name": "cancel",
-    "src": "/resource-svg/project-inner/ump/cancel.svg",
-    "snippet": "/resource-svg/project-inner/ump/cancel.svg"
+    name: 'device_hub',
+    src: '/resource-svg/project-inner/ump/device_hub.svg',
+    snippet: '/resource-svg/project-inner/ump/device_hub.svg',
   },
   {
-    "name": "cascader",
-    "src": "/resource-svg/project-inner/ump/cascader.svg",
-    "snippet": "/resource-svg/project-inner/ump/cascader.svg"
+    name: 'dict',
+    src: '/resource-svg/project-inner/ump/dict.svg',
+    snippet: '/resource-svg/project-inner/ump/dict.svg',
   },
   {
-    "name": "chart",
-    "src": "/resource-svg/project-inner/ump/chart.svg",
-    "snippet": "/resource-svg/project-inner/ump/chart.svg"
+    name: 'documentation',
+    src: '/resource-svg/project-inner/ump/documentation.svg',
+    snippet: '/resource-svg/project-inner/ump/documentation.svg',
   },
   {
-    "name": "checkbox",
-    "src": "/resource-svg/project-inner/ump/checkbox.svg",
-    "snippet": "/resource-svg/project-inner/ump/checkbox.svg"
+    name: 'donut_small',
+    src: '/resource-svg/project-inner/ump/donut_small.svg',
+    snippet: '/resource-svg/project-inner/ump/donut_small.svg',
   },
   {
-    "name": "chevron-left",
-    "src": "/resource-svg/project-inner/ump/chevron-left.svg",
-    "snippet": "/resource-svg/project-inner/ump/chevron-left.svg"
+    name: 'download',
+    src: '/resource-svg/project-inner/ump/download.svg',
+    snippet: '/resource-svg/project-inner/ump/download.svg',
   },
   {
-    "name": "chevron-right",
-    "src": "/resource-svg/project-inner/ump/chevron-right.svg",
-    "snippet": "/resource-svg/project-inner/ump/chevron-right.svg"
+    name: 'drag',
+    src: '/resource-svg/project-inner/ump/drag.svg',
+    snippet: '/resource-svg/project-inner/ump/drag.svg',
   },
   {
-    "name": "clipboard",
-    "src": "/resource-svg/project-inner/ump/clipboard.svg",
-    "snippet": "/resource-svg/project-inner/ump/clipboard.svg"
+    name: 'druid',
+    src: '/resource-svg/project-inner/ump/druid.svg',
+    snippet: '/resource-svg/project-inner/ump/druid.svg',
   },
   {
-    "name": "cloud_queue",
-    "src": "/resource-svg/project-inner/ump/cloud_queue.svg",
-    "snippet": "/resource-svg/project-inner/ump/cloud_queue.svg"
+    name: 'edit',
+    src: '/resource-svg/project-inner/ump/edit.svg',
+    snippet: '/resource-svg/project-inner/ump/edit.svg',
   },
   {
-    "name": "code",
-    "src": "/resource-svg/project-inner/ump/code.svg",
-    "snippet": "/resource-svg/project-inner/ump/code.svg"
+    name: 'education',
+    src: '/resource-svg/project-inner/ump/education.svg',
+    snippet: '/resource-svg/project-inner/ump/education.svg',
   },
   {
-    "name": "color",
-    "src": "/resource-svg/project-inner/ump/color.svg",
-    "snippet": "/resource-svg/project-inner/ump/color.svg"
+    name: 'ellipsis_v',
+    src: '/resource-svg/project-inner/ump/ellipsis_v.svg',
+    snippet: '/resource-svg/project-inner/ump/ellipsis_v.svg',
   },
   {
-    "name": "commonWarn",
-    "src": "/resource-svg/project-inner/ump/commonWarn.svg",
-    "snippet": "/resource-svg/project-inner/ump/commonWarn.svg"
+    name: 'email',
+    src: '/resource-svg/project-inner/ump/email.svg',
+    snippet: '/resource-svg/project-inner/ump/email.svg',
   },
   {
-    "name": "component",
-    "src": "/resource-svg/project-inner/ump/component.svg",
-    "snippet": "/resource-svg/project-inner/ump/component.svg"
+    name: 'epic',
+    src: '/resource-svg/project-inner/ump/epic.svg',
+    snippet: '/resource-svg/project-inner/ump/epic.svg',
   },
   {
-    "name": "control",
-    "src": "/resource-svg/project-inner/ump/control.svg",
-    "snippet": "/resource-svg/project-inner/ump/control.svg"
+    name: 'event',
+    src: '/resource-svg/project-inner/ump/event.svg',
+    snippet: '/resource-svg/project-inner/ump/event.svg',
   },
   {
-    "name": "dashboard_customize",
-    "src": "/resource-svg/project-inner/ump/dashboard_customize.svg",
-    "snippet": "/resource-svg/project-inner/ump/dashboard_customize.svg"
+    name: 'example',
+    src: '/resource-svg/project-inner/ump/example.svg',
+    snippet: '/resource-svg/project-inner/ump/example.svg',
   },
   {
-    "name": "dashboard",
-    "src": "/resource-svg/project-inner/ump/dashboard.svg",
-    "snippet": "/resource-svg/project-inner/ump/dashboard.svg"
+    name: 'excel',
+    src: '/resource-svg/project-inner/ump/excel.svg',
+    snippet: '/resource-svg/project-inner/ump/excel.svg',
   },
   {
-    "name": "date-range",
-    "src": "/resource-svg/project-inner/ump/date-range.svg",
-    "snippet": "/resource-svg/project-inner/ump/date-range.svg"
+    name: 'exit-fullscreen',
+    src: '/resource-svg/project-inner/ump/exit-fullscreen.svg',
+    snippet: '/resource-svg/project-inner/ump/exit-fullscreen.svg',
   },
   {
-    "name": "date",
-    "src": "/resource-svg/project-inner/ump/date.svg",
-    "snippet": "/resource-svg/project-inner/ump/date.svg"
+    name: 'eye-open',
+    src: '/resource-svg/project-inner/ump/eye-open.svg',
+    snippet: '/resource-svg/project-inner/ump/eye-open.svg',
   },
   {
-    "name": "demand",
-    "src": "/resource-svg/project-inner/ump/demand.svg",
-    "snippet": "/resource-svg/project-inner/ump/demand.svg"
+    name: 'eye',
+    src: '/resource-svg/project-inner/ump/eye.svg',
+    snippet: '/resource-svg/project-inner/ump/eye.svg',
   },
   {
-    "name": "device_hub",
-    "src": "/resource-svg/project-inner/ump/device_hub.svg",
-    "snippet": "/resource-svg/project-inner/ump/device_hub.svg"
+    name: 'folder_open',
+    src: '/resource-svg/project-inner/ump/folder_open.svg',
+    snippet: '/resource-svg/project-inner/ump/folder_open.svg',
   },
   {
-    "name": "dict",
-    "src": "/resource-svg/project-inner/ump/dict.svg",
-    "snippet": "/resource-svg/project-inner/ump/dict.svg"
+    name: 'form',
+    src: '/resource-svg/project-inner/ump/form.svg',
+    snippet: '/resource-svg/project-inner/ump/form.svg',
   },
   {
-    "name": "documentation",
-    "src": "/resource-svg/project-inner/ump/documentation.svg",
-    "snippet": "/resource-svg/project-inner/ump/documentation.svg"
+    name: 'format_indent_de',
+    src: '/resource-svg/project-inner/ump/format_indent_de.svg',
+    snippet: '/resource-svg/project-inner/ump/format_indent_de.svg',
   },
   {
-    "name": "donut_small",
-    "src": "/resource-svg/project-inner/ump/donut_small.svg",
-    "snippet": "/resource-svg/project-inner/ump/donut_small.svg"
+    name: 'fullscreen',
+    src: '/resource-svg/project-inner/ump/fullscreen.svg',
+    snippet: '/resource-svg/project-inner/ump/fullscreen.svg',
   },
   {
-    "name": "download",
-    "src": "/resource-svg/project-inner/ump/download.svg",
-    "snippet": "/resource-svg/project-inner/ump/download.svg"
+    name: 'github',
+    src: '/resource-svg/project-inner/ump/github.svg',
+    snippet: '/resource-svg/project-inner/ump/github.svg',
   },
   {
-    "name": "drag",
-    "src": "/resource-svg/project-inner/ump/drag.svg",
-    "snippet": "/resource-svg/project-inner/ump/drag.svg"
+    name: 'good',
+    src: '/resource-svg/project-inner/ump/good.svg',
+    snippet: '/resource-svg/project-inner/ump/good.svg',
   },
   {
-    "name": "druid",
-    "src": "/resource-svg/project-inner/ump/druid.svg",
-    "snippet": "/resource-svg/project-inner/ump/druid.svg"
+    name: 'guide',
+    src: '/resource-svg/project-inner/ump/guide.svg',
+    snippet: '/resource-svg/project-inner/ump/guide.svg',
   },
   {
-    "name": "edit",
-    "src": "/resource-svg/project-inner/ump/edit.svg",
-    "snippet": "/resource-svg/project-inner/ump/edit.svg"
+    name: 'help',
+    src: '/resource-svg/project-inner/ump/help.svg',
+    snippet: '/resource-svg/project-inner/ump/help.svg',
   },
   {
-    "name": "education",
-    "src": "/resource-svg/project-inner/ump/education.svg",
-    "snippet": "/resource-svg/project-inner/ump/education.svg"
+    name: 'icon',
+    src: '/resource-svg/project-inner/ump/icon.svg',
+    snippet: '/resource-svg/project-inner/ump/icon.svg',
   },
   {
-    "name": "ellipsis_v",
-    "src": "/resource-svg/project-inner/ump/ellipsis_v.svg",
-    "snippet": "/resource-svg/project-inner/ump/ellipsis_v.svg"
+    name: 'info_outline',
+    src: '/resource-svg/project-inner/ump/info_outline.svg',
+    snippet: '/resource-svg/project-inner/ump/info_outline.svg',
   },
   {
-    "name": "email",
-    "src": "/resource-svg/project-inner/ump/email.svg",
-    "snippet": "/resource-svg/project-inner/ump/email.svg"
+    name: 'input',
+    src: '/resource-svg/project-inner/ump/input.svg',
+    snippet: '/resource-svg/project-inner/ump/input.svg',
   },
   {
-    "name": "epic",
-    "src": "/resource-svg/project-inner/ump/epic.svg",
-    "snippet": "/resource-svg/project-inner/ump/epic.svg"
+    name: 'insert_chart',
+    src: '/resource-svg/project-inner/ump/insert_chart.svg',
+    snippet: '/resource-svg/project-inner/ump/insert_chart.svg',
   },
   {
-    "name": "event",
-    "src": "/resource-svg/project-inner/ump/event.svg",
-    "snippet": "/resource-svg/project-inner/ump/event.svg"
+    name: 'international',
+    src: '/resource-svg/project-inner/ump/international.svg',
+    snippet: '/resource-svg/project-inner/ump/international.svg',
   },
   {
-    "name": "example",
-    "src": "/resource-svg/project-inner/ump/example.svg",
-    "snippet": "/resource-svg/project-inner/ump/example.svg"
+    name: 'issue-child',
+    src: '/resource-svg/project-inner/ump/issue-child.svg',
+    snippet: '/resource-svg/project-inner/ump/issue-child.svg',
   },
   {
-    "name": "excel",
-    "src": "/resource-svg/project-inner/ump/excel.svg",
-    "snippet": "/resource-svg/project-inner/ump/excel.svg"
+    name: 'issue-open-m',
+    src: '/resource-svg/project-inner/ump/issue-open-m.svg',
+    snippet: '/resource-svg/project-inner/ump/issue-open-m.svg',
   },
   {
-    "name": "exit-fullscreen",
-    "src": "/resource-svg/project-inner/ump/exit-fullscreen.svg",
-    "snippet": "/resource-svg/project-inner/ump/exit-fullscreen.svg"
+    name: 'jingbao',
+    src: '/resource-svg/project-inner/ump/jingbao.svg',
+    snippet: '/resource-svg/project-inner/ump/jingbao.svg',
   },
   {
-    "name": "eye-open",
-    "src": "/resource-svg/project-inner/ump/eye-open.svg",
-    "snippet": "/resource-svg/project-inner/ump/eye-open.svg"
+    name: 'job',
+    src: '/resource-svg/project-inner/ump/job.svg',
+    snippet: '/resource-svg/project-inner/ump/job.svg',
   },
   {
-    "name": "eye",
-    "src": "/resource-svg/project-inner/ump/eye.svg",
-    "snippet": "/resource-svg/project-inner/ump/eye.svg"
+    name: 'keyboard_backspace',
+    src: '/resource-svg/project-inner/ump/keyboard_backspace.svg',
+    snippet: '/resource-svg/project-inner/ump/keyboard_backspace.svg',
   },
   {
-    "name": "folder_open",
-    "src": "/resource-svg/project-inner/ump/folder_open.svg",
-    "snippet": "/resource-svg/project-inner/ump/folder_open.svg"
+    name: 'language',
+    src: '/resource-svg/project-inner/ump/language.svg',
+    snippet: '/resource-svg/project-inner/ump/language.svg',
   },
   {
-    "name": "form",
-    "src": "/resource-svg/project-inner/ump/form.svg",
-    "snippet": "/resource-svg/project-inner/ump/form.svg"
+    name: 'library_books',
+    src: '/resource-svg/project-inner/ump/library_books.svg',
+    snippet: '/resource-svg/project-inner/ump/library_books.svg',
   },
   {
-    "name": "format_indent_de",
-    "src": "/resource-svg/project-inner/ump/format_indent_de.svg",
-    "snippet": "/resource-svg/project-inner/ump/format_indent_de.svg"
+    name: 'line',
+    src: '/resource-svg/project-inner/ump/line.svg',
+    snippet: '/resource-svg/project-inner/ump/line.svg',
   },
   {
-    "name": "fullscreen",
-    "src": "/resource-svg/project-inner/ump/fullscreen.svg",
-    "snippet": "/resource-svg/project-inner/ump/fullscreen.svg"
+    name: 'linear_scale',
+    src: '/resource-svg/project-inner/ump/linear_scale.svg',
+    snippet: '/resource-svg/project-inner/ump/linear_scale.svg',
   },
   {
-    "name": "github",
-    "src": "/resource-svg/project-inner/ump/github.svg",
-    "snippet": "/resource-svg/project-inner/ump/github.svg"
+    name: 'link',
+    src: '/resource-svg/project-inner/ump/link.svg',
+    snippet: '/resource-svg/project-inner/ump/link.svg',
   },
   {
-    "name": "good",
-    "src": "/resource-svg/project-inner/ump/good.svg",
-    "snippet": "/resource-svg/project-inner/ump/good.svg"
+    name: 'list-bulleted',
+    src: '/resource-svg/project-inner/ump/list-bulleted.svg',
+    snippet: '/resource-svg/project-inner/ump/list-bulleted.svg',
   },
   {
-    "name": "guide",
-    "src": "/resource-svg/project-inner/ump/guide.svg",
-    "snippet": "/resource-svg/project-inner/ump/guide.svg"
+    name: 'list',
+    src: '/resource-svg/project-inner/ump/list.svg',
+    snippet: '/resource-svg/project-inner/ump/list.svg',
   },
   {
-    "name": "help",
-    "src": "/resource-svg/project-inner/ump/help.svg",
-    "snippet": "/resource-svg/project-inner/ump/help.svg"
+    name: 'lock',
+    src: '/resource-svg/project-inner/ump/lock.svg',
+    snippet: '/resource-svg/project-inner/ump/lock.svg',
   },
   {
-    "name": "icon",
-    "src": "/resource-svg/project-inner/ump/icon.svg",
-    "snippet": "/resource-svg/project-inner/ump/icon.svg"
+    name: 'log',
+    src: '/resource-svg/project-inner/ump/log.svg',
+    snippet: '/resource-svg/project-inner/ump/log.svg',
   },
   {
-    "name": "info_outline",
-    "src": "/resource-svg/project-inner/ump/info_outline.svg",
-    "snippet": "/resource-svg/project-inner/ump/info_outline.svg"
+    name: 'logininfor',
+    src: '/resource-svg/project-inner/ump/logininfor.svg',
+    snippet: '/resource-svg/project-inner/ump/logininfor.svg',
   },
   {
-    "name": "input",
-    "src": "/resource-svg/project-inner/ump/input.svg",
-    "snippet": "/resource-svg/project-inner/ump/input.svg"
+    name: 'logo-sw',
+    src: '/resource-svg/project-inner/ump/logo-sw.svg',
+    snippet: '/resource-svg/project-inner/ump/logo-sw.svg',
   },
   {
-    "name": "insert_chart",
-    "src": "/resource-svg/project-inner/ump/insert_chart.svg",
-    "snippet": "/resource-svg/project-inner/ump/insert_chart.svg"
+    name: 'logo',
+    src: '/resource-svg/project-inner/ump/logo.svg',
+    snippet: '/resource-svg/project-inner/ump/logo.svg',
   },
   {
-    "name": "international",
-    "src": "/resource-svg/project-inner/ump/international.svg",
-    "snippet": "/resource-svg/project-inner/ump/international.svg"
+    name: 'merge',
+    src: '/resource-svg/project-inner/ump/merge.svg',
+    snippet: '/resource-svg/project-inner/ump/merge.svg',
   },
   {
-    "name": "issue-child",
-    "src": "/resource-svg/project-inner/ump/issue-child.svg",
-    "snippet": "/resource-svg/project-inner/ump/issue-child.svg"
+    name: 'message',
+    src: '/resource-svg/project-inner/ump/message.svg',
+    snippet: '/resource-svg/project-inner/ump/message.svg',
   },
   {
-    "name": "issue-open-m",
-    "src": "/resource-svg/project-inner/ump/issue-open-m.svg",
-    "snippet": "/resource-svg/project-inner/ump/issue-open-m.svg"
+    name: 'mode_edit',
+    src: '/resource-svg/project-inner/ump/mode_edit.svg',
+    snippet: '/resource-svg/project-inner/ump/mode_edit.svg',
   },
   {
-    "name": "jingbao",
-    "src": "/resource-svg/project-inner/ump/jingbao.svg",
-    "snippet": "/resource-svg/project-inner/ump/jingbao.svg"
+    name: 'money',
+    src: '/resource-svg/project-inner/ump/money.svg',
+    snippet: '/resource-svg/project-inner/ump/money.svg',
   },
   {
-    "name": "job",
-    "src": "/resource-svg/project-inner/ump/job.svg",
-    "snippet": "/resource-svg/project-inner/ump/job.svg"
+    name: 'monitor',
+    src: '/resource-svg/project-inner/ump/monitor.svg',
+    snippet: '/resource-svg/project-inner/ump/monitor.svg',
   },
   {
-    "name": "keyboard_backspace",
-    "src": "/resource-svg/project-inner/ump/keyboard_backspace.svg",
-    "snippet": "/resource-svg/project-inner/ump/keyboard_backspace.svg"
+    name: 'nested',
+    src: '/resource-svg/project-inner/ump/nested.svg',
+    snippet: '/resource-svg/project-inner/ump/nested.svg',
   },
   {
-    "name": "language",
-    "src": "/resource-svg/project-inner/ump/language.svg",
-    "snippet": "/resource-svg/project-inner/ump/language.svg"
+    name: 'nomal',
+    src: '/resource-svg/project-inner/ump/nomal.svg',
+    snippet: '/resource-svg/project-inner/ump/nomal.svg',
   },
   {
-    "name": "library_books",
-    "src": "/resource-svg/project-inner/ump/library_books.svg",
-    "snippet": "/resource-svg/project-inner/ump/library_books.svg"
+    name: 'not',
+    src: '/resource-svg/project-inner/ump/not.svg',
+    snippet: '/resource-svg/project-inner/ump/not.svg',
   },
   {
-    "name": "Line",
-    "src": "/resource-svg/project-inner/ump/Line.svg",
-    "snippet": "/resource-svg/project-inner/ump/Line.svg"
+    name: 'notseries',
+    src: '/resource-svg/project-inner/ump/notseries.svg',
+    snippet: '/resource-svg/project-inner/ump/notseries.svg',
   },
   {
-    "name": "linear_scale",
-    "src": "/resource-svg/project-inner/ump/linear_scale.svg",
-    "snippet": "/resource-svg/project-inner/ump/linear_scale.svg"
+    name: 'number',
+    src: '/resource-svg/project-inner/ump/number.svg',
+    snippet: '/resource-svg/project-inner/ump/number.svg',
   },
   {
-    "name": "link",
-    "src": "/resource-svg/project-inner/ump/link.svg",
-    "snippet": "/resource-svg/project-inner/ump/link.svg"
+    name: 'online',
+    src: '/resource-svg/project-inner/ump/online.svg',
+    snippet: '/resource-svg/project-inner/ump/online.svg',
   },
   {
-    "name": "list-bulleted",
-    "src": "/resource-svg/project-inner/ump/list-bulleted.svg",
-    "snippet": "/resource-svg/project-inner/ump/list-bulleted.svg"
+    name: 'password',
+    src: '/resource-svg/project-inner/ump/password.svg',
+    snippet: '/resource-svg/project-inner/ump/password.svg',
   },
   {
-    "name": "list",
-    "src": "/resource-svg/project-inner/ump/list.svg",
-    "snippet": "/resource-svg/project-inner/ump/list.svg"
+    name: 'pdf',
+    src: '/resource-svg/project-inner/ump/pdf.svg',
+    snippet: '/resource-svg/project-inner/ump/pdf.svg',
   },
   {
-    "name": "lock",
-    "src": "/resource-svg/project-inner/ump/lock.svg",
-    "snippet": "/resource-svg/project-inner/ump/lock.svg"
+    name: 'people',
+    src: '/resource-svg/project-inner/ump/people.svg',
+    snippet: '/resource-svg/project-inner/ump/people.svg',
   },
   {
-    "name": "log",
-    "src": "/resource-svg/project-inner/ump/log.svg",
-    "snippet": "/resource-svg/project-inner/ump/log.svg"
+    name: 'peoples',
+    src: '/resource-svg/project-inner/ump/peoples.svg',
+    snippet: '/resource-svg/project-inner/ump/peoples.svg',
   },
   {
-    "name": "logininfor",
-    "src": "/resource-svg/project-inner/ump/logininfor.svg",
-    "snippet": "/resource-svg/project-inner/ump/logininfor.svg"
+    name: 'phone',
+    src: '/resource-svg/project-inner/ump/phone.svg',
+    snippet: '/resource-svg/project-inner/ump/phone.svg',
   },
   {
-    "name": "logo-sw",
-    "src": "/resource-svg/project-inner/ump/logo-sw.svg",
-    "snippet": "/resource-svg/project-inner/ump/logo-sw.svg"
+    name: 'playlist_add',
+    src: '/resource-svg/project-inner/ump/playlist_add.svg',
+    snippet: '/resource-svg/project-inner/ump/playlist_add.svg',
   },
   {
-    "name": "logo",
-    "src": "/resource-svg/project-inner/ump/logo.svg",
-    "snippet": "/resource-svg/project-inner/ump/logo.svg"
+    name: 'post',
+    src: '/resource-svg/project-inner/ump/post.svg',
+    snippet: '/resource-svg/project-inner/ump/post.svg',
   },
   {
-    "name": "merge",
-    "src": "/resource-svg/project-inner/ump/merge.svg",
-    "snippet": "/resource-svg/project-inner/ump/merge.svg"
+    name: 'qq',
+    src: '/resource-svg/project-inner/ump/qq.svg',
+    snippet: '/resource-svg/project-inner/ump/qq.svg',
   },
   {
-    "name": "message",
-    "src": "/resource-svg/project-inner/ump/message.svg",
-    "snippet": "/resource-svg/project-inner/ump/message.svg"
+    name: 'question',
+    src: '/resource-svg/project-inner/ump/question.svg',
+    snippet: '/resource-svg/project-inner/ump/question.svg',
   },
   {
-    "name": "mode_edit",
-    "src": "/resource-svg/project-inner/ump/mode_edit.svg",
-    "snippet": "/resource-svg/project-inner/ump/mode_edit.svg"
+    name: 'radio',
+    src: '/resource-svg/project-inner/ump/radio.svg',
+    snippet: '/resource-svg/project-inner/ump/radio.svg',
   },
   {
-    "name": "money",
-    "src": "/resource-svg/project-inner/ump/money.svg",
-    "snippet": "/resource-svg/project-inner/ump/money.svg"
+    name: 'rate',
+    src: '/resource-svg/project-inner/ump/rate.svg',
+    snippet: '/resource-svg/project-inner/ump/rate.svg',
   },
   {
-    "name": "monitor",
-    "src": "/resource-svg/project-inner/ump/monitor.svg",
-    "snippet": "/resource-svg/project-inner/ump/monitor.svg"
+    name: 'redis-list',
+    src: '/resource-svg/project-inner/ump/redis-list.svg',
+    snippet: '/resource-svg/project-inner/ump/redis-list.svg',
   },
   {
-    "name": "nested",
-    "src": "/resource-svg/project-inner/ump/nested.svg",
-    "snippet": "/resource-svg/project-inner/ump/nested.svg"
+    name: 'redis',
+    src: '/resource-svg/project-inner/ump/redis.svg',
+    snippet: '/resource-svg/project-inner/ump/redis.svg',
   },
   {
-    "name": "nomal",
-    "src": "/resource-svg/project-inner/ump/nomal.svg",
-    "snippet": "/resource-svg/project-inner/ump/nomal.svg"
+    name: 'remove_circle_outline',
+    src: '/resource-svg/project-inner/ump/remove_circle_outline.svg',
+    snippet: '/resource-svg/project-inner/ump/remove_circle_outline.svg',
   },
   {
-    "name": "not",
-    "src": "/resource-svg/project-inner/ump/not.svg",
-    "snippet": "/resource-svg/project-inner/ump/not.svg"
+    name: 'retry',
+    src: '/resource-svg/project-inner/ump/retry.svg',
+    snippet: '/resource-svg/project-inner/ump/retry.svg',
   },
   {
-    "name": "notseries",
-    "src": "/resource-svg/project-inner/ump/notseries.svg",
-    "snippet": "/resource-svg/project-inner/ump/notseries.svg"
+    name: 'review-list',
+    src: '/resource-svg/project-inner/ump/review-list.svg',
+    snippet: '/resource-svg/project-inner/ump/review-list.svg',
   },
   {
-    "name": "number",
-    "src": "/resource-svg/project-inner/ump/number.svg",
-    "snippet": "/resource-svg/project-inner/ump/number.svg"
+    name: 'row',
+    src: '/resource-svg/project-inner/ump/row.svg',
+    snippet: '/resource-svg/project-inner/ump/row.svg',
   },
   {
-    "name": "online",
-    "src": "/resource-svg/project-inner/ump/online.svg",
-    "snippet": "/resource-svg/project-inner/ump/online.svg"
+    name: 'samplewarn',
+    src: '/resource-svg/project-inner/ump/samplewarn.svg',
+    snippet: '/resource-svg/project-inner/ump/samplewarn.svg',
   },
   {
-    "name": "password",
-    "src": "/resource-svg/project-inner/ump/password.svg",
-    "snippet": "/resource-svg/project-inner/ump/password.svg"
+    name: 'save',
+    src: '/resource-svg/project-inner/ump/save.svg',
+    snippet: '/resource-svg/project-inner/ump/save.svg',
   },
   {
-    "name": "pdf",
-    "src": "/resource-svg/project-inner/ump/pdf.svg",
-    "snippet": "/resource-svg/project-inner/ump/pdf.svg"
+    name: 'scatter_plot',
+    src: '/resource-svg/project-inner/ump/scatter_plot.svg',
+    snippet: '/resource-svg/project-inner/ump/scatter_plot.svg',
   },
   {
-    "name": "people",
-    "src": "/resource-svg/project-inner/ump/people.svg",
-    "snippet": "/resource-svg/project-inner/ump/people.svg"
+    name: 'search',
+    src: '/resource-svg/project-inner/ump/search.svg',
+    snippet: '/resource-svg/project-inner/ump/search.svg',
   },
   {
-    "name": "peoples",
-    "src": "/resource-svg/project-inner/ump/peoples.svg",
-    "snippet": "/resource-svg/project-inner/ump/peoples.svg"
+    name: 'select',
+    src: '/resource-svg/project-inner/ump/select.svg',
+    snippet: '/resource-svg/project-inner/ump/select.svg',
   },
   {
-    "name": "phone",
-    "src": "/resource-svg/project-inner/ump/phone.svg",
-    "snippet": "/resource-svg/project-inner/ump/phone.svg"
+    name: 'series',
+    src: '/resource-svg/project-inner/ump/series.svg',
+    snippet: '/resource-svg/project-inner/ump/series.svg',
   },
   {
-    "name": "playlist_add",
-    "src": "/resource-svg/project-inner/ump/playlist_add.svg",
-    "snippet": "/resource-svg/project-inner/ump/playlist_add.svg"
+    name: 'seriouswarn',
+    src: '/resource-svg/project-inner/ump/seriouswarn.svg',
+    snippet: '/resource-svg/project-inner/ump/seriouswarn.svg',
   },
   {
-    "name": "post",
-    "src": "/resource-svg/project-inner/ump/post.svg",
-    "snippet": "/resource-svg/project-inner/ump/post.svg"
+    name: 'server',
+    src: '/resource-svg/project-inner/ump/server.svg',
+    snippet: '/resource-svg/project-inner/ump/server.svg',
   },
   {
-    "name": "qq",
-    "src": "/resource-svg/project-inner/ump/qq.svg",
-    "snippet": "/resource-svg/project-inner/ump/qq.svg"
+    name: 'settings_ethernet',
+    src: '/resource-svg/project-inner/ump/settings_ethernet.svg',
+    snippet: '/resource-svg/project-inner/ump/settings_ethernet.svg',
   },
   {
-    "name": "question",
-    "src": "/resource-svg/project-inner/ump/question.svg",
-    "snippet": "/resource-svg/project-inner/ump/question.svg"
+    name: 'settings',
+    src: '/resource-svg/project-inner/ump/settings.svg',
+    snippet: '/resource-svg/project-inner/ump/settings.svg',
   },
   {
-    "name": "radio",
-    "src": "/resource-svg/project-inner/ump/radio.svg",
-    "snippet": "/resource-svg/project-inner/ump/radio.svg"
+    name: 'shopping',
+    src: '/resource-svg/project-inner/ump/shopping.svg',
+    snippet: '/resource-svg/project-inner/ump/shopping.svg',
   },
   {
-    "name": "rate",
-    "src": "/resource-svg/project-inner/ump/rate.svg",
-    "snippet": "/resource-svg/project-inner/ump/rate.svg"
+    name: 'size',
+    src: '/resource-svg/project-inner/ump/size.svg',
+    snippet: '/resource-svg/project-inner/ump/size.svg',
   },
   {
-    "name": "redis-list",
-    "src": "/resource-svg/project-inner/ump/redis-list.svg",
-    "snippet": "/resource-svg/project-inner/ump/redis-list.svg"
+    name: 'skill',
+    src: '/resource-svg/project-inner/ump/skill.svg',
+    snippet: '/resource-svg/project-inner/ump/skill.svg',
   },
   {
-    "name": "redis",
-    "src": "/resource-svg/project-inner/ump/redis.svg",
-    "snippet": "/resource-svg/project-inner/ump/redis.svg"
+    name: 'slider',
+    src: '/resource-svg/project-inner/ump/slider.svg',
+    snippet: '/resource-svg/project-inner/ump/slider.svg',
   },
   {
-    "name": "remove_circle_outline",
-    "src": "/resource-svg/project-inner/ump/remove_circle_outline.svg",
-    "snippet": "/resource-svg/project-inner/ump/remove_circle_outline.svg"
+    name: 'sort',
+    src: '/resource-svg/project-inner/ump/sort.svg',
+    snippet: '/resource-svg/project-inner/ump/sort.svg',
   },
   {
-    "name": "retry",
-    "src": "/resource-svg/project-inner/ump/retry.svg",
-    "snippet": "/resource-svg/project-inner/ump/retry.svg"
+    name: 'spam',
+    src: '/resource-svg/project-inner/ump/spam.svg',
+    snippet: '/resource-svg/project-inner/ump/spam.svg',
   },
   {
-    "name": "review-list",
-    "src": "/resource-svg/project-inner/ump/review-list.svg",
-    "snippet": "/resource-svg/project-inner/ump/review-list.svg"
+    name: 'spinner',
+    src: '/resource-svg/project-inner/ump/spinner.svg',
+    snippet: '/resource-svg/project-inner/ump/spinner.svg',
   },
   {
-    "name": "row",
-    "src": "/resource-svg/project-inner/ump/row.svg",
-    "snippet": "/resource-svg/project-inner/ump/row.svg"
+    name: 'star',
+    src: '/resource-svg/project-inner/ump/star.svg',
+    snippet: '/resource-svg/project-inner/ump/star.svg',
   },
   {
-    "name": "sampleWarn",
-    "src": "/resource-svg/project-inner/ump/sampleWarn.svg",
-    "snippet": "/resource-svg/project-inner/ump/sampleWarn.svg"
+    name: 'states',
+    src: '/resource-svg/project-inner/ump/states.svg',
+    snippet: '/resource-svg/project-inner/ump/states.svg',
   },
   {
-    "name": "save",
-    "src": "/resource-svg/project-inner/ump/save.svg",
-    "snippet": "/resource-svg/project-inner/ump/save.svg"
+    name: 'statistics-bulleted',
+    src: '/resource-svg/project-inner/ump/statistics-bulleted.svg',
+    snippet: '/resource-svg/project-inner/ump/statistics-bulleted.svg',
   },
   {
-    "name": "scatter_plot",
-    "src": "/resource-svg/project-inner/ump/scatter_plot.svg",
-    "snippet": "/resource-svg/project-inner/ump/scatter_plot.svg"
+    name: 'storage',
+    src: '/resource-svg/project-inner/ump/storage.svg',
+    snippet: '/resource-svg/project-inner/ump/storage.svg',
   },
   {
-    "name": "search",
-    "src": "/resource-svg/project-inner/ump/search.svg",
-    "snippet": "/resource-svg/project-inner/ump/search.svg"
+    name: 'swagger',
+    src: '/resource-svg/project-inner/ump/swagger.svg',
+    snippet: '/resource-svg/project-inner/ump/swagger.svg',
   },
   {
-    "name": "select",
-    "src": "/resource-svg/project-inner/ump/select.svg",
-    "snippet": "/resource-svg/project-inner/ump/select.svg"
+    name: 'switch',
+    src: '/resource-svg/project-inner/ump/switch.svg',
+    snippet: '/resource-svg/project-inner/ump/switch.svg',
   },
   {
-    "name": "series",
-    "src": "/resource-svg/project-inner/ump/series.svg",
-    "snippet": "/resource-svg/project-inner/ump/series.svg"
+    name: 'system',
+    src: '/resource-svg/project-inner/ump/system.svg',
+    snippet: '/resource-svg/project-inner/ump/system.svg',
   },
   {
-    "name": "seriousWarn",
-    "src": "/resource-svg/project-inner/ump/seriousWarn.svg",
-    "snippet": "/resource-svg/project-inner/ump/seriousWarn.svg"
+    name: 'tab',
+    src: '/resource-svg/project-inner/ump/tab.svg',
+    snippet: '/resource-svg/project-inner/ump/tab.svg',
   },
   {
-    "name": "server",
-    "src": "/resource-svg/project-inner/ump/server.svg",
-    "snippet": "/resource-svg/project-inner/ump/server.svg"
+    name: 'table',
+    src: '/resource-svg/project-inner/ump/table.svg',
+    snippet: '/resource-svg/project-inner/ump/table.svg',
   },
   {
-    "name": "settings_ethernet",
-    "src": "/resource-svg/project-inner/ump/settings_ethernet.svg",
-    "snippet": "/resource-svg/project-inner/ump/settings_ethernet.svg"
+    name: 'textarea',
+    src: '/resource-svg/project-inner/ump/textarea.svg',
+    snippet: '/resource-svg/project-inner/ump/textarea.svg',
   },
   {
-    "name": "settings",
-    "src": "/resource-svg/project-inner/ump/settings.svg",
-    "snippet": "/resource-svg/project-inner/ump/settings.svg"
+    name: 'theme',
+    src: '/resource-svg/project-inner/ump/theme.svg',
+    snippet: '/resource-svg/project-inner/ump/theme.svg',
   },
   {
-    "name": "shopping",
-    "src": "/resource-svg/project-inner/ump/shopping.svg",
-    "snippet": "/resource-svg/project-inner/ump/shopping.svg"
+    name: 'time-range',
+    src: '/resource-svg/project-inner/ump/time-range.svg',
+    snippet: '/resource-svg/project-inner/ump/time-range.svg',
   },
   {
-    "name": "size",
-    "src": "/resource-svg/project-inner/ump/size.svg",
-    "snippet": "/resource-svg/project-inner/ump/size.svg"
+    name: 'time',
+    src: '/resource-svg/project-inner/ump/time.svg',
+    snippet: '/resource-svg/project-inner/ump/time.svg',
   },
   {
-    "name": "skill",
-    "src": "/resource-svg/project-inner/ump/skill.svg",
-    "snippet": "/resource-svg/project-inner/ump/skill.svg"
+    name: 'timeline',
+    src: '/resource-svg/project-inner/ump/timeline.svg',
+    snippet: '/resource-svg/project-inner/ump/timeline.svg',
   },
   {
-    "name": "slider",
-    "src": "/resource-svg/project-inner/ump/slider.svg",
-    "snippet": "/resource-svg/project-inner/ump/slider.svg"
+    name: 'tool',
+    src: '/resource-svg/project-inner/ump/tool.svg',
+    snippet: '/resource-svg/project-inner/ump/tool.svg',
   },
   {
-    "name": "sort",
-    "src": "/resource-svg/project-inner/ump/sort.svg",
-    "snippet": "/resource-svg/project-inner/ump/sort.svg"
+    name: 'topology-dark',
+    src: '/resource-svg/project-inner/ump/topology-dark.svg',
+    snippet: '/resource-svg/project-inner/ump/topology-dark.svg',
   },
   {
-    "name": "spam",
-    "src": "/resource-svg/project-inner/ump/spam.svg",
-    "snippet": "/resource-svg/project-inner/ump/spam.svg"
+    name: 'topology-light',
+    src: '/resource-svg/project-inner/ump/topology-light.svg',
+    snippet: '/resource-svg/project-inner/ump/topology-light.svg',
   },
   {
-    "name": "spinner",
-    "src": "/resource-svg/project-inner/ump/spinner.svg",
-    "snippet": "/resource-svg/project-inner/ump/spinner.svg"
+    name: 'tree-table',
+    src: '/resource-svg/project-inner/ump/tree-table.svg',
+    snippet: '/resource-svg/project-inner/ump/tree-table.svg',
   },
   {
-    "name": "star",
-    "src": "/resource-svg/project-inner/ump/star.svg",
-    "snippet": "/resource-svg/project-inner/ump/star.svg"
+    name: 'tree',
+    src: '/resource-svg/project-inner/ump/tree.svg',
+    snippet: '/resource-svg/project-inner/ump/tree.svg',
   },
   {
-    "name": "states",
-    "src": "/resource-svg/project-inner/ump/states.svg",
-    "snippet": "/resource-svg/project-inner/ump/states.svg"
+    name: 'u531',
+    src: '/resource-svg/project-inner/ump/u531.svg',
+    snippet: '/resource-svg/project-inner/ump/u531.svg',
   },
   {
-    "name": "statistics-bulleted",
-    "src": "/resource-svg/project-inner/ump/statistics-bulleted.svg",
-    "snippet": "/resource-svg/project-inner/ump/statistics-bulleted.svg"
+    name: 'u533',
+    src: '/resource-svg/project-inner/ump/u533.svg',
+    snippet: '/resource-svg/project-inner/ump/u533.svg',
   },
   {
-    "name": "storage",
-    "src": "/resource-svg/project-inner/ump/storage.svg",
-    "snippet": "/resource-svg/project-inner/ump/storage.svg"
+    name: 'u536_mouseOver',
+    src: '/resource-svg/project-inner/ump/u536_mouseOver.svg',
+    snippet: '/resource-svg/project-inner/ump/u536_mouseOver.svg',
   },
   {
-    "name": "swagger",
-    "src": "/resource-svg/project-inner/ump/swagger.svg",
-    "snippet": "/resource-svg/project-inner/ump/swagger.svg"
+    name: 'u536',
+    src: '/resource-svg/project-inner/ump/u536.svg',
+    snippet: '/resource-svg/project-inner/ump/u536.svg',
   },
   {
-    "name": "switch",
-    "src": "/resource-svg/project-inner/ump/switch.svg",
-    "snippet": "/resource-svg/project-inner/ump/switch.svg"
+    name: 'u556',
+    src: '/resource-svg/project-inner/ump/u556.svg',
+    snippet: '/resource-svg/project-inner/ump/u556.svg',
   },
   {
-    "name": "system",
-    "src": "/resource-svg/project-inner/ump/system.svg",
-    "snippet": "/resource-svg/project-inner/ump/system.svg"
+    name: 'u570_mouseOver',
+    src: '/resource-svg/project-inner/ump/u570_mouseOver.svg',
+    snippet: '/resource-svg/project-inner/ump/u570_mouseOver.svg',
   },
   {
-    "name": "tab",
-    "src": "/resource-svg/project-inner/ump/tab.svg",
-    "snippet": "/resource-svg/project-inner/ump/tab.svg"
+    name: 'u570',
+    src: '/resource-svg/project-inner/ump/u570.svg',
+    snippet: '/resource-svg/project-inner/ump/u570.svg',
   },
   {
-    "name": "table",
-    "src": "/resource-svg/project-inner/ump/table.svg",
-    "snippet": "/resource-svg/project-inner/ump/table.svg"
+    name: 'upload',
+    src: '/resource-svg/project-inner/ump/upload.svg',
+    snippet: '/resource-svg/project-inner/ump/upload.svg',
   },
   {
-    "name": "textarea",
-    "src": "/resource-svg/project-inner/ump/textarea.svg",
-    "snippet": "/resource-svg/project-inner/ump/textarea.svg"
+    name: 'user',
+    src: '/resource-svg/project-inner/ump/user.svg',
+    snippet: '/resource-svg/project-inner/ump/user.svg',
   },
   {
-    "name": "theme",
-    "src": "/resource-svg/project-inner/ump/theme.svg",
-    "snippet": "/resource-svg/project-inner/ump/theme.svg"
+    name: 'validcode',
+    src: '/resource-svg/project-inner/ump/validcode.svg',
+    snippet: '/resource-svg/project-inner/ump/validcode.svg',
   },
   {
-    "name": "time-range",
-    "src": "/resource-svg/project-inner/ump/time-range.svg",
-    "snippet": "/resource-svg/project-inner/ump/time-range.svg"
+    name: 'view',
+    src: '/resource-svg/project-inner/ump/view.svg',
+    snippet: '/resource-svg/project-inner/ump/view.svg',
   },
   {
-    "name": "time",
-    "src": "/resource-svg/project-inner/ump/time.svg",
-    "snippet": "/resource-svg/project-inner/ump/time.svg"
+    name: 'wechat',
+    src: '/resource-svg/project-inner/ump/wechat.svg',
+    snippet: '/resource-svg/project-inner/ump/wechat.svg',
   },
   {
-    "name": "timeline",
-    "src": "/resource-svg/project-inner/ump/timeline.svg",
-    "snippet": "/resource-svg/project-inner/ump/timeline.svg"
+    name: 'zip',
+    src: '/resource-svg/project-inner/ump/zip.svg',
+    snippet: '/resource-svg/project-inner/ump/zip.svg',
   },
   {
-    "name": "tool",
-    "src": "/resource-svg/project-inner/ump/tool.svg",
-    "snippet": "/resource-svg/project-inner/ump/tool.svg"
+    name: '一般告警',
+    src: '/resource-svg/project-inner/ump/一般告警.svg',
+    snippet: '/resource-svg/project-inner/ump/一般告警.svg',
   },
   {
-    "name": "topology-dark",
-    "src": "/resource-svg/project-inner/ump/topology-dark.svg",
-    "snippet": "/resource-svg/project-inner/ump/topology-dark.svg"
+    name: '严重告警',
+    src: '/resource-svg/project-inner/ump/严重告警.svg',
+    snippet: '/resource-svg/project-inner/ump/严重告警.svg',
   },
   {
-    "name": "topology-light",
-    "src": "/resource-svg/project-inner/ump/topology-light.svg",
-    "snippet": "/resource-svg/project-inner/ump/topology-light.svg"
+    name: '写',
+    src: '/resource-svg/project-inner/ump/写.svg',
+    snippet: '/resource-svg/project-inner/ump/写.svg',
   },
   {
-    "name": "tree-table",
-    "src": "/resource-svg/project-inner/ump/tree-table.svg",
-    "snippet": "/resource-svg/project-inner/ump/tree-table.svg"
+    name: '形状结合',
+    src: '/resource-svg/project-inner/ump/形状结合.svg',
+    snippet: '/resource-svg/project-inner/ump/形状结合.svg',
   },
   {
-    "name": "tree",
-    "src": "/resource-svg/project-inner/ump/tree.svg",
-    "snippet": "/resource-svg/project-inner/ump/tree.svg"
+    name: '无法连接',
+    src: '/resource-svg/project-inner/ump/无法连接.svg',
+    snippet: '/resource-svg/project-inner/ump/无法连接.svg',
   },
   {
-    "name": "u531",
-    "src": "/resource-svg/project-inner/ump/u531.svg",
-    "snippet": "/resource-svg/project-inner/ump/u531.svg"
+    name: '服务器基本信息',
+    src: '/resource-svg/project-inner/ump/服务器基本信息.svg',
+    snippet: '/resource-svg/project-inner/ump/服务器基本信息.svg',
   },
   {
-    "name": "u533",
-    "src": "/resource-svg/project-inner/ump/u533.svg",
-    "snippet": "/resource-svg/project-inner/ump/u533.svg"
+    name: '正常状态',
+    src: '/resource-svg/project-inner/ump/正常状态.svg',
+    snippet: '/resource-svg/project-inner/ump/正常状态.svg',
   },
   {
-    "name": "u536_mouseOver",
-    "src": "/resource-svg/project-inner/ump/u536_mouseOver.svg",
-    "snippet": "/resource-svg/project-inner/ump/u536_mouseOver.svg"
+    name: '正方体',
+    src: '/resource-svg/project-inner/ump/正方体.svg',
+    snippet: '/resource-svg/project-inner/ump/正方体.svg',
   },
   {
-    "name": "u536",
-    "src": "/resource-svg/project-inner/ump/u536.svg",
-    "snippet": "/resource-svg/project-inner/ump/u536.svg"
+    name: '物理内存',
+    src: '/resource-svg/project-inner/ump/物理内存.svg',
+    snippet: '/resource-svg/project-inner/ump/物理内存.svg',
   },
   {
-    "name": "u556",
-    "src": "/resource-svg/project-inner/ump/u556.svg",
-    "snippet": "/resource-svg/project-inner/ump/u556.svg"
+    name: '背景1',
+    src: '/resource-svg/project-inner/ump/背景1.svg',
+    snippet: '/resource-svg/project-inner/ump/背景1.svg',
   },
   {
-    "name": "u570_mouseOver",
-    "src": "/resource-svg/project-inner/ump/u570_mouseOver.svg",
-    "snippet": "/resource-svg/project-inner/ump/u570_mouseOver.svg"
+    name: '背景2',
+    src: '/resource-svg/project-inner/ump/背景2.svg',
+    snippet: '/resource-svg/project-inner/ump/背景2.svg',
   },
   {
-    "name": "u570",
-    "src": "/resource-svg/project-inner/ump/u570.svg",
-    "snippet": "/resource-svg/project-inner/ump/u570.svg"
+    name: '蓝方块',
+    src: '/resource-svg/project-inner/ump/蓝方块.svg',
+    snippet: '/resource-svg/project-inner/ump/蓝方块.svg',
   },
   {
-    "name": "upload",
-    "src": "/resource-svg/project-inner/ump/upload.svg",
-    "snippet": "/resource-svg/project-inner/ump/upload.svg"
+    name: '虚拟内存',
+    src: '/resource-svg/project-inner/ump/虚拟内存.svg',
+    snippet: '/resource-svg/project-inner/ump/虚拟内存.svg',
   },
   {
-    "name": "user",
-    "src": "/resource-svg/project-inner/ump/user.svg",
-    "snippet": "/resource-svg/project-inner/ump/user.svg"
+    name: '读',
+    src: '/resource-svg/project-inner/ump/读.svg',
+    snippet: '/resource-svg/project-inner/ump/读.svg',
   },
   {
-    "name": "validCode",
-    "src": "/resource-svg/project-inner/ump/validCode.svg",
-    "snippet": "/resource-svg/project-inner/ump/validCode.svg"
+    name: '进程数',
+    src: '/resource-svg/project-inner/ump/进程数.svg',
+    snippet: '/resource-svg/project-inner/ump/进程数.svg',
   },
   {
-    "name": "view",
-    "src": "/resource-svg/project-inner/ump/view.svg",
-    "snippet": "/resource-svg/project-inner/ump/view.svg"
+    name: '顶部1',
+    src: '/resource-svg/project-inner/ump/顶部1.svg',
+    snippet: '/resource-svg/project-inner/ump/顶部1.svg',
   },
   {
-    "name": "wechat",
-    "src": "/resource-svg/project-inner/ump/wechat.svg",
-    "snippet": "/resource-svg/project-inner/ump/wechat.svg"
+    name: '顶部2',
+    src: '/resource-svg/project-inner/ump/顶部2.svg',
+    snippet: '/resource-svg/project-inner/ump/顶部2.svg',
   },
   {
-    "name": "zip",
-    "src": "/resource-svg/project-inner/ump/zip.svg",
-    "snippet": "/resource-svg/project-inner/ump/zip.svg"
-  }
+    name: '顶部3',
+    src: '/resource-svg/project-inner/ump/顶部3.svg',
+    snippet: '/resource-svg/project-inner/ump/顶部3.svg',
+  },
 ];
