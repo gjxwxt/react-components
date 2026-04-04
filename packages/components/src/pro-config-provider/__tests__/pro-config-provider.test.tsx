@@ -85,6 +85,9 @@ describe('ProConfigProvider', () => {
     const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
     expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #69acff;');
     expect(themeStyle?.textContent).toContain('--cvicse-text-color-primary: #f3f4f6;');
+    expect(themeStyle?.textContent).toContain('--cvicse-theme-sidebar-bg: #171f2d;');
+    expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-bg: #1d2129;');
+    expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-text: #ffffff;');
   });
 
   it('allows cssVariables to override preset variables', () => {

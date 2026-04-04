@@ -108,7 +108,7 @@ export const useStyles = createStyles(({ css, token }) => {
       min-height: 260px;
 
       &:hover {
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+        box-shadow: var(--cvicse-sidebar-hover-shadow, 0 8px 20px rgba(15, 23, 42, 0.06));
       }
 
       && .ant-menu {

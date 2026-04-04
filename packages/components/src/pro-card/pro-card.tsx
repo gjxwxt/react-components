@@ -44,7 +44,7 @@ function resolveCardStyle(
   }
 
   if (shadow === 'always') {
-    return { boxShadow: '0 2px 8px rgba(0,0,0,0.15)', ...style };
+    return { boxShadow: 'var(--cvicse-card-shadow, 0 2px 8px rgba(0, 0, 0, 0.15))', ...style };
   }
 
   return style ?? {};

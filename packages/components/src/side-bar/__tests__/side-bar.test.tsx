@@ -34,7 +34,14 @@ describe('SideBar', () => {
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
-    render(<SideBar title="场景导航" items={items} data-testid="explicit-sidebar" dataTestid="legacy-sidebar" />);
+    render(
+      <SideBar
+        title="场景导航"
+        items={items}
+        data-testid="explicit-sidebar"
+        dataTestid="legacy-sidebar"
+      />,
+    );
 
     expect(screen.getByTestId('explicit-sidebar')).toBeInTheDocument();
     expect(screen.queryByTestId('legacy-sidebar--container')).not.toBeInTheDocument();
@@ -51,13 +58,19 @@ describe('SideBar', () => {
   it('supports uncontrolled collapse toggle', () => {
     render(<SideBar title="场景导航" items={items} dataTestid="enterprise-side" />);
 
-    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute('data-collapsed', 'false');
+    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute(
+      'data-collapsed',
+      'false',
+    );
     expect(screen.getByTestId('enterprise-side--title')).toHaveAttribute('aria-hidden', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: '收起侧栏' }));
 
     expect(screen.getByTestId('enterprise-side--container')).toHaveClass('is-collapsed');
-    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute('data-collapsed', 'true');
+    expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute(
+      'data-collapsed',
+      'true',
+    );
     expect(screen.getByTestId('enterprise-side--title')).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByTestId('enterprise-side--footer')).toBeInTheDocument();
   });
@@ -77,10 +90,11 @@ describe('SideBar', () => {
   it('supports built-in theme presets', () => {
     render(<SideBar title="场景导航" items={items} theme="dark" dataTestid="sidebar" />);
 
-    expect(screen.getByTestId('sidebar--container')).toHaveAttribute('data-theme', 'dark');
-    expect(screen.getByTestId('sidebar--container')).toHaveStyle({
-      backgroundColor: 'rgb(23, 31, 45)',
-    });
+    const container = screen.getByTestId('sidebar--container');
+    expect(container).toHaveAttribute('data-theme', 'dark');
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-bg: var(--cvicse-theme-sidebar-dark-bg, #171f2d);',
+    );
   });
 
   it('falls back to the first selectable leaf menu item in uncontrolled mode', () => {
@@ -96,7 +110,9 @@ describe('SideBar', () => {
       />,
     );
 
-    expect(screen.getByText('分组子项').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('分组子项').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
   });
 
   it('skips disabled items when resolving the first selectable menu key', () => {
@@ -111,8 +127,12 @@ describe('SideBar', () => {
       />,
     );
 
-    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
-    expect(screen.getByText('禁用工作台').closest('.ant-menu-item')).not.toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
+    expect(screen.getByText('禁用工作台').closest('.ant-menu-item')).not.toHaveClass(
+      'ant-menu-item-selected',
+    );
   });
 
   it('supports controlled open keys', () => {
@@ -131,14 +151,7 @@ describe('SideBar', () => {
   });
 
   it('applies popup class to collapsed submenu items', () => {
-    render(
-      <SideBar
-        title="场景导航"
-        items={nestedItems}
-        collapsed
-        dataTestid="sidebar"
-      />,
-    );
+    render(<SideBar title="场景导航" items={nestedItems} collapsed dataTestid="sidebar" />);
 
     const menu = screen.getByTestId('sidebar--menu').querySelector('.ant-menu');
     expect(menu).toBeInTheDocument();
@@ -146,12 +159,7 @@ describe('SideBar', () => {
 
   it('forwards inline style to the root container', () => {
     render(
-      <SideBar
-        title="场景导航"
-        items={items}
-        dataTestid="sidebar"
-        style={{ minHeight: 320 }}
-      />,
+      <SideBar title="场景导航" items={items} dataTestid="sidebar" style={{ minHeight: 320 }} />,
     );
 
     expect(screen.getByTestId('sidebar--container')).toHaveStyle({
@@ -160,19 +168,33 @@ describe('SideBar', () => {
   });
 
   it('exposes menu state tokens on container styles', () => {
-    render(<SideBar title="场景导航" items={items} theme="default" dataTestid="sidebar" />);
+    render(<SideBar title="场景导航" items={items} theme="brand" dataTestid="sidebar" />);
 
-    expect(screen.getByTestId('sidebar--container')).toHaveStyle({
-      '--cvicse-sidebar-menu-parent-open-bg': '#237cff',
-      '--cvicse-sidebar-menu-selected-bar': '#237cff',
-    });
+    const container = screen.getByTestId('sidebar--container');
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-parent-open-bg: var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-selected-bar: var(--cvicse-theme-sidebar-menu-selected-bar, var(--cvicse-color-primary, #1171ff));',
+    );
   });
 
   it('selects the first leaf menu item when nested items are provided in uncontrolled mode', () => {
-    render(<SideBar title="场景导航" items={nestedItems} dataTestid="sidebar" defaultOpenKeys={['workflow']} />);
+    render(
+      <SideBar
+        title="场景导航"
+        items={nestedItems}
+        dataTestid="sidebar"
+        defaultOpenKeys={['workflow']}
+      />,
+    );
 
-    expect(screen.getByText('审批流程').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
-    expect(screen.getByText('流程引擎').closest('.ant-menu-submenu')).not.toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('审批流程').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
+    expect(screen.getByText('流程引擎').closest('.ant-menu-submenu')).not.toHaveClass(
+      'ant-menu-item-selected',
+    );
   });
 
   it('falls back to the first selectable item when uncontrolled selection becomes invalid after items change', () => {
@@ -187,7 +209,9 @@ describe('SideBar', () => {
     );
 
     fireEvent.click(screen.getByText('流程引擎'));
-    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('流程引擎').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
 
     rerender(
       <SideBar
@@ -199,7 +223,11 @@ describe('SideBar', () => {
       />,
     );
 
-    expect(screen.getByText('资产中心').closest('.ant-menu-item')).toHaveClass('ant-menu-item-selected');
-    expect(screen.getByText('配置中心').closest('.ant-menu-item')).not.toHaveClass('ant-menu-item-selected');
+    expect(screen.getByText('资产中心').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
+    expect(screen.getByText('配置中心').closest('.ant-menu-item')).not.toHaveClass(
+      'ant-menu-item-selected',
+    );
   });
 });

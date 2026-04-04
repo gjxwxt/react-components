@@ -66,6 +66,32 @@
   --cvicse-font-family: 'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
 
+  /* Semantic theme tokens for composable components. */
+  --cvicse-theme-sidebar-bg: var(--cvicse-color-primary, #1171ff);
+  --cvicse-theme-sidebar-border-color: var(--cvicse-color-primary, #1171ff);
+  --cvicse-theme-sidebar-header-text: var(--cvicse-fill-color-blank, #ffffff);
+  --cvicse-theme-sidebar-menu-text: var(--cvicse-fill-color-blank, #ffffff);
+  --cvicse-theme-sidebar-menu-hover-bg: var(--cvicse-color-primary-light-9, #eaf3ff);
+  --cvicse-theme-sidebar-menu-hover-text: #0050b3;
+  --cvicse-theme-sidebar-menu-selected-bg: #f0f5ff;
+  --cvicse-theme-sidebar-menu-selected-text: #237cff;
+  --cvicse-theme-sidebar-menu-selected-bar: #237cff;
+  --cvicse-theme-sidebar-menu-parent-open-bg: #237cff;
+  --cvicse-theme-sidebar-menu-parent-open-text: var(--cvicse-fill-color-blank, #ffffff);
+  --cvicse-theme-sidebar-menu-disabled-bg: var(--cvicse-color-primary-light-9, #eaf3ff);
+  --cvicse-theme-sidebar-menu-disabled-text: var(--cvicse-text-color-secondary, #8c8c8c);
+  --cvicse-theme-sidebar-footer-toggle-text: var(--cvicse-fill-color-blank, #ffffff);
+  --cvicse-theme-sidebar-footer-toggle-hover-bg: rgba(255, 255, 255, 0.16);
+
+  --cvicse-theme-navigation-bg: var(--cvicse-fill-color-blank, #ffffff);
+  --cvicse-theme-navigation-text: var(--cvicse-text-color-primary, #33383d);
+  --cvicse-theme-navigation-icon: var(--cvicse-text-color-regular, #64696e);
+  --cvicse-theme-navigation-active-text: var(--cvicse-color-primary, #1171ff);
+  --cvicse-theme-navigation-divider: var(--cvicse-border-color, #d4dce7);
+
+  --cvicse-card-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --cvicse-sidebar-hover-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+
   /* Legacy aliases kept for compatibility while the new public surface stabilizes. */
   --cv-color-primary: var(--cvicse-color-primary);
   --cv-color-primary-light-3: var(--cvicse-color-primary-light-3);

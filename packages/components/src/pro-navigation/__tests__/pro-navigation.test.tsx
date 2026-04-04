@@ -222,6 +222,18 @@ describe('ProNavigation', () => {
     expect(screen.queryByTestId('pro-navigation--menu-section')).not.toBeInTheDocument();
   });
 
+  it('exposes navigation semantic css variables on root', () => {
+    render(<ProNavigation dataTestid="pro-navigation" />);
+
+    const root = screen.getByTestId('pro-navigation--navigation');
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-text: var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d));',
+    );
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-divider: var(--cvicse-theme-navigation-divider, var(--cvicse-border-color, #d4dce7));',
+    );
+  });
+
   it('uses built-in fullscreen toggle and still runs action onClick', () => {
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     const actionOnClick = vi.fn();

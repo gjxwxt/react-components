@@ -472,7 +472,21 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     <div
       className={cx(styles.root, className)}
       data-testid={createTestId(scope, 'navigation')}
-      style={{ '--cvicse-pro-navigation-bg': headerBgColor } as React.CSSProperties}
+      style={
+        {
+          '--cvicse-pro-navigation-bg':
+            headerBgColor ??
+            'var(--cvicse-theme-navigation-bg, var(--cvicse-fill-color-blank, #ffffff))',
+          '--cvicse-pro-navigation-text':
+            'var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d))',
+          '--cvicse-pro-navigation-icon':
+            'var(--cvicse-theme-navigation-icon, var(--cvicse-pro-navigation-text))',
+          '--cvicse-pro-navigation-divider':
+            'var(--cvicse-theme-navigation-divider, var(--cvicse-border-color, #d4dce7))',
+          '--cvicse-pro-navigation-active-text':
+            'var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff))',
+        } as React.CSSProperties
+      }
     >
       {leftContent ? (
         <div className={styles.leftContent} data-testid={createTestId(scope, 'logo-section')}>

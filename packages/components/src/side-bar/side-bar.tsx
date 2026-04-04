@@ -8,7 +8,7 @@ import { ProButton } from '../pro-button/index.js';
 import { useLocale } from '../locale/useLocale.js';
 import { useStyles } from './style/index.js';
 
-export type SideBarTheme = 'brand' | 'dark' | 'light' | 'solidBrand' | 'default';
+export type SideBarTheme = 'brand' | 'dark' | 'light';
 
 export interface SideBarThemeTokens {
   sidebarBg: string;
@@ -28,102 +28,84 @@ export interface SideBarThemeTokens {
   footerToggleHoverBg: string;
 }
 
-const brandPreset: SideBarThemeTokens = {
-  sidebarBg: 'var(--cvicse-fill-color-blank, #ffffff)',
-  sidebarBorderColor: 'var(--cvicse-color-primary-light-8, #badbff)',
-  headerTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
-  menuTextColor: 'var(--cvicse-text-color-primary, #2f3a4a)',
-  menuHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  menuHoverTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuSelectedBg: 'var(--cvicse-color-primary, #1171ff)',
-  menuSelectedTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuSelectedBarColor: 'var(--cvicse-color-primary-light-5, #69acff)',
-  menuParentOpenBg: 'rgba(31, 111, 235, 0.1)',
-  menuParentOpenTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #a9b3c7)',
-  footerToggleTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  footerToggleHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-};
-
 const darkPreset: SideBarThemeTokens = {
-  sidebarBg: '#171f2d',
-  sidebarBorderColor: '#2a3447',
-  headerTextColor: '#e7ebf3',
-  menuTextColor: '#abb4c4',
-  menuHoverBg: '#243347',
-  menuHoverTextColor: '#e6edf8',
-  menuSelectedBg: '#1f6feb',
-  menuSelectedTextColor: '#ffffff',
-  menuSelectedBarColor: '#7db8ff',
-  menuParentOpenBg: 'rgba(255, 255, 255, 0.08)',
-  menuParentOpenTextColor: '#cdd5e5',
-  menuDisabledBgColor: '#2a3447',
-  menuDisabledTextColor: '#6e7891',
-  footerToggleTextColor: '#d9e2f2',
-  footerToggleHoverBg: '#2a3447',
+  sidebarBg: 'var(--cvicse-theme-sidebar-dark-bg, #171f2d)',
+  sidebarBorderColor: 'var(--cvicse-theme-sidebar-dark-border-color, #2a3447)',
+  headerTextColor: 'var(--cvicse-theme-sidebar-dark-header-text, #e7ebf3)',
+  menuTextColor: 'var(--cvicse-theme-sidebar-dark-menu-text, #abb4c4)',
+  menuHoverBg: 'var(--cvicse-theme-sidebar-dark-menu-hover-bg, #243347)',
+  menuHoverTextColor: 'var(--cvicse-theme-sidebar-dark-menu-hover-text, #e6edf8)',
+  menuSelectedBg: 'var(--cvicse-theme-sidebar-dark-menu-selected-bg, #1f6feb)',
+  menuSelectedTextColor: 'var(--cvicse-theme-sidebar-dark-menu-selected-text, #ffffff)',
+  menuSelectedBarColor: 'var(--cvicse-theme-sidebar-dark-menu-selected-bar, #7db8ff)',
+  menuParentOpenBg:
+    'var(--cvicse-theme-sidebar-dark-menu-parent-open-bg, rgba(255, 255, 255, 0.08))',
+  menuParentOpenTextColor: 'var(--cvicse-theme-sidebar-dark-menu-parent-open-text, #cdd5e5)',
+  menuDisabledBgColor: 'var(--cvicse-theme-sidebar-dark-menu-disabled-bg, #2a3447)',
+  menuDisabledTextColor: 'var(--cvicse-theme-sidebar-dark-menu-disabled-text, #6e7891)',
+  footerToggleTextColor: 'var(--cvicse-theme-sidebar-dark-footer-toggle-text, #d9e2f2)',
+  footerToggleHoverBg: 'var(--cvicse-theme-sidebar-dark-footer-toggle-hover-bg, #2a3447)',
 };
 
 const lightPreset: SideBarThemeTokens = {
-  sidebarBg: 'var(--cvicse-fill-color-blank, #ffffff)',
-  sidebarBorderColor: 'var(--cvicse-border-color-extra-light, #e9ecef)',
-  headerTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
-  menuTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
-  menuHoverBg: '#f1f4f8',
-  menuHoverTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
-  menuSelectedBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  menuSelectedTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuSelectedBarColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuParentOpenBg: '#f4f8ff',
-  menuParentOpenTextColor: '#42526e',
-  menuDisabledBgColor: '#f1f4f8',
-  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #b7bdc9)',
-  footerToggleTextColor: 'var(--cvicse-text-color-primary, #1f2329)',
-  footerToggleHoverBg: '#f1f4f8',
+  sidebarBg: 'var(--cvicse-theme-sidebar-light-bg, var(--cvicse-fill-color-blank, #ffffff))',
+  sidebarBorderColor:
+    'var(--cvicse-theme-sidebar-light-border-color, var(--cvicse-border-color-extra-light, #e9ecef))',
+  headerTextColor:
+    'var(--cvicse-theme-sidebar-light-header-text, var(--cvicse-text-color-primary, #1f2329))',
+  menuTextColor:
+    'var(--cvicse-theme-sidebar-light-menu-text, var(--cvicse-text-color-primary, #1f2329))',
+  menuHoverBg: 'var(--cvicse-theme-sidebar-light-menu-hover-bg, #f1f4f8)',
+  menuHoverTextColor:
+    'var(--cvicse-theme-sidebar-light-menu-hover-text, var(--cvicse-text-color-primary, #1f2329))',
+  menuSelectedBg:
+    'var(--cvicse-theme-sidebar-light-menu-selected-bg, var(--cvicse-color-primary-light-9, #eaf3ff))',
+  menuSelectedTextColor:
+    'var(--cvicse-theme-sidebar-light-menu-selected-text, var(--cvicse-color-primary, #1171ff))',
+  menuSelectedBarColor:
+    'var(--cvicse-theme-sidebar-light-menu-selected-bar, var(--cvicse-color-primary, #1171ff))',
+  menuParentOpenBg: 'var(--cvicse-theme-sidebar-light-menu-parent-open-bg, #f4f8ff)',
+  menuParentOpenTextColor: 'var(--cvicse-theme-sidebar-light-menu-parent-open-text, #42526e)',
+  menuDisabledBgColor: 'var(--cvicse-theme-sidebar-light-menu-disabled-bg, #f1f4f8)',
+  menuDisabledTextColor:
+    'var(--cvicse-theme-sidebar-light-menu-disabled-text, var(--cvicse-text-color-secondary, #b7bdc9))',
+  footerToggleTextColor:
+    'var(--cvicse-theme-sidebar-light-footer-toggle-text, var(--cvicse-text-color-primary, #1f2329))',
+  footerToggleHoverBg: 'var(--cvicse-theme-sidebar-light-footer-toggle-hover-bg, #f1f4f8)',
 };
 
-const solidBrandPreset: SideBarThemeTokens = {
-  sidebarBg: 'var(--cvicse-color-primary, #1171ff)',
-  sidebarBorderColor: 'var(--cvicse-color-primary, #1171ff)',
-  headerTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuHoverBg: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuHoverTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuSelectedBg: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuSelectedTextColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuSelectedBarColor: 'var(--cvicse-color-primary, #1171ff)',
-  menuParentOpenBg: 'rgba(255, 255, 255, 0.14)',
-  menuParentOpenTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuDisabledTextColor: 'var(--cvicse-text-color-disabled, #c5c9cf)',
-  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  footerToggleTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  footerToggleHoverBg: 'rgba(255, 255, 255, 0.16)',
-};
-
-const defaultPreset: SideBarThemeTokens = {
-  sidebarBg: 'var(--cvicse-color-primary, #1171ff)',
-  sidebarBorderColor: 'var(--cvicse-color-primary, #1171ff)',
-  headerTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuHoverBg: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  menuHoverTextColor: '#0050b3',
-  menuSelectedBg: '#f0f5ff',
-  menuSelectedTextColor: '#237cff',
-  menuSelectedBarColor: '#237cff',
-  menuParentOpenBg: '#237cff',
-  menuParentOpenTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  menuDisabledBgColor: 'var(--cvicse-color-primary-light-9, #eaf3ff)',
-  menuDisabledTextColor: 'var(--cvicse-text-color-secondary, #8c8c8c)',
-  footerToggleTextColor: 'var(--cvicse-fill-color-blank, #ffffff)',
-  footerToggleHoverBg: 'rgba(255,255,255,0.16)',
+const brandPreset: SideBarThemeTokens = {
+  sidebarBg: 'var(--cvicse-theme-sidebar-bg, var(--cvicse-color-primary, #1171ff))',
+  sidebarBorderColor:
+    'var(--cvicse-theme-sidebar-border-color, var(--cvicse-color-primary, #1171ff))',
+  headerTextColor:
+    'var(--cvicse-theme-sidebar-header-text, var(--cvicse-fill-color-blank, #ffffff))',
+  menuTextColor: 'var(--cvicse-theme-sidebar-menu-text, var(--cvicse-fill-color-blank, #ffffff))',
+  menuHoverBg:
+    'var(--cvicse-theme-sidebar-menu-hover-bg, var(--cvicse-color-primary-light-9, #eaf3ff))',
+  menuHoverTextColor: 'var(--cvicse-theme-sidebar-menu-hover-text, #0050b3)',
+  menuSelectedBg: 'var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)',
+  menuSelectedTextColor: 'var(--cvicse-theme-sidebar-menu-selected-text, #237cff)',
+  menuSelectedBarColor:
+    'var(--cvicse-theme-sidebar-menu-selected-bar, var(--cvicse-color-primary, #1171ff))',
+  menuParentOpenBg:
+    'var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff))',
+  menuParentOpenTextColor:
+    'var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))',
+  menuDisabledBgColor:
+    'var(--cvicse-theme-sidebar-menu-disabled-bg, var(--cvicse-color-primary-light-9, #eaf3ff))',
+  menuDisabledTextColor:
+    'var(--cvicse-theme-sidebar-menu-disabled-text, var(--cvicse-text-color-secondary, #8c8c8c))',
+  footerToggleTextColor:
+    'var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff))',
+  footerToggleHoverBg:
+    'var(--cvicse-theme-sidebar-footer-toggle-hover-bg, rgba(255, 255, 255, 0.16))',
 };
 
 export const SIDE_BAR_THEME_PRESETS: Record<SideBarTheme, SideBarThemeTokens> = {
   brand: brandPreset,
   dark: darkPreset,
   light: lightPreset,
-  solidBrand: solidBrandPreset,
-  default: defaultPreset,
 };
 
 const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string => {
@@ -295,7 +277,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   footerRender,
   width = 220,
   collapsedWidth,
-  theme = 'default',
+  theme = 'brand',
   themeTokens,
   menuBackgroundColor,
   style,

@@ -73,4 +73,17 @@ describe('ProCard', () => {
     render(<ProCard dataTestid="asset-card">Body</ProCard>);
     expect(screen.getByTestId('asset-card--card')).toBeInTheDocument();
   });
+
+  it('uses semantic shadow variable when shadow is always', () => {
+    render(
+      <ProCard dataTestid="asset-card" shadow="always">
+        Body
+      </ProCard>,
+    );
+
+    const antCard = screen.getByTestId('asset-card--card').querySelector('.ant-card');
+    expect(antCard?.getAttribute('style')).toContain(
+      'box-shadow: var(--cvicse-card-shadow, 0 2px 8px rgba(0, 0, 0, 0.15));',
+    );
+  });
 });

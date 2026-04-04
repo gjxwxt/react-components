@@ -68,7 +68,7 @@ const meta = {
     },
     theme: {
       control: 'select',
-      options: ['brand', 'dark', 'light', 'solidBrand', 'default'],
+      options: ['brand', 'dark', 'light'],
     },
   },
   args: {
