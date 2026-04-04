@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Tag, message } from 'antd';
 
 import { ProCard } from '../src/pro-card';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { createObjectTypeDetail } from './story-type-detail';
 
 const cardActionDetail = createObjectTypeDetail({
@@ -332,6 +333,158 @@ export const NestedCard: Story = {
     <ProCard shadow="hover" header="内层 B">内容</ProCard>
   </div>
 </ProCard>`,
+      },
+    },
+  },
+};
+
+export const ThemeCustomizeGuide: Story = {
+  name: '主题变量示例（阴影）',
+  render: () => {
+    const [themeKey, setThemeKey] = React.useState<'light' | 'dark' | 'brand'>('light');
+    const [overrideScope, setOverrideScope] = React.useState<'global' | 'local'>('local');
+    const [cardShadow, setCardShadow] = React.useState('0 2px 8px rgba(0, 0, 0, 0.15)');
+
+    const globalCssVariables =
+      overrideScope === 'global'
+        ? ({ '--cvicse-card-shadow': cardShadow } as Record<`--${string}`, string>)
+        : undefined;
+    const localStyle =
+      overrideScope === 'local'
+        ? ({ '--cvicse-card-shadow': cardShadow } as unknown as React.CSSProperties)
+        : undefined;
+
+    const snippet = `<ProConfigProvider
+  themeKey="${themeKey}"
+  cssVariables={${JSON.stringify(globalCssVariables ?? {}, null, 2)}}
+>
+  <div style={${JSON.stringify(localStyle ?? {}, null, 2)}}>
+    <ProCard shadow="always" header="指标卡">内容</ProCard>
+  </div>
+</ProConfigProvider>`;
+
+    return (
+      <div style={{ display: 'grid', gap: 16 }}>
+        <div style={{ display: 'grid', gap: 8 }}>
+          <div style={{ fontWeight: 600 }}>
+            `--cvicse-card-shadow`：控制 ProCard 的 always 阴影。
+          </div>
+          <div style={{ color: '#5f6b7a', fontSize: 12 }}>
+            建议：需要全局统一就用 <code>ProConfigProvider cssVariables</code>
+            ；仅当前区域就放外层容器
+            <code>style</code>。
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {(['light', 'dark', 'brand'] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setThemeKey(item)}
+              style={{
+                border: '1px solid #d0d7e2',
+                borderRadius: 6,
+                padding: '4px 10px',
+                background: item === themeKey ? '#1677ff' : '#fff',
+                color: item === themeKey ? '#fff' : '#1f2329',
+                cursor: 'pointer',
+              }}
+            >
+              {item}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setOverrideScope('global')}
+            style={{
+              border: '1px solid #d0d7e2',
+              borderRadius: 6,
+              padding: '4px 10px',
+              background: overrideScope === 'global' ? '#13c2c2' : '#fff',
+              color: overrideScope === 'global' ? '#fff' : '#1f2329',
+              cursor: 'pointer',
+            }}
+          >
+            全局覆盖
+          </button>
+          <button
+            type="button"
+            onClick={() => setOverrideScope('local')}
+            style={{
+              border: '1px solid #d0d7e2',
+              borderRadius: 6,
+              padding: '4px 10px',
+              background: overrideScope === 'local' ? '#722ed1' : '#fff',
+              color: overrideScope === 'local' ? '#fff' : '#1f2329',
+              cursor: 'pointer',
+            }}
+          >
+            局部覆盖
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gap: 8 }}>
+          <label style={{ fontSize: 12, color: '#5f6b7a' }}>
+            阴影变量值（支持 box-shadow 语法）
+          </label>
+          <input
+            type="text"
+            value={cardShadow}
+            onChange={(e) => setCardShadow(e.currentTarget.value)}
+            style={{
+              border: '1px solid #d0d7e2',
+              borderRadius: 6,
+              fontFamily: 'monospace',
+              fontSize: 12,
+              padding: '6px 8px',
+            }}
+          />
+        </div>
+
+        <ProConfigProvider themeKey={themeKey} cssVariables={globalCssVariables}>
+          <div style={{ display: 'grid', gap: 12, ...(localStyle ?? {}) }}>
+            <ProCard shadow="always" header="阴影变量实时预览">
+              当前阴影：<code>{cardShadow}</code>
+            </ProCard>
+            <ProCard shadow="never" header="对照卡（shadow=never）">
+              该卡不受 <code>--cvicse-card-shadow</code> 影响。
+            </ProCard>
+          </div>
+        </ProConfigProvider>
+
+        <ProCard header="可复制接入代码" shadow="never">
+          <pre
+            style={{
+              margin: 0,
+              padding: 12,
+              borderRadius: 8,
+              background: '#0f172a',
+              color: '#e2e8f0',
+              overflowX: 'auto',
+              whiteSpace: 'pre',
+              fontSize: 12,
+              lineHeight: 1.6,
+            }}
+          >
+            {snippet}
+          </pre>
+        </ProCard>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProConfigProvider
+  themeKey="light"
+  cssVariables={{
+    '--cvicse-card-shadow': '0 12px 28px rgba(15, 23, 42, 0.18)',
+  }}
+>
+  <ProCard shadow="always" header="指标卡">内容</ProCard>
+</ProConfigProvider>`,
       },
     },
   },

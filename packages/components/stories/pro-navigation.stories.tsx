@@ -31,6 +31,197 @@ const defaultMenus = [
   { title: '流程引擎', url: '/flow', icon: <DeploymentUnitOutlined /> },
 ];
 
+const navigationThemeVariables = [
+  {
+    key: '--cvicse-theme-navigation-bg',
+    label: '导航背景',
+    description: '控制导航栏整体背景色。',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-navigation-text',
+    label: '导航文字',
+    description: '控制默认菜单文字色。',
+    initialValue: '#33383d',
+  },
+  {
+    key: '--cvicse-theme-navigation-icon',
+    label: '导航图标',
+    description: '控制右侧动作区图标颜色。',
+    initialValue: '#64696e',
+  },
+  {
+    key: '--cvicse-theme-navigation-active-text',
+    label: '导航激活文字',
+    description: '控制选中菜单项文字色。',
+    initialValue: '#1171ff',
+  },
+  {
+    key: '--cvicse-theme-navigation-divider',
+    label: '导航分割线',
+    description: '控制动作区分割符颜色。',
+    initialValue: '#526077',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-text',
+    label: '菜单默认文字',
+    description: '控制左侧菜单默认文字色。',
+    initialValue: '#33383d',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-hover-text',
+    label: '菜单 Hover 文字',
+    description: '控制左侧菜单 hover 文字色。',
+    initialValue: '#33383d',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-hover-bg',
+    label: '菜单 Hover 背景',
+    description: '控制左侧菜单 hover 背景色。',
+    initialValue: 'transparent',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-selected-text',
+    label: '菜单选中文字',
+    description: '控制左侧菜单选中文字色。',
+    initialValue: '#1171ff',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-selected-bg',
+    label: '菜单选中背景',
+    description: '控制左侧菜单选中背景色。',
+    initialValue: 'transparent',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-disabled-text',
+    label: '菜单禁用文字',
+    description: '控制左侧菜单禁用文字色。',
+    initialValue: '#c5cacf',
+  },
+  {
+    key: '--cvicse-theme-navigation-menu-disabled-bg',
+    label: '菜单禁用背景',
+    description: '控制左侧菜单禁用背景色。',
+    initialValue: 'transparent',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-text',
+    label: '动作按钮默认文字',
+    description: '控制右侧动作按钮默认文字/图标色。',
+    initialValue: '#64696e',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-hover-text',
+    label: '动作按钮 Hover 文字',
+    description: '控制右侧动作按钮 hover 文字/图标色。',
+    initialValue: '#64696e',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-hover-bg',
+    label: '动作按钮 Hover 背景',
+    description: '控制右侧动作按钮 hover 背景色。',
+    initialValue: '#f0f7ff',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-active-text',
+    label: '动作按钮 Active 文字',
+    description: '控制右侧动作按钮按下态文字/图标色。',
+    initialValue: '#64696e',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-active-bg',
+    label: '动作按钮 Active 背景',
+    description: '控制右侧动作按钮按下态背景色。',
+    initialValue: '#f0f7ff',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-disabled-text',
+    label: '动作按钮禁用文字',
+    description: '控制右侧动作按钮禁用文字/图标色。',
+    initialValue: '#c5cacf',
+  },
+  {
+    key: '--cvicse-theme-navigation-action-disabled-bg',
+    label: '动作按钮禁用背景',
+    description: '控制右侧动作按钮禁用背景色。',
+    initialValue: 'transparent',
+  },
+];
+
+const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<string, string>> = {
+  light: {
+    '--cvicse-theme-navigation-bg': '#ffffff',
+    '--cvicse-theme-navigation-text': '#33383d',
+    '--cvicse-theme-navigation-icon': '#64696e',
+    '--cvicse-theme-navigation-active-text': '#1171ff',
+    '--cvicse-theme-navigation-divider': '#526077',
+    '--cvicse-theme-navigation-menu-text': '#33383d',
+    '--cvicse-theme-navigation-menu-hover-text': '#33383d',
+    '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-selected-text': '#1171ff',
+    '--cvicse-theme-navigation-menu-selected-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-disabled-text': '#c5cacf',
+    '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
+    '--cvicse-theme-navigation-action-text': '#64696e',
+    '--cvicse-theme-navigation-action-hover-text': '#64696e',
+    '--cvicse-theme-navigation-action-hover-bg': '#f0f7ff',
+    '--cvicse-theme-navigation-action-active-text': '#64696e',
+    '--cvicse-theme-navigation-action-active-bg': '#f0f7ff',
+    '--cvicse-theme-navigation-action-disabled-text': '#c5cacf',
+    '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  },
+  dark: {
+    '--cvicse-theme-navigation-bg': '#1d2129',
+    '--cvicse-theme-navigation-text': '#ffffff',
+    '--cvicse-theme-navigation-icon': '#ffffff',
+    '--cvicse-theme-navigation-active-text': '#69acff',
+    '--cvicse-theme-navigation-divider': '#e6e7e8',
+    '--cvicse-theme-navigation-menu-text': '#ffffff',
+    '--cvicse-theme-navigation-menu-hover-text': '#ffffff',
+    '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-selected-text': '#69acff',
+    '--cvicse-theme-navigation-menu-selected-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-disabled-text': '#6e7891',
+    '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
+    '--cvicse-theme-navigation-action-text': '#ffffff',
+    '--cvicse-theme-navigation-action-hover-text': '#ffffff',
+    '--cvicse-theme-navigation-action-hover-bg': 'rgba(255, 255, 255, 0.12)',
+    '--cvicse-theme-navigation-action-active-text': '#ffffff',
+    '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.18)',
+    '--cvicse-theme-navigation-action-disabled-text': '#6e7891',
+    '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  },
+  brand: {
+    '--cvicse-theme-navigation-bg': '#1171ff',
+    '--cvicse-theme-navigation-text': '#c9e4ff',
+    '--cvicse-theme-navigation-icon': '#ffffff',
+    '--cvicse-theme-navigation-active-text': '#ffffff',
+    '--cvicse-theme-navigation-divider': '#e6e7e8',
+    '--cvicse-theme-navigation-menu-text': '#c9e4ff',
+    '--cvicse-theme-navigation-menu-hover-text': '#ffffff',
+    '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-selected-text': '#ffffff',
+    '--cvicse-theme-navigation-menu-selected-bg': 'rgba(255, 255, 255, 0.18)',
+    '--cvicse-theme-navigation-menu-disabled-text': 'rgba(255, 255, 255, 0.45)',
+    '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
+    '--cvicse-theme-navigation-action-text': '#ffffff',
+    '--cvicse-theme-navigation-action-hover-text': '#ffffff',
+    '--cvicse-theme-navigation-action-hover-bg': 'rgba(255, 255, 255, 0.16)',
+    '--cvicse-theme-navigation-action-active-text': '#ffffff',
+    '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.24)',
+    '--cvicse-theme-navigation-action-disabled-text': 'rgba(255, 255, 255, 0.45)',
+    '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  },
+};
+
+const getNavigationThemeValues = (
+  themeKey: 'light' | 'dark' | 'brand',
+): Record<string, string> => ({ ...navigationThemePresetVariables[themeKey] });
+
+const HEX_COLOR_PATTERN = /^#([\da-fA-F]{3}|[\da-fA-F]{6})$/;
+
+const isHexColorValue = (value: string): boolean => HEX_COLOR_PATTERN.test(value);
+
 const proNavigationMenuItemDetail = createObjectTypeDetail({
   name: 'ProNavigationMenuItem',
   fields: [
@@ -458,6 +649,215 @@ const [themeKey, setThemeKey] = useState<'light' | 'dark' | 'brand'>('light');
     },
   },
   render: () => <UserThemeDemo />,
+};
+
+export const 主题自定义指南: Story = {
+  name: '主题自定义指南（业务接入）',
+  render: () => {
+    const [activeKey, setActiveKey] = React.useState('/assets/overview');
+    const [themeKey, setThemeKey] = React.useState<'light' | 'dark' | 'brand'>('light');
+    const [overrideScope, setOverrideScope] = React.useState<'global' | 'local'>('local');
+    const [cssVariableValues, setCssVariableValues] = React.useState<Record<string, string>>(() =>
+      getNavigationThemeValues('light'),
+    );
+
+    React.useEffect(() => {
+      setCssVariableValues(getNavigationThemeValues(themeKey));
+    }, [themeKey]);
+
+    const updateVariable = (key: string, nextValue: string) => {
+      setCssVariableValues((prev) => ({
+        ...prev,
+        [key]: nextValue,
+      }));
+    };
+
+    const globalCssVariables =
+      overrideScope === 'global' ? (cssVariableValues as Record<`--${string}`, string>) : undefined;
+    const localStyle =
+      overrideScope === 'local' ? (cssVariableValues as unknown as React.CSSProperties) : undefined;
+
+    const snippet = `<ProConfigProvider
+  themeKey="${themeKey}"
+  cssVariables={${JSON.stringify(globalCssVariables ?? {}, null, 2)}}
+>
+  <div style={${JSON.stringify(localStyle ?? {}, null, 2)}}>
+    <ProNavigation data={menus} />
+  </div>
+</ProConfigProvider>`;
+
+    return (
+      <div style={{ display: 'grid', gap: 16, padding: 16 }}>
+        <ProCard header="怎么选：antd token 还是导航语义变量">
+          <div style={{ display: 'grid', gap: 8 }}>
+            <div>
+              1. 改 <code>antd token</code>：用于全局基础视觉（主色、字体体系、基础控件风格）。
+            </div>
+            <div>
+              2. 改 <code>--cvicse-theme-navigation-*</code>：用于 ProNavigation
+              专属视觉（背景、激活色、图标色）。
+            </div>
+            <div>
+              3. 需要全局统一就用 <code>ProConfigProvider cssVariables</code>
+              ，只改单个实例就放外层容器
+              <code>style</code>。
+            </div>
+          </div>
+        </ProCard>
+
+        <Space wrap>
+          <Tag color="blue">步骤 1：切换预设主题</Tag>
+          {(['light', 'dark', 'brand'] as const).map((item) => (
+            <ProButton
+              key={item}
+              type={item === themeKey ? 'primary' : 'default'}
+              onClick={() => setThemeKey(item)}
+            >
+              {item}
+            </ProButton>
+          ))}
+        </Space>
+
+        <Space wrap>
+          <Tag color="purple">步骤 2：覆盖范围</Tag>
+          <ProButton
+            type={overrideScope === 'global' ? 'primary' : 'default'}
+            onClick={() => setOverrideScope('global')}
+          >
+            全局覆盖（推荐）
+          </ProButton>
+          <ProButton
+            type={overrideScope === 'local' ? 'primary' : 'default'}
+            onClick={() => setOverrideScope('local')}
+          >
+            仅当前导航
+          </ProButton>
+        </Space>
+
+        <ProCard header="ProNavigation 语义变量清单（可直接改）">
+          <div style={{ display: 'grid', gap: 8 }}>
+            {navigationThemeVariables.map((item) => {
+              const variableValue = cssVariableValues[item.key];
+              const canUseColorPicker = isHexColorValue(variableValue);
+
+              return (
+                <div
+                  key={item.key}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(240px, 1.6fr) minmax(200px, 1fr) auto',
+                    gap: 12,
+                    alignItems: 'center',
+                    padding: '8px 10px',
+                    border: '1px solid #e5eaf3',
+                    borderRadius: 8,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{item.label}</div>
+                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>
+                      <code>{item.key}</code>
+                    </div>
+                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>{item.description}</div>
+                  </div>
+                  <code>{variableValue}</code>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    {canUseColorPicker ? (
+                      <input
+                        type="color"
+                        value={variableValue}
+                        onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                      />
+                    ) : null}
+                    <input
+                      type="text"
+                      value={variableValue}
+                      onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                      style={{
+                        width: canUseColorPicker ? 118 : 164,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        padding: '4px 6px',
+                        borderRadius: 6,
+                        border: '1px solid #d0d7e2',
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </ProCard>
+
+        <ProConfigProvider themeKey={themeKey} cssVariables={globalCssVariables}>
+          <div style={{ display: 'grid', gap: 12, ...(localStyle ?? {}) }}>
+            <ProNavigation
+              data={defaultMenus}
+              activeKey={activeKey}
+              onSelect={({ key }) => setActiveKey(String(key))}
+              actions={[
+                { key: 'search', type: 'search' },
+                { key: 'divider', type: 'divider' },
+                { key: 'refresh', type: 'refresh' },
+              ]}
+              user={{
+                name: '管理员',
+                menuItems: [{ key: 'logout', label: '退出登录', danger: true }],
+              }}
+            />
+            <ProCard header="预览反馈" shadow="never">
+              <Tag color="blue">当前菜单：{activeKey}</Tag>
+            </ProCard>
+          </div>
+        </ProConfigProvider>
+
+        <ProCard header="可复制接入代码">
+          <pre
+            style={{
+              margin: 0,
+              padding: 12,
+              borderRadius: 8,
+              background: '#0f172a',
+              color: '#e2e8f0',
+              overflowX: 'auto',
+              whiteSpace: 'pre',
+              fontSize: 12,
+              lineHeight: 1.6,
+            }}
+          >
+            {snippet}
+          </pre>
+        </ProCard>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      story: {
+        inline: false,
+        height: '760px',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  themeKey="light"
+  cssVariables={{
+    '--cvicse-theme-navigation-bg': '#ffffff',
+    '--cvicse-theme-navigation-text': '#33383d',
+    '--cvicse-theme-navigation-icon': '#64696e',
+    '--cvicse-theme-navigation-active-text': '#1171ff',
+    '--cvicse-theme-navigation-divider': '#526077',
+    '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
+    '--cvicse-theme-navigation-menu-selected-text': '#1171ff',
+    '--cvicse-theme-navigation-action-hover-bg': '#f0f7ff',
+    '--cvicse-theme-navigation-action-disabled-text': '#c5cacf',
+  }}
+>
+  <ProNavigation data={menus} />
+</ProConfigProvider>`,
+      },
+    },
+  },
 };
 
 function LeftIconActionsDemo(): React.ReactElement {

@@ -83,7 +83,7 @@ const themePresetsDetail = createObjectTypeDetail({
     'const customPresets = {',
     "  'ocean': {",
     "    theme: { token: { colorPrimary: '#005bb5' } },",
-    "    cssVariables: { '--pro-header-bg': '#003366' }",
+    "    cssVariables: { '--cvicse-theme-navigation-bg': '#003366' }",
     '  }',
     '};',
     '<ProConfigProvider themePresets={customPresets} themeKey="ocean" />',
@@ -98,6 +98,21 @@ const basicFields: ProFormField[] = [
     placeholder: '请输入用户名',
   },
 ];
+
+const recommendedSemanticVariables = [
+  { key: '--cvicse-theme-navigation-bg', description: '顶部导航背景色（ProNavigation）' },
+  { key: '--cvicse-theme-navigation-text', description: '顶部导航文字色（ProNavigation）' },
+  {
+    key: '--cvicse-theme-navigation-active-text',
+    description: '顶部导航激活态文字色（ProNavigation）',
+  },
+  { key: '--cvicse-theme-sidebar-bg', description: '侧边栏背景色（SideBar）' },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-selected-text',
+    description: '侧边栏子菜单选中文字（SideBar）',
+  },
+  { key: '--cvicse-card-shadow', description: '卡片阴影（ProCard）' },
+] as const;
 
 const meta = {
   title: '通用/ProConfigProvider-全局配置',
@@ -241,7 +256,7 @@ export const 自定义主题Token: Story = {
             style={{
               padding: 24,
               background: 'var(--cvicse-fill-color-blank, #fff)',
-              border: '1px solid var(--cvicse-border-color-base, #dcdfe6)',
+              border: '1px solid var(--cvicse-border-color, #dcdfe6)',
               borderRadius: 8,
               minHeight: 200,
             }}
@@ -254,6 +269,16 @@ export const 自定义主题Token: Story = {
               <ProButton type="primary">Primary</ProButton>
               <ProButton>Default</ProButton>
             </Space>
+            <Divider />
+            <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ fontWeight: 600 }}>推荐优先覆盖的语义变量（业务接入）</div>
+              {recommendedSemanticVariables.map((item) => (
+                <div key={item.key} style={{ display: 'grid', gap: 2 }}>
+                  <code>{item.key}</code>
+                  <span style={{ color: '#5f6b7a', fontSize: 12 }}>{item.description}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </ProConfigProvider>
       </div>
@@ -266,6 +291,8 @@ export const 自定义主题Token: Story = {
 const [theme, setTheme] = useState('light');
 
 <ProConfigProvider themeKey={theme}>
+  {/* 业务建议优先覆写语义层变量 */}
+  {/* cssVariables={{ '--cvicse-theme-navigation-bg': '#0f1f35' }} */}
   <App />
 </ProConfigProvider>`,
       },

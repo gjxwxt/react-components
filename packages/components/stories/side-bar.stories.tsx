@@ -50,6 +50,209 @@ const themedItems = [
   { key: 'setting', icon: <SettingOutlined />, label: '策略配置', disabled: true },
 ];
 
+const sideBarThemeVariables = [
+  {
+    key: '--cvicse-theme-sidebar-bg',
+    label: '侧栏背景',
+    description: '控制侧栏和折叠菜单弹层的整体背景。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#1171ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-closed-bg',
+    label: '父菜单-关闭态背景',
+    description: '父菜单在未展开且无子项选中时的背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: 'transparent',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-closed-text',
+    label: '父菜单-关闭态文字',
+    description: '父菜单在关闭态的文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-hover-bg',
+    label: '父菜单-hover背景',
+    description: '父菜单 hover 态背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#eaf3ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-hover-text',
+    label: '父菜单-hover文字',
+    description: '父菜单 hover 态文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#0050b3',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-open-bg',
+    label: '父菜单-展开态背景',
+    description: '父菜单展开态（且未命中子菜单选中组合）背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-open-text',
+    label: '父菜单-展开态文字',
+    description: '父菜单展开态文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-bg',
+    label: '父菜单-子菜单选中态背景',
+    description: '父菜单命中“任意子菜单选中态”时的基础背景。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-text',
+    label: '父菜单-子菜单选中态文字',
+    description: '父菜单命中“任意子菜单选中态”时的基础文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-hover-bg',
+    label: '父菜单-子菜单选中-hover背景',
+    description: '父菜单命中“子菜单选中”且 hover 时的背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-hover-text',
+    label: '父菜单-子菜单选中-hover文字',
+    description: '父菜单命中“子菜单选中”且 hover 时的文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-closed-bg',
+    label: '父菜单-子菜单选中-关闭态背景',
+    description: '父菜单命中“子菜单选中 + 关闭态”时背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-closed-text',
+    label: '父菜单-子菜单选中-关闭态文字',
+    description: '父菜单命中“子菜单选中 + 关闭态”时文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-open-bg',
+    label: '父菜单-子菜单选中-展开态背景',
+    description: '父菜单命中“子菜单选中 + 展开态”时背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-parent-child-selected-open-text',
+    label: '父菜单-子菜单选中-展开态文字',
+    description: '父菜单命中“子菜单选中 + 展开态”时文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-bg',
+    label: '子菜单-非选中背景',
+    description: '子菜单在非选中态（默认）背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: 'transparent',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-text',
+    label: '子菜单-非选中文字',
+    description: '子菜单在非选中态（默认）文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-hover-bg',
+    label: '子菜单-hover背景',
+    description: '子菜单 hover 态背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#eaf3ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-hover-text',
+    label: '子菜单-hover文字',
+    description: '子菜单 hover 态文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#0050b3',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-selected-bg',
+    label: '子菜单-选中背景',
+    description: '子菜单选中态背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#f0f5ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-selected-text',
+    label: '子菜单-选中文字',
+    description: '子菜单选中态文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-selected-hover-bg',
+    label: '子菜单-选中-hover背景',
+    description: '子菜单选中且 hover 时背景色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#f0f5ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-child-selected-hover-text',
+    label: '子菜单-选中-hover文字',
+    description: '子菜单选中且 hover 时文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#237cff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-disabled-bg',
+    label: '菜单-禁用背景',
+    description: '菜单项禁用态背景色（父子菜单统一）。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#eaf3ff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-menu-disabled-text',
+    label: '菜单-禁用文字',
+    description: '菜单项禁用态文字色（父子菜单统一）。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#8c8c8c',
+  },
+  {
+    key: '--cvicse-theme-sidebar-footer-toggle-text',
+    label: '默认折叠按钮文字',
+    description: '仅作用于默认 footer 折叠/展开按钮文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+  {
+    key: '--cvicse-theme-sidebar-footer-toggle-hover-bg',
+    label: '默认折叠按钮-hover背景',
+    description: '仅作用于默认 footer 折叠/展开按钮 hover 背景。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: 'rgba(255, 255, 255, 0.16)',
+  },
+  {
+    key: '--cvicse-theme-sidebar-footer-toggle-hover-text',
+    label: '默认折叠按钮-hover文字',
+    description: '仅作用于默认 footer 折叠/展开按钮 hover 文字色。',
+    recommendedLayer: '语义变量（组件视觉）',
+    initialValue: '#ffffff',
+  },
+];
+
+const HEX_COLOR_PATTERN = /^#([\da-fA-F]{3}|[\da-fA-F]{6})$/;
+
+const isHexColorValue = (value: string): boolean => HEX_COLOR_PATTERN.test(value);
+
 const meta = {
   title: '导航/SideBar-侧边栏',
   component: SideBar,
@@ -101,11 +304,6 @@ export const 平台工作台模板: Story = {
             defaultOpenKeys={['workflow']}
             onSelect={setSelectedKey}
             onCollapsedChange={setCollapsed}
-            footerRender={({ collapsed: isCollapsed, toggle }) => (
-              <ProButton block type="text" size="small" onClick={toggle}>
-                {isCollapsed ? '展开导航' : '收起导航'}
-              </ProButton>
-            )}
           />
 
           <div
@@ -299,6 +497,236 @@ const [themeKey, setThemeKey] = useState<'brand' | 'dark' | 'light'>('brand');
 
 <ProConfigProvider themeKey={themeKey}>
   <SideBar items={items} />
+</ProConfigProvider>`,
+      },
+    },
+  },
+};
+
+export const ThemeCustomizeGuide: Story = {
+  name: '主题自定义指南（业务接入）',
+  render: () => {
+    const [themeKey, setThemeKey] = React.useState<'brand' | 'dark' | 'light'>('brand');
+    const [overrideScope, setOverrideScope] = React.useState<'global' | 'local'>('local');
+    const [antdPrimary, setAntdPrimary] = React.useState('#3a7bff');
+    const [cssVariableValues, setCssVariableValues] = React.useState<Record<string, string>>(() =>
+      Object.fromEntries(sideBarThemeVariables.map((item) => [item.key, item.initialValue])),
+    );
+
+    const updateVariable = (key: string, nextValue: string) => {
+      setCssVariableValues((prev) => ({
+        ...prev,
+        [key]: nextValue,
+      }));
+    };
+
+    const globalCssVariables =
+      overrideScope === 'global' ? (cssVariableValues as Record<`--${string}`, string>) : undefined;
+    const localStyle =
+      overrideScope === 'local' ? (cssVariableValues as unknown as React.CSSProperties) : undefined;
+
+    const snippet = `<ProConfigProvider
+  themeKey="${themeKey}"
+  theme={{ token: { colorPrimary: '${antdPrimary}' } }}
+  cssVariables={${JSON.stringify(globalCssVariables ?? {}, null, 2)}}
+>
+  <SideBar
+    title="业务侧栏"
+    items={items}
+    style={${JSON.stringify(localStyle ?? {}, null, 2)}}
+  />
+</ProConfigProvider>`;
+
+    return (
+      <div style={{ display: 'grid', gap: 16, padding: 16 }}>
+        <ProCard header="怎么选：antd token 还是组件语义变量">
+          <div style={{ display: 'grid', gap: 8 }}>
+            <div>
+              1. 改 <code>antd token</code>：用于全局基础视觉（如主色、圆角、基础控件风格）。
+            </div>
+            <div>
+              2. 改 <code>--cvicse-theme-sidebar-*</code>：用于 SideBar
+              专属视觉（hover/selected/disabled 等状态）。
+            </div>
+            <div>
+              3. 需要全局统一就用 <code>ProConfigProvider cssVariables</code>，只改单个实例就放
+              <code>SideBar style</code>。
+            </div>
+            <div>
+              4. 若使用 <code>footerRender</code>{' '}
+              自定义底部，默认折叠按钮变量（footer-toggle-*）不再直接生效。
+            </div>
+          </div>
+        </ProCard>
+
+        <div style={{ display: 'grid', gap: 12 }}>
+          <Space wrap>
+            <Tag color="blue">步骤 1：切换预设主题</Tag>
+            {(['brand', 'dark', 'light'] as const).map((item) => (
+              <ProButton
+                key={item}
+                type={item === themeKey ? 'primary' : 'default'}
+                onClick={() => setThemeKey(item)}
+              >
+                {item}
+              </ProButton>
+            ))}
+          </Space>
+
+          <Space wrap>
+            <Tag color="purple">步骤 2：覆盖范围</Tag>
+            <ProButton
+              type={overrideScope === 'global' ? 'primary' : 'default'}
+              onClick={() => setOverrideScope('global')}
+            >
+              全局覆盖（推荐）
+            </ProButton>
+            <ProButton
+              type={overrideScope === 'local' ? 'primary' : 'default'}
+              onClick={() => setOverrideScope('local')}
+            >
+              仅当前 SideBar
+            </ProButton>
+          </Space>
+
+          <Space wrap>
+            <Tag color="cyan">步骤 3：antd token</Tag>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <span>colorPrimary</span>
+              <input
+                type="color"
+                value={antdPrimary}
+                onChange={(e) => setAntdPrimary(e.currentTarget.value)}
+              />
+              <code>{antdPrimary}</code>
+            </label>
+          </Space>
+        </div>
+
+        <ProCard header="SideBar 语义变量清单（可直接改）">
+          <div style={{ display: 'grid', gap: 8 }}>
+            {sideBarThemeVariables.map((item) => {
+              const variableValue = cssVariableValues[item.key];
+              const canUseColorPicker = isHexColorValue(variableValue);
+
+              return (
+                <div
+                  key={item.key}
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'minmax(240px, 1.6fr) minmax(220px, 1fr) auto',
+                    gap: 12,
+                    alignItems: 'center',
+                    padding: '8px 10px',
+                    border: '1px solid #e5eaf3',
+                    borderRadius: 8,
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600 }}>{item.label}</div>
+                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>
+                      <code>{item.key}</code> · {item.recommendedLayer}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>{item.description}</div>
+                  </div>
+                  <code>{variableValue}</code>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                    {canUseColorPicker ? (
+                      <input
+                        type="color"
+                        value={variableValue}
+                        onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                      />
+                    ) : null}
+                    <input
+                      type="text"
+                      value={variableValue}
+                      onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                      style={{
+                        width: canUseColorPicker ? 118 : 164,
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        padding: '4px 6px',
+                        borderRadius: 6,
+                        border: '1px solid #d0d7e2',
+                      }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </ProCard>
+
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: '300px minmax(0, 1fr)' }}>
+          <ProConfigProvider
+            themeKey={themeKey}
+            theme={{ token: { colorPrimary: antdPrimary } }}
+            cssVariables={globalCssVariables}
+          >
+            <SideBar
+              title={overrideScope === 'global' ? '全局覆盖示例' : '局部覆盖示例'}
+              icon={<DashboardOutlined />}
+              items={themedItems}
+              style={localStyle}
+              defaultOpenKeys={['flow']}
+            />
+          </ProConfigProvider>
+
+          <ProCard header="可复制接入代码">
+            <pre
+              style={{
+                margin: 0,
+                padding: 12,
+                borderRadius: 8,
+                background: '#0f172a',
+                color: '#e2e8f0',
+                overflowX: 'auto',
+                whiteSpace: 'pre',
+                fontSize: 12,
+                lineHeight: 1.6,
+              }}
+            >
+              {snippet}
+            </pre>
+          </ProCard>
+        </div>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      story: {
+        inline: false,
+        height: '860px',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  themeKey="brand"
+  theme={{ token: { colorPrimary: '#3a7bff' } }}
+  cssVariables={{
+    '--cvicse-theme-sidebar-bg': '#1171ff',
+    '--cvicse-theme-sidebar-menu-parent-closed-bg': 'transparent',
+    '--cvicse-theme-sidebar-menu-parent-closed-text': '#ffffff',
+    '--cvicse-theme-sidebar-menu-parent-hover-bg': '#eaf3ff',
+    '--cvicse-theme-sidebar-menu-parent-hover-text': '#0050b3',
+    '--cvicse-theme-sidebar-menu-parent-child-selected-open-bg': '#237cff',
+    '--cvicse-theme-sidebar-menu-parent-child-selected-open-text': '#ffffff',
+    '--cvicse-theme-sidebar-menu-child-hover-bg': '#eaf3ff',
+    '--cvicse-theme-sidebar-menu-child-hover-text': '#0050b3',
+    '--cvicse-theme-sidebar-menu-child-selected-bg': '#f0f5ff',
+    '--cvicse-theme-sidebar-menu-child-selected-text': '#237cff',
+    '--cvicse-theme-sidebar-menu-child-selected-hover-bg': '#f0f5ff',
+    '--cvicse-theme-sidebar-menu-child-selected-hover-text': '#237cff',
+    '--cvicse-theme-sidebar-menu-disabled-bg': '#eaf3ff',
+    '--cvicse-theme-sidebar-menu-disabled-text': '#8c8c8c',
+    '--cvicse-theme-sidebar-footer-toggle-text': '#ffffff',
+    '--cvicse-theme-sidebar-footer-toggle-hover-bg': 'rgba(255, 255, 255, 0.16)',
+    '--cvicse-theme-sidebar-footer-toggle-hover-text': '#ffffff',
+  }}
+>
+  <SideBar title="业务侧栏" items={items} />
 </ProConfigProvider>`,
       },
     },
