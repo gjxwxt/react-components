@@ -10,6 +10,62 @@ export const useStyles = createStyles(({ css, token }) => ({
       --cvicse-theme-navigation-active-text,
       ${token.colorPrimary}
     );
+    --cvicse-pro-navigation-menu-text: var(
+      --cvicse-theme-navigation-menu-text,
+      var(--cvicse-theme-navigation-text, ${token.colorText})
+    );
+    --cvicse-pro-navigation-menu-hover-text: var(
+      --cvicse-theme-navigation-menu-hover-text,
+      var(--cvicse-pro-navigation-menu-text)
+    );
+    --cvicse-pro-navigation-menu-hover-bg: var(
+      --cvicse-theme-navigation-menu-hover-bg,
+      transparent
+    );
+    --cvicse-pro-navigation-menu-selected-text: var(
+      --cvicse-theme-navigation-menu-selected-text,
+      var(--cvicse-theme-navigation-active-text, ${token.colorPrimary})
+    );
+    --cvicse-pro-navigation-menu-selected-bg: var(
+      --cvicse-theme-navigation-menu-selected-bg,
+      transparent
+    );
+    --cvicse-pro-navigation-menu-disabled-text: var(
+      --cvicse-theme-navigation-menu-disabled-text,
+      var(--cvicse-text-color-disabled, ${token.colorTextDisabled})
+    );
+    --cvicse-pro-navigation-menu-disabled-bg: var(
+      --cvicse-theme-navigation-menu-disabled-bg,
+      transparent
+    );
+    --cvicse-pro-navigation-action-text: var(
+      --cvicse-theme-navigation-action-text,
+      var(--cvicse-theme-navigation-icon, ${token.colorText})
+    );
+    --cvicse-pro-navigation-action-hover-text: var(
+      --cvicse-theme-navigation-action-hover-text,
+      var(--cvicse-pro-navigation-action-text)
+    );
+    --cvicse-pro-navigation-action-hover-bg: var(
+      --cvicse-theme-navigation-action-hover-bg,
+      var(--cvicse-fill-color-extra-light, ${token.colorFillSecondary})
+    );
+    --cvicse-pro-navigation-action-active-text: var(
+      --cvicse-theme-navigation-action-active-text,
+      var(--cvicse-pro-navigation-action-hover-text)
+    );
+    --cvicse-pro-navigation-action-active-bg: var(
+      --cvicse-theme-navigation-action-active-bg,
+      var(--cvicse-pro-navigation-action-hover-bg)
+    );
+    --cvicse-pro-navigation-action-disabled-text: var(
+      --cvicse-theme-navigation-action-disabled-text,
+      var(--cvicse-text-color-disabled, ${token.colorTextDisabled})
+    );
+    --cvicse-pro-navigation-action-disabled-bg: var(
+      --cvicse-theme-navigation-action-disabled-bg,
+      transparent
+    );
 
     display: flex;
     align-items: center;
@@ -33,16 +89,61 @@ export const useStyles = createStyles(({ css, token }) => ({
     .ant-menu {
       background: transparent;
       border-bottom: none;
+    }
 
-      .ant-menu-item,
-      .ant-menu-submenu-title {
-        color: var(--cvicse-pro-navigation-text);
-      }
+    .ant-menu.ant-menu-horizontal::after {
+      border-bottom: none;
+    }
 
-      .ant-menu-item-selected,
-      .ant-menu-submenu-selected > .ant-menu-submenu-title {
-        color: var(--cvicse-pro-navigation-active-text);
-      }
+    .ant-menu.ant-menu-horizontal > .ant-menu-item,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title {
+      color: var(--cvicse-pro-navigation-menu-text);
+      transition:
+        color 150ms ease,
+        background-color 150ms ease;
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item .ant-menu-title-content,
+    .ant-menu.ant-menu-horizontal
+      > .ant-menu-submenu
+      > .ant-menu-submenu-title
+      .ant-menu-title-content {
+      color: inherit;
+    }
+
+    .ant-menu.ant-menu-horizontal
+      > .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover,
+    .ant-menu.ant-menu-horizontal
+      > .ant-menu-submenu:not(.ant-menu-submenu-selected):not(.ant-menu-submenu-disabled)
+      > .ant-menu-submenu-title:hover {
+      color: var(--cvicse-pro-navigation-menu-hover-text);
+      background: var(--cvicse-pro-navigation-menu-hover-bg);
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item-selected,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title {
+      color: var(--cvicse-pro-navigation-menu-selected-text);
+      background: var(--cvicse-pro-navigation-menu-selected-bg);
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item-selected:hover,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+      color: var(--cvicse-pro-navigation-menu-selected-text);
+      background: var(--cvicse-pro-navigation-menu-selected-bg);
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item-disabled,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu-disabled > .ant-menu-submenu-title {
+      color: var(--cvicse-pro-navigation-menu-disabled-text);
+      background: var(--cvicse-pro-navigation-menu-disabled-bg);
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item-disabled .ant-menu-title-content,
+    .ant-menu.ant-menu-horizontal
+      > .ant-menu-submenu-disabled
+      > .ant-menu-submenu-title
+      .ant-menu-title-content {
+      color: inherit;
     }
   `,
   menuSpacer: css`
@@ -55,8 +156,33 @@ export const useStyles = createStyles(({ css, token }) => ({
     gap: ${token.marginSM}px;
     white-space: nowrap;
 
-    .ant-btn {
-      color: var(--cvicse-pro-navigation-icon);
+    && .ant-btn.ant-btn-text {
+      color: var(--cvicse-pro-navigation-action-text);
+      background: transparent;
+      border-color: transparent;
+      transition:
+        color 150ms ease,
+        background-color 150ms ease;
+    }
+
+    && .ant-btn.ant-btn-text:not(:disabled):not(.ant-btn-disabled):hover,
+    && .ant-btn.ant-btn-text:not(:disabled):not(.ant-btn-disabled):focus-visible {
+      color: var(--cvicse-pro-navigation-action-hover-text);
+      background: var(--cvicse-pro-navigation-action-hover-bg);
+      border-color: transparent;
+    }
+
+    && .ant-btn.ant-btn-text:not(:disabled):not(.ant-btn-disabled):active {
+      color: var(--cvicse-pro-navigation-action-active-text);
+      background: var(--cvicse-pro-navigation-action-active-bg);
+      border-color: transparent;
+    }
+
+    && .ant-btn.ant-btn-text:disabled,
+    && .ant-btn.ant-btn-text.ant-btn-disabled {
+      color: var(--cvicse-pro-navigation-action-disabled-text);
+      background: var(--cvicse-pro-navigation-action-disabled-bg);
+      border-color: transparent;
     }
   `,
   divider: css`

@@ -10,24 +10,43 @@ export const useStyles = createStyles(({ css, token }) => {
       && .ant-menu-item,
       && .ant-menu-submenu-title {
         position: relative;
-        color: var(--cvicse-sidebar-menu-text) ${important};
         transition:
           background-color 150ms ease,
           color 150ms ease;
       }
 
-      && .ant-menu-submenu > .ant-menu-submenu-title:hover,
-      && .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover {
-        background: var(--cvicse-sidebar-menu-hover-bg) ${important};
-        color: var(--cvicse-sidebar-menu-hover-text) ${important};
+      && .ant-menu-item {
+        background: var(--cvicse-sidebar-menu-child-bg) ${important};
+        color: var(--cvicse-sidebar-menu-child-text) ${important};
 
         .ant-menu-title-content {
-          color: var(--cvicse-sidebar-menu-hover-text) ${important};
+          color: var(--cvicse-sidebar-menu-child-text) ${important};
         }
       }
 
-      && .ant-menu-submenu.ant-menu-submenu-open > .ant-menu-submenu-title,
-      && .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title {
+      && .ant-menu-submenu > .ant-menu-submenu-title {
+        background: var(--cvicse-sidebar-menu-parent-closed-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-closed-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-parent-closed-text) ${important};
+        }
+      }
+
+      &&
+        .ant-menu-submenu:not(.ant-menu-submenu-open):not(.ant-menu-submenu-selected)
+        > .ant-menu-submenu-title:hover {
+        background: var(--cvicse-sidebar-menu-parent-hover-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-hover-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-parent-hover-text) ${important};
+        }
+      }
+
+      &&
+        .ant-menu-submenu.ant-menu-submenu-open:not(.ant-menu-submenu-selected)
+        > .ant-menu-submenu-title {
         background: var(--cvicse-sidebar-menu-parent-open-bg) ${important};
         color: var(--cvicse-sidebar-menu-parent-open-text) ${important};
 
@@ -36,12 +55,66 @@ export const useStyles = createStyles(({ css, token }) => {
         }
       }
 
-      && .ant-menu-item-selected {
-        background: var(--cvicse-sidebar-menu-selected-bg) ${important};
-        color: var(--cvicse-sidebar-menu-selected-text) ${important};
+      &&
+        .ant-menu-submenu.ant-menu-submenu-selected:not(.ant-menu-submenu-open)
+        > .ant-menu-submenu-title {
+        background: var(--cvicse-sidebar-menu-parent-child-selected-closed-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-child-selected-closed-text) ${important};
 
         .ant-menu-title-content {
-          color: var(--cvicse-sidebar-menu-selected-text) ${important};
+          color: var(--cvicse-sidebar-menu-parent-child-selected-closed-text) ${important};
+        }
+      }
+
+      &&
+        .ant-menu-submenu.ant-menu-submenu-selected.ant-menu-submenu-open
+        > .ant-menu-submenu-title {
+        background: var(--cvicse-sidebar-menu-parent-child-selected-open-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-child-selected-open-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-parent-child-selected-open-text) ${important};
+        }
+      }
+
+      && .ant-menu-submenu.ant-menu-submenu-selected > .ant-menu-submenu-title:hover {
+        background: var(--cvicse-sidebar-menu-parent-child-selected-hover-bg) ${important};
+        color: var(--cvicse-sidebar-menu-parent-child-selected-hover-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-parent-child-selected-hover-text) ${important};
+        }
+      }
+
+      && .ant-menu-item:not(.ant-menu-item-selected):not(.ant-menu-item-disabled):hover,
+      &&
+        .ant-menu-item:not(.ant-menu-item-selected):not(
+          .ant-menu-item-disabled
+        ).ant-menu-item-active {
+        background: var(--cvicse-sidebar-menu-child-hover-bg) ${important};
+        color: var(--cvicse-sidebar-menu-child-hover-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-child-hover-text) ${important};
+        }
+      }
+
+      && .ant-menu-item-selected {
+        background: var(--cvicse-sidebar-menu-child-selected-bg) ${important};
+        color: var(--cvicse-sidebar-menu-child-selected-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-child-selected-text) ${important};
+        }
+      }
+
+      && .ant-menu-item-selected:hover,
+      && .ant-menu-item-selected.ant-menu-item-active {
+        background: var(--cvicse-sidebar-menu-child-selected-hover-bg) ${important};
+        color: var(--cvicse-sidebar-menu-child-selected-hover-text) ${important};
+
+        .ant-menu-title-content {
+          color: var(--cvicse-sidebar-menu-child-selected-hover-text) ${important};
         }
       }
 
@@ -180,17 +253,25 @@ export const useStyles = createStyles(({ css, token }) => {
       justify-content: center;
       align-items: center;
       gap: ${token.marginXXS}px;
+      min-height: 28px;
+      border: none;
       border-radius: ${token.borderRadiusSM}px;
+      background: transparent;
+      cursor: pointer;
+      color: var(--cvicse-sidebar-footer-toggle-text);
       transition:
         background-color 150ms ease,
+        color 150ms ease,
         transform 120ms ease;
-
-      && {
-        color: var(--cvicse-sidebar-footer-toggle-text);
-      }
 
       &:hover {
         background: var(--cvicse-sidebar-footer-toggle-hover-bg);
+        color: var(--cvicse-sidebar-footer-toggle-hover-text);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cvicse-sidebar-footer-toggle-hover-text);
+        outline-offset: 1px;
       }
 
       &:active {

@@ -4,7 +4,6 @@ import type { MenuProps, ThemeConfig } from 'antd';
 import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
-import { ProButton } from '../pro-button/index.js';
 import { useLocale } from '../locale/useLocale.js';
 import { useStyles } from './style/index.js';
 
@@ -31,10 +30,51 @@ const SIDE_BAR_RUNTIME_VARIABLES: Record<`--${string}`, string> = {
     'var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff))',
   '--cvicse-sidebar-menu-parent-open-text':
     'var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))',
+  '--cvicse-sidebar-menu-parent-closed-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-closed-bg, transparent)',
+  '--cvicse-sidebar-menu-parent-closed-text':
+    'var(--cvicse-theme-sidebar-menu-parent-closed-text, var(--cvicse-theme-sidebar-menu-text, var(--cvicse-fill-color-blank, #ffffff)))',
+  '--cvicse-sidebar-menu-parent-hover-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-hover-bg, var(--cvicse-theme-sidebar-menu-hover-bg, var(--cvicse-color-primary-light-9, #eaf3ff)))',
+  '--cvicse-sidebar-menu-parent-hover-text':
+    'var(--cvicse-theme-sidebar-menu-parent-hover-text, var(--cvicse-theme-sidebar-menu-hover-text, #0050b3))',
+  '--cvicse-sidebar-menu-parent-child-selected-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-bg, var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff)))',
+  '--cvicse-sidebar-menu-parent-child-selected-text':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-text, var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff)))',
+  '--cvicse-sidebar-menu-parent-child-selected-closed-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-closed-bg, var(--cvicse-theme-sidebar-menu-parent-child-selected-bg, var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff))))',
+  '--cvicse-sidebar-menu-parent-child-selected-closed-text':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-closed-text, var(--cvicse-theme-sidebar-menu-parent-child-selected-text, var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))))',
+  '--cvicse-sidebar-menu-parent-child-selected-open-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-open-bg, var(--cvicse-theme-sidebar-menu-parent-child-selected-bg, var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff))))',
+  '--cvicse-sidebar-menu-parent-child-selected-open-text':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-open-text, var(--cvicse-theme-sidebar-menu-parent-child-selected-text, var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))))',
+  '--cvicse-sidebar-menu-parent-child-selected-hover-bg':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-hover-bg, var(--cvicse-theme-sidebar-menu-parent-child-selected-open-bg, var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff))))',
+  '--cvicse-sidebar-menu-parent-child-selected-hover-text':
+    'var(--cvicse-theme-sidebar-menu-parent-child-selected-hover-text, var(--cvicse-theme-sidebar-menu-parent-child-selected-open-text, var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))))',
+  '--cvicse-sidebar-menu-child-bg': 'var(--cvicse-theme-sidebar-menu-child-bg, transparent)',
+  '--cvicse-sidebar-menu-child-text':
+    'var(--cvicse-theme-sidebar-menu-child-text, var(--cvicse-theme-sidebar-menu-text, var(--cvicse-fill-color-blank, #ffffff)))',
+  '--cvicse-sidebar-menu-child-hover-bg':
+    'var(--cvicse-theme-sidebar-menu-child-hover-bg, var(--cvicse-theme-sidebar-menu-hover-bg, var(--cvicse-color-primary-light-9, #eaf3ff)))',
+  '--cvicse-sidebar-menu-child-hover-text':
+    'var(--cvicse-theme-sidebar-menu-child-hover-text, var(--cvicse-theme-sidebar-menu-hover-text, #0050b3))',
+  '--cvicse-sidebar-menu-child-selected-bg':
+    'var(--cvicse-theme-sidebar-menu-child-selected-bg, var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff))',
+  '--cvicse-sidebar-menu-child-selected-text':
+    'var(--cvicse-theme-sidebar-menu-child-selected-text, var(--cvicse-theme-sidebar-menu-selected-text, #237cff))',
+  '--cvicse-sidebar-menu-child-selected-hover-bg':
+    'var(--cvicse-theme-sidebar-menu-child-selected-hover-bg, var(--cvicse-theme-sidebar-menu-child-selected-bg, var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)))',
+  '--cvicse-sidebar-menu-child-selected-hover-text':
+    'var(--cvicse-theme-sidebar-menu-child-selected-hover-text, var(--cvicse-theme-sidebar-menu-child-selected-text, var(--cvicse-theme-sidebar-menu-selected-text, #237cff)))',
   '--cvicse-sidebar-footer-toggle-text':
     'var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff))',
   '--cvicse-sidebar-footer-toggle-hover-bg':
     'var(--cvicse-theme-sidebar-footer-toggle-hover-bg, rgba(255, 255, 255, 0.16))',
+  '--cvicse-sidebar-footer-toggle-hover-text':
+    'var(--cvicse-theme-sidebar-footer-toggle-hover-text, var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff)))',
 };
 
 const extractCssVariables = (
@@ -226,6 +266,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   const titleTestId = createTestId(dataTestid ?? 'side-bar', 'title');
   const menuTestId = createTestId(dataTestid ?? 'side-bar', 'menu');
   const footerTestId = createTestId(dataTestid ?? 'side-bar', 'footer');
+  const toggleTestId = createTestId(createTestId(dataTestid ?? 'side-bar', 'toggle'), 'button');
   // antd Menu 折叠态内部宽度为 80px，加上 1.6px 边框 = 81.6
   const mergedCollapsedWidth = collapsedWidth ?? 81.6;
   const customCssVariables = React.useMemo(() => extractCssVariables(style), [style]);
@@ -259,12 +300,12 @@ export const SideBar: React.FC<SideBarProps> = ({
       inherit: true, // 继承父级 ConfigProvider
       components: {
         Menu: {
-          itemBg: 'var(--cvicse-sidebar-bg)',
-          itemColor: 'var(--cvicse-sidebar-menu-text)',
-          itemHoverBg: 'var(--cvicse-sidebar-menu-hover-bg)',
-          itemHoverColor: 'var(--cvicse-sidebar-menu-hover-text)',
-          itemSelectedBg: 'var(--cvicse-sidebar-menu-selected-bg)',
-          itemSelectedColor: 'var(--cvicse-sidebar-menu-selected-text)',
+          itemBg: 'var(--cvicse-sidebar-menu-child-bg)',
+          itemColor: 'var(--cvicse-sidebar-menu-child-text)',
+          itemHoverBg: 'var(--cvicse-sidebar-menu-child-hover-bg)',
+          itemHoverColor: 'var(--cvicse-sidebar-menu-child-hover-text)',
+          itemSelectedBg: 'var(--cvicse-sidebar-menu-child-selected-bg)',
+          itemSelectedColor: 'var(--cvicse-sidebar-menu-child-selected-text)',
           itemDisabledColor: 'var(--cvicse-sidebar-menu-disabled-text)',
           subMenuItemBg: 'var(--cvicse-sidebar-bg)',
           activeBarBorderWidth: 0,
@@ -378,15 +419,15 @@ export const SideBar: React.FC<SideBarProps> = ({
         {footerRender ? (
           footerRender({ collapsed: mergedCollapsed, toggle: handleToggle })
         ) : (
-          <ProButton
-            type="text"
-            size="small"
+          <button
+            type="button"
             className={styles.footerToggle}
             onClick={handleToggle}
             aria-label={mergedCollapsed ? '展开侧栏' : '收起侧栏'}
-            icon={mergedCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            dataTestid={createTestId(dataTestid ?? 'side-bar', 'toggle')}
-          />
+            data-testid={toggleTestId}
+          >
+            {mergedCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          </button>
         )}
       </div>
     </aside>

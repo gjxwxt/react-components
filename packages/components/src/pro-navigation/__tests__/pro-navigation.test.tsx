@@ -230,6 +230,18 @@ describe('ProNavigation', () => {
       '--cvicse-pro-navigation-text: var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d));',
     );
     expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-menu-hover-bg: var(--cvicse-theme-navigation-menu-hover-bg, transparent);',
+    );
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);',
+    );
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-action-hover-text: var(--cvicse-theme-navigation-action-hover-text, var(--cvicse-pro-navigation-action-text));',
+    );
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-action-hover-bg: var(--cvicse-theme-navigation-action-hover-bg, var(--cvicse-fill-color-extra-light, #f0f7ff));',
+    );
+    expect(root.getAttribute('style')).toContain(
       '--cvicse-pro-navigation-divider: var(--cvicse-theme-navigation-divider, var(--cvicse-border-color, #d4dce7));',
     );
   });

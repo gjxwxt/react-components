@@ -59,6 +59,7 @@ describe('SideBar', () => {
   it('supports uncontrolled collapse toggle', () => {
     render(<SideBar title="场景导航" items={items} dataTestid="enterprise-side" />);
 
+    expect(screen.getByRole('button', { name: '收起侧栏' })).not.toHaveClass('ant-btn');
     expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute(
       'data-collapsed',
       'false',
@@ -187,6 +188,21 @@ describe('SideBar', () => {
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-menu-selected-bar: var(--cvicse-theme-sidebar-menu-selected-bar, var(--cvicse-color-primary, #1171ff));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-parent-closed-bg: var(--cvicse-theme-sidebar-menu-parent-closed-bg, transparent);',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-parent-child-selected-bg: var(--cvicse-theme-sidebar-menu-parent-child-selected-bg, var(--cvicse-theme-sidebar-menu-parent-open-bg, var(--cvicse-color-primary, #1171ff)));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-parent-child-selected-open-text: var(--cvicse-theme-sidebar-menu-parent-child-selected-open-text, var(--cvicse-theme-sidebar-menu-parent-child-selected-text, var(--cvicse-theme-sidebar-menu-parent-open-text, var(--cvicse-fill-color-blank, #ffffff))));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-child-selected-hover-bg: var(--cvicse-theme-sidebar-menu-child-selected-hover-bg, var(--cvicse-theme-sidebar-menu-child-selected-bg, var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-footer-toggle-hover-text: var(--cvicse-theme-sidebar-footer-toggle-hover-text, var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff)));',
     );
   });
 
