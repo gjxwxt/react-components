@@ -74,7 +74,7 @@
 - [x] 6.5 Batch-4：ProECharts / BatchUpload / SideBar（均已完成 MVP）
 - [x] 6.6 Batch-5：ProTable / ProForm / DynamicForm（首轮可用）
 - [ ] 6.7 每批固定节奏：迁移 -> 修复 -> 测试 -> Storybook -> RC -> 复盘
-- [x] 6.8 每批输出“二开能力保留清单”（Batch-5 见 `docs/l3-benchmark-matrix.md` 第 5 节）
+- [x] 6.8 每批输出“二开能力保留清单”（原 `l3-benchmark-matrix` 已归档，当前参考 `docs/react-component-library-execution-tasklist.md`）
 - [x] 6.9 高风险组件补齐场景级回归用例（首轮：`src/__tests__/high-risk-regression.test.tsx`）
 - [x] 6.10 关键交互增强项首轮收口（ProDrawer 嵌套、ProEllipsis、ProButton 开箱可用）
 - [x] 6.11 DynamicForm 进入维护态（L3 首轮达标）
@@ -106,9 +106,9 @@
 - [ ] 9.4 自动化迁移工具与说明
 - [x] 9.5 测试报告与发布记录基线
 - [x] 9.6 业务接入迁移手册
-- [x] 9.7 并行演进能力对照矩阵（首轮，`docs/l3-benchmark-matrix.md`）
+- [x] 9.7 并行演进能力对照矩阵（首轮文档已归档，当前参考 `docs/react-component-library-execution-tasklist.md`）
 - [x] 9.8 公共包策略文档
-- [x] 9.9 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
+- [x] 9.9 React 组件库产品化路线（原路线文档已归档，当前参考 `docs/react-component-library-execution-tasklist.md`）
 
 ## 10. 下一步（建议优先级）
 
@@ -117,8 +117,8 @@
 - [x] N3 完成兼容边界文档（7.2），供业务接入与评估（`docs/api-compatibility-boundaries.md`）
 - [x] N4 启动自动化迁移脚手架最小可用版（5.1/5.2，见 `docs/history/migration-scaffold-mvp.md`）
 - [x] N5 明确并行演进协作策略（7.4，见 `docs/history/parallel-evolution-collaboration-strategy.md`）
-- [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮完成，见 `docs/l3-benchmark-matrix.md`）
-- [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，见 `docs/pro-table-pre-research.md`）
+- [x] N6 推进产品化标杆组件（L3）并沉淀对照矩阵（首轮文档已归档，见 `docs/react-component-library-execution-tasklist.md`）
+- [x] N7 推进第二轮 L3 标杆组件（含 ProTable 预研，原文档已归档，见 `docs/template/search-form-pro-table-template.md`）
 - [x] N8 DynamicForm 完成 L3 首轮闭环并转维护态
 - [x] N9 ProTable 进入产品化实现主线（查询联动 + 工具栏扩展 + 列能力）
 - [x] N10 ProTable 第二阶段：批量协议标准化与 a11y 回归增强（批量上下文标准字段 + 工具栏/列设置 aria 语义 + 回归测试）

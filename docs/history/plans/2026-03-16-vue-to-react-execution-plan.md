@@ -91,6 +91,6 @@
 6. 已完成 API 兼容边界与例外说明（`docs/api-compatibility-boundaries.md`）
 7. 已完成自动化迁移脚手架 MVP（`docs/history/migration-scaffold-mvp.md`）
 8. 已完成并行演进协作策略（`docs/history/parallel-evolution-collaboration-strategy.md`）
-9. 已完成 React 组件库产品化路线（`docs/react-component-library-productization-roadmap.md`）
-10. 已完成 L3 标杆首轮（`SearchForm / ProDrawer / ProSelect`）与对照矩阵（`docs/l3-benchmark-matrix.md`）
-11. 已完成 `ProTable` 预研原型（`docs/pro-table-pre-research.md`）
+9. 已完成 React 组件库产品化路线（历史文档已归档，当前参考 `docs/react-component-library-execution-tasklist.md`）
+10. 已完成 L3 标杆首轮（`SearchForm / ProDrawer / ProSelect`）与对照矩阵（历史文档已归档，当前参考 `docs/react-component-library-execution-tasklist.md`）
+11. 已完成 `ProTable` 预研原型（历史文档已归档，当前参考 `docs/template/search-form-pro-table-template.md`）
