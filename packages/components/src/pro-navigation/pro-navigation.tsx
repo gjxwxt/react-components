@@ -181,14 +181,29 @@ export interface ProNavigationProps {
   headerBgColor?: string;
 }
 
-function toMenuItems(data: ProNavigationMenuItem[]): NonNullable<MenuProps['items']> {
-  return data.map((item) => ({
-    key: item.url,
-    label: item.title,
-    icon: item.icon,
-    disabled: item.disabled,
-    children: item.children?.length ? toMenuItems(item.children) : undefined,
-  }));
+function toMenuItems(
+  data: ProNavigationMenuItem[],
+  popupClassName: string,
+): NonNullable<MenuProps['items']> {
+  return data.map((item) => {
+    if (item.children?.length) {
+      return {
+        key: item.url,
+        label: item.title,
+        icon: item.icon,
+        disabled: item.disabled,
+        popupClassName,
+        children: toMenuItems(item.children, popupClassName),
+      };
+    }
+
+    return {
+      key: item.url,
+      label: item.title,
+      icon: item.icon,
+      disabled: item.disabled,
+    };
+  });
 }
 
 function getFirstNavigationKey(data: ProNavigationMenuItem[]): string {
@@ -293,6 +308,9 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   const { styles, cx } = useStyles();
   const locale = useLocale('ProNavigation');
   const scope = dataTestid ?? 'pro-navigation';
+  const popupThemeClassNameRef = React.useRef(
+    `cvicse-pro-navigation-popup-${Math.random().toString(36).slice(2, 10)}`,
+  );
   const isActiveControlled = activeKey !== undefined;
   const config: Required<ProNavigationActionConfig> = {
     showAlertButton: false,
@@ -335,11 +353,37 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     return undefined;
   }, [config.showUserInfo, isLegacyMode, onUserInfo, user, userName]);
 
+  const popupThemeClassName = popupThemeClassNameRef.current;
+  const popupClassName = useMemo(
+    () => cx(styles.menuPopup, popupThemeClassName),
+    [cx, popupThemeClassName, styles.menuPopup],
+  );
   const selectedKeys = useMemo(() => {
     const mergedActiveKey = isActiveControlled ? activeKey : innerActiveKey;
     return mergedActiveKey ? [mergedActiveKey] : undefined;
   }, [activeKey, innerActiveKey, isActiveControlled]);
-  const items = useMemo<NonNullable<MenuProps['items']>>(() => toMenuItems(data), [data]);
+  const items = useMemo<NonNullable<MenuProps['items']>>(
+    () => toMenuItems(data, popupClassName),
+    [data, popupClassName],
+  );
+  const popupThemeStyleText = useMemo(
+    () => `
+      .${popupThemeClassName} {
+        --cvicse-pro-navigation-bg: ${
+          headerBgColor ??
+          'var(--cvicse-theme-navigation-bg, var(--cvicse-fill-color-blank, #ffffff))'
+        };
+        --cvicse-pro-navigation-menu-text: var(--cvicse-theme-navigation-menu-text, var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d)));
+        --cvicse-pro-navigation-menu-hover-text: var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-text));
+        --cvicse-pro-navigation-menu-hover-bg: var(--cvicse-theme-navigation-menu-hover-bg, transparent);
+        --cvicse-pro-navigation-menu-selected-text: var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)));
+        --cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);
+        --cvicse-pro-navigation-menu-disabled-text: var(--cvicse-theme-navigation-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf));
+        --cvicse-pro-navigation-menu-disabled-bg: var(--cvicse-theme-navigation-menu-disabled-bg, transparent);
+      }
+    `,
+    [headerBgColor, popupThemeClassName],
+  );
   const shouldRenderMenu = showMenu && items.length > 0;
 
   const handleMenuSelect = React.useCallback<NonNullable<MenuProps['onSelect']>>(
@@ -516,6 +560,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
         } as React.CSSProperties
       }
     >
+      <style>{popupThemeStyleText}</style>
       {leftContent ? (
         <div className={styles.leftContent} data-testid={createTestId(scope, 'logo-section')}>
           {leftContent}

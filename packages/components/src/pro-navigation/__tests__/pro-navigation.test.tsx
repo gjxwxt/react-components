@@ -222,6 +222,31 @@ describe('ProNavigation', () => {
     expect(screen.queryByTestId('pro-navigation--menu-section')).not.toBeInTheDocument();
   });
 
+  it('injects popup semantic variable scope for submenu overlays', () => {
+    render(
+      <ProNavigation
+        data={[
+          {
+            title: '资产中心',
+            url: '/assets',
+            children: [
+              { title: '资源总览', url: '/assets/overview' },
+              { title: '实例列表', url: '/assets/list' },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-navigation--navigation');
+    const popupStyleTag = root.querySelector('style');
+    expect(popupStyleTag).toBeInTheDocument();
+    expect(popupStyleTag?.textContent).toContain('.cvicse-pro-navigation-popup-');
+    expect(popupStyleTag?.textContent).toContain(
+      '--cvicse-pro-navigation-menu-selected-text: var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)));',
+    );
+  });
+
   it('exposes navigation semantic css variables on root', () => {
     render(<ProNavigation dataTestid="pro-navigation" />);
 
