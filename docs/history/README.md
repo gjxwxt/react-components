@@ -10,12 +10,10 @@
 
 ## 文档索引
 
-- `business-replacement-guide.md`
 - `feature-parity-rules.md`
 - `migration-rules.md`
 - `migration-scaffold-mvp.md`
 - `parallel-evolution-collaboration-strategy.md`
-- `pilot-evaluation.md`
 - `vue-element-plus-secondary-development-analysis.md`
 - `vue-to-react-component-mapping-manual.md`
 - `vue-to-react-mapping.md`
