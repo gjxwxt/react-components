@@ -63,7 +63,7 @@ React 组件库的价值基础明确来自 Vue 组件库，但当前不是简单
    - 同目录单测
    - Storybook story
 6. `ARCHITECTURE_GUIDE.md` 已经把目录职责、生成路径、命名规则、导出方式、测试规范、样式规范写成“项目宪法”。
-7. `docs/TESTING.md` 明确了测试栈、mock 策略、覆盖率阈值和真实依赖测试原则。
+7. Vue 仓库内的 `TESTING.md` 明确了测试栈、mock 策略、覆盖率阈值和真实依赖测试原则。
 8. `package.json` 显示它具备：
    - `build` / `build:dev` / `build-storybook`
    - `type-check`
@@ -104,7 +104,7 @@ React 组件库的价值基础明确来自 Vue 组件库，但当前不是简单
    - `observe:nonfunctional`
    - `observe:nonfunctional:check`
 8. `docs/quality-gates.md` 与 `docs/release-strategy.md` 已经把 DoD、代码评审口径、changeset 发布流程、风险分级和回滚策略写清楚。
-9. `docs/react-component-library-productization-roadmap.md` 已经明确把当前阶段定义为“基础建设与首轮高价值组件交付完成，下一阶段进入产品化与试点准备”。
+9. `docs/react-component-library-execution-tasklist.md` 已经明确把当前阶段定义为“基础建设完成后进入产品化准备，并以标杆组件与模板资产化为主线”。
 10. `git log` 最近提交显示近期工作重点是：
 
 - i18n 增强
@@ -558,7 +558,7 @@ React 组件库当前已经完成“能不能做”的问题，正在面对“�
 ## 11. 关联文档
 
 1. `docs/组件资产总表.md`
-2. `docs/react-component-library-productization-roadmap.md`
+2. `docs/react-component-library-execution-tasklist.md`
 3. `docs/quality-gates.md`
 4. `docs/release-strategy.md`
 5. `docs/history/vue-to-react-mapping.md`

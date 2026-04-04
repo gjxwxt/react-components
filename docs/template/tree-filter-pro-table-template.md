@@ -207,6 +207,6 @@ export const TreeTableTemplate = () => {
 
 ## 8. 关联文档
 
-1. `docs/search-form-pro-table-template.md`
+1. `docs/template/search-form-pro-table-template.md`
 2. `docs/enterprise-page-template-index.md`
 3. `docs/react-component-library-execution-tasklist.md`

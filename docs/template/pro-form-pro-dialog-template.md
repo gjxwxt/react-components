@@ -347,5 +347,5 @@ export const FormDialogTemplate = () => {
 
 1. `docs/react-vs-vue-secondary-development-value-analysis.md`
 2. `docs/react-component-library-execution-tasklist.md`
-3. `docs/ProTable推广建议与后续规划.md`
-4. `docs/search-form-pro-table-template.md`
+3. `docs/推广前总评与分层结论.md`
+4. `docs/template/search-form-pro-table-template.md`

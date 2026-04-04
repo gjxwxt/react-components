@@ -290,7 +290,7 @@ export const SearchTableTemplate = () => {
 
 ## 11. 关联文档
 
-1. `docs/ProTable定位与边界说明.md`
-2. `docs/ProTable推广建议与后续规划.md`
+1. `docs/react-component-library-execution-tasklist.md`
+2. `docs/推广前总评与分层结论.md`
 3. `docs/react-vs-vue-secondary-development-value-analysis.md`
-4. `docs/react-component-library-execution-tasklist.md`
+4. `docs/template/tree-filter-pro-table-template.md`

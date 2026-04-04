@@ -215,4 +215,4 @@ export const NavigationLayoutTemplate = () => {
 
 1. `docs/enterprise-page-template-index.md`
 2. `docs/react-component-library-execution-tasklist.md`
-3. `docs/page-detail-edit-template.md`
+3. `docs/template/page-detail-edit-template.md`

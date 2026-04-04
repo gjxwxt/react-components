@@ -27,7 +27,7 @@
 依据见：
 
 1. `docs/react-vs-vue-secondary-development-value-analysis.md`
-2. `docs/react-component-library-productization-roadmap.md`
+2. `docs/推广前总评与分层结论.md`
 3. `docs/组件资产总表.md`
 
 ### 2.2 下一阶段总目标
@@ -178,7 +178,7 @@
 
 1. 将本清单与以下文档保持同步：
    - `docs/react-vs-vue-secondary-development-value-analysis.md`
-   - `docs/react-component-library-productization-roadmap.md`
+   - `docs/推广前总评与分层结论.md`
    - `docs/组件资产总表.md`
 2. 明确后续规则：组件能力变化时，优先更新资产总表和主线分析文档。
 3. 为标杆组件增加“组件定位与边界”文档入口。
@@ -477,8 +477,8 @@
 ## 10. 关联文档
 
 1. `docs/react-vs-vue-secondary-development-value-analysis.md`
-2. `docs/react-component-library-productization-roadmap.md`
+2. `docs/推广前总评与分层结论.md`
 3. `docs/组件资产总表.md`
 4. `docs/enterprise-page-template-index.md`
-5. `docs/l3-benchmark-matrix.md`
+5. `docs/组件库维护指南.md`
 6. `docs/quality-gates.md`

@@ -81,12 +81,12 @@
 
 以下变更必须同步更新文档：
 
-1. 架构边界变化：更新 `docs/architecture-analysis.md` 与 `docs/monorepo-shared-packages-guidelines.md`。
+1. 架构边界变化：更新 `docs/组件库样式架构决策.md` 与 `docs/monorepo-shared-packages-guidelines.md`。
 2. 历史迁移策略变化：更新 `docs/history/migration-rules.md` 与 `docs/history/feature-parity-rules.md`。
 3. 分层规则变化：更新本文件与 `README.md` 的“原子优先硬规则”。
 4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
 5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务替换指南。
-6. 跨库协作或产品化策略变化：更新 `docs/history/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-productization-roadmap.md`。
+6. 跨库协作或产品化策略变化：更新 `docs/history/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-execution-tasklist.md`。
 
 ## 8.1 版本与 Breaking Change 管理（新增）
 

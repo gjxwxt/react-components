@@ -270,7 +270,7 @@ export const DetailEditTemplate = () => {
 
 ## 7. 关联文档
 
-1. `docs/pro-form-pro-dialog-template.md`
-2. `docs/search-form-pro-table-template.md`
+1. `docs/template/pro-form-pro-dialog-template.md`
+2. `docs/template/search-form-pro-table-template.md`
 3. `docs/react-vs-vue-secondary-development-value-analysis.md`
 4. `docs/react-component-library-execution-tasklist.md`
