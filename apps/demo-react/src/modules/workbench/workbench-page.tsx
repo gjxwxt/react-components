@@ -373,7 +373,6 @@ const WorkbenchPage: React.FC = () => {
     <div className="workbench-page">
       <div className="workbench-nav">
         <ProNavigation
-          userName="运维管理员"
           defaultActiveKey={activePath}
           data={[
             { title: '总览', url: '/dashboard', icon: <DashboardOutlined /> },
@@ -389,18 +388,37 @@ const WorkbenchPage: React.FC = () => {
             { title: '流程引擎', url: '/workflow', icon: <DeploymentUnitOutlined /> },
           ]}
           onSelect={({ key }) => openTab(String(key))}
-          onSearch={() => setAlert({ type: 'success', message: '已触发全局检索（演示模式）。' })}
-          onRefresh={() => setAlert({ type: 'success', message: '数据刷新完成。' })}
-          onBell={() => setAlert({ type: 'warning', message: '当前仍有 2 条高优先级告警。' })}
-          onLogout={() => setAlert({ type: 'warning', message: '演示模式下不可退出。' })}
-          onUserInfo={() => setAlert({ type: 'success', message: '个人信息面板已打开。' })}
-          buttonConfig={{
-            showSearchButton: true,
-            showRefreshButton: true,
-            showBellButton: true,
-            showUserInfo: true,
-            showSwitchButton: true,
-            showDivider: true,
+          actions={[
+            {
+              key: 'search',
+              type: 'search',
+              onClick: () => setAlert({ type: 'success', message: '已触发全局检索（演示模式）。' }),
+            },
+            {
+              key: 'refresh',
+              type: 'refresh',
+              onClick: () => setAlert({ type: 'success', message: '数据刷新完成。' }),
+            },
+            {
+              key: 'bell',
+              type: 'bell',
+              onClick: () => setAlert({ type: 'warning', message: '当前仍有 2 条高优先级告警。' }),
+            },
+            { key: 'divider', type: 'divider' },
+            {
+              key: 'switch',
+              type: 'switch',
+              onClick: () => setAlert({ type: 'success', message: '租户切换面板已打开。' }),
+            },
+            {
+              key: 'logout',
+              type: 'logout',
+              onClick: () => setAlert({ type: 'warning', message: '演示模式下不可退出。' }),
+            },
+          ]}
+          user={{
+            name: '运维管理员',
+            onClick: () => setAlert({ type: 'success', message: '个人信息面板已打开。' }),
           }}
         />
       </div>

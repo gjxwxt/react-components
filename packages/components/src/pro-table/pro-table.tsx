@@ -166,8 +166,6 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   onPageChange?: (page: number, pageSize: number) => void;
   /** 每页条数发生变化时的回调 */
   onPageSizeChange?: (page: number, pageSize: number) => void;
-  /** 可见列发生改变时的回调（推荐使用 onVisibleColumnKeysChange） */
-  onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
@@ -227,7 +225,6 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   onTableSizeChange,
   onPageChange,
   onPageSizeChange,
-  onColumnVisibilityChange,
   rowKey = 'id',
   locale: tableLocale,
   loading = false,
@@ -655,7 +652,6 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     }
     setColumnSettingOpen(false);
     onVisibleColumnKeysChange?.(nextKeys);
-    onColumnVisibilityChange?.(nextKeys);
   };
 
   const settingPanelId = createTestId(scope, 'column-setting-panel');

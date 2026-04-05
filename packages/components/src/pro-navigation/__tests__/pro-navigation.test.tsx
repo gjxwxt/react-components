@@ -27,13 +27,13 @@ describe('ProNavigation', () => {
     const onAlert = vi.fn();
     render(
       <ProNavigation
-        onAlert={onAlert}
-        buttonConfig={{
-          showAlertButton: true,
-          showDivider: false,
-          showUserInfo: false,
-          showSwitchButton: false,
-        }}
+        actions={[
+          {
+            key: 'alert',
+            type: 'alert',
+            onClick: onAlert,
+          },
+        ]}
       />,
     );
 
@@ -41,6 +41,24 @@ describe('ProNavigation', () => {
     expect(alertButton).toHaveClass('ant-btn');
     fireEvent.click(alertButton);
     expect(onAlert).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not invoke legacy top-level callbacks for action type mapping', () => {
+    const onAlert = vi.fn();
+    render(
+      <ProNavigation
+        actions={[
+          {
+            key: 'alert',
+            type: 'alert',
+          },
+        ]}
+        {...({ onAlert } as unknown as Record<string, unknown>)}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-navigation-action-alert--button'));
+    expect(onAlert).not.toHaveBeenCalled();
   });
 
   it('supports controlled active menu key', () => {
@@ -121,13 +139,10 @@ describe('ProNavigation', () => {
 
     render(
       <ProNavigation
-        onSwitch={onSwitch}
-        onLogout={onLogout}
-        buttonConfig={{
-          showUserInfo: false,
-          showSwitchButton: true,
-          showLogoutButton: true,
-        }}
+        actions={[
+          { key: 'switch', type: 'switch', onClick: onSwitch },
+          { key: 'logout', type: 'logout', onClick: onLogout },
+        ]}
       />,
     );
 
@@ -149,7 +164,6 @@ describe('ProNavigation', () => {
             onClick: onExport,
           },
         ]}
-        buttonConfig={{ showUserInfo: false, showSwitchButton: false }}
       />,
     );
 
@@ -193,7 +207,6 @@ describe('ProNavigation', () => {
             type: 'theme',
           },
         ]}
-        buttonConfig={{ showUserInfo: false, showSwitchButton: false }}
       />,
     );
 

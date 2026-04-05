@@ -259,12 +259,12 @@ describe('ProTable', () => {
   });
 
   it('supports column visibility change from setting panel', async () => {
-    const onColumnVisibilityChange = vi.fn();
+    const onVisibleColumnKeysChange = vi.fn();
     render(
       <ProTable<DemoRow>
         columns={columns}
         dataSource={dataSource}
-        onColumnVisibilityChange={onColumnVisibilityChange}
+        onVisibleColumnKeysChange={onVisibleColumnKeysChange}
       />,
     );
 
@@ -274,17 +274,17 @@ describe('ProTable', () => {
     fireEvent.click(checkboxes[1]);
 
     await waitFor(() => {
-      expect(onColumnVisibilityChange).toHaveBeenCalled();
+      expect(onVisibleColumnKeysChange).toHaveBeenCalled();
     });
   });
 
   it('keeps user column visibility choice after parent rerender', async () => {
-    const onColumnVisibilityChange = vi.fn();
+    const onVisibleColumnKeysChange = vi.fn();
     const { rerender } = render(
       <ProTable<DemoRow>
         columns={columns}
         dataSource={dataSource}
-        onColumnVisibilityChange={onColumnVisibilityChange}
+        onVisibleColumnKeysChange={onVisibleColumnKeysChange}
       />,
     );
 
@@ -294,19 +294,38 @@ describe('ProTable', () => {
 
     await waitFor(() => {
       expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
-      expect(onColumnVisibilityChange).toHaveBeenCalledWith(['name']);
+      expect(onVisibleColumnKeysChange).toHaveBeenCalledWith(['name']);
     });
 
     rerender(
       <ProTable<DemoRow>
         columns={columns.map((item) => ({ ...item }))}
         dataSource={dataSource}
-        onColumnVisibilityChange={onColumnVisibilityChange}
+        onVisibleColumnKeysChange={onVisibleColumnKeysChange}
       />,
     );
 
     await waitFor(() => {
       expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('ignores legacy onColumnVisibilityChange callback even if injected at runtime', async () => {
+    const onColumnVisibilityChange = vi.fn();
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        {...({ onColumnVisibilityChange } as unknown as Record<string, unknown>)}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(onColumnVisibilityChange).not.toHaveBeenCalled();
     });
   });
 

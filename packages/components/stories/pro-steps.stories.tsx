@@ -790,10 +790,10 @@ export const ReadonlyMode = {
 };
 
 export const HorizontalCompact = {
-  name: '水平紧凑布局 (Deprecated)',
+  name: '水平布局',
   render: () => (
     <ProSteps
-      isHorizontal
+      direction="horizontal"
       items={[
         { title: '第一步', panel: '内容 1' },
         { title: '第二步', panel: '内容 2' },
@@ -807,7 +807,7 @@ export const HorizontalCompact = {
       source: {
         code: `
 <ProSteps
-  isHorizontal
+  direction="horizontal"
   items={[
     { title: '第一步', panel: '内容 1' },
     { title: '第二步', panel: '内容 2' },

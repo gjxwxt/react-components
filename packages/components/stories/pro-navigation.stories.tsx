@@ -451,16 +451,16 @@ function ActionsDemo(): React.ReactElement {
           data={defaultMenus}
           currentThemeKey={themeKey}
           actions={[
-            { key: 'alert', type: 'alert' },
-            { key: 'house', type: 'house' },
-            { key: 'search', type: 'search' },
-            { key: 'bell', type: 'bell' },
-            { key: 'refresh', type: 'refresh' },
+            { key: 'alert', type: 'alert', onClick: () => setLastAction('查看告警') },
+            { key: 'house', type: 'house', onClick: () => setLastAction('进入首页') },
+            { key: 'search', type: 'search', onClick: () => setLastAction('打开搜索') },
+            { key: 'bell', type: 'bell', onClick: () => setLastAction('查看消息') },
+            { key: 'refresh', type: 'refresh', onClick: () => setLastAction('刷新页面') },
             { key: 'full', type: 'fullScreen' },
             { key: 'theme', type: 'theme' },
             { key: 'divider', type: 'divider' },
-            { key: 'switch', type: 'switch' },
-            { key: 'logout', type: 'logout' },
+            { key: 'switch', type: 'switch', onClick: () => setLastAction('系统切换') },
+            { key: 'logout', type: 'logout', onClick: () => setLastAction('退出登录') },
             {
               key: 'export',
               icon: <DownloadOutlined />,
@@ -477,13 +477,6 @@ function ActionsDemo(): React.ReactElement {
             setThemeKey(nextTheme as 'light' | 'dark' | 'brand');
             setLastAction(`切换主题：${nextTheme}`);
           }}
-          onAlert={() => setLastAction('查看告警')}
-          onHouse={() => setLastAction('进入首页')}
-          onSearch={() => setLastAction('打开搜索')}
-          onBell={() => setLastAction('查看消息')}
-          onRefresh={() => setLastAction('刷新页面')}
-          onSwitch={() => setLastAction('系统切换')}
-          onLogout={() => setLastAction('退出登录')}
           onFullScreen={() => setLastAction('切换全屏')}
           user={{
             name: '管理员',

@@ -315,8 +315,8 @@ describe('ProSteps', () => {
     });
   });
 
-  it('preserves custom class when isHorizontal is enabled', () => {
-    render(<ProSteps className="custom-steps" isHorizontal items={defaultItems} />);
+  it('preserves custom class on root container', () => {
+    render(<ProSteps className="custom-steps" items={defaultItems} />);
 
     expect(screen.getByTestId('pro-steps-root').className).toContain('custom-steps');
   });

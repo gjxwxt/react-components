@@ -32,29 +32,6 @@ export interface ProNavigationMenuItem {
   children?: ProNavigationMenuItem[];
 }
 
-export interface ProNavigationActionConfig {
-  /** 是否显示查看告警按钮 */
-  showAlertButton?: boolean;
-  /** 是否显示退出登录按钮 */
-  showLogoutButton?: boolean;
-  /** 是否显示返回工作台/首页按钮 */
-  showHouseButton?: boolean;
-  /** 是否显示全局搜索按钮 */
-  showSearchButton?: boolean;
-  /** 是否显示消息通知按钮 */
-  showBellButton?: boolean;
-  /** 是否显示页面刷新按钮 */
-  showRefreshButton?: boolean;
-  /** 是否显示全屏切换按钮 */
-  showFullButton?: boolean;
-  /** 是否显示头像旁的分割线 */
-  showDivider?: boolean;
-  /** 是否显示用户头像区 */
-  showUserInfo?: boolean;
-  /** 是否显示租户/系统切换按钮 */
-  showSwitchButton?: boolean;
-}
-
 export type ProNavigationThemeKey = 'light' | 'dark' | 'brand' | (string & {});
 
 export interface ProNavigationThemeOption {
@@ -133,32 +110,14 @@ export interface ProNavigationProps {
   showMenu?: boolean;
   /** 导航菜单数据配置 */
   data?: ProNavigationMenuItem[];
-  /** 登录用户姓名 */
-  userName?: string;
   /** 默认选中的菜单项（非受控模式） */
   defaultActiveKey?: string;
   /** 当前选中的菜单项（受控模式） */
   activeKey?: string;
   /** 菜单项被点击时的回调 */
   onSelect?: MenuProps['onSelect'];
-  /** 点击“告警”按钮回调 */
-  onAlert?: () => void;
-  /** 点击“退出登录”按钮回调 */
-  onLogout?: () => void;
-  /** 点击“系统/租户切换”按钮回调 */
-  onSwitch?: () => void;
-  /** 点击“首页/工作台”按钮回调 */
-  onHouse?: () => void;
-  /** 点击“搜索”按钮回调 */
-  onSearch?: () => void;
-  /** 点击“消息”按钮回调 */
-  onBell?: () => void;
-  /** 点击“刷新”按钮回调 */
-  onRefresh?: () => void;
   /** 点击“全屏”按钮回调 */
   onFullScreen?: () => void;
-  /** 点击“头像区”回调 */
-  onUserInfo?: () => void;
   /** 顶部动作区配置（推荐） */
   actions?: ProNavigationActionItem[];
   /** 用户区配置（推荐） */
@@ -169,8 +128,6 @@ export interface ProNavigationProps {
   currentThemeKey?: ProNavigationThemeKey;
   /** 主题切换回调，由外层 ProConfigProvider 处理主题落地 */
   onThemeChange?: (themeKey: ProNavigationThemeKey) => void;
-  /** 右侧功能按钮的显示隐藏配置 */
-  buttonConfig?: ProNavigationActionConfig;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 附加的 CSS 类名 */
@@ -243,63 +200,19 @@ function hasNavigationKey(data: ProNavigationMenuItem[], targetKey: string): boo
   return false;
 }
 
-function toLegacyActions(config: Required<ProNavigationActionConfig>): ProNavigationActionItem[] {
-  const actions: ProNavigationActionItem[] = [];
-
-  if (config.showAlertButton) {
-    actions.push({ key: 'alert', type: 'alert' });
-  }
-  if (config.showHouseButton) {
-    actions.push({ key: 'house', type: 'house' });
-  }
-  if (config.showSearchButton) {
-    actions.push({ key: 'search', type: 'search' });
-  }
-  if (config.showBellButton) {
-    actions.push({ key: 'bell', type: 'bell' });
-  }
-  if (config.showRefreshButton) {
-    actions.push({ key: 'refresh', type: 'refresh' });
-  }
-  if (config.showFullButton) {
-    actions.push({ key: 'full-screen', type: 'fullScreen' });
-  }
-  if (config.showDivider) {
-    actions.push({ key: 'divider', type: 'divider' });
-  }
-  if (config.showSwitchButton) {
-    actions.push({ key: 'switch', type: 'switch' });
-  }
-  if (config.showLogoutButton) {
-    actions.push({ key: 'logout', type: 'logout' });
-  }
-
-  return actions;
-}
-
 export const ProNavigation: React.FC<ProNavigationProps> = ({
   leftContent,
   showMenu = true,
   data = [],
-  userName = '',
   defaultActiveKey,
   activeKey,
   onSelect,
-  onAlert,
-  onLogout,
-  onSwitch,
-  onHouse,
-  onSearch,
-  onBell,
-  onRefresh,
   onFullScreen,
-  onUserInfo,
   actions,
   user,
   themeOptions,
   currentThemeKey,
   onThemeChange,
-  buttonConfig,
   dataTestid,
   className,
   rightExtra,
@@ -312,19 +225,6 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     `cvicse-pro-navigation-popup-${Math.random().toString(36).slice(2, 10)}`,
   );
   const isActiveControlled = activeKey !== undefined;
-  const config: Required<ProNavigationActionConfig> = {
-    showAlertButton: false,
-    showLogoutButton: false,
-    showHouseButton: false,
-    showSearchButton: false,
-    showBellButton: false,
-    showRefreshButton: false,
-    showFullButton: false,
-    showDivider: false,
-    showUserInfo: true,
-    showSwitchButton: true,
-    ...buttonConfig,
-  };
   const [innerActiveKey, setInnerActiveKey] = React.useState(defaultActiveKey);
   const firstNavigationKey = useMemo(() => getFirstNavigationKey(data), [data]);
   const defaultThemeOptions = useMemo<ProNavigationThemeOption[]>(
@@ -336,22 +236,10 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
     [locale],
   );
   const mergedThemeOptions = themeOptions?.length ? themeOptions : defaultThemeOptions;
-  const isLegacyMode = actions === undefined;
-  const mergedActions = useMemo(() => actions ?? toLegacyActions(config), [actions, config]);
+  const mergedActions = useMemo(() => actions ?? [], [actions]);
   const mergedUser = useMemo<ProNavigationUserConfig | undefined>(() => {
-    if (user) {
-      return { ...user, name: user.name ?? userName };
-    }
-
-    if (isLegacyMode && config.showUserInfo) {
-      return {
-        name: userName,
-        onClick: onUserInfo,
-      };
-    }
-
-    return undefined;
-  }, [config.showUserInfo, isLegacyMode, onUserInfo, user, userName]);
+    return user;
+  }, [user]);
 
   const popupThemeClassName = popupThemeClassNameRef.current;
   const popupClassName = useMemo(
@@ -432,37 +320,9 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
         return;
       }
 
-      if (action.onClick) {
-        action.onClick();
-        return;
-      }
-
-      switch (action.type) {
-        case 'alert':
-          onAlert?.();
-          return;
-        case 'house':
-          onHouse?.();
-          return;
-        case 'search':
-          onSearch?.();
-          return;
-        case 'bell':
-          onBell?.();
-          return;
-        case 'refresh':
-          onRefresh?.();
-          return;
-        case 'switch':
-          onSwitch?.();
-          return;
-        case 'logout':
-          onLogout?.();
-          return;
-        default:
-      }
+      action.onClick?.();
     },
-    [onAlert, onBell, onHouse, onLogout, onRefresh, onSearch, onSwitch, toggleFullScreen],
+    [toggleFullScreen],
   );
 
   const actionIconMap = React.useMemo<Record<string, React.ReactNode>>(

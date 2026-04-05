@@ -115,11 +115,6 @@ export interface ProStepsProps extends Omit<StepsProps, 'items' | 'current' | 'o
   nextText?: React.ReactNode;
   /** 自定义"完成"文案 */
   finishText?: React.ReactNode;
-  /**
-   * @deprecated 请使用 direction="horizontal" 配套样式类。
-   * 强制水平紧凑布局
-   */
-  isHorizontal?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
   /**
@@ -180,7 +175,6 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
     prevText,
     nextText,
     finishText,
-    isHorizontal = false,
     dataTestid,
     className,
     responsive = false,
@@ -347,7 +341,6 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
           responsive={responsive}
           current={current}
           items={mappedItems}
-          className={isHorizontal ? styles.horizontal : undefined}
           onChange={
             allowJump || stepsProps.type === 'navigation'
               ? (index) => {
