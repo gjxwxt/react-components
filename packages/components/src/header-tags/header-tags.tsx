@@ -7,6 +7,7 @@ import type { MenuProps, TabsProps } from 'antd';
 import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button/index.js';
 import { useLocale } from '../locale/useLocale.js';
+import { cancelScheduledFrame, getRuntimeDocument, scheduleFrame } from '../shared/runtime.js';
 import { useStyles } from './style/index.js';
 
 export type HeaderTagsCommand =
@@ -380,20 +381,20 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           navWrap.scrollLeft += delta;
         }
 
-        window.requestAnimationFrame(syncScrollButtonsState);
+        scheduleFrame(syncScrollButtonsState);
       },
       [getScrollDistance, readNavWrap, syncScrollButtonsState],
     );
 
     useEffect(() => {
-      const raf = window.requestAnimationFrame(syncScrollButtonsState);
+      const frameHandle = scheduleFrame(syncScrollButtonsState);
       if (overflowMode !== 'buttons') {
-        return () => window.cancelAnimationFrame(raf);
+        return () => cancelScheduledFrame(frameHandle);
       }
 
       const navWrap = readNavWrap();
       if (!navWrap) {
-        return () => window.cancelAnimationFrame(raf);
+        return () => cancelScheduledFrame(frameHandle);
       }
 
       const handleScroll = () => syncScrollButtonsState();
@@ -409,7 +410,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         if (deltaX > deltaY || deltaY > 0) {
           event.preventDefault();
           navWrap.scrollLeft += nextDelta;
-          window.requestAnimationFrame(syncScrollButtonsState);
+          scheduleFrame(syncScrollButtonsState);
         }
       };
       navWrap.addEventListener('scroll', handleScroll, { passive: true });
@@ -417,7 +418,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       window.addEventListener('resize', handleScroll);
 
       return () => {
-        window.cancelAnimationFrame(raf);
+        cancelScheduledFrame(frameHandle);
         navWrap.removeEventListener('scroll', handleScroll);
         navWrap.removeEventListener('wheel', handleWheel);
         window.removeEventListener('resize', handleScroll);
@@ -443,6 +444,13 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         return;
       }
 
+      const runtimeDocument = getRuntimeDocument();
+      const addDocumentListener = runtimeDocument?.addEventListener?.bind(runtimeDocument);
+      const removeDocumentListener = runtimeDocument?.removeEventListener?.bind(runtimeDocument);
+      if (!addDocumentListener || !removeDocumentListener) {
+        return;
+      }
+
       const handlePointerDown = (event: MouseEvent) => {
         const target = event.target as HTMLElement | null;
         if (target?.closest(`.${contextMenuOverlayClassName}`)) {
@@ -458,12 +466,12 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         }
       };
 
-      document.addEventListener('mousedown', handlePointerDown);
-      document.addEventListener('keydown', handleKeyDown);
+      addDocumentListener('mousedown', handlePointerDown);
+      addDocumentListener('keydown', handleKeyDown);
 
       return () => {
-        document.removeEventListener('mousedown', handlePointerDown);
-        document.removeEventListener('keydown', handleKeyDown);
+        removeDocumentListener('mousedown', handlePointerDown);
+        removeDocumentListener('keydown', handleKeyDown);
       };
     }, [contextMenuOverlayClassName, contextMenuState]);
 
@@ -573,6 +581,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           />
         </Dropdown>
       ) : null;
+    const runtimeDocument = getRuntimeDocument();
 
     return (
       <div
@@ -627,8 +636,8 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
               defaultNode: defaultMoreNode,
             })
           : defaultMoreNode}
-        {contextMenuNode && typeof document !== 'undefined'
-          ? ReactDOM.createPortal(contextMenuNode, document.body)
+        {contextMenuNode && runtimeDocument?.body
+          ? ReactDOM.createPortal(contextMenuNode, runtimeDocument.body)
           : null}
       </div>
     );

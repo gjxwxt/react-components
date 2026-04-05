@@ -85,11 +85,20 @@ export interface ProFormFieldRenderContext {
 /**
  * ProForm 表单字段定义
  * 描述如何渲染以及验证单个表单数据项
+ *
+ * ⚠️ `key` 和 `name` 至少需要提供其一，否则该字段会被跳过并输出开发态 warning。
+ * 推荐优先使用 `key`，`name` 作为兼容写法保留。
  */
 export interface ProFormField {
-  /** 字段唯一标识（推荐），对应表单数据结构中的 key */
+  /**
+   * 字段唯一标识（推荐写法）。
+   * `key` 和 `name` 至少提供其一，同时提供时以 `key` 为准。
+   */
   key?: string;
-  /** 字段唯一标识（兼容写法，推荐逐步改为 key） */
+  /**
+   * 字段唯一标识（兼容写法，推荐逐步迁移到 `key`）。
+   * `key` 和 `name` 至少提供其一，同时提供时以 `key` 为准。
+   */
   name?: string;
   /** 字段的显示标签 */
   label: React.ReactNode;
@@ -204,7 +213,16 @@ const renderLabel = (
 };
 
 const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): string => {
-  return field.key ?? field.name ?? '';
+  const resolved = field.key ?? field.name ?? '';
+
+  if (!resolved && process.env.NODE_ENV !== 'production') {
+    console.warn(
+      '[cvicse/react-components] ProFormField is missing both `key` and `name`. ' +
+        'This field will be skipped. Please provide at least one identifier.',
+    );
+  }
+
+  return resolved;
 };
 
 const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {

@@ -5,6 +5,12 @@ import { SearchOutlined, ReloadOutlined, DownOutlined } from '@ant-design/icons'
 
 import { ProButton } from '../pro-button/index.js';
 import { ProComponentsConfigContext } from '../pro-config-provider/index.js';
+import {
+  cancelScheduledFrame,
+  getComputedStyleSafe,
+  getResizeObserverConstructor,
+  scheduleFrame,
+} from '../shared/runtime.js';
 import { useLocale } from '../locale/useLocale.js';
 import { ProSelect } from '../pro-select/index.js';
 import { useStyles } from './style/index.js';
@@ -146,7 +152,11 @@ const createMeasureNode = (document: Document) => {
 };
 
 const measureLabelTextWidth = (labelElement: HTMLLabelElement, measureNode: HTMLSpanElement) => {
-  const computedStyle = window.getComputedStyle(labelElement);
+  const computedStyle = getComputedStyleSafe(labelElement);
+
+  if (!computedStyle) {
+    return 0;
+  }
 
   measureNode.textContent = labelElement.textContent ?? '';
   measureNode.style.font = computedStyle.font;
@@ -428,21 +438,23 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     // 先在当前布局完成后量一次，再在下一帧补量一次，
     // 可以让表单初次出现在延迟渲染容器里时，auto 宽度更稳定。
     measure();
-    const frameId = requestAnimationFrame(() => {
+    const frameHandle = scheduleFrame(() => {
       measure();
     });
 
-    if (typeof ResizeObserver === 'undefined') {
-      return () => cancelAnimationFrame(frameId);
+    const ResizeObserverCtor = getResizeObserverConstructor();
+
+    if (!ResizeObserverCtor) {
+      return () => cancelScheduledFrame(frameHandle);
     }
 
-    const observer = new ResizeObserver(() => {
+    const observer = new ResizeObserverCtor(() => {
       measure();
     });
     labels.forEach((labelElement) => observer.observe(labelElement));
 
     return () => {
-      cancelAnimationFrame(frameId);
+      cancelScheduledFrame(frameHandle);
       observer.disconnect();
     };
   }, [labelWidth, visibleFieldSignature, mergedCollapsed, resetCount]);

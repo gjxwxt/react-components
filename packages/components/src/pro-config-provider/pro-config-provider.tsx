@@ -7,6 +7,7 @@ import { GlobalStyle } from '../style/global.js';
 import type { DeepPartial, ProComponentsLocale } from '../locale/types.js';
 import { zhCN, localeMap, type ProLocaleKey } from '../locale/index.js';
 import { ProComponentsConfigContext, type ProComponentRegistry } from './context.js';
+import { runProviderPreflightChecks } from './preflight.js';
 import { proThemePresets, type ProThemeKey, type ProThemePreset } from './theme-presets.js';
 
 export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
@@ -105,7 +106,7 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   // 从解析后的语言包中提取 antd locale；未配置时 fallback 到 zh-CN 的 antd locale
   const antdLocale = resolvedLocale?.antd ?? zhCN.antd;
   const contextValue = React.useMemo(
-    () => ({ componentRegistry, locale: resolvedLocale }),
+    () => ({ hasProvider: true, componentRegistry, locale: resolvedLocale }),
     [componentRegistry, resolvedLocale],
   );
   const presetMap = React.useMemo<Record<string, ProThemePreset>>(
@@ -128,6 +129,10 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
     () => serializeCssVariables(mergedCssVariables),
     [mergedCssVariables],
   );
+
+  React.useEffect(() => {
+    runProviderPreflightChecks();
+  }, []);
 
   return (
     <ProComponentsConfigContext.Provider value={contextValue}>

@@ -1,6 +1,7 @@
 import React from 'react';
 
 import { ProComponentsConfigContext } from '../pro-config-provider/context.js';
+import { warnIfMissingProvider } from '../pro-config-provider/preflight.js';
 import zhCN from './zh-CN.js';
 import type { ProComponentsLocale } from './types.js';
 
@@ -14,9 +15,13 @@ type LocaleComponentName = keyof Omit<ProComponentsLocale, 'locale' | 'antd'>;
  * 业务方只覆盖 `{ ProForm: { okText: 'Save' } }` 时，`cancelText` 仍取 zh-CN 默认值。
  */
 export function useLocale<K extends LocaleComponentName>(componentName: K): ProComponentsLocale[K] {
-  const { locale } = React.useContext(ProComponentsConfigContext);
+  const { hasProvider, locale } = React.useContext(ProComponentsConfigContext);
   const defaultLocale = zhCN[componentName];
   const overrideLocale = locale?.[componentName];
+
+  if (!hasProvider) {
+    warnIfMissingProvider();
+  }
 
   if (!overrideLocale) {
     return defaultLocale;

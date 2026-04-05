@@ -512,6 +512,31 @@ describe('ProTable', () => {
     expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
   });
 
+  it('restores visible columns from custom column persistence storage', () => {
+    const persisted = new Map<string, string>([['custom-table-columns', JSON.stringify(['name'])]]);
+    const storage = {
+      getItem: vi.fn((key: string) => persisted.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        persisted.set(key, value);
+      }),
+    };
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        columnPersistence={{
+          key: 'custom-table-columns',
+          storage,
+        }}
+      />,
+    );
+
+    expect(storage.getItem).toHaveBeenCalledWith('custom-table-columns');
+    expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+  });
+
   it('emits next visible keys in controlled mode without mutating ui immediately', async () => {
     const onVisibleColumnKeysChange = vi.fn();
     render(
@@ -548,6 +573,34 @@ describe('ProTable', () => {
 
     await waitFor(() => {
       expect(window.localStorage.getItem('pro-table-columns')).toBe(JSON.stringify(['name']));
+    });
+  });
+
+  it('persists column visibility through custom column persistence storage', async () => {
+    const persisted = new Map<string, string>();
+    const storage = {
+      getItem: vi.fn((key: string) => persisted.get(key) ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        persisted.set(key, value);
+      }),
+    };
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        columnPersistenceKey="pro-table-columns"
+        columnPersistence={{ storage }}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('列设置'));
+    const checkboxes = await screen.findAllByRole('checkbox');
+    fireEvent.click(checkboxes[1]);
+
+    await waitFor(() => {
+      expect(storage.setItem).toHaveBeenCalledWith('pro-table-columns', JSON.stringify(['name']));
+      expect(persisted.get('pro-table-columns')).toBe(JSON.stringify(['name']));
     });
   });
 

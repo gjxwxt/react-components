@@ -21,6 +21,7 @@ import {
   type SearchFormField,
   type SearchFormProps,
 } from '../search-form/index.js';
+import { safeGetStorageItem, safeSetStorageItem } from '../shared/runtime.js';
 import { useStyles } from './style/index.js';
 
 export interface ProTableColumn<T extends object = Record<string, unknown>> extends Omit<
@@ -81,6 +82,16 @@ export interface ProTableToolbarOptions {
   fullScreen?: boolean;
 }
 
+export interface ProTableColumnPersistenceStorage {
+  getItem?: (key: string) => string | null | undefined;
+  setItem?: (key: string, value: string) => void;
+}
+
+export interface ProTableColumnPersistenceConfig {
+  key?: string;
+  storage?: ProTableColumnPersistenceStorage;
+}
+
 export interface ProTableActionRef {
   reload: () => Promise<void>;
   reset: () => Promise<void>;
@@ -126,7 +137,17 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   pagination?: false | ProTablePagination;
   /** 左侧搜索/筛选区域的 React 节点 */
   search?: React.ReactNode;
-  /** 内置 SearchForm 查询区配置 */
+  /**
+   * 内置 SearchForm 快捷配置。
+   *
+   * 适用于简单列表页的快速接入，查询状态由 ProTable 内部自动托管。
+   *
+   * ⚠️ **推荐路径**：对于需要精细控制查询状态、分页联动或复杂业务编排的场景，
+   * 建议使用独立 `SearchForm` + 页面容器管理的组合模式。
+   * 该模式下 ProTable 只消费数据，不持有查询状态，职责更清晰。
+   *
+   * 参考：`docs/template/search-form-pro-table-template.md`
+   */
   searchForm?: false | ProTableSearchFormConfig;
   /** 标题右侧的额外内容区 */
   headerExtra?: React.ReactNode;
@@ -142,8 +163,10 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   refreshText?: React.ReactNode;
   /** 自定义“列设置”按钮的文案或提示 */
   columnSettingText?: React.ReactNode;
-  /** 列设置持久化存储的唯一 Key，配合 localStorage 使用 */
+  /** 列设置持久化存储的唯一 Key，默认配合内置 localStorage adapter 使用 */
   columnPersistenceKey?: string;
+  /** 列设置持久化策略，可接管 storage 并覆盖 persistence key */
+  columnPersistence?: ProTableColumnPersistenceConfig;
   /** 点击“刷新”按钮的回调 */
   onRefresh?: () => void;
   /** 远程数据请求函数 */
@@ -214,6 +237,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   refreshText,
   columnSettingText,
   columnPersistenceKey,
+  columnPersistence,
   onRefresh,
   request,
   params,
@@ -355,6 +379,16 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     () => columns.filter((col) => !col.hidden).map((col) => col.key),
     [columns],
   );
+  const resolvedColumnPersistenceKey = columnPersistence?.key ?? columnPersistenceKey;
+  const resolvedColumnPersistenceStorage = React.useMemo<ProTableColumnPersistenceStorage>(
+    () => ({
+      getItem: columnPersistence?.storage?.getItem ?? safeGetStorageItem,
+      setItem:
+        columnPersistence?.storage?.setItem ??
+        ((key, value) => void safeSetStorageItem(key, value)),
+    }),
+    [columnPersistence?.storage],
+  );
   const normalizedDefaultVisibleKeys = React.useMemo(() => {
     const source = defaultVisibleColumnKeys ?? computedDefaultVisibleKeys;
     return source.filter((key) => allColumnKeysSet.has(key));
@@ -362,9 +396,9 @@ export const ProTable = <T extends object = Record<string, unknown>>({
 
   const isVisibleKeysControlled = visibleColumnKeys !== undefined;
   const persistedVisibleKeys = React.useMemo(() => {
-    if (!columnPersistenceKey || typeof window === 'undefined') return undefined;
+    if (!resolvedColumnPersistenceKey) return undefined;
     try {
-      const raw = window.localStorage.getItem(columnPersistenceKey);
+      const raw = resolvedColumnPersistenceStorage.getItem?.(resolvedColumnPersistenceKey);
       if (!raw) return undefined;
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return undefined;
@@ -374,7 +408,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     } catch {
       return undefined;
     }
-  }, [allColumnKeysSet, columnPersistenceKey]);
+  }, [allColumnKeysSet, resolvedColumnPersistenceKey, resolvedColumnPersistenceStorage]);
   const initialVisibleKeys = React.useMemo(() => {
     if (persistedVisibleKeys && persistedVisibleKeys.length > 0) {
       return persistedVisibleKeys;
@@ -447,13 +481,16 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   }, [pagination]);
 
   React.useEffect(() => {
-    if (!columnPersistenceKey || typeof window === 'undefined') return;
+    if (!resolvedColumnPersistenceKey) return;
     try {
-      window.localStorage.setItem(columnPersistenceKey, JSON.stringify(mergedVisibleKeys));
+      resolvedColumnPersistenceStorage.setItem?.(
+        resolvedColumnPersistenceKey,
+        JSON.stringify(mergedVisibleKeys),
+      );
     } catch {
       // ignore storage errors
     }
-  }, [columnPersistenceKey, mergedVisibleKeys]);
+  }, [mergedVisibleKeys, resolvedColumnPersistenceKey, resolvedColumnPersistenceStorage]);
 
   React.useEffect(() => {
     if (!resolvedBuiltInSearchForm?.initialValues) return;

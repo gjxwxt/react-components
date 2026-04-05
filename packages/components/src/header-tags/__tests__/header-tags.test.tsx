@@ -184,6 +184,50 @@ describe('HeaderTags', () => {
     expect(screen.getByTestId('header-tags-scroll-next--button')).toBeInTheDocument();
   });
 
+  it('falls back gracefully when requestAnimationFrame is unavailable in buttons mode', () => {
+    const manyRoutes = Array.from({ length: 12 }, (_, index) => ({
+      path: `/route-${index}`,
+      title: `页签 ${index + 1}`,
+    }));
+    const originalRequestAnimationFrame = window.requestAnimationFrame;
+
+    try {
+      render(<HeaderTags routes={manyRoutes} activePath="/route-1" overflowMode="buttons" />);
+      Object.defineProperty(window, 'requestAnimationFrame', {
+        configurable: true,
+        value: undefined,
+      });
+
+      expect(() =>
+        fireEvent.click(screen.getByTestId('header-tags-scroll-next--button')),
+      ).not.toThrow();
+    } finally {
+      Object.defineProperty(window, 'requestAnimationFrame', {
+        configurable: true,
+        value: originalRequestAnimationFrame,
+      });
+    }
+  });
+
+  it('skips context menu portal when document.body is unavailable', () => {
+    const originalBody = document.body;
+
+    try {
+      render(<HeaderTags routes={routes} activePath="/assets" />);
+      Object.defineProperty(document, 'body', {
+        configurable: true,
+        value: null,
+      });
+
+      expect(() => fireEvent.contextMenu(screen.getByText('资产中心'))).not.toThrow();
+    } finally {
+      Object.defineProperty(document, 'body', {
+        configurable: true,
+        value: originalBody,
+      });
+    }
+  });
+
   it('marks close icon visibility mode on container', () => {
     render(<HeaderTags routes={routes} activePath="/assets" closeIconVisibility="hover" />);
 

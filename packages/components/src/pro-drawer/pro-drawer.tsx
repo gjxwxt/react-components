@@ -3,6 +3,13 @@ import { Drawer } from 'antd';
 import type { DrawerProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
+import {
+  cancelScheduledFrame,
+  getComputedStyleSafe,
+  getRuntimeDocument,
+  scheduleFrame,
+  type ScheduledFrameHandle,
+} from '../shared/runtime.js';
 
 type InternalProDrawerProps = ProDrawerProps & {
   'data-testid'?: string;
@@ -97,25 +104,11 @@ function findDrawerRootByInstanceClass(instanceClassName: string | null): HTMLEl
     return null;
   }
 
-  const drawerContent = document.querySelector(`.${instanceClassName}`) as HTMLElement | null;
+  const runtimeDocument = getRuntimeDocument();
+  const drawerContent = runtimeDocument?.querySelector?.(
+    `.${instanceClassName}`,
+  ) as HTMLElement | null;
   return drawerContent?.closest('.ant-drawer') as HTMLElement | null;
-}
-
-function scheduleNextFrame(callback: () => void): number {
-  if (typeof window.requestAnimationFrame === 'function') {
-    return window.requestAnimationFrame(callback);
-  }
-
-  return window.setTimeout(callback, 16);
-}
-
-function cancelScheduledFrame(frameId: number): void {
-  if (typeof window.cancelAnimationFrame === 'function') {
-    window.cancelAnimationFrame(frameId);
-    return;
-  }
-
-  window.clearTimeout(frameId);
 }
 
 export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
@@ -144,7 +137,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
 
     const axis = resolveSizeAxis(placement);
     let parentContentWrapper: HTMLElement | null = null;
-    let frameId = 0;
+    let frameHandle: ScheduledFrameHandle | null = null;
     let attemptCount = 0;
 
     const applyParentExpansion = () => {
@@ -152,7 +145,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
       if (!resolvedParentDrawer) {
         if (attemptCount < 5) {
           attemptCount += 1;
-          frameId = scheduleNextFrame(applyParentExpansion);
+          frameHandle = scheduleFrame(applyParentExpansion);
         }
         return;
       }
@@ -170,9 +163,9 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
       };
 
       const originalSize = parentStyleRef.current.value;
+      const wrapperComputedStyle = getComputedStyleSafe(parentContentWrapper);
       const wrapperSize =
-        parentContentWrapper.style[axis] ||
-        window.getComputedStyle(parentContentWrapper).getPropertyValue(axis);
+        parentContentWrapper.style[axis] || wrapperComputedStyle?.getPropertyValue(axis) || '';
 
       const currentParentSizeText = originalSize || wrapperSize;
       // 内层抽屉打开后，临时放大父抽屉尺寸，避免内容区被裁切。
@@ -188,8 +181,8 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
     applyParentExpansion();
 
     return () => {
-      if (frameId) {
-        cancelScheduledFrame(frameId);
+      if (frameHandle) {
+        cancelScheduledFrame(frameHandle);
       }
 
       const styleSnapshot = parentStyleRef.current;

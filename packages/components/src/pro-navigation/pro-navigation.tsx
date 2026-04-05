@@ -17,6 +17,7 @@ import type { MenuProps } from 'antd';
 import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale.js';
 import { ProButton } from '../pro-button/index.js';
+import { toggleFullscreenSafe } from '../shared/runtime.js';
 import { useStyles } from './style/index.js';
 
 export interface ProNavigationMenuItem {
@@ -301,14 +302,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
   }, [data, firstNavigationKey, innerActiveKey, isActiveControlled]);
 
   const toggleFullScreen = React.useCallback(() => {
-    const requestFullscreen = document.documentElement.requestFullscreen?.bind(
-      document.documentElement,
-    );
-    if (!document.fullscreenElement) {
-      requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.();
-    }
+    void toggleFullscreenSafe();
     onFullScreen?.();
   }, [onFullScreen]);
 

@@ -314,4 +314,55 @@ describe('ProNavigation', () => {
     expect(requestFullscreen).toHaveBeenCalledTimes(1);
     expect(actionOnClick).toHaveBeenCalledTimes(1);
   });
+
+  it('falls back gracefully when fullscreen api access throws', () => {
+    const actionOnClick = vi.fn();
+    const onFullScreen = vi.fn();
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      document.documentElement,
+      'requestFullscreen',
+    );
+
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      value: null,
+    });
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      get() {
+        throw new Error('unsupported');
+      },
+    });
+
+    try {
+      render(
+        <ProNavigation
+          onFullScreen={onFullScreen}
+          actions={[
+            {
+              key: 'full',
+              type: 'fullScreen',
+              onClick: actionOnClick,
+            },
+          ]}
+        />,
+      );
+
+      expect(() =>
+        fireEvent.click(screen.getByTestId('pro-navigation-action-full--button')),
+      ).not.toThrow();
+      expect(onFullScreen).toHaveBeenCalledTimes(1);
+      expect(actionOnClick).toHaveBeenCalledTimes(1);
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(document.documentElement, 'requestFullscreen', originalDescriptor);
+      } else {
+        delete (
+          document.documentElement as Document['documentElement'] & {
+            requestFullscreen?: () => Promise<void>;
+          }
+        ).requestFullscreen;
+      }
+    }
+  });
 });

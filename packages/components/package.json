@@ -50,8 +50,10 @@
     "prestorybook": "pnpm generate:icon-resources",
     "prebuild-storybook": "pnpm generate:icon-resources",
     "storybook": "storybook dev -p 6006",
-    "test": "pnpm --filter @cvicse/react-utils build && vitest run --environment jsdom",
-    "test:watch": "pnpm --filter @cvicse/react-utils build && vitest --environment jsdom",
+    "test": "pnpm --filter @cvicse/react-utils build && vitest run --environment jsdom src",
+    "smoke:artifacts": "pnpm build && vitest run smoke/artifact-syntax.smoke.test.ts",
+    "smoke:consumer": "pnpm build && vitest run --environment jsdom smoke/consumer-dist.smoke.test.tsx && vitest run smoke/artifact-syntax.smoke.test.ts",
+    "test:watch": "pnpm --filter @cvicse/react-utils build && vitest --environment jsdom src",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -78,8 +80,8 @@
   "peerDependencies": {
     "@ant-design/icons": "^5.6.1",
     "antd": "^5.29.2",
-    "react": "^16.14.0",
-    "react-dom": "^16.14.0"
+    "react": ">=16.14.0",
+    "react-dom": ">=16.14.0"
   },
   "dependencies": {
     "@cvicse/style-base": "workspace:*",
