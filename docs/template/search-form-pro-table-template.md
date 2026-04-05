@@ -85,8 +85,9 @@
 2. `showRefresh`：建议启用。
 3. `showColumnSetting`：建议启用。
 4. `columnPersistenceKey`：建议按页面唯一命名。
-5. `batchActions`：用于标准化批量操作入口。
-6. `toolbar`：用于承载导出、新增、批量操作之外的页面动作。
+5. `columnPersistence`：当业务已有统一偏好存储封装时，优先通过 `columnPersistence.storage` 接管列持久化。
+6. `batchActions`：用于标准化批量操作入口。
+7. `toolbar`：用于承载导出、新增、批量操作之外的页面动作。
 
 ### 5.3 推荐命名约定
 
@@ -195,6 +196,8 @@ export const SearchTableTemplate = () => {
         showRefresh
         showColumnSetting
         columnPersistenceKey="task-list-columns"
+        // 如果业务已有统一偏好存储，可改为：
+        // columnPersistence={{ storage: tablePreferenceStorage }}
         pagination={{ current, pageSize, total: filteredRows.length }}
         onPageChange={(page, size) => {
           setCurrent(page);
@@ -238,11 +241,13 @@ export const SearchTableTemplate = () => {
 
 1. 多个页面使用同一个 `columnPersistenceKey`。
 2. 使用语义不清晰的 key。
+3. 在页面里直接散写 `window.localStorage` 保存列偏好。
 
 建议：
 
 1. 统一按“页面域 + 表格名”命名。
 2. 在页面迁移或重构时评估是否需要调整 key，避免旧缓存污染。
+3. 如果业务项目已有统一偏好存储层，优先通过 `columnPersistence.storage` 接入。
 
 ## 8. Storybook 对应入口
 
@@ -250,9 +255,9 @@ export const SearchTableTemplate = () => {
 
 1. `packages/components/stories/pro-table.stories.tsx`
 
-- `SearchToolbarAndPersistence`
-- `ControlledPagination`
-- `ControlledVisibleColumns`
+- `搜索栏联动`
+- `搜索栏联动与远程请求`
+- `列持久化适配`
 
 2. `packages/components/stories/search-form.stories.tsx`
 

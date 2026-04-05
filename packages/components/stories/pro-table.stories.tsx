@@ -527,6 +527,34 @@ const proTableBatchActionDetail = createObjectTypeDetail({
   ],
 });
 
+const proTableColumnPersistenceDetail = createObjectTypeDetail({
+  name: 'ProTableColumnPersistenceConfig',
+  fields: [
+    {
+      name: 'key',
+      type: 'string',
+      optional: true,
+      description: '自定义列偏好持久化 key；不传时回退到 columnPersistenceKey。',
+    },
+    {
+      name: 'storage',
+      type: '{ getItem?: (key) => string | null; setItem?: (key, value) => void }',
+      optional: true,
+      description: '自定义 storage adapter，适合接入业务壳子的统一偏好存储或租户隔离存储。',
+    },
+  ],
+  notes: [
+    '默认仍使用内置安全 localStorage 适配，因此原有 `columnPersistenceKey` 用法不需要迁移。',
+    '如果业务已有统一存储封装，优先通过 `columnPersistence.storage` 接入，不要在页面里散写 `window.localStorage`。',
+  ],
+  example: [
+    '<ProTable',
+    '  columnPersistenceKey="task-list-columns"',
+    '  columnPersistence={{ storage: tablePreferenceStorage }}',
+    '/>',
+  ],
+});
+
 const selectionPayloadKeysDetail = createTypeDetail({
   openingLines: ['type SelectionPayloadKeys<T> = Array<keyof T>;'],
   notes: [
@@ -555,7 +583,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。',
+          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。列偏好持久化默认走安全 localStorage，也可以通过 `columnPersistence.storage` 接入业务统一存储层。',
       },
     },
   },
@@ -592,6 +620,20 @@ const meta = {
         type: {
           summary: 'false | ProTableSearchFormConfig',
           detail: proTableSearchFormDetail,
+        },
+      },
+    },
+    columnPersistenceKey: {
+      control: 'text',
+      description: '列偏好持久化 key；默认与内置 localStorage adapter 配合使用。',
+    },
+    columnPersistence: {
+      control: 'object',
+      description: '列偏好持久化适配配置，可接管 storage 并覆盖 persistence key。',
+      table: {
+        type: {
+          summary: 'ProTableColumnPersistenceConfig',
+          detail: proTableColumnPersistenceDetail,
         },
       },
     },
@@ -652,6 +694,102 @@ export const 基础业务列表: Story = {
     options: { reload: true, setting: true, density: true, fullScreen: true },
     pagination: { current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true },
     scroll: { x: 1480 },
+  },
+};
+
+const columnPersistenceAdapterCode = `
+const tablePreferenceStorage = {
+  getItem: (key: string) => preferenceCenter.get(key) ?? null,
+  setItem: (key: string, value: string) => preferenceCenter.set(key, value),
+};
+
+<ProTable<Row>
+  rowKey="id"
+  columns={columns}
+  dataSource={rows}
+  showColumnSetting
+  columnPersistenceKey="task-list-columns"
+  columnPersistence={{ storage: tablePreferenceStorage }}
+/>;
+`.trim();
+
+const persistenceDemoColumns: ProTableColumn<Row>[] = businessColumns
+  .filter((column) => ['name', 'owner', 'status', 'budget'].includes(column.key))
+  .map((column) => ({
+    ...column,
+    fixed: undefined,
+  }));
+
+const ColumnPersistenceAdapterDemo = () => {
+  const storageRef = React.useRef(new Map<string, string>());
+  const [persistedValue, setPersistedValue] = React.useState('尚未写入');
+  const tablePreferenceStorage = React.useMemo(
+    () => ({
+      getItem: (key: string) => storageRef.current.get(key) ?? null,
+      setItem: (key: string, value: string) => {
+        storageRef.current.set(key, value);
+        setPersistedValue(value);
+      },
+    }),
+    [],
+  );
+  const columnPersistence = React.useMemo(
+    () => ({ storage: tablePreferenceStorage }),
+    [tablePreferenceStorage],
+  );
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="列偏好持久化适配"
+        description="业务如果已经有统一用户偏好中心、命名空间隔离 storage 或更严格的安全封装，直接通过 columnPersistence.storage 接管即可，页面层不必再手写 window.localStorage。"
+      />
+
+      <ProTable<Row>
+        rowKey="id"
+        columns={persistenceDemoColumns}
+        dataSource={allRows.slice(0, 4)}
+        headerExtra={<strong>任务列偏好</strong>}
+        options={{ reload: true, setting: true, density: true }}
+        pagination={false}
+        columnPersistenceKey="storybook-task-columns"
+        columnPersistence={columnPersistence}
+      />
+
+      <div
+        style={{
+          padding: 12,
+          borderRadius: 8,
+          border: '1px solid #e7ebf0',
+          background: '#f7f9fb',
+          display: 'grid',
+          gap: 8,
+        }}
+      >
+        <strong>当前 storage adapter 中的值</strong>
+        <code>{persistedValue}</code>
+      </div>
+    </div>
+  );
+};
+
+export const 列持久化适配: Story = {
+  args: {
+    columns: businessColumns,
+  },
+  render: () => <ColumnPersistenceAdapterDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '这条故事演示的是“只接管 storage，继续沿用 columnPersistenceKey”的主推方式。业务如果需要额外命名空间，也可以同时传入 `columnPersistence.key`。',
+      },
+      source: {
+        code: columnPersistenceAdapterCode,
+      },
+    },
   },
 };
 

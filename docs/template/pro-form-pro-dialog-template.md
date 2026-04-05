@@ -1,6 +1,6 @@
 # ProForm + ProDialog 标准组合模板
 
-更新时间：2026-03-25
+更新时间：2026-04-05
 
 ## 1. 组合定位
 
@@ -55,7 +55,7 @@
 
 1. 承载弹层的打开与关闭。
 2. 控制标题、宽度、最大高度、挂载位置和默认底部操作区。
-3. 提供 `dialogVisible / onClose / onSubmit / onCancel` 这类交互协议。
+3. 提供 `open / onClose / onSubmit / onCancel` 这类交互协议。
 
 ### 3.2 ProForm 负责什么
 
@@ -101,7 +101,7 @@
 
 常见推荐配置：
 
-1. `dialogVisible`：由页面容器受控。
+1. `open`：由页面容器受控。
 2. `title`：根据模式动态变化，例如“新增任务 / 编辑任务 / 查看任务”。
 3. `width`：根据表单复杂度调整，轻量场景可保持默认或中等宽度。
 4. `maxHeight`：建议设置，避免内容过多时弹层失控。
@@ -201,7 +201,7 @@ export const FormDialogTemplate = () => {
       <ProButton onClick={openView}>查看</ProButton>
 
       <ProDialog
-        dialogVisible={open}
+        open={open}
         title={mode === 'create' ? '新增任务' : mode === 'edit' ? '编辑任务' : '查看任务'}
         width={640}
         maxHeight={420}

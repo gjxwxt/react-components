@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Space, Radio, Divider } from 'antd';
+import { Divider, Input, Radio, Space } from 'antd';
 
 import { ProAlert } from '../src/pro-alert';
 import { ProButton } from '../src/pro-button';
@@ -49,8 +49,8 @@ const proConfigProviderPropsDetail = createObjectTypeDetail({
     },
   ],
   notes: [
-    '这是整个应用的最外层容器，负责全局主题切换、国际化同步以及 CSS 变量注入。',
-    '它支持嵌套使用，子级 Provider 的配置会与父级进行深合并。',
+    '推荐放在应用根节点统一承接主题、国际化、CSS 变量和业务组件注册表。',
+    '局部包裹更适合子应用隔离或 Storybook 演示场景，而不是在页面内分散挂载。',
   ],
   example: [
     '<ProConfigProvider locale="zh-CN" themeKey="brand">',
@@ -99,6 +99,50 @@ const basicFields: ProFormField[] = [
   },
 ];
 
+const bootstrapFields: ProFormField[] = [
+  {
+    name: 'taskName',
+    label: '任务名称',
+    type: 'input',
+    placeholder: '请输入任务名称',
+  },
+  {
+    name: 'owner',
+    label: '负责人',
+    type: 'owner-picker',
+    componentProps: {
+      placeholder: '来自 componentRegistry 的扩展字段',
+    },
+  },
+];
+
+const OwnerPickerInput: React.FC<React.ComponentProps<typeof Input>> = (props) => {
+  return <Input {...props} />;
+};
+
+const rootBootstrapCode = `
+import '@cvicse/style-base/index.css';
+
+import { ProConfigProvider } from '@cvicse/react-components';
+
+const componentRegistry = {
+  'owner-picker': OwnerPickerInput,
+};
+
+export function AppRoot() {
+  return (
+    <ProConfigProvider
+      locale="zh-CN"
+      themeKey="brand"
+      cssVariables={{ '--cvicse-theme-navigation-bg': '#10243f' }}
+      componentRegistry={componentRegistry}
+    >
+      <AppRouter />
+    </ProConfigProvider>
+  );
+}
+`.trim();
+
 const recommendedSemanticVariables = [
   { key: '--cvicse-theme-navigation-bg', description: '顶部导航背景色（ProNavigation）' },
   { key: '--cvicse-theme-navigation-text', description: '顶部导航文字色（ProNavigation）' },
@@ -118,6 +162,14 @@ const meta = {
   title: '通用/ProConfigProvider-全局配置',
   component: ProConfigProvider,
   tags: ['autodocs'],
+  parameters: {
+    docs: {
+      description: {
+        component:
+          '推荐在应用入口先引入 `@cvicse/style-base/index.css`，再使用 `ProConfigProvider` 统一挂载 `locale`、`themeKey`、`cssVariables` 和 `componentRegistry`。这样组件库与 antd 的主题、文案和扩展字段能力都能在根节点统一收口。',
+      },
+    },
+  },
   argTypes: {
     locale: {
       control: 'select',
@@ -177,6 +229,75 @@ export const 基础用法: Story = {
 <ProConfigProvider>
   <App />
 </ProConfigProvider>`,
+      },
+    },
+  },
+};
+
+export const 标准接入骨架: Story = {
+  name: '标准接入骨架',
+  render: () => (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <ProAlert
+        type="info"
+        showIcon
+        message="推荐把业务根入口的接入职责收口到 ProConfigProvider"
+        description="1. 入口先引入 @cvicse/style-base/index.css；2. 用 ProConfigProvider 包住 Router / App；3. 在 Provider 上统一挂 locale、themeKey、cssVariables、componentRegistry。"
+      />
+
+      <CardWrapper title="推荐根入口职责">
+        <div style={{ display: 'grid', gap: 12 }}>
+          <div>
+            <strong>样式入口：</strong>
+            <code style={{ marginLeft: 8 }}>@cvicse/style-base/index.css</code>
+          </div>
+          <div>
+            <strong>全局主题：</strong>在 <code>themeKey</code> 和 <code>cssVariables</code>{' '}
+            上统一管理，不在页面内分散覆写。
+          </div>
+          <div>
+            <strong>国际化：</strong>用 <code>locale</code> 同步组件库与 antd
+            文案，不再让页面各自维护。
+          </div>
+          <div>
+            <strong>业务扩展：</strong>
+            通过 <code>componentRegistry</code> 给 ProForm / SearchForm 注入自定义字段类型。
+          </div>
+        </div>
+      </CardWrapper>
+
+      <ProConfigProvider
+        locale="zh-CN"
+        themeKey="brand"
+        cssVariables={{ '--cvicse-theme-navigation-bg': '#10243f' }}
+        componentRegistry={{ 'owner-picker': OwnerPickerInput }}
+      >
+        <CardWrapper title="Provider 内部预览">
+          <div style={{ display: 'grid', gap: 12 }}>
+            <ProAlert
+              type="success"
+              showIcon
+              message="当前预览已经通过根 Provider 接管主题、文案和扩展字段注册"
+            />
+            <ProForm
+              layout="vertical"
+              fields={bootstrapFields}
+              showFootButton={false}
+              initialValues={{ taskName: 'API 网关升级试点', owner: '平台负责人' }}
+            />
+          </div>
+        </CardWrapper>
+      </ProConfigProvider>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '这条故事主推试点项目的根接入方式：样式入口、Provider 包裹、主题与国际化收口、以及 componentRegistry 的统一注册。',
+      },
+      source: {
+        code: rootBootstrapCode,
       },
     },
   },
