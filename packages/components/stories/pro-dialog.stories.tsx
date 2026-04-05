@@ -21,7 +21,7 @@ const proDialogPropsDetail = createObjectTypeDetail({
   ],
   example: [
     '<ProDialog',
-    '  dialogVisible={visible}',
+    '  open={visible}',
     "  title='新建表单'",
     '  onSubmit={async () => {',
     '    await saveData(); // 按钮会自动显示 loading',
@@ -39,7 +39,7 @@ const meta = {
     layout: 'fullscreen',
   },
   argTypes: {
-    dialogVisible: {
+    open: {
       control: 'boolean',
       description: '对话框是否显示。',
     },
@@ -75,7 +75,7 @@ const DialogTrigger = ({ longContent = false }: { longContent?: boolean }) => {
         点击打开弹窗
       </ProButton>
       <ProDialog
-        dialogVisible={open}
+        open={open}
         title="修改字典信息"
         width={500}
         maxHeight={300}
@@ -110,7 +110,7 @@ return (
   <>
     <ProButton onClick={() => setOpen(true)}>打开弹窗</ProButton>
     <ProDialog
-      dialogVisible={open}
+      open={open}
       title="修改字典信息"
       onClose={() => setOpen(false)}
       onSubmit={() => setOpen(false)}
@@ -131,7 +131,7 @@ export const 超过最大高度滚动: Story = {
       source: {
         code: `
 <ProDialog
-  dialogVisible={open}
+  open={open}
   title="长内容弹窗"
   maxHeight={300} // 超过 300px 后内部自动滚动
   onClose={() => setOpen(false)}
@@ -152,7 +152,7 @@ export const 自定义页脚: Story = {
           自定义页脚
         </ProButton>
         <ProDialog
-          dialogVisible={open}
+          open={open}
           title="自定义页脚展示"
           operation={
             <div style={{ display: 'flex', justifyContent: 'center', width: '100%', gap: 12 }}>
@@ -205,7 +205,7 @@ export const 异步关闭与Loading: Story = {
           打开异步防抖对话框
         </ProButton>
         <ProDialog
-          dialogVisible={open}
+          open={open}
           title="异步处理表单"
           onClose={() => setOpen(false)}
           onSubmit={handleAsyncSubmit}
@@ -287,7 +287,7 @@ export const 自定义属性配置: Story = {
           自定义文案与图标
         </ProButton>
         <ProDialog
-          dialogVisible={open}
+          open={open}
           title="警告提示"
           okText="我已阅知"
           cancelText="暂不处理"
@@ -308,7 +308,7 @@ export const 自定义属性配置: Story = {
       source: {
         code: `
 <ProDialog
-  dialogVisible={open}
+  open={open}
   title="警告提示"
   okText="我已阅知"
   cancelText="暂不处理"
@@ -335,7 +335,7 @@ export const 嵌套弹窗: Story = {
         </ProButton>
 
         <ProDialog
-          dialogVisible={openMain}
+          open={openMain}
           title="外层主弹窗 (Layer 1)"
           width={700}
           onClose={() => setOpenMain(false)}
@@ -346,7 +346,7 @@ export const 嵌套弹窗: Story = {
           </ProButton>
 
           <ProDialog
-            dialogVisible={openSub}
+            open={openSub}
             title="内层子弹窗 (Layer 2)"
             width={400}
             onClose={() => setOpenSub(false)}
@@ -364,9 +364,9 @@ export const 嵌套弹窗: Story = {
     docs: {
       source: {
         code: `
-<ProDialog dialogVisible={open1} title="Layer 1">
+<ProDialog open={open1} title="Layer 1">
   <ProButton onClick={() => setOpen2(true)}>打开嵌套</ProButton>
-  <ProDialog dialogVisible={open2} title="Layer 2">
+  <ProDialog open={open2} title="Layer 2">
     内容...
   </ProDialog>
 </ProDialog>`,

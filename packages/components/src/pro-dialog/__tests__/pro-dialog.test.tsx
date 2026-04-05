@@ -12,7 +12,7 @@ describe('ProDialog', () => {
 
   it('renders dialog content when visible', () => {
     render(
-      <ProDialog dialogVisible appendToBody={false} title="Confirm">
+      <ProDialog open appendToBody={false} title="Confirm">
         Body Content
       </ProDialog>,
     );
@@ -23,7 +23,7 @@ describe('ProDialog', () => {
 
   it('does not render a placeholder title when title is omitted', () => {
     render(
-      <ProDialog dialogVisible appendToBody={false}>
+      <ProDialog open appendToBody={false}>
         Body
       </ProDialog>,
     );
@@ -34,7 +34,7 @@ describe('ProDialog', () => {
 
   it('hides footer buttons when showFootButton is false', () => {
     render(
-      <ProDialog dialogVisible appendToBody={false} showFootButton={false}>
+      <ProDialog open appendToBody={false} showFootButton={false}>
         Body
       </ProDialog>,
     );
@@ -48,13 +48,7 @@ describe('ProDialog', () => {
     const onCancel = vi.fn();
 
     render(
-      <ProDialog
-        dialogVisible
-        appendToBody={false}
-        maxHeight={800}
-        onSubmit={onSubmit}
-        onCancel={onCancel}
-      >
+      <ProDialog open appendToBody={false} maxHeight={800} onSubmit={onSubmit} onCancel={onCancel}>
         Body
       </ProDialog>,
     );
@@ -72,7 +66,7 @@ describe('ProDialog', () => {
 
   it('generates test ids from dataTestid', () => {
     render(
-      <ProDialog dialogVisible appendToBody={false} dataTestid="user-dialog">
+      <ProDialog open appendToBody={false} dataTestid="user-dialog">
         Body
       </ProDialog>,
     );
@@ -84,7 +78,7 @@ describe('ProDialog', () => {
   it('lets cancel button fall back to onClose and supports explicit data-testid', () => {
     const onClose = vi.fn();
     render(
-      <ProDialog dialogVisible appendToBody={false} onClose={onClose} data-testid="explicit-dialog">
+      <ProDialog open appendToBody={false} onClose={onClose} data-testid="explicit-dialog">
         Body
       </ProDialog>,
     );
@@ -96,7 +90,7 @@ describe('ProDialog', () => {
 
   it('applies default responsive width with max width when width is not provided', () => {
     const { container } = render(
-      <ProDialog dialogVisible appendToBody={false} title="Width Guard">
+      <ProDialog open appendToBody={false} title="Width Guard">
         Body
       </ProDialog>,
     );
@@ -108,7 +102,7 @@ describe('ProDialog', () => {
 
   it('respects string maxHeight values without coercing them to pixels', () => {
     render(
-      <ProDialog dialogVisible appendToBody={false} maxHeight="50vh">
+      <ProDialog open appendToBody={false} maxHeight="50vh">
         Body
       </ProDialog>,
     );
@@ -126,7 +120,7 @@ describe('ProDialog', () => {
     );
 
     render(
-      <ProDialog dialogVisible appendToBody={false} onSubmit={onSubmit}>
+      <ProDialog open appendToBody={false} onSubmit={onSubmit}>
         Body
       </ProDialog>,
     );
@@ -149,7 +143,7 @@ describe('ProDialog', () => {
   it('supports custom close icon and custom button text', () => {
     render(
       <ProDialog
-        dialogVisible
+        open
         appendToBody={false}
         okText="确认提交"
         cancelText="稍后再说"
@@ -162,5 +156,13 @@ describe('ProDialog', () => {
     expect(screen.getByText('确认提交')).toBeInTheDocument();
     expect(screen.getByText('稍后再说')).toBeInTheDocument();
     expect(screen.getByText('close-me')).toBeInTheDocument();
+  });
+
+  it('ignores legacy dialogVisible prop when injected at runtime', () => {
+    render(
+      <ProDialog appendToBody={false} {...({ dialogVisible: true } as Record<string, unknown>)} />,
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

@@ -365,7 +365,7 @@ const ProTableLabPage: React.FC = () => {
       </ProCard>
 
       <ProDialog
-        dialogVisible={batchDialogVisible}
+        open={batchDialogVisible}
         title={`批量升级优先级（${selectedKeys.length} 条）`}
         onClose={() => {
           if (batchSubmitting) return;

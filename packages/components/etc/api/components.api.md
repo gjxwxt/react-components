@@ -462,7 +462,6 @@ export interface ProDialogProps extends Omit<
   closable?: boolean;
   closeIcon?: React_2.ReactNode;
   dataTestid?: string;
-  dialogVisible?: boolean;
   maxHeight?: number | string;
   okText?: React_2.ReactNode;
   onCancel?: () => void;
@@ -478,11 +477,10 @@ export interface ProDialogProps extends Omit<
 export const ProDrawer: React_2.FC<ProDrawerProps>;
 
 // @public (undocumented)
-export interface ProDrawerProps extends Omit<DrawerProps, 'open'> {
+export interface ProDrawerProps extends DrawerProps {
   'data-testid'?: string;
   autoWidth?: string | number;
   dataTestid?: string;
-  drawerVisible?: boolean;
 }
 
 // @public (undocumented)
@@ -615,20 +613,6 @@ export type ProLocaleKey = keyof typeof localeMap;
 export const ProNavigation: React_2.FC<ProNavigationProps>;
 
 // @public (undocumented)
-export interface ProNavigationActionConfig {
-  showAlertButton?: boolean;
-  showBellButton?: boolean;
-  showDivider?: boolean;
-  showFullButton?: boolean;
-  showHouseButton?: boolean;
-  showLogoutButton?: boolean;
-  showRefreshButton?: boolean;
-  showSearchButton?: boolean;
-  showSwitchButton?: boolean;
-  showUserInfo?: boolean;
-}
-
-// @public (undocumented)
 export interface ProNavigationActionItem {
   danger?: boolean;
   disabled?: boolean;
@@ -676,7 +660,6 @@ export interface ProNavigationMenuItem {
 export interface ProNavigationProps {
   actions?: ProNavigationActionItem[];
   activeKey?: string;
-  buttonConfig?: ProNavigationActionConfig;
   className?: string;
   currentThemeKey?: ProNavigationThemeKey;
   data?: ProNavigationMenuItem[];
@@ -684,22 +667,13 @@ export interface ProNavigationProps {
   defaultActiveKey?: string;
   headerBgColor?: string;
   leftContent?: React_2.ReactNode;
-  onAlert?: () => void;
-  onBell?: () => void;
   onFullScreen?: () => void;
-  onHouse?: () => void;
-  onLogout?: () => void;
-  onRefresh?: () => void;
-  onSearch?: () => void;
   onSelect?: MenuProps['onSelect'];
-  onSwitch?: () => void;
   onThemeChange?: (themeKey: ProNavigationThemeKey) => void;
-  onUserInfo?: () => void;
   rightExtra?: React_2.ReactNode;
   showMenu?: boolean;
   themeOptions?: ProNavigationThemeOption[];
   user?: ProNavigationUserConfig;
-  userName?: string;
 }
 
 // @public (undocumented)
@@ -833,8 +807,6 @@ export interface ProStepsProps extends Omit<StepsProps, 'items' | 'current' | 'o
   footerStyle?: React_2.CSSProperties;
   hideFooter?: boolean;
   initialStep?: number;
-  // @deprecated (undocumented)
-  isHorizontal?: boolean;
   items: ProStepItem[];
   nextText?: React_2.ReactNode;
   onChange?: (current: number) => void;
@@ -977,7 +949,6 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   defaultVisibleColumnKeys?: string[];
   headerExtra?: React_2.ReactNode;
   manualRequest?: boolean;
-  onColumnVisibilityChange?: (visibleKeys: string[]) => void;
   onPageChange?: (page: number, pageSize: number) => void;
   onPageSizeChange?: (page: number, pageSize: number) => void;
   onRefresh?: () => void;

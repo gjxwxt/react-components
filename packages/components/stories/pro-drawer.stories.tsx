@@ -12,7 +12,7 @@ const meta = {
   },
   tags: ['autodocs'],
   argTypes: {
-    drawerVisible: { control: 'boolean' },
+    open: { control: 'boolean' },
     autoWidth: { control: 'text' },
     placement: {
       control: 'select',
@@ -63,7 +63,7 @@ export const Interactive: Story = {
         <ProButton type="primary" onClick={() => setOpen(true)}>
           打开抽屉 (测试 Controls 参数)
         </ProButton>
-        <ProDrawer {...args} drawerVisible={open} onClose={() => setOpen(false)}>
+        <ProDrawer {...args} open={open} onClose={() => setOpen(false)}>
           <p>这是一个能够完全接收外层配置项的抽屉。</p>
           <p>请尝试在下方 Controls 面板修改参数后重新开启。</p>
         </ProDrawer>
@@ -80,7 +80,7 @@ return (
   <>
     <ProButton onClick={() => setOpen(true)}>打开抽屉</ProButton>
     <ProDrawer
-      drawerVisible={open}
+      open={open}
       title="交互演示"
       onClose={() => setOpen(false)}
     >
@@ -102,7 +102,7 @@ export const Basic: Story = {
         <ProButton type="primary" onClick={() => setOpen(true)}>
           打开抽屉
         </ProButton>
-        <ProDrawer drawerVisible={open} title="基础抽屉" width={420} onClose={() => setOpen(false)}>
+        <ProDrawer open={open} title="基础抽屉" width={420} onClose={() => setOpen(false)}>
           这里是基础抽屉内容区域。
         </ProDrawer>
       </div>
@@ -113,7 +113,7 @@ export const Basic: Story = {
       source: {
         code: `
 <ProDrawer
-  drawerVisible={open}
+  open={open}
   title="基础抽屉"
   width={420}
   onClose={() => setOpen(false)}
@@ -132,7 +132,7 @@ export const Controlled: Story = {
     return (
       <div style={{ padding: 24 }}>
         <ProButton onClick={() => setOpen((prev) => !prev)}>切换抽屉状态</ProButton>
-        <ProDrawer drawerVisible={open} title="受控抽屉" width={480} onClose={() => setOpen(false)}>
+        <ProDrawer open={open} title="受控抽屉" width={480} onClose={() => setOpen(false)}>
           这个示例用于演示由外部状态控制抽屉开关。
         </ProDrawer>
       </div>
@@ -146,7 +146,7 @@ const [open, setOpen] = useState(true);
 
 <>
   <ProButton onClick={() => setOpen((prev) => !prev)}>切换</ProButton>
-  <ProDrawer drawerVisible={open} title="受控抽屉" onClose={() => setOpen(false)}>
+  <ProDrawer open={open} title="受控抽屉" onClose={() => setOpen(false)}>
     内容...
   </ProDrawer>
 </>`,
@@ -167,7 +167,7 @@ export const EdgeCases: Story = {
           打开外层抽屉
         </ProButton>
         <ProDrawer
-          drawerVisible={open}
+          open={open}
           title="外层抽屉"
           width={500}
           autoWidth="15%" // 内层开启时，外层自动增加 15% 宽度
@@ -176,7 +176,7 @@ export const EdgeCases: Story = {
           <p>这个界面用于验证嵌套抽屉下的视觉与稳定性。</p>
           <ProButton onClick={() => setInnerOpen(true)}>打开内层抽屉</ProButton>
           <ProDrawer
-            drawerVisible={innerOpen}
+            open={innerOpen}
             title="内层详细信息"
             width={400}
             onClose={() => setInnerOpen(false)}
@@ -192,12 +192,12 @@ export const EdgeCases: Story = {
       source: {
         code: `
 <ProDrawer
-  drawerVisible={open1}
+  open={open1}
   title="外层"
   autoWidth="15%" // 关键属性：当内层子抽屉打开时，外层会自动变宽 15% 避免视觉拥挤
 >
   <ProButton onClick={() => setOpen2(true)}>打开二级</ProButton>
-  <ProDrawer drawerVisible={open2} title="内层">
+  <ProDrawer open={open2} title="内层">
     内容...
   </ProDrawer>
 </ProDrawer>`,

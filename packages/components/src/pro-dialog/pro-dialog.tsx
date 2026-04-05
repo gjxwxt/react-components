@@ -19,8 +19,6 @@ export interface ProDialogProps extends Omit<
   ModalProps,
   'visible' | 'title' | 'width' | 'onCancel' | 'footer'
 > {
-  /** 对话框显示状态 */
-  dialogVisible?: boolean;
   /** 对话框标题 */
   title?: React.ReactNode;
   /** 对话框宽度 */
@@ -84,7 +82,7 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
   const props = rawProps as InternalProDialogProps;
   const {
     'data-testid': explicitTestId,
-    dialogVisible = false,
+    open = false,
     title,
     width,
     showFootButton = true,
@@ -159,7 +157,7 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
 
   return (
     <Modal
-      open={dialogVisible}
+      open={open}
       title={title}
       width={resolvedWidth}
       style={resolvedStyle}

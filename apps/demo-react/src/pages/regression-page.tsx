@@ -265,7 +265,7 @@ const RegressionPage: React.FC = () => {
       </ProCard>
 
       <ProDialog
-        dialogVisible={Boolean(viewRow)}
+        open={Boolean(viewRow)}
         title={viewRow ? `查看任务 ${viewRow.id}` : '查看任务'}
         onClose={() => setViewRow(null)}
         onCancel={() => setViewRow(null)}
@@ -290,7 +290,7 @@ const RegressionPage: React.FC = () => {
       </ProDialog>
 
       <ProDialog
-        dialogVisible={Boolean(editRowId)}
+        open={Boolean(editRowId)}
         title={editRowId ? `编辑任务 ${editRowId}` : '编辑任务'}
         onClose={() => setEditRowId(null)}
         onCancel={() => setEditRowId(null)}

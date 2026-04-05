@@ -8,9 +8,7 @@ type InternalProDrawerProps = ProDrawerProps & {
   'data-testid'?: string;
 };
 
-export interface ProDrawerProps extends Omit<DrawerProps, 'open'> {
-  /** 抽屉显示状态 */
-  drawerVisible?: boolean;
+export interface ProDrawerProps extends DrawerProps {
   /** 嵌套抽屉展开时对父抽屉额外增加的宽/高，支持 px / % 两种语义 */
   autoWidth?: string | number;
   /** 测试钩子 ID */
@@ -123,7 +121,7 @@ function cancelScheduledFrame(frameId: number): void {
 export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
   const props = rawProps as InternalProDrawerProps;
   const {
-    drawerVisible = false,
+    open = false,
     autoWidth = '10%',
     dataTestid,
     className,
@@ -140,7 +138,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
   const parentStyleRef = useRef<InlineStyleSnapshot | null>(null);
 
   useEffect(() => {
-    if (!drawerVisible) {
+    if (!open) {
       return;
     }
 
@@ -205,13 +203,13 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
         parentContentWrapper.style.removeProperty(axis);
       }
     };
-  }, [autoWidth, drawerVisible, parentInstanceClass, placement]);
+  }, [autoWidth, open, parentInstanceClass, placement]);
 
   return (
     <DrawerParentClassContext.Provider value={instanceClassRef.current}>
       <Drawer
         {...rest}
-        open={drawerVisible}
+        open={open}
         placement={placement}
         width={width}
         height={height}

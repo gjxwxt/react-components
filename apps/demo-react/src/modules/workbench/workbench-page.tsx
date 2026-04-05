@@ -719,7 +719,7 @@ const WorkbenchPage: React.FC = () => {
       </Grid>
 
       <ProDrawer
-        drawerVisible={activeTask !== null}
+        open={activeTask !== null}
         title={activeTask ? `${activeTask.id} 详情` : '任务详情'}
         width={520}
         onClose={() => {
@@ -772,7 +772,7 @@ const WorkbenchPage: React.FC = () => {
       </ProDrawer>
 
       <ProDrawer
-        drawerVisible={innerDrawerOpen && activeTask !== null}
+        open={innerDrawerOpen && activeTask !== null}
         title="执行轨迹"
         width={320}
         onClose={() => setInnerDrawerOpen(false)}
@@ -788,7 +788,7 @@ const WorkbenchPage: React.FC = () => {
       </ProDrawer>
 
       <ProDialog
-        dialogVisible={dialogConfig.open}
+        open={dialogConfig.open}
         title={dialogConfig.title}
         onClose={() => setDialogConfig({ open: false, title: '', content: '' })}
         onCancel={() => setDialogConfig({ open: false, title: '', content: '' })}

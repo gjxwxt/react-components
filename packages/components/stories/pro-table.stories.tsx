@@ -1115,7 +1115,7 @@ const formRef = React.useRef<ProFormRef>(null);
   />
 
   <ProDialog
-    dialogVisible={dialogOpen}
+    open={dialogOpen}
     title={activeRow ? \`编辑任务：\${activeRow.name}\` : '编辑任务'}
     onClose={() => setDialogOpen(false)}
     onSubmit={async () => {
@@ -1778,7 +1778,7 @@ const DialogEditingDemo = () => {
       />
 
       <ProDialog
-        dialogVisible={dialogOpen}
+        open={dialogOpen}
         title={activeRow ? `编辑任务：${activeRow.name}` : '编辑任务'}
         width={560}
         appendToBody={false}

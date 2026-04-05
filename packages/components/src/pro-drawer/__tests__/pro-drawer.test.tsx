@@ -12,7 +12,7 @@ describe('ProDrawer', () => {
   it('opens and calls onClose', () => {
     const onClose = vi.fn();
     render(
-      <ProDrawer drawerVisible title="抽屉标题" onClose={onClose} getContainer={false}>
+      <ProDrawer open title="抽屉标题" onClose={onClose} getContainer={false}>
         内容
       </ProDrawer>,
     );
@@ -24,7 +24,7 @@ describe('ProDrawer', () => {
 
   it('supports data-testid mapping', () => {
     render(
-      <ProDrawer drawerVisible title="抽屉标题" dataTestid="custom-drawer" getContainer={false}>
+      <ProDrawer open title="抽屉标题" dataTestid="custom-drawer" getContainer={false}>
         内容
       </ProDrawer>,
     );
@@ -34,7 +34,7 @@ describe('ProDrawer', () => {
   it('prefers explicit data-testid over dataTestid', () => {
     render(
       <ProDrawer
-        drawerVisible
+        open
         title="抽屉标题"
         dataTestid="legacy-drawer"
         data-testid="explicit-drawer"
@@ -49,8 +49,8 @@ describe('ProDrawer', () => {
 
   it('expands parent drawer size when nested drawer is opened', async () => {
     render(
-      <ProDrawer drawerVisible title="外层抽屉" width={400} getContainer={false}>
-        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
+      <ProDrawer open title="外层抽屉" width={400} getContainer={false}>
+        <ProDrawer open title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
           内容
         </ProDrawer>
       </ProDrawer>,
@@ -71,8 +71,8 @@ describe('ProDrawer', () => {
 
   it('converts percentage autoWidth into px increment when parent drawer uses px width', async () => {
     render(
-      <ProDrawer drawerVisible title="外层抽屉" width={400} getContainer={false}>
-        <ProDrawer drawerVisible title="内层抽屉" width="50%" autoWidth="10%" getContainer={false}>
+      <ProDrawer open title="外层抽屉" width={400} getContainer={false}>
+        <ProDrawer open title="内层抽屉" width="50%" autoWidth="10%" getContainer={false}>
           内容
         </ProDrawer>
       </ProDrawer>,
@@ -93,8 +93,8 @@ describe('ProDrawer', () => {
 
   it('expands parent drawer size in default portal mode', async () => {
     render(
-      <ProDrawer drawerVisible title="外层抽屉" width={400}>
-        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100}>
+      <ProDrawer open title="外层抽屉" width={400}>
+        <ProDrawer open title="内层抽屉" width={300} autoWidth={100}>
           内容
         </ProDrawer>
       </ProDrawer>,
@@ -114,8 +114,8 @@ describe('ProDrawer', () => {
 
   it('preserves semantic units when parent drawer uses percentage size and increment uses px', async () => {
     render(
-      <ProDrawer drawerVisible title="外层抽屉" width="60%" getContainer={false}>
-        <ProDrawer drawerVisible title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
+      <ProDrawer open title="外层抽屉" width="60%" getContainer={false}>
+        <ProDrawer open title="内层抽屉" width={300} autoWidth={100} getContainer={false}>
           内容
         </ProDrawer>
       </ProDrawer>,
@@ -132,5 +132,17 @@ describe('ProDrawer', () => {
       expect(outerDrawer.style.width).toBe('');
       expect(outerWrapper?.style.width).toBe('calc(60% + 100px)');
     });
+  });
+
+  it('ignores legacy drawerVisible prop when injected at runtime', () => {
+    render(
+      <ProDrawer
+        title="抽屉标题"
+        getContainer={false}
+        {...({ drawerVisible: true } as Record<string, unknown>)}
+      />,
+    );
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });
