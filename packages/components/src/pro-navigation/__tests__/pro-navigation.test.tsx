@@ -357,11 +357,7 @@ describe('ProNavigation', () => {
       if (originalDescriptor) {
         Object.defineProperty(document.documentElement, 'requestFullscreen', originalDescriptor);
       } else {
-        delete (
-          document.documentElement as Document['documentElement'] & {
-            requestFullscreen?: () => Promise<void>;
-          }
-        ).requestFullscreen;
+        Reflect.deleteProperty(document.documentElement, 'requestFullscreen');
       }
     }
   });

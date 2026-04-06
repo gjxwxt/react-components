@@ -2,7 +2,9 @@ import React from 'react';
 
 import type { DeepPartial, ProComponentsLocale } from '../locale/types.js';
 
-export type ProComponentRegistry = Record<string, React.ComponentType<Record<string, unknown>>>;
+// Registry entries receive form/search props dynamically at runtime, so the prop surface must remain open.
+export type ProRegistryComponent = React.ComponentType<any>;
+export type ProComponentRegistry = Record<string, ProRegistryComponent>;
 
 export interface ProComponentsConfig {
   hasProvider?: boolean;

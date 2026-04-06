@@ -3,11 +3,15 @@ type StorageLike = {
   setItem?: (key: string, value: string) => void;
 };
 
+type TimeoutHandle = number | ReturnType<typeof globalThis.setTimeout>;
+type SetTimeoutLike = (callback: FrameRequestCallback, delay?: number) => TimeoutHandle;
+type ClearTimeoutLike = (handle: TimeoutHandle) => void;
+
 type WindowLike = {
   requestAnimationFrame?: (callback: FrameRequestCallback) => number;
   cancelAnimationFrame?: (handle: number) => void;
-  setTimeout?: typeof setTimeout;
-  clearTimeout?: typeof clearTimeout;
+  setTimeout?: SetTimeoutLike;
+  clearTimeout?: ClearTimeoutLike;
   getComputedStyle?: (element: Element) => CSSStyleDeclaration;
   localStorage?: StorageLike;
   ResizeObserver?: typeof ResizeObserver;
@@ -33,7 +37,7 @@ export type RuntimeEnvironment = {
 };
 
 export type ScheduledFrameHandle = {
-  id: number | ReturnType<typeof setTimeout>;
+  id: number | TimeoutHandle;
   strategy: 'animation-frame' | 'timeout';
 };
 
@@ -109,7 +113,7 @@ export function cancelScheduledFrame(
   }
 
   const clearTimeoutFn = runtime.window?.clearTimeout ?? globalThis.clearTimeout;
-  clearTimeoutFn(handle.id as ReturnType<typeof setTimeout>);
+  clearTimeoutFn(handle.id as TimeoutHandle);
 }
 
 export function getComputedStyleSafe(

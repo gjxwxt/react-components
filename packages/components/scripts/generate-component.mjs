@@ -16,7 +16,7 @@ Usage:
 
 Examples:
   pnpm --filter @cvicse/react-components gen:component ProGrid
-  pnpm --filter @cvicse/react-components gen:component Grid --kind composite
+  pnpm --filter @cvicse/react-components gen:component Grid --kind atomic
   pnpm --filter @cvicse/react-components gen:component ProBatchUpload --dry-run
 `);
 }
@@ -94,10 +94,6 @@ function normalizeComponentName(input) {
   return compact.charAt(0).toUpperCase() + compact.slice(1);
 }
 
-function ensureProPrefix(name) {
-  return name.startsWith('Pro') ? name : `Pro${name}`;
-}
-
 function toKebabCase(value) {
   return value
     .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
@@ -114,88 +110,119 @@ function buildTemplates(componentName, moduleName, kind) {
   const indexTs = `export * from './${componentFileName.replace('.tsx', '')}';
 `;
 
-  const componentTsx = `import React from 'react';
-import { ProButton } from '../pro-button';
+  const atomicComponentTsx = `import React from 'react';
 import { createTestId } from '@cvicse/react-utils';
 
-import { useStyles } from './style';
+import { useStyles } from './style/index.js';
 
-export interface ${componentName}Props {
-  title?: React.ReactNode;
-  children?: React.ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  className?: string;
+type Internal${componentName}Props = ${componentName}Props & {
+  'data-testid'?: string;
+};
+
+export interface ${componentName}Props extends Omit<React.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
+  /** 测试钩子 ID */
   dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
   'data-testid'?: string;
 }
 
-export const ${componentName}: React.FC<${componentName}Props> = ({
-  title = '${componentName}',
-  children,
-  open,
-  defaultOpen = true,
-  onOpenChange,
-  className,
-  dataTestid,
-  'data-testid': explicitTestId,
-}) => {
+export const ${componentName} = React.forwardRef<HTMLDivElement, ${componentName}Props>((rawProps, ref) => {
+  const props = rawProps as Internal${componentName}Props;
+  const { className, style, dataTestid, children, ...restProps } = props;
   const { styles, cx } = useStyles();
-  const [innerOpen, setInnerOpen] = React.useState(defaultOpen);
-  const isControlled = typeof open === 'boolean';
-  const mergedOpen = isControlled ? open : innerOpen;
-
-  const handleToggle = () => {
-    const next = !mergedOpen;
-    if (!isControlled) {
-      setInnerOpen(next);
-    }
-    onOpenChange?.(next);
-  };
-
-  const testId = explicitTestId ?? createTestId(dataTestid ?? '${moduleName}', 'container');
+  const testId = props['data-testid'] ?? createTestId(dataTestid ?? '${moduleName}', 'root');
 
   return (
-    <section className={cx(styles.root, className)} data-testid={testId}>
-      <header className={styles.header}>
-        <h3 className={styles.title}>{title}</h3>
-        <ProButton
-          size="small"
-          type="default"
-          onClick={handleToggle}
-          aria-expanded={mergedOpen}
-          dataTestid={\`${moduleName}-toggle\`}
-        >
-          {mergedOpen ? 'Collapse' : 'Expand'}
-        </ProButton>
-      </header>
-      {mergedOpen ? <div className={styles.body}>{children ?? 'TODO: render business content.'}</div> : null}
-    </section>
+    <div
+      ref={ref}
+      className={cx(styles.root, className)}
+      style={style}
+      data-testid={testId}
+      {...restProps}
+    >
+      {children}
+    </div>
   );
-};
+});
 
-/**
- * Migration TODO Rules (required before production use):
- * Format:
- * MIGRATION_TODO[<category>][<priority>][<disposition>]: <action>
- * - category: slot | directive | side-effect | compatibility | a11y | style-scope | layering | scroll-lock | state-model
- * - priority: P0 | P1 | P2
- * - disposition: BLOCKER | WARN
- *
- * MIGRATION_TODO[compatibility][P0][BLOCKER]: Map legacy Vue props/events and document unsupported items.
- * MIGRATION_TODO[slot][P1][WARN]: Convert Vue slots to React render props/children extension points.
- * MIGRATION_TODO[directive][P1][WARN]: Replace Vue directives with React hooks/ref-based behavior.
- * MIGRATION_TODO[side-effect][P0][BLOCKER]: Audit effects and cleanup to avoid stale subscriptions or leaks.
- * MIGRATION_TODO[a11y][P1][WARN]: Verify keyboard order and aria labels in real page context.
- * MIGRATION_TODO[state-model][P1][WARN]: Confirm controlled/uncontrolled usage follows one clear contract.
- * MIGRATION_TODO[scroll-lock][P1][WARN]: If used in modal/drawer, verify container scroll behavior.
- * MIGRATION_TODO[style-scope][P1][WARN]: Avoid global class dependencies; keep styles in local style/index.ts.
- * MIGRATION_TODO[layering][P2][WARN]: This template is ${kind}; keep "atomic first" in composite scenarios.
- */
+${componentName}.displayName = '${componentName}';
 `;
 
-  const styleTs = `import { createStyles } from 'antd-style';
+  const compositeComponentTsx = `import React from 'react';
+import { createTestId } from '@cvicse/react-utils';
+
+import { useStyles } from './style/index.js';
+
+type Internal${componentName}Props = ${componentName}Props & {
+  'data-testid'?: string;
+};
+
+export interface ${componentName}Props extends Omit<React.HTMLAttributes<HTMLDivElement>, 'data-testid'> {
+  /** 头部展示区 */
+  header?: React.ReactNode;
+  /** 头部扩展区，优先组合原子层能力 */
+  extra?: React.ReactNode;
+  /** 内容区自定义 className */
+  bodyClassName?: string;
+  /** 内容区自定义 style */
+  bodyStyle?: React.CSSProperties;
+  /** 测试钩子 ID */
+  dataTestid?: string;
+  /** 兼容外部直接透传 data-testid */
+  'data-testid'?: string;
+}
+
+export const ${componentName} = React.forwardRef<HTMLDivElement, ${componentName}Props>((rawProps, ref) => {
+  const props = rawProps as Internal${componentName}Props;
+  const {
+    header,
+    extra,
+    bodyClassName,
+    bodyStyle,
+    className,
+    style,
+    dataTestid,
+    children,
+    ...restProps
+  } = props;
+  const { styles, cx } = useStyles();
+  const scope = dataTestid ?? '${moduleName}';
+  const testId = props['data-testid'] ?? createTestId(scope, 'root');
+
+  return (
+    <div
+      ref={ref}
+      className={cx(styles.root, className)}
+      style={style}
+      data-testid={testId}
+      {...restProps}
+    >
+      {header || extra ? (
+        <div className={styles.header}>
+          <div className={styles.title}>{header}</div>
+          {extra ? <div className={styles.extra}>{extra}</div> : null}
+        </div>
+      ) : null}
+      <div className={cx(styles.body, bodyClassName)} style={bodyStyle}>
+        {children}
+      </div>
+    </div>
+  );
+});
+
+${componentName}.displayName = '${componentName}';
+`;
+
+  const atomicStyleTs = `import { createStyles } from 'antd-style';
+
+export const useStyles = createStyles(({ css }) => ({
+  root: css\`
+    box-sizing: border-box;
+  \`,
+}));
+`;
+
+  const compositeStyleTs = `import { createStyles } from 'antd-style';
 
 export const useStyles = createStyles(({ css, token }) => ({
   root: css\`
@@ -207,14 +234,21 @@ export const useStyles = createStyles(({ css, token }) => ({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
     padding: 12px 16px;
     border-bottom: 1px solid \${token.colorBorderSecondary};
   \`,
   title: css\`
-    margin: 0;
+    min-width: 0;
     font-size: 14px;
     font-weight: 600;
+    color: \${token.colorText};
+  \`,
+  extra: css\`
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
   \`,
   body: css\`
     padding: 16px;
@@ -223,10 +257,10 @@ export const useStyles = createStyles(({ css, token }) => ({
 }));
 `;
 
-  const testTsx = `import React from 'react';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+  const atomicTestTsx = `import React from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import '../../__tests__/setup';
 
 import { ${componentName} } from '..';
@@ -234,80 +268,159 @@ import { ${componentName} } from '..';
 describe('${componentName}', () => {
   afterEach(cleanup);
 
-  it('renders title and default body', () => {
-    render(<${componentName} title="Panel Title">Body Content</${componentName}>);
-    expect(screen.getByText('Panel Title')).toBeInTheDocument();
-    expect(screen.getByText('Body Content')).toBeInTheDocument();
-  });
-
-  it('supports uncontrolled toggle', () => {
-    render(<${componentName}>Body Content</${componentName}>);
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
-    expect(screen.queryByText('Body Content')).not.toBeInTheDocument();
-  });
-
-  it('supports controlled mode and callback', () => {
-    const onOpenChange = vi.fn();
+  it('renders children and forwards root props', () => {
     render(
-      <${componentName} open onOpenChange={onOpenChange}>
-        Body Content
+      <${componentName} className="custom-root" title="atom title">
+        Atomic Content
       </${componentName}>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Collapse' }));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByText('Body Content')).toBeInTheDocument();
+
+    const root = screen.getByTestId('${moduleName}-root');
+    expect(root).toHaveTextContent('Atomic Content');
+    expect(root).toHaveClass('custom-root');
+    expect(root).toHaveAttribute('title', 'atom title');
+  });
+
+  it('prefers explicit data-testid over derived value', () => {
+    render(<${componentName} dataTestid="${moduleName}" data-testid="custom-root" />);
+    expect(screen.getByTestId('custom-root')).toBeInTheDocument();
   });
 });
 `;
 
-  const storyTsx = `import React from 'react';
+  const compositeTestTsx = `import React from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import '../../__tests__/setup';
+
+import { ${componentName} } from '..';
+
+describe('${componentName}', () => {
+  afterEach(cleanup);
+
+  it('renders header, extra content, and body', () => {
+    render(
+      <${componentName} header="Panel Header" extra={<span>Action</span>}>
+        Body Content
+      </${componentName}>,
+    );
+
+    expect(screen.getByText('Panel Header')).toBeInTheDocument();
+    expect(screen.getByText('Action')).toBeInTheDocument();
+    expect(screen.getByText('Body Content')).toBeInTheDocument();
+  });
+
+  it('prefers explicit data-testid over derived value', () => {
+    render(<${componentName} dataTestid="${moduleName}" data-testid="custom-root" />);
+    expect(screen.getByTestId('custom-root')).toBeInTheDocument();
+  });
+});
+`;
+
+  const atomicStoryTsx = `import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { ${componentName} } from '../src/${moduleName}';
 
-const meta = {
-  title: 'Components/${componentName}',
+const meta: Meta<typeof ${componentName}> = {
+  title: '待分类/${componentName}',
   component: ${componentName},
   parameters: {
     layout: 'padded',
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof ${componentName}>;
+};
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj<typeof ${componentName}>;
 
-export const Basic: Story = {
+export const 基础用法: Story = {
   args: {
-    title: '${componentName} Basic',
-    children: 'Basic usage for migration baseline.',
+    children: '${componentName} content',
   },
 };
 
-export const Controlled: Story = {
-  render: () => {
-    const [open, setOpen] = React.useState(true);
-    return (
-      <${componentName}
-        title="Controlled Example"
-        open={open}
-        onOpenChange={(next) => setOpen(next)}
-      >
-        Controlled body content.
-      </${componentName}>
-    );
+export const 自定义样式: Story = {
+  args: {
+    children: '支持直接透传 className / style / DOM 属性。',
+    style: {
+      padding: 16,
+      border: '1px dashed #d9d9d9',
+      borderRadius: 8,
+    },
   },
 };
 
-export const EdgeCases: Story = {
+export const 测试标识: Story = {
   args: {
-    title: 'Edge Case: Long Content',
-    children:
-      'This story checks long text wrapping, spacing stability, and style isolation when content length is large.',
-    className: '${moduleName}-edge-case',
+    children: '默认推荐使用 dataTestid 作为入参。',
+    dataTestid: '${moduleName}',
   },
 };
 `;
+
+  const compositeStoryTsx = `import React from 'react';
+import type { Meta, StoryObj } from '@storybook/react';
+
+import { ProButton } from '../src/pro-button';
+import { ${componentName} } from '../src/${moduleName}';
+
+const meta: Meta<typeof ${componentName}> = {
+  title: '待分类/${componentName}',
+  component: ${componentName},
+  parameters: {
+    layout: 'padded',
+  },
+  tags: ['autodocs'],
+};
+
+export default meta;
+type Story = StoryObj<typeof ${componentName}>;
+
+export const 基础结构: Story = {
+  args: {
+    header: '${componentName} 标题',
+    children: '这里放组合内容主体。',
+  },
+};
+
+export const 带扩展区: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: \`<${componentName}
+  header="${componentName} 标题"
+  extra={<ProButton type="link">查看详情</ProButton>}
+>
+  这里放组合内容主体。
+</${componentName}>\`,
+      },
+    },
+  },
+  render: () => (
+    <${componentName}
+      header="${componentName} 标题"
+      extra={<ProButton type="link">查看详情</ProButton>}
+    >
+      这里放组合内容主体。
+    </${componentName}>
+  ),
+};
+
+export const 测试标识: Story = {
+  args: {
+    header: '${componentName} 标题',
+    children: '默认推荐使用 dataTestid 作为入参。',
+    dataTestid: '${moduleName}',
+  },
+};
+`;
+
+  const componentTsx = kind === 'atomic' ? atomicComponentTsx : compositeComponentTsx;
+  const styleTs = kind === 'atomic' ? atomicStyleTs : compositeStyleTs;
+  const testTsx = kind === 'atomic' ? atomicTestTsx : compositeTestTsx;
+  const storyTsx = kind === 'atomic' ? atomicStoryTsx : compositeStoryTsx;
 
   return {
     componentFileName,
@@ -371,7 +484,7 @@ function main() {
     process.exit(1);
   }
 
-  const componentName = ensureProPrefix(rawName);
+  const componentName = rawName;
   const moduleName = toKebabCase(componentName);
   const componentDir = path.join(srcRoot, moduleName);
 
