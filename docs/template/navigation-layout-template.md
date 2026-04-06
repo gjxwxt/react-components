@@ -1,6 +1,6 @@
 # SideBar + ProNavigation + ProPageHeader 页面级导航模板
 
-更新时间：2026-04-01
+更新时间：2026-04-05
 
 ## 1. 组合定位
 
@@ -214,5 +214,6 @@ export const NavigationLayoutTemplate = () => {
 ## 8. 关联文档
 
 1. `docs/enterprise-page-template-index.md`
-2. `docs/react-component-library-execution-tasklist.md`
-3. `docs/template/page-detail-edit-template.md`
+2. `docs/组件库负责人30-60-90天路线图.md`
+3. `docs/试点问题回写机制.md`
+4. `docs/template/page-detail-edit-template.md`

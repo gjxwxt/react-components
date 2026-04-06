@@ -87,7 +87,7 @@
 | 2026-04-05 | `ProDialog` / `ProDrawer` 可见性协议统一到 `open` | 已完成 | 业务侧统一改为 `open`，不再使用 `dialogVisible` / `drawerVisible` |
 | 2026-04-05 | `ProTable` 移除 `onColumnVisibilityChange`        | 已完成 | 改用 `onVisibleColumnKeysChange`                                  |
 | 2026-04-05 | `ProSteps` 移除 `isHorizontal`                    | 已完成 | 改用 `direction`                                                  |
-| 2026-04-12 | 非历史文档口径统一（模板/接入示例）               | 进行中 | 全量示例统一为新主轨字段，保留历史说明仅放 `docs/history/`        |
+| 2026-04-05 | 非历史文档口径统一（模板/接入示例）               | 已完成 | 全量示例统一为新主轨字段，并删除过期历史对照文档                  |
 
 说明：
 
@@ -133,4 +133,5 @@
 1. `docs/quality-gates.md`
 2. `docs/development-guidelines.md`
 3. `docs/release-strategy.md`
-4. `docs/history/vue-to-react-component-mapping-manual.md`
+4. `docs/内网发布与接入指南.md`
+5. `docs/React16-Umi-antd5-试点接入专项任务清单.md`

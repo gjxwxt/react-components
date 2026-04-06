@@ -1,6 +1,6 @@
 # 脚本命令说明
 
-更新时间：2026-03-23
+更新时间：2026-04-05
 
 说明：`package.json` 不能写注释，本文件用于统一维护脚本用途与使用场景。
 
@@ -67,11 +67,13 @@
 
 ### 2.2 质量检查
 
-| 命令                                               | 用途                    | 备注           |
-| -------------------------------------------------- | ----------------------- | -------------- |
-| `pnpm --filter @cvicse/react-components lint`      | 组件源码与 stories lint |                |
-| `pnpm --filter @cvicse/react-components typecheck` | 组件包类型检查          |                |
-| `pnpm --filter @cvicse/react-components test`      | 组件包测试              | vitest + jsdom |
+| 命令                                                     | 用途                    | 备注                                      |
+| -------------------------------------------------------- | ----------------------- | ----------------------------------------- |
+| `pnpm --filter @cvicse/react-components lint`            | 组件源码与 stories lint |                                           |
+| `pnpm --filter @cvicse/react-components typecheck`       | 组件包类型检查          |                                           |
+| `pnpm --filter @cvicse/react-components test`            | 组件包单测              | vitest + jsdom，仅跑 `src`                |
+| `pnpm --filter @cvicse/react-components smoke:artifacts` | 发布产物语法冒烟        | 检查 `dist/dist-cjs` 产物不回退到过新语法 |
+| `pnpm --filter @cvicse/react-components smoke:consumer`  | 消费链路冒烟            | 构建后验证 `dist-cjs` 消费与产物语法      |
 
 ### 2.3 API 兼容检查
 
@@ -81,9 +83,22 @@
 | `pnpm --filter @cvicse/react-components api:baseline`  | 生成 API 基线      | 含 whitelist 检查                |
 | `pnpm --filter @cvicse/react-components api:check`     | API 兼容检查       | 含 build + extractor + whitelist |
 
+### 2.4 组件脚手架
+
+| 命令                                                          | 用途         | 备注                                                                    |
+| ------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------- | ----------------------- |
+| `pnpm --filter @cvicse/react-components gen:component <Name>` | 生成组件模板 | 默认生成 `component/style/test/story/index` 五件套，支持 `--kind atomic | composite`与`--dry-run` |
+
+补充约定：
+
+1. 组件名按传入值保留，不自动追加 `Pro` 前缀。
+2. `--kind atomic` 生成无跨组件依赖的基础壳层模板；`--kind composite` 生成带 `header / extra / body` 扩展位的组合模板。
+3. 生成的 Story 默认使用 `待分类/组件名` 作为占位标题，提交前需改成真实分类。
+
 ## 3. 推荐使用顺序
 
 1. 日常开发前：`pnpm demo:dev` 或 `pnpm storybook`
 2. 提交前最小检查：`pnpm gate:static`
-3. 发布前检查：`pnpm api:check` + `pnpm observe:nonfunctional:check`
-4. 发布：`pnpm release`
+3. 试点接入前回归：`pnpm --filter @cvicse/react-components smoke:consumer`
+4. 发布前检查：`pnpm api:check` + `pnpm observe:nonfunctional:check`
+5. 发布：`pnpm release`

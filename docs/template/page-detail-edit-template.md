@@ -1,6 +1,6 @@
 # 页面级详情 / 编辑标准模板
 
-更新时间：2026-03-25
+更新时间：2026-04-05
 
 ## 1. 适用场景
 
@@ -272,5 +272,5 @@ export const DetailEditTemplate = () => {
 
 1. `docs/template/pro-form-pro-dialog-template.md`
 2. `docs/template/search-form-pro-table-template.md`
-3. `docs/react-vs-vue-secondary-development-value-analysis.md`
-4. `docs/react-component-library-execution-tasklist.md`
+3. `docs/enterprise-page-template-index.md`
+4. `docs/试点问题回写机制.md`

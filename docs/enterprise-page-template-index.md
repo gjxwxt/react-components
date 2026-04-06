@@ -1,6 +1,6 @@
 # 企业级页面模板索引
 
-更新时间：2026-03-25
+更新时间：2026-04-05
 
 ## 1. 文档定位
 
@@ -11,6 +11,7 @@
 1. 帮助业务和研发快速判断当前页面更适合哪类模板。
 2. 将已有模板文档收口为一个统一入口，避免到处翻零散文档。
 3. 让组件库推广从“单组件使用说明”升级到“页面级方案选型”。
+4. 让试点接入问题可以直接回写到模板资产，而不是留在业务仓里各自 patch。
 
 ## 2. 当前可用模板一览
 
@@ -36,7 +37,7 @@
 
 对应模板：
 
-1. [search-form-pro-table-template.md](\template\search-form-pro-table-template.md)
+1. [search-form-pro-table-template.md](template/search-form-pro-table-template.md)
 
 ### 3.2 如果你做的是带左侧树筛选的目录页
 
@@ -50,7 +51,7 @@
 
 对应模板：
 
-1. [tree-filter-pro-table-template.md](\template\tree-filter-pro-table-template.md)
+1. [tree-filter-pro-table-template.md](template/tree-filter-pro-table-template.md)
 
 ### 3.3 如果你做的是列表页内的新增 / 编辑弹层
 
@@ -64,7 +65,7 @@
 
 对应模板：
 
-1. [pro-form-pro-dialog-template.md](\template\pro-form-pro-dialog-template.md)
+1. [pro-form-pro-dialog-template.md](template/pro-form-pro-dialog-template.md)
 
 ### 3.4 如果你做的是独立详情页或页面级编辑页
 
@@ -78,7 +79,7 @@
 
 对应模板：
 
-1. [page-detail-edit-template.md](\template\page-detail-edit-template.md)
+1. [page-detail-edit-template.md](template/page-detail-edit-template.md)
 
 ### 3.5 如果你做的是平台级导航壳子页面
 
@@ -92,7 +93,7 @@
 
 对应模板：
 
-1. [navigation-layout-template.md](\template\navigation-layout-template.md)
+1. [navigation-layout-template.md](template/navigation-layout-template.md)
 
 ## 4. 选型速查表
 
@@ -145,8 +146,9 @@
 当前仍建议后续继续补齐：
 
 1. `DynamicForm + ProCard` 动态明细录入模板。
-2. 真实请求版页面容器模板。
-3. 更复杂的高级筛选版模板。
+2. `ProForm + ProDrawer` 场景模板。
+3. 真实请求版页面容器模板。
+4. 更复杂的高级筛选版模板。
 
 ## 7. Storybook 页面模板入口
 
@@ -162,11 +164,14 @@
 1. 新页面建设优先从本索引中选模板，不建议先自由拼装再补文档。
 2. 若场景明显匹配某个模板，优先复用模板中的职责边界、状态流和参数约定。
 3. 若场景与现有模板都不完全匹配，应先补模板文档，再推广到更多页面。
+4. 试点接入时，同步使用 `docs/template/试点问题回写台账模板.md` 记录问题并回写到对应模板、Storybook 或组件实现。
 
 ## 9. 关联文档
 
-1. [search-form-pro-table-template.md](\template\search-form-pro-table-template.md)
-2. [tree-filter-pro-table-template.md](\template\tree-filter-pro-table-template.md)
-3. [pro-form-pro-dialog-template.md](\template\pro-form-pro-dialog-template.md)
-4. [page-detail-edit-template.md](\template\page-detail-edit-template.md)
-5. [navigation-layout-template.md](\template\navigation-layout-template.md)
+1. [search-form-pro-table-template.md](template/search-form-pro-table-template.md)
+2. [tree-filter-pro-table-template.md](template/tree-filter-pro-table-template.md)
+3. [pro-form-pro-dialog-template.md](template/pro-form-pro-dialog-template.md)
+4. [page-detail-edit-template.md](template/page-detail-edit-template.md)
+5. [navigation-layout-template.md](template/navigation-layout-template.md)
+6. `docs/React16-Umi-antd5-试点接入专项任务清单.md`
+7. `docs/试点问题回写机制.md`

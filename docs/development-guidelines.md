@@ -1,6 +1,6 @@
 # CVICSE React Components 开发规范（v2）
 
-更新时间：2026-03-18
+更新时间：2026-04-05
 
 ## 1. 适用范围
 
@@ -82,11 +82,11 @@
 以下变更必须同步更新文档：
 
 1. 架构边界变化：更新 `docs/组件库样式架构决策.md` 与 `docs/monorepo-shared-packages-guidelines.md`。
-2. 历史迁移策略变化：更新 `docs/history/migration-rules.md` 与 `docs/history/feature-parity-rules.md`。
+2. 试点接入策略变化：更新 `docs/React16-Umi-antd5-试点接入专项任务清单.md` 与 `docs/内网发布与接入指南.md`。
 3. 分层规则变化：更新本文件与 `README.md` 的“原子优先硬规则”。
-4. 质量门禁变化：更新 `docs/quality-gates.md` 并在任务清单同步状态。
-5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务替换指南。
-6. 跨库协作或产品化策略变化：更新 `docs/history/parallel-evolution-collaboration-strategy.md` 与 `docs/react-component-library-execution-tasklist.md`。
+4. 质量门禁变化：更新 `docs/quality-gates.md`，必要时同步 `docs/scripts-guide.md`。
+5. 兼容边界变化：更新 `docs/api-compatibility-boundaries.md` 并同步业务接入指南。
+6. 产品化推进或回写机制变化：更新 `docs/组件库负责人30-60-90天路线图.md`、`docs/业务方接入视角组件库评估与迭代方向.md` 与 `docs/试点问题回写机制.md`。
 
 ## 8.1 版本与 Breaking Change 管理（新增）
 
@@ -110,9 +110,10 @@
 ## 10.1 脚手架约定（N4）
 
 1. 新组件优先通过脚手架生成：`pnpm gen:component <ComponentName>`。
-2. 脚手架默认生成 `component/style/test/story/index` 五件套并回写总导出。
-3. 生成后必须补齐真实业务逻辑，不允许保留模板 TODO 直接发布。
-4. 脚手架规则与使用说明见：`docs/history/migration-scaffold-mvp.md`。
+2. 脚手架默认生成 `component/style/test/story/index` 五件套并回写总导出；`--kind atomic|composite` 分别对应基础壳层与组合壳层模板。
+3. 组件名按传入值保留，不自动追加 `Pro` 前缀；是否使用业务前缀由组件语义决定。
+4. 生成后必须补齐真实业务逻辑与真实 Story 分类，不允许保留占位标题或模板示例直接发布。
+5. 脚手架规则与使用说明见：`docs/scripts-guide.md`。
 
 ## 11. 样式架构决策（新增）
 
