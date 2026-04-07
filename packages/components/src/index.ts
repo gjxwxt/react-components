@@ -8,7 +8,7 @@ export * from './pro-breadcrumb/index.js';
 export * from './pro-steps/index.js';
 export * from './header-tags/index.js';
 export * from './pro-page-header/index.js';
-export * from './svg-icon/index.js';
+export * from './icon-font/index.js';
 export * from './pro-description/index.js';
 export * from './pro-navigation/index.js';
 export * from './pro-select/index.js';

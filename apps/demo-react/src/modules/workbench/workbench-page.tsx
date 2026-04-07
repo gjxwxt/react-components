@@ -19,7 +19,7 @@ import {
   ProSteps,
   ProTable,
   SearchForm,
-  SvgIcon,
+  IconFont,
   type HeaderTagRoute,
   type ProTableColumn,
 } from '@cvicse/react-components';
@@ -490,15 +490,15 @@ const WorkbenchPage: React.FC = () => {
         </ProCard>
         <ProCard header="组件能力探针" shadow="always">
           <div className="probe-row">
-            <SvgIcon
+            <IconFont
               name="success"
               iconStyle={{ width: 24, height: 24, border: '1px dashed #2f54eb' }}
             />
-            <SvgIcon
+            <IconFont
               name="warning"
               iconStyle={{ width: 24, height: 24, border: '1px dashed #faad14' }}
             />
-            <SvgIcon
+            <IconFont
               name="danger"
               iconStyle={{ width: 24, height: 24, border: '1px dashed #f5222d' }}
             />
