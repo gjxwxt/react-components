@@ -478,7 +478,10 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           const tabKey = pathToKey.get(item.path) ?? createSafeTabKey(item.path);
           const label = (
             <span
-              className={styles.tabLabel}
+              className={cx(
+                styles.tabLabel,
+                !item.affix && 'cvicse-header-tags-tab-label-closable',
+              )}
               data-testid={createTestId(scope, `tab-label-${index}`)}
             >
               {getIconNode(item.icon)}

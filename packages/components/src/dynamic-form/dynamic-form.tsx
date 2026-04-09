@@ -1,6 +1,19 @@
 import React from 'react';
-import { DatePicker, Form, Input, InputNumber, Select, Space, Switch, TimePicker } from 'antd';
-import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
+import {
+  AutoComplete,
+  Checkbox,
+  DatePicker,
+  Form,
+  Input,
+  InputNumber,
+  Radio,
+  Select,
+  Space,
+  Switch,
+  TimePicker,
+} from 'antd';
+import type { FormInstance, FormProps, SelectProps } from 'antd';
+import type { NamePath } from 'antd/es/form/interface';
 
 import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button/index.js';
@@ -10,6 +23,13 @@ import {
 } from '../pro-config-provider/index.js';
 import { useLocale } from '../locale/useLocale.js';
 import type { ProFormDependency, ProFormField } from '../pro-form/index.js';
+import {
+  concatNamePaths,
+  createValueAtNamePath,
+  getValueAtNamePath,
+  normalizeNamePath,
+  serializeNamePath,
+} from '../shared/form-path.js';
 import { useStyles } from './style/index.js';
 
 type RowValues = Record<string, unknown>;
@@ -50,6 +70,8 @@ export interface DynamicFormProps extends Omit<
 > {
   /** 表单列控件配置数组，决定每列展示什么类型的输入组件 */
   fields: ProFormField[];
+  /** Form.List 挂载的数据路径，默认使用 `rows` */
+  listName?: NamePath;
   /** 表单字段间的联动规则配置 */
   dependencies?: ProFormDependency[];
   /** 局部组件注册表，用于覆盖或补充全局提供的组件渲染映射 */
@@ -95,8 +117,9 @@ const getInitialRows = (
   maxRows: number,
 ) => normalizeRows(value ?? defaultValue, minRows, maxRows);
 
-const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): string => {
-  return field.key ?? field.name ?? '';
+const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): NamePath | null => {
+  const resolved = field.key ?? field.name;
+  return normalizeNamePath(resolved).length > 0 ? (resolved ?? null) : null;
 };
 
 const resolveHidden = (hidden: HiddenResolver | undefined, values: RowValues) => {
@@ -145,6 +168,49 @@ const findOptionLabel = (
   return undefined;
 };
 
+type ChoiceOptionValue = string | number | boolean;
+
+const toChoiceOptions = (options: SelectProps['options']) => {
+  if (!options || options.length === 0) {
+    return undefined;
+  }
+
+  const result: Array<{ label: React.ReactNode; value: ChoiceOptionValue }> = [];
+  const walk = (nodes: SelectProps['options']) => {
+    if (!nodes) return;
+
+    nodes.forEach((option) => {
+      if (!option) return;
+
+      if ('options' in option && Array.isArray(option.options)) {
+        walk(option.options);
+        return;
+      }
+
+      if (!('value' in option)) {
+        return;
+      }
+
+      const rawValue = option.value;
+      if (
+        typeof rawValue !== 'string' &&
+        typeof rawValue !== 'number' &&
+        typeof rawValue !== 'boolean'
+      ) {
+        return;
+      }
+
+      result.push({
+        value: rawValue,
+        label: option.label ?? String(rawValue),
+      });
+    });
+  };
+
+  walk(options);
+  return result;
+};
+
 const formatReadonlyValue = (
   field: ProFormField,
   value: unknown,
@@ -152,7 +218,7 @@ const formatReadonlyValue = (
 ): React.ReactNode => {
   if (value === null || value === undefined || value === '') return '-';
 
-  if (field.type === 'switch') return value ? '是' : '否';
+  if (field.type === 'switch' || field.type === 'checkbox') return value ? '是' : '否';
   if (field.type === 'date' && isDateLike(value)) return value.format('YYYY-MM-DD');
   if (field.type === 'time' && isDateLike(value)) return value.format('HH:mm:ss');
   if (field.type === 'dateRange' && Array.isArray(value)) {
@@ -160,7 +226,18 @@ const formatReadonlyValue = (
     if (!isDateLike(start) || !isDateLike(end)) return '-';
     return `${start.format('YYYY-MM-DD')} ~ ${end.format('YYYY-MM-DD')}`;
   }
-  if (field.type === 'select') {
+  if (
+    field.type === 'autoComplete' ||
+    field.type === 'select' ||
+    field.type === 'multiSelect' ||
+    field.type === 'radio' ||
+    field.type === 'checkboxGroup'
+  ) {
+    if (Array.isArray(value)) {
+      const labels = value.map((item) => findOptionLabel(options, item) ?? String(item));
+      return labels.join(', ');
+    }
+
     const label = findOptionLabel(options, value);
     return label ?? String(value);
   }
@@ -182,8 +259,11 @@ const buildDependencySourceCache = (rows: RowValues[], dependencies: ProFormDepe
 
   rows.forEach((rowValues, rowIndex) => {
     dependencies.forEach((dependency) => {
-      nextCache[`${rowIndex}:${dependency.source}->${dependency.target}`] =
-        rowValues?.[dependency.source];
+      nextCache[
+        `${rowIndex}:${serializeNamePath(dependency.source)}->${serializeNamePath(
+          dependency.target,
+        )}`
+      ] = getValueAtNamePath(rowValues, dependency.source);
     });
   });
 
@@ -193,6 +273,7 @@ const buildDependencySourceCache = (rows: RowValues[], dependencies: ProFormDepe
 const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFormProps> = (
   {
     fields,
+    listName = 'rows',
     dependencies = [],
     componentRegistry,
     value,
@@ -226,7 +307,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
   const safeMaxRows = Math.max(safeMinRows, Math.floor(maxRows));
   const mergedShowActionBar = showActionBar ?? !readonly;
   const normalizedColumns = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 1;
-  const rows = (Form.useWatch('rows', form) ?? []) as RowValues[];
+  const rows = (Form.useWatch(listName, form) ?? []) as RowValues[];
 
   const mergedComponentRegistry = React.useMemo(
     () => ({
@@ -248,97 +329,103 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
   React.useEffect(() => {
     if (!isControlled) return;
     markNextDependencySyncAsSilent();
-    form.setFieldsValue({ rows: normalizeRows(value, safeMinRows, safeMaxRows) });
-  }, [form, isControlled, markNextDependencySyncAsSilent, safeMaxRows, safeMinRows, value]);
+    form.setFieldValue(listName, normalizeRows(value, safeMinRows, safeMaxRows));
+  }, [
+    form,
+    isControlled,
+    listName,
+    markNextDependencySyncAsSilent,
+    safeMaxRows,
+    safeMinRows,
+    value,
+  ]);
 
   const initialRows = React.useMemo(
     () => getInitialRows(value, defaultValue, safeMinRows, safeMaxRows),
     [defaultValue, safeMaxRows, safeMinRows, value],
   );
 
-  const handleValuesChange = () => {
-    const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+  const handleValuesChange = React.useCallback(() => {
+    const currentRows = (form.getFieldValue(listName) ?? []) as RowValues[];
     onChange?.(currentRows, form);
-  };
+  }, [form, listName, onChange]);
   React.useEffect(() => {
     const shouldSkipDependencyReset = skipNextDependencyResetRef.current;
     const nextSourceCache = buildDependencySourceCache(rows, dependencies);
 
     rows.forEach((rowValues, rowIndex) => {
       dependencies.forEach((dependency) => {
-        if (
-          !dependency.optionsMap ||
-          dependency.resetOnSourceChange !== true ||
-          shouldSkipDependencyReset
-        ) {
+        if (dependency.resetOnSourceChange !== true || shouldSkipDependencyReset) {
           return;
         }
 
         // 依赖缓存按行索引隔离，确保每一行的 source 变化只影响当前行 target。
-        const sourceKey = `${rowIndex}:${dependency.source}->${dependency.target}`;
+        const sourceKey = `${rowIndex}:${serializeNamePath(dependency.source)}->${serializeNamePath(
+          dependency.target,
+        )}`;
         const previousValue = previousSourceValuesRef.current[sourceKey];
-        const currentValue = rowValues?.[dependency.source];
+        const currentValue = getValueAtNamePath(rowValues, dependency.source);
         if (previousValue !== undefined && previousValue !== currentValue) {
-          form.setFieldValue(['rows', rowIndex, dependency.target], undefined);
+          form.setFieldValue(concatNamePaths(listName, rowIndex, dependency.target), undefined);
         }
       });
     });
     previousSourceValuesRef.current = nextSourceCache;
     skipNextDependencyResetRef.current = false;
-  }, [dependencies, form, rows]);
+  }, [dependencies, form, listName, rows]);
 
   const addRow = React.useCallback(
     (initialRow?: RowValues) => {
-      const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+      const currentRows = (form.getFieldValue(listName) ?? []) as RowValues[];
       if (currentRows.length >= safeMaxRows) return;
       markNextDependencySyncAsSilent();
-      form.setFieldValue('rows', [...currentRows, initialRow ?? {}]);
-      onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
+      form.setFieldValue(listName, [...currentRows, initialRow ?? {}]);
+      onChange?.((form.getFieldValue(listName) ?? []) as RowValues[], form);
     },
-    [form, markNextDependencySyncAsSilent, onChange, safeMaxRows],
+    [form, listName, markNextDependencySyncAsSilent, onChange, safeMaxRows],
   );
 
   const removeRow = React.useCallback(
     (index: number) => {
-      const currentRows = (form.getFieldValue('rows') ?? []) as RowValues[];
+      const currentRows = (form.getFieldValue(listName) ?? []) as RowValues[];
       if (currentRows.length <= safeMinRows) return;
       markNextDependencySyncAsSilent();
       form.setFieldValue(
-        'rows',
+        listName,
         currentRows.filter((_, rowIndex) => rowIndex !== index),
       );
-      onChange?.((form.getFieldValue('rows') ?? []) as RowValues[], form);
+      onChange?.((form.getFieldValue(listName) ?? []) as RowValues[], form);
     },
-    [form, markNextDependencySyncAsSilent, onChange, safeMinRows],
+    [form, listName, markNextDependencySyncAsSilent, onChange, safeMinRows],
   );
 
   React.useImperativeHandle(
     ref,
     () => ({
       form,
-      getValues: () => (form.getFieldValue('rows') ?? []) as RowValues[],
+      getValues: () => (form.getFieldValue(listName) ?? []) as RowValues[],
       setValues: (nextRows) => {
         markNextDependencySyncAsSilent();
-        form.setFieldValue('rows', normalizeRows(nextRows, safeMinRows, safeMaxRows));
+        form.setFieldValue(listName, normalizeRows(nextRows, safeMinRows, safeMaxRows));
       },
       resetFields: () => {
         markNextDependencySyncAsSilent();
         form.resetFields();
       },
       validate: async () => {
-        const values = (await form.validateFields()) as { rows?: RowValues[] };
-        return values.rows ?? [];
+        await form.validateFields();
+        return (form.getFieldValue(listName) ?? []) as RowValues[];
       },
       addRow,
       removeRow,
     }),
-    [addRow, form, markNextDependencySyncAsSilent, removeRow, safeMaxRows, safeMinRows],
+    [addRow, form, listName, markNextDependencySyncAsSilent, removeRow, safeMaxRows, safeMinRows],
   );
 
   const handleSubmit = async () => {
     try {
-      const values = (await form.validateFields()) as { rows?: RowValues[] };
-      onSubmit?.(values.rows ?? [], form);
+      await form.validateFields();
+      onSubmit?.((form.getFieldValue(listName) ?? []) as RowValues[], form);
     } catch {
       // validation errors are rendered by Form.Item
     }
@@ -365,7 +452,7 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     if (fieldReadonly) {
       return (
         <span className={styles.readonlyValue}>
-          {formatReadonlyValue(field, rowValues[fieldName], options)}
+          {formatReadonlyValue(field, getValueAtNamePath(rowValues, fieldName), options)}
         </span>
       );
     }
@@ -387,7 +474,26 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     }
 
     if (field.type === 'textarea') return <Input.TextArea rows={3} {...inputLikeProps} />;
+    if (field.type === 'autoComplete') {
+      return <AutoComplete options={options} {...inputLikeProps} />;
+    }
     if (field.type === 'select') return <Select options={options} allowClear {...inputLikeProps} />;
+    if (field.type === 'multiSelect') {
+      return <Select mode="multiple" options={options} allowClear {...inputLikeProps} />;
+    }
+    if (field.type === 'radio') {
+      return <Radio.Group options={toChoiceOptions(options)} {...componentProps} />;
+    }
+    if (field.type === 'checkboxGroup') {
+      return <Checkbox.Group options={toChoiceOptions(options)} {...componentProps} />;
+    }
+    if (field.type === 'checkbox') {
+      return (
+        <Checkbox {...componentProps}>
+          {(componentProps as { children?: React.ReactNode }).children ?? field.placeholder}
+        </Checkbox>
+      );
+    }
     if (field.type === 'number') {
       return (
         <InputNumber
@@ -429,16 +535,17 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
     const optionsMap = new Map<string, NonNullable<SelectProps['options']>>();
 
     dependencies.forEach((dependency) => {
-      const sourceValue = rowValues?.[dependency.source];
+      const sourceValue = getValueAtNamePath(rowValues, dependency.source);
+      const targetKey = serializeNamePath(dependency.target);
       if (dependency.optionsMap) {
-        optionsMap.set(dependency.target, dependency.optionsMap[String(sourceValue)] ?? []);
+        optionsMap.set(targetKey, dependency.optionsMap[String(sourceValue)] ?? []);
       }
       const hidden = resolveDependencyHidden(
         dependency.hidden as DependencyHiddenResolver | undefined,
         sourceValue,
         rowValues,
       );
-      if (hidden !== undefined) hiddenMap.set(dependency.target, hidden);
+      if (hidden !== undefined) hiddenMap.set(targetKey, hidden);
     });
 
     return { hiddenMap, optionsMap };
@@ -460,11 +567,11 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
       <Form
         form={form}
         layout={layout}
-        initialValues={{ rows: initialRows }}
+        initialValues={createValueAtNamePath(listName, initialRows) as FormProps['initialValues']}
         onValuesChange={handleValuesChange}
         {...formProps}
       >
-        <Form.List name="rows">
+        <Form.List name={listName}>
           {(listFields) => (
             <>
               {listFields.map((listField, rowIndex) => {
@@ -489,8 +596,9 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
                         if (!fieldName) {
                           return null;
                         }
+                        const fieldKey = serializeNamePath(fieldName);
 
-                        const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldName);
+                        const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldKey);
                         const fieldHiddenBySelf = resolveHidden(
                           field.hidden as HiddenResolver | undefined,
                           rowValues,
@@ -500,24 +608,20 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
 
                         const fieldReadonly = readonly || Boolean(field.readonly);
                         const valuePropName =
-                          field.valuePropName ?? (field.type === 'switch' ? 'checked' : 'value');
-                        const options = dependencyResult.optionsMap.get(fieldName) ?? field.options;
+                          field.valuePropName ??
+                          (field.type === 'switch' || field.type === 'checkbox'
+                            ? 'checked'
+                            : 'value');
+                        const options = dependencyResult.optionsMap.get(fieldKey) ?? field.options;
 
                         return (
                           <Form.Item
-                            key={`${listField.key}-${fieldName}`}
-                            name={[listField.name, fieldName]}
+                            key={`${listField.key}-${fieldKey}`}
+                            name={concatNamePaths(listField.name, fieldName)}
                             label={field.label}
                             valuePropName={valuePropName}
-                            rules={
-                              (
-                                field.formItemProps as
-                                  | Omit<FormItemProps, 'name' | 'label'>
-                                  | undefined
-                              )?.rules
-                            }
+                            {...field.formItemProps}
                             style={buildItemStyle(field)}
-                            className={field.formItemProps?.className}
                           >
                             {renderControl(
                               field,

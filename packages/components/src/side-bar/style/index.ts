@@ -229,15 +229,19 @@ export const useStyles = createStyles(({ css, token }) => {
       border-top: 1px solid var(--cvicse-sidebar-border-color);
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       padding: ${token.paddingXS}px;
+      padding-left: 28px;
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
     `,
     footerCollapsed: css`
       padding-inline: ${token.paddingXXS}px;
+      padding-left: ${token.paddingXXS}px;
+      justify-content: center;
     `,
     footerToggle: css`
-      width: 100%;
+      width: 24px;
+      min-width: 24px;
       display: inline-flex;
       justify-content: center;
       align-items: center;

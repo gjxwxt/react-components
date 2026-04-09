@@ -112,7 +112,7 @@ export function cancelScheduledFrame(
     return;
   }
 
-  const clearTimeoutFn = runtime.window?.clearTimeout ?? globalThis.clearTimeout;
+  const clearTimeoutFn: ClearTimeoutLike = runtime.window?.clearTimeout ?? globalThis.clearTimeout;
   clearTimeoutFn(handle.id as TimeoutHandle);
 }
 

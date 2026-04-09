@@ -95,11 +95,12 @@ export const useStyles = createStyles(({ css, token }) => ({
     align-items: center;
     gap: ${token.marginMD}px;
     width: 100%;
-    min-height: ${token.controlHeightLG}px;
+    min-height: 56px;
     padding-inline: ${token.paddingSM}px;
     box-sizing: border-box;
     background-color: var(--cvicse-pro-navigation-bg, ${token.colorBgContainer});
     color: var(--cvicse-pro-navigation-text);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   `,
   leftContent: css`
     flex: 0 0 auto;
@@ -222,6 +223,14 @@ export const useStyles = createStyles(({ css, token }) => ({
     .ant-menu.ant-menu-horizontal > .ant-menu-submenu-selected > .ant-menu-submenu-title {
       color: var(--cvicse-pro-navigation-menu-selected-text);
       background: var(--cvicse-pro-navigation-menu-selected-bg);
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item-selected::after,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu-selected::after {
+      border-bottom-color: var(
+        --cvicse-pro-navigation-menu-selected-indicator,
+        var(--cvicse-pro-navigation-menu-selected-text)
+      ) !important;
     }
 
     .ant-menu.ant-menu-horizontal > .ant-menu-item-selected:hover,

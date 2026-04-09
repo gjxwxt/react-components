@@ -2,6 +2,7 @@ export * from './pro-button/index.js';
 export * from './pro-card/index.js';
 export * from './pro-dialog/index.js';
 export * from './pro-alert/index.js';
+export * from './pro-empty/index.js';
 export * from './pro-drawer/index.js';
 export * from './pro-ellipsis/index.js';
 export * from './pro-breadcrumb/index.js';

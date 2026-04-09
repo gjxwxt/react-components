@@ -77,6 +77,30 @@ describe('SideBar', () => {
     expect(screen.getByTestId('enterprise-side--footer')).toBeInTheDocument();
   });
 
+  it('keeps footer toggle aligned with header icon track in expanded and collapsed states', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        icon={<span data-testid="header-icon">I</span>}
+        items={items}
+        dataTestid="enterprise-side"
+      />,
+    );
+
+    const container = screen.getByTestId('enterprise-side--container');
+    const footer = screen.getByTestId('enterprise-side--footer');
+    const toggleButton = screen.getByRole('button', { name: '收起侧栏' });
+
+    expect(getComputedStyle(footer).justifyContent).toBe('flex-start');
+    expect(getComputedStyle(footer).paddingLeft).toBe('28px');
+    expect(getComputedStyle(toggleButton).width).toBe('24px');
+
+    fireEvent.click(toggleButton);
+
+    expect(container).toHaveAttribute('data-collapsed', 'true');
+    expect(getComputedStyle(footer).justifyContent).toBe('center');
+  });
+
   it('supports custom footer render', () => {
     render(
       <SideBar

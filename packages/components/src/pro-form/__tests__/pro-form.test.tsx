@@ -632,6 +632,17 @@ describe('ProForm', () => {
     expect(screen.getByText('自定义渲染控件')).toBeInTheDocument();
   });
 
+  it('renders custom children inside the managed form', () => {
+    render(
+      <ProForm fields={[{ name: 'name', label: '任务名称', type: 'input' }]} showFootButton={false}>
+        <div data-testid="pro-form-children">自定义表单区块</div>
+      </ProForm>,
+    );
+
+    expect(screen.getByTestId('pro-form-children')).toBeInTheDocument();
+    expect(screen.getByText('自定义表单区块')).toBeInTheDocument();
+  });
+
   it('supports dynamic field component', async () => {
     const onSubmit = vi.fn();
 
@@ -831,10 +842,17 @@ describe('ProForm', () => {
     expect(screen.getAllByPlaceholderText('请选择生效区间')).toHaveLength(2);
   });
 
-  it('supports built-in multiSelect, radio, checkbox and checkboxGroup field types', () => {
+  it('supports built-in autoComplete, multiSelect, radio, checkbox and checkboxGroup field types', () => {
     const { container } = render(
       <ProForm
         fields={[
+          {
+            key: 'owner',
+            label: '负责人',
+            type: 'autoComplete',
+            options: [{ label: '陈舟', value: 'chenzhou' }],
+            placeholder: '请选择负责人',
+          },
           {
             key: 'tags',
             label: '标签',
@@ -863,6 +881,7 @@ describe('ProForm', () => {
       />,
     );
 
+    expect(screen.getByText('请选择负责人')).toBeInTheDocument();
     expect(container.querySelector('.ant-select-multiple')).toBeInTheDocument();
     expect(container.querySelector('.ant-radio-group')).toBeInTheDocument();
     expect(container.querySelector('.ant-checkbox-input')).toBeInTheDocument();
@@ -915,6 +934,82 @@ describe('ProForm', () => {
     expect(screen.getByText('待执行')).toBeInTheDocument();
     expect(container.querySelectorAll('input').length).toBe(0);
     expect(container.querySelectorAll('.ant-select').length).toBe(0);
+  });
+
+  it('supports nested NamePath fields and dependency linkage', async () => {
+    const onSubmit = vi.fn();
+
+    render(
+      <ProForm
+        onSubmit={onSubmit}
+        initialValues={{
+          service: {
+            protocol: 'http',
+            host: 'example.internal',
+          },
+        }}
+        dependencies={[
+          {
+            source: ['service', 'protocol'],
+            target: ['service', 'host'],
+            resetOnSourceChange: true,
+          },
+          {
+            source: ['service', 'protocol'],
+            target: ['service', 'tls', 'enabled'],
+            hidden: {
+              http: true,
+              https: false,
+            },
+          },
+        ]}
+        fields={[
+          {
+            name: ['service', 'protocol'],
+            label: '协议',
+            type: 'select',
+            options: [
+              { label: 'HTTP', value: 'http' },
+              { label: 'HTTPS', value: 'https' },
+            ],
+          },
+          {
+            name: ['service', 'host'],
+            label: '主机',
+            type: 'input',
+            placeholder: '请输入主机',
+          },
+          {
+            name: ['service', 'tls', 'enabled'],
+            label: '启用 TLS',
+            type: 'switch',
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByText('启用 TLS')).not.toBeInTheDocument();
+
+    fireEvent.mouseDown(screen.getByRole('combobox'));
+    fireEvent.click(screen.getByText('HTTPS'));
+
+    await waitFor(() => {
+      expect(screen.getByText('启用 TLS')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          service: expect.objectContaining({
+            protocol: 'https',
+            host: undefined,
+          }),
+        }),
+        expect.any(Object),
+      );
+    });
   });
 
   it('supports readonly override at field level', () => {

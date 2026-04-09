@@ -13,8 +13,8 @@ import {
 
 import { createTestId } from '@cvicse/react-utils';
 import { ProButton } from '../pro-button/index.js';
+import { ProEmpty } from '../pro-empty/index.js';
 import { useLocale } from '../locale/useLocale.js';
-import noDataIllustration from '../assets/illustrations/pro-table/no-data.svg';
 import {
   SearchForm,
   type SearchFormActionMeta,
@@ -28,7 +28,7 @@ export interface ProTableColumn<T extends object = Record<string, unknown>> exte
   ColumnType<T>,
   'key' | 'dataIndex' | 'render' | 'ellipsis'
 > {
-  key: string;
+  key?: string;
   dataIndex?: string;
   hidden?: boolean;
   ellipsis?: ColumnType<T>['ellipsis'];
@@ -36,6 +36,14 @@ export interface ProTableColumn<T extends object = Record<string, unknown>> exte
   render?: (value: unknown, record: T, index: number) => React.ReactNode;
   children?: ProTableColumn<T>[];
 }
+
+type ProTableResolvedColumn<T extends object = Record<string, unknown>> = Omit<
+  ProTableColumn<T>,
+  'key' | 'children'
+> & {
+  key: string;
+  children?: ProTableResolvedColumn<T>[];
+};
 
 export type ProTablePagination = TablePaginationConfig;
 
@@ -92,6 +100,14 @@ export interface ProTableColumnPersistenceConfig {
   storage?: ProTableColumnPersistenceStorage;
 }
 
+type ProTableColumnFixed = 'left' | 'right';
+type ProTableColumnFixedState = ProTableColumnFixed | 'none';
+
+type ProTablePersistedColumnSettings = {
+  visibleKeys?: string[];
+  fixedStates?: Record<string, ProTableColumnFixedState>;
+};
+
 export interface ProTableActionRef {
   reload: () => Promise<void>;
   reset: () => Promise<void>;
@@ -102,10 +118,12 @@ export interface ProTableSearchFormConfig extends Omit<
   SearchFormProps,
   'fields' | 'onSearch' | 'onReset' | 'dataTestid' | 'data-testid'
 > {
-  fields?: SearchFormField[];
+  fields?: ProTableSearchFormField[];
   onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
   onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
 }
+
+export type ProTableSearchFormField = { name: string } & Partial<Omit<SearchFormField, 'name'>>;
 
 export interface ProTableColumnSearchConfig extends Omit<
   Partial<SearchFormField>,
@@ -195,14 +213,78 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   'data-testid'?: string;
 }
 
-const flattenColumns = <T extends object = Record<string, unknown>>(
-  items: ProTableColumn<T>[],
-): ProTableColumn<T>[] =>
+const flattenColumns = <Column extends { children?: Column[] }>(items: Column[]): Column[] =>
   items.flatMap((item) => [item, ...(item.children ? flattenColumns(item.children) : [])]);
+
+const resolveColumnKey = <T extends object = Record<string, unknown>>(
+  column: ProTableColumn<T>,
+  path: number[],
+) => {
+  if (column.key) {
+    return column.key;
+  }
+
+  if (typeof column.dataIndex === 'string' && column.dataIndex.length > 0) {
+    return column.dataIndex;
+  }
+
+  return `__column_${path.join('_')}`;
+};
+
+const normalizeColumns = <T extends object = Record<string, unknown>>(
+  items: ProTableColumn<T>[],
+  parentPath: number[] = [],
+): ProTableResolvedColumn<T>[] =>
+  items.map((item, index) => {
+    const path = [...parentPath, index];
+
+    return {
+      ...item,
+      key: resolveColumnKey(item, path),
+      children: item.children ? normalizeColumns(item.children, path) : undefined,
+    };
+  });
+
+const getSearchFieldName = <T extends object = Record<string, unknown>>(
+  column: Pick<ProTableResolvedColumn<T>, 'dataIndex' | 'key' | 'search'>,
+) =>
+  column.search && column.search !== true && column.search.name
+    ? column.search.name
+    : String(column.dataIndex ?? column.key);
+
+const buildSearchFieldFromColumn = <T extends object = Record<string, unknown>>(
+  column: ProTableResolvedColumn<T>,
+) => {
+  const searchConfig = column.search && column.search !== true ? column.search : undefined;
+  const searchFieldConfig = { ...(searchConfig ?? {}) };
+  delete searchFieldConfig.order;
+  delete searchFieldConfig.transform;
+  const searchFieldName = getSearchFieldName(column);
+  const defaultLabel =
+    typeof column.title === 'string' || typeof column.title === 'number'
+      ? String(column.title)
+      : searchFieldName;
+
+  return {
+    type: searchFieldConfig.type ?? 'text',
+    label: searchFieldConfig.label ?? defaultLabel,
+    name: searchFieldName,
+    ...searchFieldConfig,
+  } as SearchFormField;
+};
+
+const normalizeSearchFormField = (field: ProTableSearchFormField, derivedField?: SearchFormField) =>
+  ({
+    ...(derivedField ?? {}),
+    ...field,
+    name: field.name,
+    label: field.label ?? derivedField?.label ?? field.name,
+    type: field.type ?? derivedField?.type ?? 'text',
+  }) as SearchFormField;
 
 const normalizeSearchValues = <T extends object = Record<string, unknown>>(
   values: Record<string, unknown>,
-  columns: ProTableColumn<T>[],
+  columns: ProTableResolvedColumn<T>[],
 ) => {
   const mergedValues = { ...values };
 
@@ -211,12 +293,69 @@ const normalizeSearchValues = <T extends object = Record<string, unknown>>(
       return;
     }
 
-    const searchFieldName = column.search.name ?? String(column.dataIndex ?? column.key);
+    const searchFieldName = getSearchFieldName(column);
     const transformed = column.search.transform(mergedValues[searchFieldName], mergedValues);
     Object.assign(mergedValues, transformed);
   });
 
   return mergedValues;
+};
+
+const normalizeColumnFixedState = (value: unknown): ProTableColumnFixedState | undefined => {
+  if (value === true || value === 'left') {
+    return 'left';
+  }
+  if (value === 'right') {
+    return 'right';
+  }
+  if (value === 'none') {
+    return 'none';
+  }
+
+  return undefined;
+};
+
+const getDefaultColumnFixedState = <T extends object = Record<string, unknown>>(
+  column: ProTableColumn<T>,
+): ProTableColumnFixedState => {
+  const normalizedFixed = normalizeColumnFixedState(column.fixed);
+  if (normalizedFixed) {
+    return normalizedFixed;
+  }
+
+  if (column.key === 'operation' || column.dataIndex === 'operation') {
+    return 'right';
+  }
+
+  return 'none';
+};
+
+const toTableColumnFixed = (
+  fixedState: ProTableColumnFixedState | undefined,
+): ProTableColumnFixed | undefined =>
+  fixedState === 'left' || fixedState === 'right' ? fixedState : undefined;
+
+const sortColumnsByFixed = <T extends object = Record<string, unknown>>(
+  items: TableColumnsType<T>,
+): TableColumnsType<T> => {
+  const left: TableColumnsType<T> = [];
+  const normal: TableColumnsType<T> = [];
+  const right: TableColumnsType<T> = [];
+
+  items.forEach((item) => {
+    const normalizedFixed = normalizeColumnFixedState(item.fixed);
+    if (normalizedFixed === 'left') {
+      left.push(item);
+      return;
+    }
+    if (normalizedFixed === 'right') {
+      right.push(item);
+      return;
+    }
+    normal.push(item);
+  });
+
+  return [...left, ...normal, ...right];
 };
 
 export const ProTable = <T extends object = Record<string, unknown>>({
@@ -299,43 +438,22 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const requestSelectionPayloadCacheRef = React.useRef(
     new Map<React.Key, ProTableSelectionPayload>(),
   );
-  const flatColumns = React.useMemo(() => flattenColumns(columns), [columns]);
-  const allColumnKeys = React.useMemo(() => columns.map((col) => col.key), [columns]);
+  const normalizedColumns = React.useMemo(() => normalizeColumns(columns), [columns]);
+  const flatColumns = React.useMemo(() => flattenColumns(normalizedColumns), [normalizedColumns]);
+  const allColumnKeys = React.useMemo(
+    () => normalizedColumns.map((col) => col.key),
+    [normalizedColumns],
+  );
   const searchFieldsFromColumns = React.useMemo<SearchFormField[]>(() => {
     return flatColumns
       .filter((column) => Boolean(column.search) && !column.hidden)
-      .map((column) => {
-        const searchConfig = column.search && column.search !== true ? column.search : undefined;
-        const searchFieldConfig = { ...(searchConfig ?? {}) };
-        delete searchFieldConfig.order;
-        delete searchFieldConfig.transform;
-        const searchFieldName = searchConfig?.name ?? String(column.dataIndex ?? column.key);
-        const defaultLabel =
-          typeof column.title === 'string' || typeof column.title === 'number'
-            ? String(column.title)
-            : searchFieldName;
-
-        return {
-          type: searchFieldConfig.type ?? 'text',
-          label: searchFieldConfig.label ?? defaultLabel,
-          name: searchFieldName,
-          ...searchFieldConfig,
-        } as SearchFormField;
-      })
+      .map((column) => buildSearchFieldFromColumn(column))
       .sort((prevField, nextField) => {
         const prevColumn = flatColumns.find((column) => {
-          const searchConfig = column.search && column.search !== true ? column.search : undefined;
-          return (
-            Boolean(column.search) &&
-            (searchConfig?.name ?? String(column.dataIndex ?? column.key)) === prevField.name
-          );
+          return Boolean(column.search) && getSearchFieldName(column) === prevField.name;
         });
         const nextColumn = flatColumns.find((column) => {
-          const searchConfig = column.search && column.search !== true ? column.search : undefined;
-          return (
-            Boolean(column.search) &&
-            (searchConfig?.name ?? String(column.dataIndex ?? column.key)) === nextField.name
-          );
+          return Boolean(column.search) && getSearchFieldName(column) === nextField.name;
         });
         const prevOrder =
           prevColumn?.search &&
@@ -356,13 +474,24 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const mergedSearchFields = React.useMemo(() => {
     const explicitFields = resolvedSearchForm?.fields ?? [];
     if (!searchFieldsFromColumns.length) {
-      return explicitFields;
+      return explicitFields.map((field) => normalizeSearchFormField(field));
     }
 
-    const fieldMap = new Map<string, SearchFormField>();
-    searchFieldsFromColumns.forEach((field) => fieldMap.set(field.name, field));
-    explicitFields.forEach((field) => fieldMap.set(field.name, field));
-    return Array.from(fieldMap.values());
+    const explicitFieldMap = new Map(explicitFields.map((field) => [field.name, field] as const));
+    const mergedFields = searchFieldsFromColumns.map((field) => {
+      const overrideField = explicitFieldMap.get(field.name);
+      if (!overrideField) {
+        return field;
+      }
+
+      explicitFieldMap.delete(field.name);
+      return normalizeSearchFormField(overrideField, field);
+    });
+
+    return [
+      ...mergedFields,
+      ...Array.from(explicitFieldMap.values()).map((field) => normalizeSearchFormField(field)),
+    ];
   }, [resolvedSearchForm?.fields, searchFieldsFromColumns]);
   const resolvedBuiltInSearchForm = React.useMemo(() => {
     if (!mergedSearchFields.length && !resolvedSearchForm) {
@@ -375,9 +504,31 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     } satisfies ProTableSearchFormConfig;
   }, [mergedSearchFields, resolvedSearchForm]);
   const allColumnKeysSet = React.useMemo(() => new Set(allColumnKeys), [allColumnKeys]);
+  const normalizeVisibleKeys = React.useCallback(
+    (keys: string[]) => allColumnKeys.filter((key) => keys.includes(key)),
+    [allColumnKeys],
+  );
   const computedDefaultVisibleKeys = React.useMemo(
-    () => columns.filter((col) => !col.hidden).map((col) => col.key),
-    [columns],
+    () => normalizedColumns.filter((col) => !col.hidden).map((col) => col.key),
+    [normalizedColumns],
+  );
+  const defaultColumnFixedStates = React.useMemo(() => {
+    const nextStates: Record<string, ProTableColumnFixedState> = {};
+    flatColumns.forEach((column) => {
+      nextStates[column.key] = getDefaultColumnFixedState(column);
+    });
+    return nextStates;
+  }, [flatColumns]);
+  const normalizeColumnFixedStates = React.useCallback(
+    (fixedStates?: Record<string, unknown>) => {
+      const nextStates: Record<string, ProTableColumnFixedState> = {};
+      allColumnKeys.forEach((key) => {
+        nextStates[key] =
+          normalizeColumnFixedState(fixedStates?.[key]) ?? defaultColumnFixedStates[key] ?? 'none';
+      });
+      return nextStates;
+    },
+    [allColumnKeys, defaultColumnFixedStates],
   );
   const resolvedColumnPersistenceKey = columnPersistence?.key ?? columnPersistenceKey;
   const resolvedColumnPersistenceStorage = React.useMemo<ProTableColumnPersistenceStorage>(
@@ -395,34 +546,72 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   }, [allColumnKeysSet, computedDefaultVisibleKeys, defaultVisibleColumnKeys]);
 
   const isVisibleKeysControlled = visibleColumnKeys !== undefined;
-  const persistedVisibleKeys = React.useMemo(() => {
+  const persistedColumnSettings = React.useMemo<ProTablePersistedColumnSettings | undefined>(() => {
     if (!resolvedColumnPersistenceKey) return undefined;
+
     try {
       const raw = resolvedColumnPersistenceStorage.getItem?.(resolvedColumnPersistenceKey);
       if (!raw) return undefined;
       const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return undefined;
-      return parsed.filter(
-        (key): key is string => typeof key === 'string' && allColumnKeysSet.has(key),
-      );
+
+      if (Array.isArray(parsed)) {
+        return {
+          visibleKeys: normalizeVisibleKeys(
+            parsed.filter(
+              (key): key is string => typeof key === 'string' && allColumnKeysSet.has(key),
+            ),
+          ),
+        };
+      }
+
+      if (!parsed || typeof parsed !== 'object') {
+        return undefined;
+      }
+
+      const nextVisibleKeys = Array.isArray(parsed.visibleKeys)
+        ? normalizeVisibleKeys(
+            parsed.visibleKeys.filter(
+              (key: unknown): key is string => typeof key === 'string' && allColumnKeysSet.has(key),
+            ),
+          )
+        : undefined;
+      const fixedStates =
+        parsed.fixedStates && typeof parsed.fixedStates === 'object'
+          ? normalizeColumnFixedStates(parsed.fixedStates as Record<string, unknown>)
+          : parsed.fixedMap && typeof parsed.fixedMap === 'object'
+            ? normalizeColumnFixedStates(parsed.fixedMap as Record<string, unknown>)
+            : undefined;
+
+      return {
+        visibleKeys: nextVisibleKeys,
+        fixedStates,
+      };
     } catch {
       return undefined;
     }
-  }, [allColumnKeysSet, resolvedColumnPersistenceKey, resolvedColumnPersistenceStorage]);
+  }, [
+    allColumnKeysSet,
+    normalizeColumnFixedStates,
+    normalizeVisibleKeys,
+    resolvedColumnPersistenceKey,
+    resolvedColumnPersistenceStorage,
+  ]);
   const initialVisibleKeys = React.useMemo(() => {
-    if (persistedVisibleKeys && persistedVisibleKeys.length > 0) {
-      return persistedVisibleKeys;
+    if (persistedColumnSettings?.visibleKeys && persistedColumnSettings.visibleKeys.length > 0) {
+      return persistedColumnSettings.visibleKeys;
     }
     return normalizedDefaultVisibleKeys;
-  }, [normalizedDefaultVisibleKeys, persistedVisibleKeys]);
+  }, [normalizedDefaultVisibleKeys, persistedColumnSettings?.visibleKeys]);
+  const initialColumnFixedStates = React.useMemo(
+    () => normalizeColumnFixedStates(persistedColumnSettings?.fixedStates),
+    [normalizeColumnFixedStates, persistedColumnSettings?.fixedStates],
+  );
   const [innerVisibleKeys, setInnerVisibleKeys] = React.useState<string[]>(initialVisibleKeys);
+  const [innerColumnFixedStates, setInnerColumnFixedStates] =
+    React.useState<Record<string, ProTableColumnFixedState>>(initialColumnFixedStates);
   const [innerSelectedRowKeys, setInnerSelectedRowKeys] = React.useState<React.Key[]>([]);
   const [columnSettingOpen, setColumnSettingOpen] = React.useState(false);
   const previousAllColumnKeysRef = React.useRef<string[]>(allColumnKeys);
-  const normalizeVisibleKeys = React.useCallback(
-    (keys: string[]) => allColumnKeys.filter((key) => keys.includes(key)),
-    [allColumnKeys],
-  );
 
   const mergedVisibleKeys = React.useMemo(() => {
     const sourceKeys = isVisibleKeysControlled ? (visibleColumnKeys ?? []) : innerVisibleKeys;
@@ -475,6 +664,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   }, [allColumnKeys, isVisibleKeysControlled, normalizedDefaultVisibleKeys]);
 
   React.useEffect(() => {
+    setInnerColumnFixedStates((prevStates) => {
+      const nextStates = normalizeColumnFixedStates(prevStates);
+      const changed = allColumnKeys.some((key) => nextStates[key] !== prevStates[key]);
+
+      return changed ? nextStates : prevStates;
+    });
+  }, [allColumnKeys, normalizeColumnFixedStates]);
+
+  React.useEffect(() => {
     if (!pagination) return;
     if (pagination.current) setCurrent(pagination.current);
     if (pagination.pageSize) setPageSize(pagination.pageSize);
@@ -485,12 +683,20 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     try {
       resolvedColumnPersistenceStorage.setItem?.(
         resolvedColumnPersistenceKey,
-        JSON.stringify(mergedVisibleKeys),
+        JSON.stringify({
+          visibleKeys: mergedVisibleKeys,
+          fixedStates: innerColumnFixedStates,
+        } satisfies ProTablePersistedColumnSettings),
       );
     } catch {
       // ignore storage errors
     }
-  }, [mergedVisibleKeys, resolvedColumnPersistenceKey, resolvedColumnPersistenceStorage]);
+  }, [
+    innerColumnFixedStates,
+    mergedVisibleKeys,
+    resolvedColumnPersistenceKey,
+    resolvedColumnPersistenceStorage,
+  ]);
 
   React.useEffect(() => {
     if (!resolvedBuiltInSearchForm?.initialValues) return;
@@ -626,18 +832,21 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     shouldCollectSelectionPayloads,
   ]);
   const visibleColumns = React.useMemo<TableColumnsType<T>>(() => {
-    const mapColumns = (items: ProTableColumn<T>[]): TableColumnsType<T> =>
-      items
-        .filter((item) => mergedVisibleKeys.includes(item.key))
-        .map((item) => ({
-          ...item,
-          key: item.key,
-          children: item.children ? mapColumns(item.children) : undefined,
-          render: item.render as TableColumnsType<T>[number]['render'],
-        }));
+    const mapColumns = (items: ProTableResolvedColumn<T>[]): TableColumnsType<T> =>
+      sortColumnsByFixed(
+        items
+          .filter((item) => mergedVisibleKeys.includes(item.key))
+          .map((item) => ({
+            ...item,
+            key: item.key,
+            fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
+            children: item.children ? mapColumns(item.children) : undefined,
+            render: item.render as TableColumnsType<T>[number]['render'],
+          })),
+      );
 
-    return mapColumns(columns);
-  }, [columns, mergedVisibleKeys]);
+    return mapColumns(normalizedColumns);
+  }, [innerColumnFixedStates, mergedVisibleKeys, normalizedColumns]);
 
   const currentRecordMap = React.useMemo(() => {
     const recordMap = new Map<React.Key, T>();
@@ -687,9 +896,32 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     if (!isVisibleKeysControlled) {
       setInnerVisibleKeys(nextKeys);
     }
-    setColumnSettingOpen(false);
     onVisibleColumnKeysChange?.(nextKeys);
   };
+
+  const handleColumnFixedStateChange = React.useCallback(
+    (key: string, fixedState: ProTableColumnFixedState) => {
+      setInnerColumnFixedStates((prevStates) => ({
+        ...prevStates,
+        [key]: fixedState,
+      }));
+    },
+    [],
+  );
+
+  const handleResetColumnSettings = React.useCallback(() => {
+    if (!isVisibleKeysControlled) {
+      setInnerVisibleKeys(normalizedDefaultVisibleKeys);
+    }
+    setInnerColumnFixedStates(normalizeColumnFixedStates(defaultColumnFixedStates));
+    onVisibleColumnKeysChange?.(normalizedDefaultVisibleKeys);
+  }, [
+    defaultColumnFixedStates,
+    isVisibleKeysControlled,
+    normalizeColumnFixedStates,
+    normalizedDefaultVisibleKeys,
+    onVisibleColumnKeysChange,
+  ]);
 
   const settingPanelId = createTestId(scope, 'column-setting-panel');
 
@@ -701,17 +933,67 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       className={styles.settingPanel}
       data-testid={createTestId(scope, 'column-setting')}
     >
-      {columns.map((column) => (
-        <Checkbox
-          key={column.key}
-          className={styles.settingItem}
-          checked={mergedVisibleKeys.includes(column.key)}
-          disabled={mergedVisibleKeys.length === 1 && mergedVisibleKeys.includes(column.key)}
-          onChange={(event) => handleToggleColumn(column.key, event.target.checked)}
+      <div className={styles.settingHeader}>
+        <span className={styles.settingTitle}>{locale.columnSettingPanelLabel}</span>
+        <ProButton
+          type="link"
+          size="small"
+          onClick={handleResetColumnSettings}
+          dataTestid={createTestId(scope, 'column-setting-reset')}
         >
-          {column.title}
-        </Checkbox>
-      ))}
+          {locale.columnSettingResetText}
+        </ProButton>
+      </div>
+      <div className={styles.settingList}>
+        {normalizedColumns.map((column) => {
+          const columnFixedState = innerColumnFixedStates[column.key] ?? 'none';
+          const hideDisabled =
+            mergedVisibleKeys.length === 1 && mergedVisibleKeys.includes(column.key);
+
+          return (
+            <div key={column.key} className={styles.settingItem}>
+              <Checkbox
+                className={styles.settingCheckbox}
+                checked={mergedVisibleKeys.includes(column.key)}
+                disabled={hideDisabled}
+                onChange={(event) => handleToggleColumn(column.key, event.target.checked)}
+              >
+                {column.title}
+              </Checkbox>
+              <div className={styles.settingActions}>
+                {(['none', 'left', 'right'] as ProTableColumnFixedState[]).map((fixedState) => {
+                  const label =
+                    fixedState === 'left'
+                      ? locale.columnSettingFixedLeftText
+                      : fixedState === 'right'
+                        ? locale.columnSettingFixedRightText
+                        : locale.columnSettingFixedNoneText;
+
+                  return (
+                    <button
+                      key={fixedState}
+                      type="button"
+                      className={cx(
+                        styles.settingFixedButton,
+                        columnFixedState === fixedState && styles.settingFixedButtonActive,
+                      )}
+                      aria-pressed={columnFixedState === fixedState}
+                      aria-label={`${column.title} ${label}`}
+                      data-testid={createTestId(
+                        scope,
+                        `column-setting-fixed-${column.key}-${fixedState}`,
+                      )}
+                      onClick={() => handleColumnFixedStateChange(column.key, fixedState)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -869,7 +1151,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const pager = pagination === false ? undefined : pagination;
   const handleSearchFormSubmit = React.useCallback(
     (values: Record<string, unknown>, meta: SearchFormActionMeta) => {
-      const normalizedValues = normalizeSearchValues(values, columns);
+      const normalizedValues = normalizeSearchValues(values, normalizedColumns);
       setSearchFormValues(normalizedValues);
       if (request) {
         hasManualTriggeredRef.current = true;
@@ -879,11 +1161,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       }
       resolvedBuiltInSearchForm?.onSearch?.(normalizedValues, meta);
     },
-    [columns, request, resolvedBuiltInSearchForm],
+    [normalizedColumns, request, resolvedBuiltInSearchForm],
   );
   const handleSearchFormReset = React.useCallback(
     (values: Record<string, unknown>, meta: SearchFormActionMeta) => {
-      const normalizedValues = normalizeSearchValues(values, columns);
+      const normalizedValues = normalizeSearchValues(values, normalizedColumns);
       setSearchFormValues(normalizedValues);
       if (request) {
         hasManualTriggeredRef.current = true;
@@ -893,23 +1175,19 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       }
       resolvedBuiltInSearchForm?.onReset?.(normalizedValues, meta);
     },
-    [columns, request, resolvedBuiltInSearchForm],
+    [normalizedColumns, request, resolvedBuiltInSearchForm],
   );
 
   const defaultEmptyContent = React.useMemo(
     () => (
       <div className={styles.empty} data-testid={createTestId(scope, 'empty-state')}>
-        <img
-          src={noDataIllustration}
-          alt=""
-          aria-hidden="true"
-          className={styles.emptyIllustration}
+        <ProEmpty
+          description={<span className={styles.emptyText}>{locale.emptyText}</span>}
           data-testid={createTestId(scope, 'empty-illustration')}
         />
-        <span className={styles.emptyText}>{locale.emptyText}</span>
       </div>
     ),
-    [locale.emptyText, scope, styles.empty, styles.emptyIllustration, styles.emptyText],
+    [locale.emptyText, scope, styles.empty, styles.emptyText],
   );
 
   const mergedTableLocale = React.useMemo(
@@ -932,6 +1210,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             onSearch={handleSearchFormSubmit}
             onReset={handleSearchFormReset}
             dataTestid={createTestId(scope, 'search-form')}
+            className={styles.searchForm}
           />
           {search}
         </div>

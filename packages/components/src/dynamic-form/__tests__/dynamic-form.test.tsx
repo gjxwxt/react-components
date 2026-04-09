@@ -160,6 +160,39 @@ describe('DynamicForm', () => {
     expect(screen.queryByTestId('dynamic-form-add-row-button--button')).not.toBeInTheDocument();
   });
 
+  it('supports additional built-in field types for row editing', () => {
+    const { container } = render(
+      <DynamicForm
+        defaultValue={[{ owner: 'chenzhou', tags: ['ops'], agreement: true }]}
+        fields={[
+          {
+            name: 'owner',
+            label: '负责人',
+            type: 'autoComplete',
+            options: [{ label: '陈舟', value: 'chenzhou' }],
+            placeholder: '请选择负责人',
+          },
+          {
+            name: 'tags',
+            label: '标签',
+            type: 'multiSelect',
+            options: [{ label: '运维', value: 'ops' }],
+          },
+          {
+            name: 'agreement',
+            label: '同意协议',
+            type: 'checkbox',
+            placeholder: '同意协议',
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByDisplayValue('chenzhou')).toBeInTheDocument();
+    expect(container.querySelector('.ant-select-multiple')).toBeInTheDocument();
+    expect(screen.getAllByText('同意协议').length).toBeGreaterThan(0);
+  });
+
   it('disables add and remove actions at min/max boundaries', () => {
     render(
       <DynamicForm
@@ -387,6 +420,49 @@ describe('DynamicForm', () => {
 
     const nameItem = screen.getByText('任务名称').closest('.ant-form-item');
     expect(nameItem).toHaveStyle({ gridColumn: 'span 2' });
+  });
+
+  it('supports custom listName with nested field paths and formItemProps passthrough', async () => {
+    const ref = React.createRef<import('..').DynamicFormRef>();
+    const onSubmit = vi.fn();
+
+    render(
+      <DynamicForm
+        ref={ref}
+        listName={['service', 'hosts']}
+        defaultValue={[{ endpoint: { host: 'api.internal' }, tls: { enabled: true } }]}
+        fields={[
+          {
+            name: ['endpoint', 'host'],
+            label: '主机',
+            type: 'input',
+            placeholder: '请输入主机',
+            formItemProps: { extra: '主机说明' },
+          },
+          {
+            name: ['tls', 'enabled'],
+            label: '启用 TLS',
+            type: 'switch',
+          },
+        ]}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    expect(screen.getByDisplayValue('api.internal')).toBeInTheDocument();
+    expect(screen.getByText('主机说明')).toBeInTheDocument();
+    expect(ref.current?.getValues()).toEqual([
+      { endpoint: { host: 'api.internal' }, tls: { enabled: true } },
+    ]);
+
+    fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        [{ endpoint: { host: 'api.internal' }, tls: { enabled: true } }],
+        expect.any(Object),
+      );
+    });
   });
 
   it('renders complex row layouts with field registry and submit flow', async () => {

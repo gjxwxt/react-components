@@ -267,6 +267,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
         --cvicse-pro-navigation-menu-hover-bg: var(--cvicse-theme-navigation-menu-hover-bg, transparent);
         --cvicse-pro-navigation-menu-selected-text: var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)));
         --cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);
+        --cvicse-pro-navigation-menu-selected-indicator: var(--cvicse-theme-navigation-menu-selected-indicator, var(--cvicse-pro-navigation-menu-selected-text));
         --cvicse-pro-navigation-menu-disabled-text: var(--cvicse-theme-navigation-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf));
         --cvicse-pro-navigation-menu-disabled-bg: var(--cvicse-theme-navigation-menu-disabled-bg, transparent);
         --cvicse-pro-navigation-menu-popup-hover-text: var(--cvicse-theme-navigation-menu-popup-hover-text, var(--cvicse-pro-navigation-menu-hover-text));
@@ -399,6 +400,8 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             'var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)))',
           '--cvicse-pro-navigation-menu-selected-bg':
             'var(--cvicse-theme-navigation-menu-selected-bg, transparent)',
+          '--cvicse-pro-navigation-menu-selected-indicator':
+            'var(--cvicse-theme-navigation-menu-selected-indicator, var(--cvicse-pro-navigation-menu-selected-text))',
           '--cvicse-pro-navigation-menu-disabled-text':
             'var(--cvicse-theme-navigation-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf))',
           '--cvicse-pro-navigation-menu-disabled-bg':

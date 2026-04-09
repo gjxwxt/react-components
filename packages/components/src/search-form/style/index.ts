@@ -12,6 +12,8 @@ export const useStyles = createStyles(({ css, token }) => ({
     --cvicse-search-form-row-gap: ${token.marginLG}px;
     --cvicse-search-form-column-gap: ${token.marginXL}px;
 
+    padding: ${token.paddingLG}px;
+
     .ant-form {
       width: 100%;
       display: flex;

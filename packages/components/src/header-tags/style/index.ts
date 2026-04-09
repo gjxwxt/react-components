@@ -19,6 +19,53 @@ export const useStyles = createStyles(({ css, token }) => ({
     .ant-tabs-nav {
       margin-bottom: 0;
     }
+
+    && .ant-tabs-tab {
+      position: relative;
+      overflow: hidden;
+    }
+
+    && .ant-tabs-tab.ant-tabs-tab-with-remove .ant-tabs-tab-btn {
+      margin-right: 0;
+    }
+
+    && .ant-tabs-tab.ant-tabs-tab-with-remove {
+      transition: padding-inline-end 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    && .ant-tabs-tab.ant-tabs-tab-with-remove:hover,
+    && .ant-tabs-tab.ant-tabs-tab-with-remove:focus-within {
+      padding-inline-end: 24px;
+    }
+
+    && .ant-tabs-tab .ant-tabs-tab-remove {
+      position: absolute;
+      right: ${token.marginXXS}px;
+      top: 50%;
+      margin: 0;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translate(6px, -50%);
+      transition:
+        opacity 160ms ease,
+        transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    && .ant-tabs-tab:hover .ant-tabs-tab-remove,
+    && .ant-tabs-tab:focus-within .ant-tabs-tab-remove {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transform: translate(0, -50%);
+    }
+
+    && .cvicse-header-tags-tab-label-closable {
+      transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    && .ant-tabs-tab:hover .cvicse-header-tags-tab-label-closable,
+    && .ant-tabs-tab:focus-within .cvicse-header-tags-tab-label-closable {
+      transform: translateX(-10px);
+    }
   `,
   tabLabel: css`
     display: inline-flex;

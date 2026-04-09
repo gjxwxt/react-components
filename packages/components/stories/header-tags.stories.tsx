@@ -188,6 +188,31 @@ const [activePath, setActivePath] = useState('/assets');
   render: (args) => <ControlledHeaderTagsDemo {...args} />,
 };
 
+export const Hover显示关闭按钮: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<HeaderTags
+  routes={[
+    { path: '/home', title: '首页', affix: true },
+    { path: '/assets', title: '资产中心' },
+    { path: '/detail', title: '详情页' },
+  ]}
+  activePath="/assets"
+/>;
+`,
+      },
+    },
+  },
+  render: () => (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      <Tag color="blue">默认隐藏关闭按钮；hover 时按钮出现，标签宽度略扩展并伴随标题左移动画</Tag>
+      <HeaderTags routes={defaultRoutes} activePath="/assets" />
+    </Space>
+  ),
+};
+
 export const 非受控初始化示例: Story = {
   parameters: {
     docs: {

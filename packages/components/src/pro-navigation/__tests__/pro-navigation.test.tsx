@@ -326,6 +326,36 @@ describe('ProNavigation', () => {
     );
   });
 
+  it('uses 56px header height, bottom shadow and selected indicator color token', () => {
+    render(
+      <ProNavigation
+        dataTestid="pro-navigation"
+        data={[
+          { title: '首页', url: '/home' },
+          { title: '资产中心', url: '/assets' },
+        ]}
+        activeKey="/assets"
+      />,
+    );
+
+    const root = screen.getByTestId('pro-navigation--navigation');
+    const computedStyle = getComputedStyle(root);
+
+    expect(computedStyle.minHeight).toBe('56px');
+    expect(computedStyle.boxShadow).not.toBe('none');
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-menu-selected-indicator: var(--cvicse-theme-navigation-menu-selected-indicator, var(--cvicse-pro-navigation-menu-selected-text));',
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((node) => node.textContent ?? '')
+      .join('\n')
+      .replace(/\s+/g, '');
+    expect(styleText).toContain(
+      'border-bottom-color:var(--cvicse-pro-navigation-menu-selected-indicator,var(--cvicse-pro-navigation-menu-selected-text))',
+    );
+  });
+
   it('uses built-in fullscreen toggle and still runs action onClick', () => {
     const requestFullscreen = vi.fn().mockResolvedValue(undefined);
     const actionOnClick = vi.fn();

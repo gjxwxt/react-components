@@ -1582,3 +1582,234 @@ return (
     },
   },
 };
+export const NestedNamePath: Story = {
+  name: 'NamePath 嵌套路径',
+  args: { fields: [] },
+  render: () => {
+    const [result, setResult] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="key / name 支持 NamePath 数组：['address', 'city'] 会把表单值存储在嵌套对象 address.city 下。dependency 的 source / target 同样支持 NamePath，联动显隐和 resetOnSourceChange 均按嵌套路径读写。"
+        />
+        <ProForm
+          labelWidth={200}
+          initialValues={{
+            contact: {
+              name: '陈舟',
+              type: 'internal',
+              internal: { employeeId: 'EMP-001' },
+            },
+          }}
+          dependencies={[
+            {
+              // source 是嵌套路径：contact.type
+              source: ['contact', 'type'],
+              // target 是嵌套路径：contact.internal.employeeId
+              target: ['contact', 'internal', 'employeeId'],
+              resetOnSourceChange: true,
+              hidden: (sourceValue) => sourceValue !== 'internal',
+            },
+            {
+              source: ['contact', 'type'],
+              target: ['contact', 'externalCode'],
+              resetOnSourceChange: true,
+              hidden: (sourceValue) => sourceValue !== 'external',
+            },
+          ]}
+          fields={[
+            {
+              // key 是嵌套路径
+              key: ['contact', 'name'],
+              label: '联系人姓名',
+              type: 'input',
+              placeholder: '请输入姓名',
+              formItemProps: { rules: [{ required: true, message: '请输入联系人姓名' }] },
+            },
+            {
+              key: ['contact', 'type'],
+              label: '联系人类型',
+              type: 'select',
+              options: [
+                { label: '内部员工', value: 'internal' },
+                { label: '外部合作方', value: 'external' },
+              ],
+            },
+            {
+              // 隐藏逻辑由上方 dependency 控制（type = internal 时显示）
+              key: ['contact', 'internal', 'employeeId'],
+              label: '工号（仅内部）',
+              type: 'input',
+              placeholder: '例：EMP-001',
+            },
+            {
+              // 隐藏逻辑由上方 dependency 控制（type = external 时显示）
+              key: ['contact', 'externalCode'],
+              label: '外部编码（仅外部）',
+              type: 'input',
+              placeholder: '例：EXT-888',
+            },
+          ]}
+          onSubmit={(values) => setResult(JSON.stringify(values, null, 2))}
+        />
+        <Alert
+          type="success"
+          showIcon
+          message={
+            <pre style={{ margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+              提交结果：{result}
+            </pre>
+          }
+        />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+// key / name 和 dependency source/target 都支持 NamePath 数组
+<ProForm
+  initialValues={{ contact: { name: '陈舟', type: 'internal', internal: { employeeId: 'EMP-001' } } }}
+  dependencies={[
+    {
+      source: ['contact', 'type'],
+      target: ['contact', 'internal', 'employeeId'],
+      resetOnSourceChange: true,
+      hidden: (sourceValue) => sourceValue !== 'internal',
+    },
+    {
+      source: ['contact', 'type'],
+      target: ['contact', 'externalCode'],
+      resetOnSourceChange: true,
+      hidden: (sourceValue) => sourceValue !== 'external',
+    },
+  ]}
+  fields={[
+    { key: ['contact', 'name'], label: '联系人姓名', type: 'input' },
+    {
+      key: ['contact', 'type'],
+      label: '联系人类型',
+      type: 'select',
+      options: [{ label: '内部员工', value: 'internal' }, { label: '外部合作方', value: 'external' }],
+    },
+    { key: ['contact', 'internal', 'employeeId'], label: '工号（仅内部）', type: 'input' },
+    { key: ['contact', 'externalCode'], label: '外部编码（仅外部）', type: 'input' },
+  ]}
+  onSubmit={(values) => console.log(values)}
+/>`,
+      },
+    },
+  },
+};
+
+export const AutoComplete: Story = {
+  name: 'autoComplete 自动完成',
+  args: { fields: [] },
+  render: () => {
+    const [result, setResult] = React.useState('尚未提交');
+
+    const cityOptions = [
+      { label: '北京', value: '北京' },
+      { label: '上海', value: '上海' },
+      { label: '广州', value: '广州' },
+      { label: '深圳', value: '深圳' },
+      { label: '杭州', value: '杭州' },
+      { label: '成都', value: '成都' },
+      { label: '武汉', value: '武汉' },
+    ];
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="autoComplete 是带候选提示的文本输入框。只读态下若 options 有对应 label 会显示 label（与 select 行为一致），否则直接显示原始值。"
+        />
+        <ProForm
+          labelWidth={160}
+          columns={2}
+          initialValues={{
+            city: '上海',
+            keyword: '',
+            readonlyField: '深圳',
+            readonlyRaw: 'SH-007',
+          }}
+          fields={[
+            {
+              key: 'city',
+              label: '城市（带选项）',
+              type: 'autoComplete',
+              placeholder: '输入或选择城市',
+              options: cityOptions,
+            },
+            {
+              key: 'keyword',
+              label: '关键词（自由输入）',
+              type: 'autoComplete',
+              placeholder: '任意输入关键词',
+              componentProps: {
+                // filterOption 让输入内容实时过滤候选项
+                filterOption: (inputValue: string, option: { value?: string }) =>
+                  option?.value?.includes(inputValue) ?? false,
+              },
+              options: cityOptions,
+            },
+            {
+              key: 'readonlyField',
+              label: '只读（显示 label）',
+              type: 'autoComplete',
+              readonly: true,
+              options: cityOptions,
+            },
+            {
+              key: 'readonlyRaw',
+              label: '只读（无匹配 label）',
+              type: 'autoComplete',
+              readonly: true,
+              // 没有 options，只读态直接显示原始值
+            },
+          ]}
+          onSubmit={(values) => setResult(JSON.stringify(values))}
+        />
+        <Alert type="success" showIcon message={`提交结果：${result}`} />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProForm
+  columns={2}
+  fields={[
+    {
+      key: 'city',
+      label: '城市',
+      type: 'autoComplete',
+      placeholder: '输入或选择城市',
+      options: [
+        { label: '北京', value: '北京' },
+        { label: '上海', value: '上海' },
+        // ...
+      ],
+    },
+    {
+      key: 'keyword',
+      label: '关键词',
+      type: 'autoComplete',
+      componentProps: {
+        filterOption: (inputValue, option) => option?.value?.includes(inputValue),
+      },
+      options: cityOptions,
+    },
+  ]}
+  onSubmit={(values) => console.log(values)}
+/>`,
+      },
+    },
+  },
+};

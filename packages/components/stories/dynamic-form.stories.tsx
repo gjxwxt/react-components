@@ -370,3 +370,310 @@ export const GroupedDetailTemplate: Story = {
     },
   },
 };
+
+export const CustomListName: Story = {
+  name: '自定义 listName',
+  args: { fields: [] },
+  render: () => {
+    const formRef = React.useRef<DynamicFormRef>(null);
+    const [snapshot, setSnapshot] = React.useState('点击"读取"查看数据结构');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message={
+            <>
+              <code>listName</code> 控制 Form.List 挂载路径。默认是 <code>rows</code>，改成
+              <code>items</code> 后提交数据结构变为 <code>{'{ items: [...] }'}</code>。 该属性也支持
+              NamePath 数组，如 <code>['order', 'lines']</code>。
+            </>
+          }
+        />
+        <Space>
+          <ProButton
+            onClick={() => {
+              const val = formRef.current?.getValues();
+              setSnapshot(JSON.stringify(val, null, 2));
+            }}
+          >
+            读取 getValues()
+          </ProButton>
+          <ProButton onClick={() => formRef.current?.resetFields()}>重置</ProButton>
+        </Space>
+        <DynamicForm
+          ref={formRef}
+          listName="items"
+          defaultValue={[
+            { sku: 'SKU-001', qty: 10, unit: 'kg' },
+            { sku: 'SKU-002', qty: 5, unit: 'pcs' },
+          ]}
+          fields={[
+            {
+              name: 'sku',
+              label: 'SKU 编码',
+              type: 'input',
+              placeholder: '请输入 SKU',
+              formItemProps: { rules: [{ required: true, message: '请输入 SKU' }] },
+            },
+            { name: 'qty', label: '数量', type: 'number', placeholder: '请输入数量' },
+            {
+              name: 'unit',
+              label: '单位',
+              type: 'select',
+              options: [
+                { label: '千克 (kg)', value: 'kg' },
+                { label: '件 (pcs)', value: 'pcs' },
+                { label: '升 (L)', value: 'L' },
+              ],
+            },
+          ]}
+        />
+        <Alert
+          type="success"
+          showIcon
+          message={<pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{snapshot}</pre>}
+        />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+// listName 改为 "items"，getValues() 返回的是数组而非对象包裹
+const formRef = React.useRef<DynamicFormRef>(null);
+
+<DynamicForm
+  ref={formRef}
+  listName="items"
+  defaultValue={[
+    { sku: 'SKU-001', qty: 10, unit: 'kg' },
+  ]}
+  fields={[
+    { name: 'sku', label: 'SKU 编码', type: 'input' },
+    { name: 'qty', label: '数量', type: 'number' },
+    { name: 'unit', label: '单位', type: 'select', options: [...] },
+  ]}
+/>`,
+      },
+    },
+  },
+};
+
+export const ChoiceFieldTypes: Story = {
+  name: '选择类字段（multiSelect / radio / checkbox / checkboxGroup）',
+  args: { fields: [] },
+  render: () => {
+    const [message, setMessage] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message="DynamicForm 现已支持 multiSelect、radio、checkbox、checkboxGroup 四种选择类字段，与 ProForm 保持一致。只读态均有对应的文本展示。"
+        />
+        <DynamicForm
+          columns={4}
+          defaultValue={[
+            {
+              tags: ['ops', 'risk'],
+              priority: 'P1',
+              agreed: true,
+              channels: ['email', 'sms'],
+            },
+          ]}
+          fields={[
+            {
+              name: 'tags',
+              label: '标签（多选下拉）',
+              type: 'multiSelect',
+              options: [
+                { label: '运维', value: 'ops' },
+                { label: '风控', value: 'risk' },
+                { label: '审计', value: 'audit' },
+              ],
+            },
+            {
+              name: 'priority',
+              label: '优先级（单选组）',
+              type: 'radio',
+              options: [
+                { label: 'P0', value: 'P0' },
+                { label: 'P1', value: 'P1' },
+                { label: 'P2', value: 'P2' },
+              ],
+            },
+            {
+              name: 'agreed',
+              label: '我已同意协议',
+              type: 'checkbox',
+              placeholder: '我已阅读并同意',
+            },
+            {
+              name: 'channels',
+              label: '通知渠道（多选组）',
+              type: 'checkboxGroup',
+              options: [
+                { label: '邮件', value: 'email' },
+                { label: '短信', value: 'sms' },
+                { label: '站内信', value: 'inbox' },
+              ],
+            },
+          ]}
+          onSubmit={(rows) => setMessage(`提交成功，共 ${rows.length} 行：${JSON.stringify(rows)}`)}
+        />
+        <Alert type="success" showIcon message={message} />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<DynamicForm
+  columns={4}
+  defaultValue={[{ tags: ['ops', 'risk'], priority: 'P1', agreed: true, channels: ['email'] }]}
+  fields={[
+    {
+      name: 'tags',
+      label: '标签（多选下拉）',
+      type: 'multiSelect',
+      options: [{ label: '运维', value: 'ops' }, { label: '风控', value: 'risk' }, ...],
+    },
+    {
+      name: 'priority',
+      label: '优先级（单选组）',
+      type: 'radio',
+      options: [{ label: 'P0', value: 'P0' }, { label: 'P1', value: 'P1' }, ...],
+    },
+    {
+      name: 'agreed',
+      label: '我已同意',
+      type: 'checkbox',
+      placeholder: '我已阅读并同意',
+    },
+    {
+      name: 'channels',
+      label: '通知渠道（多选组）',
+      type: 'checkboxGroup',
+      options: [{ label: '邮件', value: 'email' }, { label: '短信', value: 'sms' }, ...],
+    },
+  ]}
+  onSubmit={(rows) => console.log(rows)}
+/>`,
+      },
+    },
+  },
+};
+
+export const NestedFieldNameAndReadonly: Story = {
+  name: '嵌套字段名 + 只读态',
+  args: { fields: [] },
+  render: () => {
+    const [message, setMessage] = React.useState('尚未提交');
+
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Alert
+          type="info"
+          showIcon
+          message={
+            <>
+              DynamicForm 的 <code>field.key/name</code> 同样支持 NamePath 数组。
+              每行数据可以是嵌套结构，如 <code>{'{ contact: { name: "...", phone: "..." } }'}</code>
+              。 只读态下嵌套路径也能正确读取并展示值。
+            </>
+          }
+        />
+        <DynamicForm
+          columns={3}
+          defaultValue={[
+            { contact: { name: '陈舟', phone: '138-0000-0001' }, type: 'internal' },
+            { contact: { name: '李欣', phone: '138-0000-0002' }, type: 'external' },
+          ]}
+          dependencies={[
+            {
+              source: 'type',
+              target: ['contact', 'dept'],
+              resetOnSourceChange: true,
+              hidden: (sourceValue) => sourceValue !== 'internal',
+            },
+          ]}
+          fields={[
+            {
+              key: ['contact', 'name'],
+              label: '姓名',
+              type: 'input',
+              placeholder: '请输入姓名',
+              formItemProps: { rules: [{ required: true, message: '请输入姓名' }] },
+            },
+            {
+              key: ['contact', 'phone'],
+              label: '联系电话',
+              type: 'input',
+              placeholder: '请输入电话',
+            },
+            {
+              name: 'type',
+              label: '类型',
+              type: 'select',
+              options: [
+                { label: '内部', value: 'internal' },
+                { label: '外部', value: 'external' },
+              ],
+            },
+            {
+              // 仅在 type = internal 时显示（由 dependency 控制）
+              key: ['contact', 'dept'],
+              label: '所属部门（仅内部）',
+              type: 'input',
+              placeholder: '例：研发部',
+            },
+          ]}
+          onSubmit={(rows) => setMessage(JSON.stringify(rows, null, 2))}
+        />
+        <Alert
+          type="success"
+          showIcon
+          message={<pre style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{message}</pre>}
+        />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<DynamicForm
+  columns={3}
+  defaultValue={[
+    { contact: { name: '陈舟', phone: '138-0000-0001' }, type: 'internal' },
+  ]}
+  dependencies={[
+    {
+      source: 'type',
+      target: ['contact', 'dept'],
+      resetOnSourceChange: true,
+      hidden: (sourceValue) => sourceValue !== 'internal',
+    },
+  ]}
+  fields={[
+    { key: ['contact', 'name'], label: '姓名', type: 'input' },
+    { key: ['contact', 'phone'], label: '联系电话', type: 'input' },
+    {
+      name: 'type',
+      label: '类型',
+      type: 'select',
+      options: [{ label: '内部', value: 'internal' }, { label: '外部', value: 'external' }],
+    },
+    { key: ['contact', 'dept'], label: '所属部门（仅内部）', type: 'input' },
+  ]}
+  onSubmit={(rows) => console.log(rows)}
+/>`,
+      },
+    },
+  },
+};

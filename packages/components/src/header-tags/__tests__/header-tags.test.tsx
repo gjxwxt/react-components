@@ -235,4 +235,22 @@ describe('HeaderTags', () => {
       'data-close-icon-visibility',
     );
   });
+
+  it('uses hover-only close button reveal and title shift animation for closable tabs', () => {
+    render(<HeaderTags routes={routes} activePath="/assets" />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((node) => node.textContent ?? '')
+      .join('\n')
+      .replace(/\s+/g, '');
+
+    expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-remove{');
+    expect(styleText).toContain('opacity:0!important');
+    expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-with-remove:hover');
+    expect(styleText).toContain('padding-inline-end:24px');
+    expect(styleText).toContain('.ant-tabs-tab:hover.ant-tabs-tab-remove');
+    expect(styleText).toContain('opacity:1!important');
+    expect(styleText).toContain('cvicse-header-tags-tab-label-closable');
+    expect(styleText).toContain('translateX(-10px)');
+  });
 });

@@ -69,6 +69,10 @@ export interface ProTableLocale {
   refreshText: string;
   columnSettingText: string;
   columnSettingPanelLabel: string;
+  columnSettingResetText: string;
+  columnSettingFixedNoneText: string;
+  columnSettingFixedLeftText: string;
+  columnSettingFixedRightText: string;
   emptyText: string;
   densityText: string;
   densityLargeText: string;

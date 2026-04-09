@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  AutoComplete,
   Checkbox,
   DatePicker,
   Form,
@@ -12,6 +13,7 @@ import {
   Tooltip,
 } from 'antd';
 import type { FormInstance, FormItemProps, FormProps, SelectProps } from 'antd';
+import type { NamePath } from 'antd/es/form/interface';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
@@ -20,11 +22,18 @@ import {
   ProComponentsConfigContext,
   type ProComponentRegistry,
 } from '../pro-config-provider/index.js';
+import {
+  getValueAtNamePath,
+  hasValueAtNamePath,
+  normalizeNamePath,
+  serializeNamePath,
+} from '../shared/form-path.js';
 import { useLocale } from '../locale/useLocale.js';
 import { useStyles } from './style/index.js';
 
 /** 内置表单字段类型 */
 type ProFormBuiltinFieldType =
+  | 'autoComplete'
   | 'input'
   | 'textarea'
   | 'select'
@@ -57,9 +66,9 @@ type DependencyHiddenResolver =
  */
 export interface ProFormDependency {
   /** 触发联动的源字段 key/name */
-  source: string;
+  source: NamePath;
   /** 被联动控制的目标字段 key/name */
-  target: string;
+  target: NamePath;
   /** 当源字段值变化时，目标字段对应的 options 字典映射表 */
   optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
   /** 当源字段值变化时，控制目标字段是否隐藏的解析规则 */
@@ -94,12 +103,12 @@ export interface ProFormField {
    * 字段唯一标识（推荐写法）。
    * `key` 和 `name` 至少提供其一，同时提供时以 `key` 为准。
    */
-  key?: string;
+  key?: NamePath;
   /**
    * 字段唯一标识（兼容写法，推荐逐步迁移到 `key`）。
    * `key` 和 `name` 至少提供其一，同时提供时以 `key` 为准。
    */
-  name?: string;
+  name?: NamePath;
   /** 字段的显示标签 */
   label: React.ReactNode;
   /** 字段类型标识，可选用内置类型或 componentRegistry 中注册的自定义类型名称 */
@@ -212,17 +221,18 @@ const renderLabel = (
   );
 };
 
-const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): string => {
-  const resolved = field.key ?? field.name ?? '';
+const resolveFieldName = (field: Pick<ProFormField, 'key' | 'name'>): NamePath | null => {
+  const resolved = field.key ?? field.name;
+  const normalizedNamePath = normalizeNamePath(resolved);
 
-  if (!resolved && process.env.NODE_ENV !== 'production') {
+  if (normalizedNamePath.length === 0 && process.env.NODE_ENV !== 'production') {
     console.warn(
       '[cvicse/react-components] ProFormField is missing both `key` and `name`. ' +
         'This field will be skipped. Please provide at least one identifier.',
     );
   }
 
-  return resolved;
+  return normalizedNamePath.length > 0 ? (resolved ?? null) : null;
 };
 
 const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
@@ -358,6 +368,7 @@ const formatReadonlyValue = (
   }
 
   if (
+    field.type === 'autoComplete' ||
     field.type === 'select' ||
     field.type === 'multiSelect' ||
     field.type === 'radio' ||
@@ -410,6 +421,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     showFootButton,
     submitOnEnter = true,
     dataTestid,
+    children,
     onSubmit,
     onCancel,
     normalizeValues,
@@ -443,17 +455,18 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     const optionsMap = new Map<string, NonNullable<SelectProps['options']>>();
 
     dependencies.forEach((dependency) => {
-      const sourceValue = values[dependency.source];
+      const sourceValue = getValueAtNamePath(values, dependency.source);
+      const targetKey = serializeNamePath(dependency.target);
 
       if (dependency.optionsMap) {
-        optionsMap.set(dependency.target, dependency.optionsMap[String(sourceValue)] ?? []);
+        optionsMap.set(targetKey, dependency.optionsMap[String(sourceValue)] ?? []);
       }
 
       // Dependencies are resolved against current form snapshot in a single pass,
       // so target fields always use the same source state in this render.
       const hidden = resolveDependencyHidden(dependency.hidden, sourceValue, values);
       if (hidden !== undefined) {
-        hiddenMap.set(dependency.target, hidden);
+        hiddenMap.set(targetKey, hidden);
       }
     });
 
@@ -479,12 +492,19 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const applyDependencyResets = React.useCallback(
     (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
       dependencies.forEach((dependency) => {
-        if (!dependency.resetOnSourceChange || !(dependency.source in changedValues)) return;
-        if (dependency.target in changedValues) return;
+        if (
+          !dependency.resetOnSourceChange ||
+          !hasValueAtNamePath(changedValues, dependency.source)
+        ) {
+          return;
+        }
+        if (hasValueAtNamePath(changedValues, dependency.target)) return;
 
-        const sourceKey = `${dependency.source}->${dependency.target}`;
+        const sourceKey = `${serializeNamePath(dependency.source)}->${serializeNamePath(
+          dependency.target,
+        )}`;
         const previousValue = previousSourceValuesRef.current[sourceKey] ?? INITIAL_SOURCE_VALUE;
-        const currentValue = allValues[dependency.source];
+        const currentValue = getValueAtNamePath(allValues, dependency.source);
 
         const shouldReset =
           previousValue === INITIAL_SOURCE_VALUE
@@ -598,11 +618,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     } as React.CSSProperties;
   }, [footerStyle, normalizedLabelWidth, operation, shouldUseFixedLabelWidth]);
 
-  const renderControl = (field: ProFormField, fieldName: string, fieldReadonly: boolean) => {
+  const renderControl = (field: ProFormField, fieldName: NamePath, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
     const componentClassName =
       typeof componentProps.className === 'string' ? componentProps.className : undefined;
-    const dependencyOptions = dependencyResult.optionsMap.get(fieldName);
+    const dependencyOptions = dependencyResult.optionsMap.get(serializeNamePath(fieldName));
     const options = dependencyOptions ?? field.options;
 
     if (field.render) {
@@ -610,7 +630,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (fieldReadonly) {
-      const currentValue = values[fieldName];
+      const currentValue = getValueAtNamePath(values, fieldName);
       return (
         <span className={styles.readonlyValue}>
           {formatReadonlyValue(field, currentValue, options, {
@@ -636,6 +656,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     if (field.type === 'textarea') {
       return <Input.TextArea rows={4} {...inputLikeProps} />;
+    }
+
+    if (field.type === 'autoComplete') {
+      return <AutoComplete options={options} {...inputLikeProps} />;
     }
 
     if (field.type === 'select') {
@@ -749,8 +773,9 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     if (!fieldName) {
       return null;
     }
+    const fieldKey = serializeNamePath(fieldName);
 
-    const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldName);
+    const fieldHiddenByDependency = dependencyResult.hiddenMap.get(fieldKey);
     const hidden = fieldHiddenByDependency ?? resolveHidden(field.hidden, values);
     if (hidden) return null;
 
@@ -766,7 +791,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     return (
       <Form.Item
-        key={fieldName}
+        key={fieldKey}
         name={fieldName}
         label={renderLabel(
           field.label,
@@ -793,6 +818,12 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     );
   });
 
+  const renderedChildren = children
+    ? useGridLayout
+      ? { content: <div style={{ gridColumn: '1 / -1' }}>{children}</div>, wrapped: true }
+      : { content: children, wrapped: false }
+    : null;
+
   return (
     <div
       className={cx('cvicse-pro-form', styles.root)}
@@ -816,6 +847,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
             style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}
           >
             {renderedFields}
+            {renderedChildren?.wrapped ? renderedChildren.content : null}
             {footer ? (
               <Form.Item className={styles.operation} style={{ gridColumn: '1 / -1' }}>
                 {footer}
@@ -825,6 +857,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         ) : (
           <>
             {renderedFields}
+            {renderedChildren?.wrapped ? null : renderedChildren?.content}
             {footer ? <Form.Item className={styles.operation}>{footer}</Form.Item> : null}
           </>
         )}

@@ -26,19 +26,47 @@ describe('ProPageHeader', () => {
   });
 
   it('supports extra area and explicit data-testid', () => {
-    render(<ProPageHeader title="资产中心" extra={<span>操作区</span>} data-testid="asset-header" />);
+    render(
+      <ProPageHeader title="资产中心" extra={<span>操作区</span>} data-testid="asset-header" />,
+    );
 
     expect(screen.getByTestId('asset-header')).toBeInTheDocument();
     expect(screen.getByTestId('pro-page-header--extra')).toHaveTextContent('操作区');
   });
 
   it('forwards className and style to the root container', () => {
-    render(<ProPageHeader title="资产中心" className="custom-page-header" style={{ marginBottom: 24 }} />);
+    render(
+      <ProPageHeader
+        title="资产中心"
+        className="custom-page-header"
+        style={{ marginBottom: 24 }}
+      />,
+    );
 
     expect(screen.getByTestId('pro-page-header--page-header')).toHaveClass('custom-page-header');
     expect(screen.getByTestId('pro-page-header--page-header')).toHaveStyle({
       marginBottom: '24px',
     });
   });
-});
 
+  it('supports title and subtitle style customization', () => {
+    render(
+      <ProPageHeader
+        title="资产中心"
+        titleClassName="custom-title"
+        titleStyle={{ color: 'rgb(255, 0, 0)' }}
+        subTitle="总览页面"
+        subTitleClassName="custom-sub-title"
+        subTitleStyle={{ fontSize: 18 }}
+      />,
+    );
+
+    const titleNode = screen.getByTestId('pro-page-header--title');
+    const subTitleNode = screen.getByTestId('pro-page-header--sub-title');
+
+    expect(titleNode).toHaveClass('custom-title');
+    expect(titleNode).toHaveStyle({ color: 'rgb(255, 0, 0)' });
+    expect(subTitleNode).toHaveClass('custom-sub-title');
+    expect(subTitleNode).toHaveStyle({ fontSize: '18px' });
+  });
+});

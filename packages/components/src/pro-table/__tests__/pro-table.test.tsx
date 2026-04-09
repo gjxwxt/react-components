@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
+import type { SearchFormField } from '../../search-form';
 import { ProTable, type ProTableActionRef } from '..';
 
 type DemoRow = {
@@ -278,6 +279,64 @@ describe('ProTable', () => {
     });
   });
 
+  it('derives column keys from string dataIndex for visibility and persistence', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={
+          [
+            { title: '名称', dataIndex: 'name' as const },
+            { title: '状态', dataIndex: 'status' as const },
+          ] as unknown as typeof columns
+        }
+        dataSource={dataSource}
+        columnPersistenceKey="auto-key-columns"
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
+    fireEvent.click(await screen.findByRole('checkbox', { name: '状态' }));
+
+    await waitFor(() => {
+      expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+      expect(JSON.parse(window.localStorage.getItem('auto-key-columns') ?? '{}')).toEqual({
+        visibleKeys: ['name'],
+        fixedStates: {
+          name: 'none',
+          status: 'none',
+        },
+      });
+    });
+  });
+
+  it('supports fixing columns from setting panel and resetting to defaults', async () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        scroll={{ x: 600 }}
+        columnPersistenceKey="pro-table-columns"
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
+    await screen.findByRole('group', { name: '列设置面板' });
+    fireEvent.click(await screen.findByTestId('pro-table--column-setting-fixed-status-left'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '状态' })).toHaveClass(
+        'ant-table-cell-fix-left',
+      );
+    });
+
+    fireEvent.click(screen.getByTestId('pro-table-column-setting-reset--button'));
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '状态' })).not.toHaveClass(
+        'ant-table-cell-fix-left',
+      );
+    });
+  });
+
   it('keeps user column visibility choice after parent rerender', async () => {
     const onVisibleColumnKeysChange = vi.fn();
     const { rerender } = render(
@@ -489,6 +548,30 @@ describe('ProTable', () => {
     });
   });
 
+  it('allows searchForm.fields to partially override column-derived search fields', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={
+          [
+            {
+              title: '名称',
+              dataIndex: 'name' as const,
+              search: true,
+            },
+          ] as unknown as typeof columns
+        }
+        dataSource={dataSource}
+        searchForm={{
+          fields: [{ name: 'name', placeholder: '按名称筛选' } as SearchFormField],
+          columns: 2,
+        }}
+      />,
+    );
+
+    expect(screen.getByPlaceholderText('按名称筛选')).toBeInTheDocument();
+    expect(screen.getByLabelText('名称')).toBeInTheDocument();
+  });
+
   it('supports controlled visibleColumnKeys', () => {
     render(
       <ProTable<DemoRow> columns={columns} dataSource={dataSource} visibleColumnKeys={['name']} />,
@@ -510,6 +593,34 @@ describe('ProTable', () => {
 
     expect(screen.getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
     expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
+  });
+
+  it('restores fixed column states from persisted column settings', async () => {
+    window.localStorage.setItem(
+      'pro-table-columns',
+      JSON.stringify({
+        visibleKeys: ['name', 'status'],
+        fixedStates: {
+          name: 'none',
+          status: 'left',
+        },
+      }),
+    );
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        scroll={{ x: 600 }}
+        columnPersistenceKey="pro-table-columns"
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '状态' })).toHaveClass(
+        'ant-table-cell-fix-left',
+      );
+    });
   });
 
   it('restores visible columns from custom column persistence storage', () => {
@@ -572,7 +683,13 @@ describe('ProTable', () => {
     fireEvent.click(checkboxes[1]);
 
     await waitFor(() => {
-      expect(window.localStorage.getItem('pro-table-columns')).toBe(JSON.stringify(['name']));
+      expect(JSON.parse(window.localStorage.getItem('pro-table-columns') ?? '{}')).toEqual({
+        visibleKeys: ['name'],
+        fixedStates: {
+          name: 'none',
+          status: 'none',
+        },
+      });
     });
   });
 
@@ -599,8 +716,25 @@ describe('ProTable', () => {
     fireEvent.click(checkboxes[1]);
 
     await waitFor(() => {
-      expect(storage.setItem).toHaveBeenCalledWith('pro-table-columns', JSON.stringify(['name']));
-      expect(persisted.get('pro-table-columns')).toBe(JSON.stringify(['name']));
+      expect(storage.setItem).toHaveBeenLastCalledWith(
+        'pro-table-columns',
+        JSON.stringify({
+          visibleKeys: ['name'],
+          fixedStates: {
+            name: 'none',
+            status: 'none',
+          },
+        }),
+      );
+      expect(persisted.get('pro-table-columns')).toBe(
+        JSON.stringify({
+          visibleKeys: ['name'],
+          fixedStates: {
+            name: 'none',
+            status: 'none',
+          },
+        }),
+      );
     });
   });
 
@@ -621,7 +755,6 @@ describe('ProTable', () => {
       expect(screen.queryByRole('columnheader', { name: '状态' })).not.toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
     checkboxes = await screen.findAllByRole('checkbox', undefined, { timeout: 2000 });
     fireEvent.click(checkboxes[1]);
 
