@@ -206,6 +206,35 @@ describe('SideBar', () => {
     );
   });
 
+  it('uses the same hover tokens for parent submenu titles regardless of open or selected state', () => {
+    render(<SideBar title="场景导航" items={nestedItems} dataTestid="sidebar" />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((node) => node.textContent ?? '')
+      .join('\n')
+      .replace(/\s+/g, '');
+
+    expect(styleText).toContain(
+      '.ant-menu-submenu:not(.ant-menu-submenu-disabled)>.ant-menu-submenu-title:hover{background:var(--cvicse-sidebar-menu-parent-hover-bg)',
+    );
+    expect(styleText).toContain('color:var(--cvicse-sidebar-menu-parent-hover-text)');
+    expect(styleText).toContain(
+      '.ant-menu-submenu.ant-menu-submenu-open:not(.ant-menu-submenu-selected)>.ant-menu-submenu-title{background:var(--cvicse-sidebar-menu-parent-open-bg)',
+    );
+    expect(styleText).not.toContain(
+      '.ant-menu-submenu.ant-menu-submenu-selected>.ant-menu-submenu-title:hover',
+    );
+    expect(
+      styleText.indexOf(
+        '.ant-menu-submenu.ant-menu-submenu-open:not(.ant-menu-submenu-selected)>.ant-menu-submenu-title{background:var(--cvicse-sidebar-menu-parent-open-bg)',
+      ),
+    ).toBeLessThan(
+      styleText.indexOf(
+        '.ant-menu-submenu:not(.ant-menu-submenu-disabled)>.ant-menu-submenu-title:hover{background:var(--cvicse-sidebar-menu-parent-hover-bg)',
+      ),
+    );
+  });
+
   it('selects the first leaf menu item when nested items are provided in uncontrolled mode', () => {
     render(
       <SideBar

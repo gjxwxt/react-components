@@ -5,7 +5,7 @@ import { Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
-import { ProConfigProvider } from '../src/pro-config-provider';
+import { ProConfigProvider, proThemePresets } from '../src/pro-config-provider';
 import { ProPageHeader } from '../src/pro-page-header';
 import { SideBar } from '../src/side-bar';
 import { createObjectTypeDetail } from './story-type-detail';
@@ -253,6 +253,42 @@ const HEX_COLOR_PATTERN = /^#([\da-fA-F]{3}|[\da-fA-F]{6})$/;
 
 const isHexColorValue = (value: string): boolean => HEX_COLOR_PATTERN.test(value);
 
+type SideBarThemeKey = 'brand' | 'dark' | 'light';
+
+const getSideBarThemeValues = (themeKey: SideBarThemeKey): Record<string, string> => {
+  const presetVariables = proThemePresets[themeKey]?.cssVariables ?? {};
+
+  return Object.fromEntries(
+    sideBarThemeVariables.map((item) => [
+      item.key,
+      String(presetVariables[item.key as keyof typeof presetVariables] ?? item.initialValue),
+    ]),
+  );
+};
+
+const sideBarThemeGuideVariableKeys = new Set([
+  '--cvicse-theme-sidebar-bg',
+  '--cvicse-theme-sidebar-border-color',
+  '--cvicse-theme-sidebar-header-text',
+  '--cvicse-theme-sidebar-menu-text',
+  '--cvicse-theme-sidebar-menu-parent-hover-bg',
+  '--cvicse-theme-sidebar-menu-parent-hover-text',
+  '--cvicse-theme-sidebar-menu-parent-open-bg',
+  '--cvicse-theme-sidebar-menu-parent-open-text',
+  '--cvicse-theme-sidebar-menu-child-hover-bg',
+  '--cvicse-theme-sidebar-menu-child-hover-text',
+  '--cvicse-theme-sidebar-menu-child-selected-bg',
+  '--cvicse-theme-sidebar-menu-child-selected-text',
+  '--cvicse-theme-sidebar-menu-disabled-bg',
+  '--cvicse-theme-sidebar-menu-disabled-text',
+  '--cvicse-theme-sidebar-footer-toggle-hover-bg',
+  '--cvicse-theme-sidebar-footer-toggle-hover-text',
+]);
+
+const sideBarThemeGuideVariables = sideBarThemeVariables.filter((item) =>
+  sideBarThemeGuideVariableKeys.has(item.key),
+);
+
 const meta = {
   title: '导航/SideBar-侧边栏',
   component: SideBar,
@@ -459,7 +495,7 @@ export const InteractionRegression: Story = {
 export const ThemePresets: Story = {
   name: '主题预设',
   render: () => {
-    const [themeKey, setThemeKey] = React.useState<'brand' | 'dark' | 'light'>('brand');
+    const [themeKey, setThemeKey] = React.useState<SideBarThemeKey>('brand');
 
     return (
       <ProConfigProvider themeKey={themeKey}>
@@ -506,12 +542,16 @@ const [themeKey, setThemeKey] = useState<'brand' | 'dark' | 'light'>('brand');
 export const ThemeCustomizeGuide: Story = {
   name: '主题自定义指南（业务接入）',
   render: () => {
-    const [themeKey, setThemeKey] = React.useState<'brand' | 'dark' | 'light'>('brand');
+    const [themeKey, setThemeKey] = React.useState<SideBarThemeKey>('brand');
     const [overrideScope, setOverrideScope] = React.useState<'global' | 'local'>('local');
     const [antdPrimary, setAntdPrimary] = React.useState('#3a7bff');
     const [cssVariableValues, setCssVariableValues] = React.useState<Record<string, string>>(() =>
-      Object.fromEntries(sideBarThemeVariables.map((item) => [item.key, item.initialValue])),
+      getSideBarThemeValues('brand'),
     );
+
+    React.useEffect(() => {
+      setCssVariableValues(getSideBarThemeValues(themeKey));
+    }, [themeKey]);
 
     const updateVariable = (key: string, nextValue: string) => {
       setCssVariableValues((prev) => ({
@@ -520,10 +560,17 @@ export const ThemeCustomizeGuide: Story = {
       }));
     };
 
+    const guideCssVariableValues = Object.fromEntries(
+      sideBarThemeGuideVariables.map((item) => [item.key, cssVariableValues[item.key]]),
+    ) as Record<string, string>;
     const globalCssVariables =
-      overrideScope === 'global' ? (cssVariableValues as Record<`--${string}`, string>) : undefined;
+      overrideScope === 'global'
+        ? (guideCssVariableValues as Record<`--${string}`, string>)
+        : undefined;
     const localStyle =
-      overrideScope === 'local' ? (cssVariableValues as unknown as React.CSSProperties) : undefined;
+      overrideScope === 'local'
+        ? (guideCssVariableValues as unknown as React.CSSProperties)
+        : undefined;
 
     const snippet = `<ProConfigProvider
   themeKey="${themeKey}"
@@ -603,58 +650,74 @@ export const ThemeCustomizeGuide: Story = {
           </Space>
         </div>
 
-        <ProCard header="SideBar 语义变量清单（可直接改）">
-          <div style={{ display: 'grid', gap: 8 }}>
-            {sideBarThemeVariables.map((item) => {
-              const variableValue = cssVariableValues[item.key];
-              const canUseColorPicker = isHexColorValue(variableValue);
+        <ProCard header="SideBar 推荐语义变量清单（常用）">
+          <div style={{ display: 'grid', gap: 12 }}>
+            <div
+              style={{
+                padding: '10px 12px',
+                borderRadius: 8,
+                background: '#f6f9fc',
+                color: '#4b5563',
+                fontSize: 13,
+                lineHeight: 1.6,
+              }}
+            >
+              当前面板只展示业务最常改的主题变量。像
+              <code>parent-child-selected-open/closed</code> 这类细分状态仍由组件内部语义链路兜底，
+              一般不需要业务逐项覆盖。
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {sideBarThemeGuideVariables.map((item) => {
+                const variableValue = cssVariableValues[item.key];
+                const canUseColorPicker = isHexColorValue(variableValue);
 
-              return (
-                <div
-                  key={item.key}
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'minmax(240px, 1.6fr) minmax(220px, 1fr) auto',
-                    gap: 12,
-                    alignItems: 'center',
-                    padding: '8px 10px',
-                    border: '1px solid #e5eaf3',
-                    borderRadius: 8,
-                  }}
-                >
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{item.label}</div>
-                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>
-                      <code>{item.key}</code> · {item.recommendedLayer}
+                return (
+                  <div
+                    key={item.key}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'minmax(240px, 1.6fr) minmax(220px, 1fr) auto',
+                      gap: 12,
+                      alignItems: 'center',
+                      padding: '8px 10px',
+                      border: '1px solid #e5eaf3',
+                      borderRadius: 8,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600 }}>{item.label}</div>
+                      <div style={{ fontSize: 12, color: '#5f6b7a' }}>
+                        <code>{item.key}</code> · {item.recommendedLayer}
+                      </div>
+                      <div style={{ fontSize: 12, color: '#5f6b7a' }}>{item.description}</div>
                     </div>
-                    <div style={{ fontSize: 12, color: '#5f6b7a' }}>{item.description}</div>
-                  </div>
-                  <code>{variableValue}</code>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    {canUseColorPicker ? (
+                    <code>{variableValue}</code>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      {canUseColorPicker ? (
+                        <input
+                          type="color"
+                          value={variableValue}
+                          onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                        />
+                      ) : null}
                       <input
-                        type="color"
+                        type="text"
                         value={variableValue}
                         onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
+                        style={{
+                          width: canUseColorPicker ? 118 : 164,
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                          padding: '4px 6px',
+                          borderRadius: 6,
+                          border: '1px solid #d0d7e2',
+                        }}
                       />
-                    ) : null}
-                    <input
-                      type="text"
-                      value={variableValue}
-                      onChange={(e) => updateVariable(item.key, e.currentTarget.value)}
-                      style={{
-                        width: canUseColorPicker ? 118 : 164,
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                        padding: '4px 6px',
-                        borderRadius: 6,
-                        border: '1px solid #d0d7e2',
-                      }}
-                    />
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </ProCard>
 
@@ -707,21 +770,19 @@ export const ThemeCustomizeGuide: Story = {
   theme={{ token: { colorPrimary: '#3a7bff' } }}
   cssVariables={{
     '--cvicse-theme-sidebar-bg': '#1171ff',
-    '--cvicse-theme-sidebar-menu-parent-closed-bg': 'transparent',
-    '--cvicse-theme-sidebar-menu-parent-closed-text': '#ffffff',
+    '--cvicse-theme-sidebar-border-color': '#1171ff',
+    '--cvicse-theme-sidebar-header-text': '#ffffff',
+    '--cvicse-theme-sidebar-menu-text': '#ffffff',
     '--cvicse-theme-sidebar-menu-parent-hover-bg': '#eaf3ff',
     '--cvicse-theme-sidebar-menu-parent-hover-text': '#0050b3',
-    '--cvicse-theme-sidebar-menu-parent-child-selected-open-bg': '#237cff',
-    '--cvicse-theme-sidebar-menu-parent-child-selected-open-text': '#ffffff',
+    '--cvicse-theme-sidebar-menu-parent-open-bg': '#237cff',
+    '--cvicse-theme-sidebar-menu-parent-open-text': '#ffffff',
     '--cvicse-theme-sidebar-menu-child-hover-bg': '#eaf3ff',
     '--cvicse-theme-sidebar-menu-child-hover-text': '#0050b3',
     '--cvicse-theme-sidebar-menu-child-selected-bg': '#f0f5ff',
     '--cvicse-theme-sidebar-menu-child-selected-text': '#237cff',
-    '--cvicse-theme-sidebar-menu-child-selected-hover-bg': '#f0f5ff',
-    '--cvicse-theme-sidebar-menu-child-selected-hover-text': '#237cff',
     '--cvicse-theme-sidebar-menu-disabled-bg': '#eaf3ff',
     '--cvicse-theme-sidebar-menu-disabled-text': '#8c8c8c',
-    '--cvicse-theme-sidebar-footer-toggle-text': '#ffffff',
     '--cvicse-theme-sidebar-footer-toggle-hover-bg': 'rgba(255, 255, 255, 0.16)',
     '--cvicse-theme-sidebar-footer-toggle-hover-text': '#ffffff',
   }}

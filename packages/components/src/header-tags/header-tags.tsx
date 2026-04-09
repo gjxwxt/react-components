@@ -40,8 +40,6 @@ export interface HeaderTagsProps {
   defaultActivePath?: string;
   /** 页签标题最大宽度，默认 220 */
   tabMaxWidth?: number | string;
-  /** 关闭按钮展示策略，默认 always */
-  closeIconVisibility?: 'always' | 'hover';
   /** 横向溢出处理模式，默认 native */
   overflowMode?: 'native' | 'buttons';
   /** 两侧滚动按钮每次滚动距离，默认 160 */
@@ -142,7 +140,6 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       activePath,
       defaultActivePath,
       tabMaxWidth = 220,
-      closeIconVisibility = 'always',
       overflowMode = 'native',
       overflowStep,
       dataTestid,
@@ -481,15 +478,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           const tabKey = pathToKey.get(item.path) ?? createSafeTabKey(item.path);
           const label = (
             <span
-              className={cx(
-                styles.tabLabel,
-                closeIconVisibility === 'hover' && !item.affix
-                  ? styles.tabLabelHoverClosable
-                  : undefined,
-              )}
-              data-hover-close-balance={
-                closeIconVisibility === 'hover' && !item.affix ? 'true' : undefined
-              }
+              className={styles.tabLabel}
               data-testid={createTestId(scope, `tab-label-${index}`)}
             >
               {getIconNode(item.icon)}
@@ -510,7 +499,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
             closable: !item.affix,
           };
         }),
-      [cx, mergedRoutes, pathToKey, scope, styles, tabTitleMaxWidth, closeIconVisibility],
+      [cx, mergedRoutes, pathToKey, scope, styles, tabTitleMaxWidth],
     );
 
     const defaultMoreNode = (
@@ -588,7 +577,6 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
         ref={ref}
         className={cx(styles.root, className)}
         data-testid={createTestId(scope, 'container')}
-        data-close-icon-visibility={closeIconVisibility}
         data-overflow-mode={overflowMode}
         onContextMenuCapture={
           enableContextMenu
@@ -614,11 +602,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       >
         <div ref={tabsHostRef} className={styles.tabsHost}>
           <Tabs
-            className={cx(
-              styles.tabs,
-              overflowMode === 'buttons' && styles.tabsWithScrollButtons,
-              closeIconVisibility === 'hover' && styles.tabsCloseIconOnHover,
-            )}
+            className={cx(styles.tabs, overflowMode === 'buttons' && styles.tabsWithScrollButtons)}
             hideAdd
             type="editable-card"
             activeKey={activeKey}

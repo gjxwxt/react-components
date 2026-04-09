@@ -1,13 +1,36 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
+const menuPropsSpy = vi.hoisted(() => vi.fn());
+
+vi.mock('antd', async () => {
+  const ReactModule = await vi.importActual<typeof import('react')>('react');
+  const actual = await vi.importActual<typeof import('antd')>('antd');
+  type AntdMenuProps = React.ComponentProps<typeof actual.Menu>;
+  type AntdMenuRef = React.ElementRef<typeof actual.Menu>;
+  const Menu = ReactModule.forwardRef<AntdMenuRef, AntdMenuProps>((props, ref) => {
+    menuPropsSpy(props);
+    return ReactModule.createElement(actual.Menu, { ...props, ref });
+  });
+
+  Menu.displayName = 'AntdMenuSpy';
+
+  return {
+    ...actual,
+    Menu,
+  };
+});
+
 import { ProNavigation } from '..';
 
 describe('ProNavigation', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    menuPropsSpy.mockClear();
+  });
 
   it('renders menu items', () => {
     render(
@@ -257,6 +280,25 @@ describe('ProNavigation', () => {
     expect(popupStyleTag?.textContent).toContain('.cvicse-pro-navigation-popup-');
     expect(popupStyleTag?.textContent).toContain(
       '--cvicse-pro-navigation-menu-selected-text: var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)));',
+    );
+  });
+
+  it('passes popup theme class to the overflowed menu panel', () => {
+    render(
+      <ProNavigation
+        data={Array.from({ length: 12 }, (_, index) => ({
+          title: `导航 ${index + 1}`,
+          url: `/nav-${index + 1}`,
+        }))}
+      />,
+    );
+
+    const horizontalMenuCall = menuPropsSpy.mock.calls.find(
+      ([props]) => props.mode === 'horizontal',
+    )?.[0];
+
+    expect(horizontalMenuCall?.overflowedIndicatorPopupClassName).toContain(
+      'cvicse-pro-navigation-popup-',
     );
   });
 

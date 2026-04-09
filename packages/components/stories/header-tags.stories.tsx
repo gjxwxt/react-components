@@ -120,11 +120,6 @@ const meta: Meta<typeof HeaderTags> = {
       control: 'text',
       description: '页签标题最大宽度，默认 220',
     },
-    closeIconVisibility: {
-      control: 'radio',
-      options: ['always', 'hover'],
-      description: '关闭按钮展示策略',
-    },
     overflowMode: {
       control: 'radio',
       options: ['native', 'buttons'],
@@ -295,25 +290,6 @@ const manyRoutes = Array.from({ length: 24 }, (_, i) => ({
       </Space>
     );
   },
-};
-
-export const Hover显示关闭按钮: Story = {
-  parameters: {
-    docs: {
-      source: {
-        code: `
-<HeaderTags
-  routes={defaultRoutes}
-  activePath="/assets"
-  closeIconVisibility="hover"
-/>;
-`,
-      },
-    },
-  },
-  render: () => (
-    <HeaderTags routes={defaultRoutes} activePath="/assets" closeIconVisibility="hover" />
-  ),
 };
 
 export const RouteIcon直传组件: Story = {

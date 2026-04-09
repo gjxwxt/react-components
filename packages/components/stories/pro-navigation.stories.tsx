@@ -201,7 +201,7 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-menu-hover-text': '#ffffff',
     '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
     '--cvicse-theme-navigation-menu-selected-text': '#ffffff',
-    '--cvicse-theme-navigation-menu-selected-bg': 'rgba(255, 255, 255, 0.18)',
+    '--cvicse-theme-navigation-menu-selected-bg': 'transparent',
     '--cvicse-theme-navigation-menu-disabled-text': 'rgba(255, 255, 255, 0.45)',
     '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
     '--cvicse-theme-navigation-action-text': '#ffffff',
@@ -681,6 +681,27 @@ export const 主题自定义指南: Story = {
 
     return (
       <div style={{ display: 'grid', gap: 16, padding: 16 }}>
+        <ProConfigProvider themeKey={themeKey} cssVariables={globalCssVariables}>
+          <div style={{ display: 'grid', gap: 12, ...(localStyle ?? {}) }}>
+            <ProNavigation
+              data={defaultMenus}
+              activeKey={activeKey}
+              onSelect={({ key }) => setActiveKey(String(key))}
+              actions={[
+                { key: 'search', type: 'search' },
+                { key: 'divider', type: 'divider' },
+                { key: 'refresh', type: 'refresh' },
+              ]}
+              user={{
+                name: '管理员',
+                menuItems: [{ key: 'logout', label: '退出登录', danger: true }],
+              }}
+            />
+            <ProCard header="预览反馈" shadow="never">
+              <Tag color="blue">当前菜单：{activeKey}</Tag>
+            </ProCard>
+          </div>
+        </ProConfigProvider>
         <ProCard header="怎么选：antd token 还是导航语义变量">
           <div style={{ display: 'grid', gap: 8 }}>
             <div>
@@ -781,28 +802,6 @@ export const 主题自定义指南: Story = {
             })}
           </div>
         </ProCard>
-
-        <ProConfigProvider themeKey={themeKey} cssVariables={globalCssVariables}>
-          <div style={{ display: 'grid', gap: 12, ...(localStyle ?? {}) }}>
-            <ProNavigation
-              data={defaultMenus}
-              activeKey={activeKey}
-              onSelect={({ key }) => setActiveKey(String(key))}
-              actions={[
-                { key: 'search', type: 'search' },
-                { key: 'divider', type: 'divider' },
-                { key: 'refresh', type: 'refresh' },
-              ]}
-              user={{
-                name: '管理员',
-                menuItems: [{ key: 'logout', label: '退出登录', danger: true }],
-              }}
-            />
-            <ProCard header="预览反馈" shadow="never">
-              <Tag color="blue">当前菜单：{activeKey}</Tag>
-            </ProCard>
-          </div>
-        </ProConfigProvider>
 
         <ProCard header="可复制接入代码">
           <pre

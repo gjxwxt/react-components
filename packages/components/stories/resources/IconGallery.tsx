@@ -1,5 +1,5 @@
 import React from 'react';
-import { message } from 'antd';
+import { message, Popover } from 'antd';
 
 import './icon-gallery.css';
 
@@ -64,6 +64,26 @@ const LazyPreview: React.FC<{ item: IconItem }> = ({ item }) => {
   );
 };
 
+const IconPreviewPanel: React.FC<{ item: IconItem }> = ({ item }) => {
+  return (
+    <div className="icon-gallery-panel">
+      <div className="icon-gallery-panel-preview">
+        {item.fontClass ? (
+          <i className={`c-iconfont ${item.fontClass}`} />
+        ) : item.rawSvg ? (
+          <div
+            className="icon-gallery-panel-inline-svg"
+            dangerouslySetInnerHTML={{ __html: item.rawSvg }}
+          />
+        ) : (
+          <img src={item.src} alt={item.name} />
+        )}
+      </div>
+      <div className="icon-gallery-panel-name">{item.name}</div>
+    </div>
+  );
+};
+
 export const IconGallery: React.FC<IconGalleryProps> = ({ items }) => {
   const [keyword, setKeyword] = React.useState('');
   const normalizedKeyword = keyword.trim().toLowerCase();
@@ -96,23 +116,31 @@ export const IconGallery: React.FC<IconGalleryProps> = ({ items }) => {
       <div className="icon-gallery-tip">点击卡片可复制示例代码</div>
       <div className="icon-gallery-grid">
         {filteredItems.map((item) => (
-          <div
+          <Popover
             key={`${item.name}-${item.src}-${item.fontClass ?? ''}`}
-            className="icon-gallery-card"
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              void copySnippet(item.snippet);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                void copySnippet(item.snippet);
-              }
-            }}
+            content={<IconPreviewPanel item={item} />}
+            placement="top"
+            overlayClassName="icon-gallery-popover"
+            trigger="hover"
+            mouseLeaveDelay={0}
           >
-            <LazyPreview item={item} />
-            <div className="icon-gallery-name">{item.name}</div>
-          </div>
+            <div
+              className="icon-gallery-card"
+              role="button"
+              tabIndex={0}
+              onClick={() => {
+                void copySnippet(item.snippet);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  void copySnippet(item.snippet);
+                }
+              }}
+            >
+              <LazyPreview item={item} />
+              <div className="icon-gallery-name">{item.name}</div>
+            </div>
+          </Popover>
         ))}
       </div>
       {filteredItems.length === 0 ? <div className="icon-gallery-empty">未找到匹配图标</div> : null}

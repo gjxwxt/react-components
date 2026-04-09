@@ -261,7 +261,6 @@ export interface HeaderTagsLocale {
 export interface HeaderTagsProps {
   activePath?: string;
   className?: string;
-  closeIconVisibility?: 'always' | 'hover';
   dataTestid?: string;
   defaultActivePath?: string;
   defaultRoutes?: HeaderTagRoute[];

@@ -269,6 +269,12 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
         --cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);
         --cvicse-pro-navigation-menu-disabled-text: var(--cvicse-theme-navigation-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf));
         --cvicse-pro-navigation-menu-disabled-bg: var(--cvicse-theme-navigation-menu-disabled-bg, transparent);
+        --cvicse-pro-navigation-menu-popup-hover-text: var(--cvicse-theme-navigation-menu-popup-hover-text, var(--cvicse-pro-navigation-menu-hover-text));
+        --cvicse-pro-navigation-menu-popup-hover-bg: var(--cvicse-theme-navigation-menu-popup-hover-bg, var(--cvicse-pro-navigation-menu-hover-bg));
+        --cvicse-pro-navigation-menu-popup-selected-text: var(--cvicse-theme-navigation-menu-popup-selected-text, var(--cvicse-pro-navigation-menu-selected-text));
+        --cvicse-pro-navigation-menu-popup-selected-bg: var(--cvicse-theme-navigation-menu-popup-selected-bg, var(--cvicse-pro-navigation-menu-selected-bg));
+        --cvicse-pro-navigation-menu-popup-disabled-text: var(--cvicse-theme-navigation-menu-popup-disabled-text, var(--cvicse-pro-navigation-menu-disabled-text));
+        --cvicse-pro-navigation-menu-popup-disabled-bg: var(--cvicse-theme-navigation-menu-popup-disabled-bg, var(--cvicse-pro-navigation-menu-disabled-bg));
       }
     `,
     [headerBgColor, popupThemeClassName],
@@ -427,6 +433,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
             selectedKeys={selectedKeys}
             onSelect={handleMenuSelect}
             items={items}
+            overflowedIndicatorPopupClassName={popupClassName}
           />
         </div>
       ) : (

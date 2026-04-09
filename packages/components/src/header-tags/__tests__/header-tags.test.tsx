@@ -228,12 +228,11 @@ describe('HeaderTags', () => {
     }
   });
 
-  it('marks close icon visibility mode on container', () => {
-    render(<HeaderTags routes={routes} activePath="/assets" closeIconVisibility="hover" />);
+  it('does not expose deprecated close icon visibility markers on container', () => {
+    render(<HeaderTags routes={routes} activePath="/assets" />);
 
-    expect(screen.getByTestId('header-tags--container')).toHaveAttribute(
+    expect(screen.getByTestId('header-tags--container')).not.toHaveAttribute(
       'data-close-icon-visibility',
-      'hover',
     );
   });
 });
