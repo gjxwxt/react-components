@@ -56,6 +56,8 @@ export interface HeaderTagsProps {
   className?: string;
   /** 是否开启右键菜单；默认 true */
   enableContextMenu?: boolean;
+  /** 是否始终显示关闭按钮，默认 false（仅在 hover 时显示） */
+  showCloseButtonAlways?: boolean;
   /** 自定义渲染更多操作区域 */
   renderMore?: (nodes: {
     /** 默认的菜单项配置 */
@@ -148,6 +150,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       onCommand,
       className,
       enableContextMenu = true,
+      showCloseButtonAlways = false,
       renderMore,
     },
     ref,
@@ -605,7 +608,11 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       >
         <div ref={tabsHostRef} className={styles.tabsHost}>
           <Tabs
-            className={cx(styles.tabs, overflowMode === 'buttons' && styles.tabsWithScrollButtons)}
+            className={cx(
+              styles.tabs,
+              overflowMode === 'buttons' && styles.tabsWithScrollButtons,
+              showCloseButtonAlways && styles.tabsShowCloseButtonAlways,
+            )}
             hideAdd
             type="editable-card"
             activeKey={activeKey}

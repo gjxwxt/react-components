@@ -39,7 +39,9 @@ describe('generate-component script', () => {
     const output = runGenerator(workspace, ['Grid', '--dry-run']);
 
     expect(output).toContain('component: Grid');
-    expect(output).toContain('[dry-run] write: src/grid/grid.tsx');
+    // Normalize path separators for cross-platform compatibility
+    const normalizedOutput = output.replace(/\\/g, '/');
+    expect(normalizedOutput).toContain('[dry-run] write: src/grid/grid.tsx');
   });
 
   it('generates an atomic scaffold without cross-component dependencies', () => {

@@ -47,7 +47,7 @@ function resolveRuntimeEnvironment(env?: RuntimeEnvironment): RuntimeEnvironment
   }
 
   return {
-    window: typeof window !== 'undefined' ? window : undefined,
+    window: typeof window !== 'undefined' ? (window as unknown as WindowLike) : undefined,
     document: typeof document !== 'undefined' ? document : undefined,
   };
 }
@@ -112,7 +112,8 @@ export function cancelScheduledFrame(
     return;
   }
 
-  const clearTimeoutFn: ClearTimeoutLike = runtime.window?.clearTimeout ?? globalThis.clearTimeout;
+  const clearTimeoutFn = (runtime.window?.clearTimeout ??
+    globalThis.clearTimeout) as ClearTimeoutLike;
   clearTimeoutFn(handle.id as TimeoutHandle);
 }
 

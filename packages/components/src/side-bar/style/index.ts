@@ -10,9 +10,7 @@ export const useStyles = createStyles(({ css, token }) => {
       && .ant-menu-item,
       && .ant-menu-submenu-title {
         position: relative;
-        transition:
-          background-color 150ms ease,
-          color 150ms ease;
+        transition: none ${important}; /* 禁用所有过渡动画 */
       }
 
       && .ant-menu-item {
@@ -135,6 +133,14 @@ export const useStyles = createStyles(({ css, token }) => {
         border-inline-end: none !important;
       }
 
+      /* 禁用弹出菜单的过渡动画 */
+      .ant-menu-item,
+      .ant-menu-submenu-title,
+      .ant-menu-submenu-arrow,
+      .ant-menu-title-content {
+        transition: none !important;
+      }
+
       ${createMenuStateStyles(true)}
     `,
     root: css`
@@ -219,6 +225,20 @@ export const useStyles = createStyles(({ css, token }) => {
       overflow: auto;
       padding: ${token.paddingXS}px 0;
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* 禁用 Menu 内部的所有过渡动画 */
+      && .ant-menu-item,
+      && .ant-menu-submenu-title,
+      && .ant-menu-submenu-arrow,
+      && .ant-menu-title-content {
+        transition: none !important;
+      }
+
+      /* 确保折叠状态立即生效 */
+      && .ant-menu-inline-collapsed .ant-menu-item,
+      && .ant-menu-inline-collapsed .ant-menu-submenu-title {
+        padding-inline-end: 0 !important;
+      }
     `,
     menuWrapCollapsed: css`
       padding-top: ${token.paddingXXS}px;

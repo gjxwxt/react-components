@@ -894,6 +894,66 @@ describe('ProTable', () => {
     expect(onChange).toHaveBeenLastCalledWith([], [], expect.objectContaining({ type: 'none' }));
   });
 
+  it('supports custom tableAlertRender and tableAlertOptionRender compatibility props', () => {
+    const onChange = vi.fn();
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'], onChange }}
+        tableAlertRender={({ selectedRowKeys, selectedRows }) => (
+          <span>
+            兼容提示：{selectedRowKeys.length}/{selectedRows.length}
+          </span>
+        )}
+        tableAlertOptionRender={({ onCleanSelected }) => (
+          <button type="button" onClick={onCleanSelected}>
+            兼容清空
+          </button>
+        )}
+      />,
+    );
+
+    expect(screen.getByText('兼容提示：1/1')).toBeInTheDocument();
+    expect(screen.getByText('兼容清空')).toBeInTheDocument();
+    expect(screen.queryByText('已选择 1 项')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('兼容清空'));
+    expect(onChange).toHaveBeenLastCalledWith([], [], expect.objectContaining({ type: 'none' }));
+  });
+
+  it('hides selection alert area when tableAlertRender and tableAlertOptionRender are false', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        tableAlertRender={false}
+        tableAlertOptionRender={false}
+      />,
+    );
+
+    expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+  });
+
+  it('hides selection alert area when custom alert render callbacks return false', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        tableAlertRender={() => false}
+        tableAlertOptionRender={() => false}
+      />,
+    );
+
+    expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+  });
+
   it('provides standardized batch context in controlled mode', () => {
     const onBatchClick = vi.fn();
     render(

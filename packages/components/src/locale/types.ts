@@ -18,6 +18,12 @@ export interface ProFormLocale {
   noText: string;
 }
 
+// ─── ProFormList ───────────────────────────────────────────
+export interface ProFormListLocale {
+  addText: string;
+  removeText: string;
+}
+
 // ─── ProDialog ─────────────────────────────────────────────
 export interface ProDialogLocale {
   okText: string;
@@ -137,6 +143,7 @@ export interface ProComponentsLocale {
   locale: string;
   antd?: AntdLocale;
   ProForm: ProFormLocale;
+  ProFormList: ProFormListLocale;
   ProDialog: ProDialogLocale;
   SearchForm: SearchFormLocale;
   ProSteps: ProStepsLocale;

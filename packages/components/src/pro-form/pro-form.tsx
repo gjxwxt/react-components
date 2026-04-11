@@ -22,6 +22,7 @@ import {
   ProComponentsConfigContext,
   type ProComponentRegistry,
 } from '../pro-config-provider/index.js';
+import { ProFormList } from '../pro-form-list/index.js';
 import {
   getValueAtNamePath,
   hasValueAtNamePath,
@@ -160,7 +161,7 @@ export interface ProFormRef {
  */
 export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'fields'> {
   /** 结构化的字段定义数组，将依此顺序自动渲染表单项 */
-  fields: ProFormField[];
+  fields?: ProFormField[];
   /** 复杂的源、目标字段之间的联动规则配置数组 */
   dependencies?: ProFormDependency[];
   /** 扩展或覆盖局部的自定义组件注册表，通过 type 指定后自动映射渲染 */
@@ -402,7 +403,7 @@ const INITIAL_SOURCE_VALUE = Symbol('initial-source-value');
 
 const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   {
-    fields,
+    fields = [],
     dependencies = [],
     componentRegistry,
     readonly = false,
@@ -866,6 +867,10 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   );
 };
 
-export const ProForm = React.forwardRef<ProFormRef, ProFormProps>(ProFormInner);
+export const ProForm = Object.assign(React.forwardRef<ProFormRef, ProFormProps>(ProFormInner), {
+  Item: Form.Item,
+  List: ProFormList,
+  useForm: Form.useForm,
+});
 
 ProForm.displayName = 'ProForm';

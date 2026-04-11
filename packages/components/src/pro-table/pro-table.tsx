@@ -61,6 +61,14 @@ export interface ProTableBatchActionContext {
   refresh: () => void;
 }
 
+export interface ProTableAlertRenderContext<
+  T extends object = Record<string, unknown>,
+> extends ProTableBatchActionContext {
+  selectedRows: T[];
+  /** 兼容 @ant-design/pro-table 旧参数命名 */
+  onCleanSelected: () => void;
+}
+
 export interface ProTableBatchAction {
   key: string;
   label: React.ReactNode;
@@ -201,6 +209,22 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   selectionPayloadKeys?: Array<Extract<keyof T, string>>;
   /** 是否显示选中提示栏（仅 rowSelection 生效） */
   showSelectionAlert?: boolean;
+  /**
+   * 兼容 @ant-design/pro-table 的选中提示区内容渲染
+   * - 传 `false` 可隐藏左侧提示内容
+   * - 不传时使用默认“已选择 X 项”
+   */
+  tableAlertRender?:
+    | false
+    | ((context: ProTableAlertRenderContext<T>) => React.ReactNode | null | undefined);
+  /**
+   * 兼容 @ant-design/pro-table 的选中提示区右侧操作渲染
+   * - 传 `false` 可隐藏右侧操作内容
+   * - 不传时使用默认“清空选择”
+   */
+  tableAlertOptionRender?:
+    | false
+    | ((context: ProTableAlertRenderContext<T>) => React.ReactNode | null | undefined);
   /** 表格密度变化回调 */
   onTableSizeChange?: (size: ProTableSize) => void;
   /** 页码发生变化时的回调 */
@@ -385,6 +409,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   actionRef,
   selectionPayloadKeys,
   showSelectionAlert = true,
+  tableAlertRender,
+  tableAlertOptionRender,
   onTableSizeChange,
   onPageChange,
   onPageSizeChange,
@@ -1103,6 +1129,83 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     [clearSelection, handleRefresh, mergedSelectedRowKeys, selectedPayloadsForContext],
   );
 
+  const selectedRowsForAlert = React.useMemo<T[]>(() => {
+    if (!mergedSelectedRowKeys.length) {
+      return [];
+    }
+
+    const recordMap = request ? currentRecordMap : (allLocalRecordMap ?? currentRecordMap);
+    return mergedSelectedRowKeys
+      .map((key) => recordMap.get(key))
+      .filter((record): record is T => record !== undefined);
+  }, [allLocalRecordMap, currentRecordMap, mergedSelectedRowKeys, request]);
+
+  const alertRenderContext = React.useMemo<ProTableAlertRenderContext<T>>(
+    () => ({
+      ...batchActionContext,
+      selectedRows: selectedRowsForAlert,
+      onCleanSelected: clearSelection,
+    }),
+    [batchActionContext, clearSelection, selectedRowsForAlert],
+  );
+
+  const normalizeAlertNode = React.useCallback(
+    (node: React.ReactNode | null | undefined): React.ReactNode | null =>
+      typeof node === 'boolean' ? null : (node ?? null),
+    [],
+  );
+
+  const selectionAlertContent = React.useMemo<React.ReactNode | null>(() => {
+    if (tableAlertRender === false) {
+      return null;
+    }
+
+    if (typeof tableAlertRender === 'function') {
+      return normalizeAlertNode(tableAlertRender(alertRenderContext));
+    }
+
+    return <span>{locale.selectedCountText(mergedSelectedRowKeys.length)}</span>;
+  }, [
+    alertRenderContext,
+    locale,
+    mergedSelectedRowKeys.length,
+    normalizeAlertNode,
+    tableAlertRender,
+  ]);
+
+  const selectionAlertOptionContent = React.useMemo<React.ReactNode | null>(() => {
+    if (tableAlertOptionRender === false) {
+      return null;
+    }
+
+    if (typeof tableAlertOptionRender === 'function') {
+      return normalizeAlertNode(tableAlertOptionRender(alertRenderContext));
+    }
+
+    return (
+      <ProButton
+        type="link"
+        onClick={clearSelection}
+        dataTestid={createTestId(scope, 'selection-alert-clear')}
+      >
+        {locale.clearSelectionText}
+      </ProButton>
+    );
+  }, [
+    alertRenderContext,
+    clearSelection,
+    locale.clearSelectionText,
+    normalizeAlertNode,
+    scope,
+    tableAlertOptionRender,
+  ]);
+
+  const shouldRenderSelectionAlert =
+    showSelectionAlert &&
+    Boolean(rowSelection) &&
+    mergedSelectedRowKeys.length > 0 &&
+    (selectionAlertContent !== null || selectionAlertOptionContent !== null);
+
   const mergedRowSelection = React.useMemo<TableRowSelection<T> | undefined>(() => {
     if (!rowSelection) return undefined;
     const originalOnChange = rowSelection.onChange;
@@ -1307,16 +1410,10 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         </div>
       </header>
 
-      {showSelectionAlert && rowSelection && mergedSelectedRowKeys.length > 0 ? (
+      {shouldRenderSelectionAlert ? (
         <div className={styles.selectionAlert} data-testid={createTestId(scope, 'selection-alert')}>
-          <span>{locale.selectedCountText(mergedSelectedRowKeys.length)}</span>
-          <ProButton
-            type="link"
-            onClick={clearSelection}
-            dataTestid={createTestId(scope, 'selection-alert-clear')}
-          >
-            {locale.clearSelectionText}
-          </ProButton>
+          {selectionAlertContent}
+          {selectionAlertOptionContent}
         </div>
       ) : null}
 

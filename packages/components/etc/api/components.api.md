@@ -12,14 +12,19 @@ import type { ConfigProviderProps } from 'antd';
 import type { CSSProperties } from 'react';
 import type { DescriptionsProps } from 'antd';
 import type { DrawerProps } from 'antd';
+import type { EmptyProps } from 'antd';
 import type { FormInstance } from 'antd';
 import type { FormItemProps } from 'antd';
+import { FormListProps } from 'antd/es/form/FormList.js';
+import type { FormListProps as FormListProps_2 } from 'antd/es/form';
 import type { FormProps } from 'antd';
 import type { GetRef } from 'antd';
 import type { Locale } from 'antd/es/locale';
 import type { MenuProps } from 'antd';
 import { Modal } from 'antd';
 import type { ModalProps } from 'antd';
+import type { MouseEventHandler } from 'react';
+import type { NamePath } from 'antd/es/form/interface';
 import { default as React_2 } from 'react';
 import type { RefSelectProps } from 'antd/es/select';
 import type { SearchProps } from 'antd/es/input';
@@ -37,6 +42,8 @@ import type { TreeProps } from 'antd';
 import type { TreeSelectProps } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
 import type { UploadProps } from 'antd/es/upload/interface';
+import { useForm } from 'antd/es/form/Form.js';
+import { ValidateStatus } from 'antd/es/form/FormItem/index.js';
 
 // @public (undocumented)
 export const BatchUpload: React_2.FC<BatchUploadProps>;
@@ -140,6 +147,487 @@ export interface CardAction {
 }
 
 // @public (undocumented)
+export const DefaultEmptyIllustration: React_2.ForwardRefExoticComponent<
+  Pick<
+    DefaultEmptyIllustrationProps,
+    | 'string'
+    | 'alignmentBaseline'
+    | 'baselineShift'
+    | 'clipPath'
+    | 'clipRule'
+    | 'color'
+    | 'colorInterpolationFilters'
+    | 'cursor'
+    | 'cx'
+    | 'cy'
+    | 'd'
+    | 'direction'
+    | 'display'
+    | 'dominantBaseline'
+    | 'fill'
+    | 'fillOpacity'
+    | 'fillRule'
+    | 'filter'
+    | 'floodColor'
+    | 'floodOpacity'
+    | 'fontFamily'
+    | 'fontSize'
+    | 'fontSizeAdjust'
+    | 'fontStyle'
+    | 'fontVariant'
+    | 'fontWeight'
+    | 'height'
+    | 'imageRendering'
+    | 'letterSpacing'
+    | 'lightingColor'
+    | 'markerEnd'
+    | 'markerMid'
+    | 'markerStart'
+    | 'opacity'
+    | 'order'
+    | 'paintOrder'
+    | 'pointerEvents'
+    | 'r'
+    | 'rotate'
+    | 'rx'
+    | 'ry'
+    | 'scale'
+    | 'shapeRendering'
+    | 'stopColor'
+    | 'stopOpacity'
+    | 'stroke'
+    | 'strokeDasharray'
+    | 'strokeDashoffset'
+    | 'strokeLinecap'
+    | 'strokeLinejoin'
+    | 'strokeMiterlimit'
+    | 'strokeOpacity'
+    | 'strokeWidth'
+    | 'textAnchor'
+    | 'textRendering'
+    | 'transform'
+    | 'unicodeBidi'
+    | 'vectorEffect'
+    | 'visibility'
+    | 'width'
+    | 'wordSpacing'
+    | 'writingMode'
+    | 'x'
+    | 'y'
+    | 'mask'
+    | 'offset'
+    | 'overflow'
+    | 'textDecoration'
+    | 'clip'
+    | 'fontStretch'
+    | 'colorInterpolation'
+    | 'colorRendering'
+    | 'glyphOrientationVertical'
+    | 'end'
+    | 'alphabetic'
+    | 'ideographic'
+    | 'mathematical'
+    | 'accumulate'
+    | 'local'
+    | 'style'
+    | 'hanging'
+    | 'unicode'
+    | 'name'
+    | 'type'
+    | 'className'
+    | 'id'
+    | 'lang'
+    | 'tabIndex'
+    | 'role'
+    | 'aria-activedescendant'
+    | 'aria-atomic'
+    | 'aria-autocomplete'
+    | 'aria-busy'
+    | 'aria-checked'
+    | 'aria-colcount'
+    | 'aria-colindex'
+    | 'aria-colspan'
+    | 'aria-controls'
+    | 'aria-current'
+    | 'aria-describedby'
+    | 'aria-details'
+    | 'aria-disabled'
+    | 'aria-dropeffect'
+    | 'aria-errormessage'
+    | 'aria-expanded'
+    | 'aria-flowto'
+    | 'aria-grabbed'
+    | 'aria-haspopup'
+    | 'aria-hidden'
+    | 'aria-invalid'
+    | 'aria-keyshortcuts'
+    | 'aria-label'
+    | 'aria-labelledby'
+    | 'aria-level'
+    | 'aria-live'
+    | 'aria-modal'
+    | 'aria-multiline'
+    | 'aria-multiselectable'
+    | 'aria-orientation'
+    | 'aria-owns'
+    | 'aria-placeholder'
+    | 'aria-posinset'
+    | 'aria-pressed'
+    | 'aria-readonly'
+    | 'aria-relevant'
+    | 'aria-required'
+    | 'aria-roledescription'
+    | 'aria-rowcount'
+    | 'aria-rowindex'
+    | 'aria-rowspan'
+    | 'aria-selected'
+    | 'aria-setsize'
+    | 'aria-sort'
+    | 'aria-valuemax'
+    | 'aria-valuemin'
+    | 'aria-valuenow'
+    | 'aria-valuetext'
+    | 'children'
+    | 'dangerouslySetInnerHTML'
+    | 'onCopy'
+    | 'onCopyCapture'
+    | 'onCut'
+    | 'onCutCapture'
+    | 'onPaste'
+    | 'onPasteCapture'
+    | 'onCompositionEnd'
+    | 'onCompositionEndCapture'
+    | 'onCompositionStart'
+    | 'onCompositionStartCapture'
+    | 'onCompositionUpdate'
+    | 'onCompositionUpdateCapture'
+    | 'onFocus'
+    | 'onFocusCapture'
+    | 'onBlur'
+    | 'onBlurCapture'
+    | 'onChange'
+    | 'onChangeCapture'
+    | 'onBeforeInput'
+    | 'onBeforeInputCapture'
+    | 'onInput'
+    | 'onInputCapture'
+    | 'onReset'
+    | 'onResetCapture'
+    | 'onSubmit'
+    | 'onSubmitCapture'
+    | 'onInvalid'
+    | 'onInvalidCapture'
+    | 'onLoad'
+    | 'onLoadCapture'
+    | 'onError'
+    | 'onErrorCapture'
+    | 'onKeyDown'
+    | 'onKeyDownCapture'
+    | 'onKeyPress'
+    | 'onKeyPressCapture'
+    | 'onKeyUp'
+    | 'onKeyUpCapture'
+    | 'onAbort'
+    | 'onAbortCapture'
+    | 'onCanPlay'
+    | 'onCanPlayCapture'
+    | 'onCanPlayThrough'
+    | 'onCanPlayThroughCapture'
+    | 'onDurationChange'
+    | 'onDurationChangeCapture'
+    | 'onEmptied'
+    | 'onEmptiedCapture'
+    | 'onEncrypted'
+    | 'onEncryptedCapture'
+    | 'onEnded'
+    | 'onEndedCapture'
+    | 'onLoadedData'
+    | 'onLoadedDataCapture'
+    | 'onLoadedMetadata'
+    | 'onLoadedMetadataCapture'
+    | 'onLoadStart'
+    | 'onLoadStartCapture'
+    | 'onPause'
+    | 'onPauseCapture'
+    | 'onPlay'
+    | 'onPlayCapture'
+    | 'onPlaying'
+    | 'onPlayingCapture'
+    | 'onProgress'
+    | 'onProgressCapture'
+    | 'onRateChange'
+    | 'onRateChangeCapture'
+    | 'onSeeked'
+    | 'onSeekedCapture'
+    | 'onSeeking'
+    | 'onSeekingCapture'
+    | 'onStalled'
+    | 'onStalledCapture'
+    | 'onSuspend'
+    | 'onSuspendCapture'
+    | 'onTimeUpdate'
+    | 'onTimeUpdateCapture'
+    | 'onVolumeChange'
+    | 'onVolumeChangeCapture'
+    | 'onWaiting'
+    | 'onWaitingCapture'
+    | 'onAuxClick'
+    | 'onAuxClickCapture'
+    | 'onClick'
+    | 'onClickCapture'
+    | 'onContextMenu'
+    | 'onContextMenuCapture'
+    | 'onDoubleClick'
+    | 'onDoubleClickCapture'
+    | 'onDrag'
+    | 'onDragCapture'
+    | 'onDragEnd'
+    | 'onDragEndCapture'
+    | 'onDragEnter'
+    | 'onDragEnterCapture'
+    | 'onDragExit'
+    | 'onDragExitCapture'
+    | 'onDragLeave'
+    | 'onDragLeaveCapture'
+    | 'onDragOver'
+    | 'onDragOverCapture'
+    | 'onDragStart'
+    | 'onDragStartCapture'
+    | 'onDrop'
+    | 'onDropCapture'
+    | 'onMouseDown'
+    | 'onMouseDownCapture'
+    | 'onMouseEnter'
+    | 'onMouseLeave'
+    | 'onMouseMove'
+    | 'onMouseMoveCapture'
+    | 'onMouseOut'
+    | 'onMouseOutCapture'
+    | 'onMouseOver'
+    | 'onMouseOverCapture'
+    | 'onMouseUp'
+    | 'onMouseUpCapture'
+    | 'onSelect'
+    | 'onSelectCapture'
+    | 'onTouchCancel'
+    | 'onTouchCancelCapture'
+    | 'onTouchEnd'
+    | 'onTouchEndCapture'
+    | 'onTouchMove'
+    | 'onTouchMoveCapture'
+    | 'onTouchStart'
+    | 'onTouchStartCapture'
+    | 'onPointerDown'
+    | 'onPointerDownCapture'
+    | 'onPointerMove'
+    | 'onPointerMoveCapture'
+    | 'onPointerUp'
+    | 'onPointerUpCapture'
+    | 'onPointerCancel'
+    | 'onPointerCancelCapture'
+    | 'onPointerEnter'
+    | 'onPointerEnterCapture'
+    | 'onPointerLeave'
+    | 'onPointerLeaveCapture'
+    | 'onPointerOver'
+    | 'onPointerOverCapture'
+    | 'onPointerOut'
+    | 'onPointerOutCapture'
+    | 'onGotPointerCapture'
+    | 'onGotPointerCaptureCapture'
+    | 'onLostPointerCapture'
+    | 'onLostPointerCaptureCapture'
+    | 'onScroll'
+    | 'onScrollCapture'
+    | 'onWheel'
+    | 'onWheelCapture'
+    | 'onAnimationStart'
+    | 'onAnimationStartCapture'
+    | 'onAnimationEnd'
+    | 'onAnimationEndCapture'
+    | 'onAnimationIteration'
+    | 'onAnimationIterationCapture'
+    | 'onTransitionEnd'
+    | 'onTransitionEndCapture'
+    | 'href'
+    | 'media'
+    | 'target'
+    | 'origin'
+    | 'path'
+    | 'values'
+    | 'mode'
+    | 'key'
+    | 'crossOrigin'
+    | 'max'
+    | 'method'
+    | 'min'
+    | 'version'
+    | 'accentHeight'
+    | 'additive'
+    | 'allowReorder'
+    | 'amplitude'
+    | 'arabicForm'
+    | 'ascent'
+    | 'attributeName'
+    | 'attributeType'
+    | 'autoReverse'
+    | 'azimuth'
+    | 'baseFrequency'
+    | 'baseProfile'
+    | 'bbox'
+    | 'begin'
+    | 'bias'
+    | 'by'
+    | 'calcMode'
+    | 'capHeight'
+    | 'clipPathUnits'
+    | 'colorProfile'
+    | 'contentScriptType'
+    | 'contentStyleType'
+    | 'decelerate'
+    | 'descent'
+    | 'diffuseConstant'
+    | 'divisor'
+    | 'dur'
+    | 'dx'
+    | 'dy'
+    | 'edgeMode'
+    | 'elevation'
+    | 'enableBackground'
+    | 'exponent'
+    | 'externalResourcesRequired'
+    | 'filterRes'
+    | 'filterUnits'
+    | 'focusable'
+    | 'format'
+    | 'fr'
+    | 'from'
+    | 'fx'
+    | 'fy'
+    | 'g1'
+    | 'g2'
+    | 'glyphName'
+    | 'glyphOrientationHorizontal'
+    | 'glyphRef'
+    | 'gradientTransform'
+    | 'gradientUnits'
+    | 'horizAdvX'
+    | 'horizOriginX'
+    | 'in2'
+    | 'in'
+    | 'intercept'
+    | 'k1'
+    | 'k2'
+    | 'k3'
+    | 'k4'
+    | 'k'
+    | 'kernelMatrix'
+    | 'kernelUnitLength'
+    | 'kerning'
+    | 'keyPoints'
+    | 'keySplines'
+    | 'keyTimes'
+    | 'lengthAdjust'
+    | 'limitingConeAngle'
+    | 'markerHeight'
+    | 'markerUnits'
+    | 'markerWidth'
+    | 'maskContentUnits'
+    | 'maskUnits'
+    | 'numOctaves'
+    | 'operator'
+    | 'orient'
+    | 'orientation'
+    | 'overlinePosition'
+    | 'overlineThickness'
+    | 'panose1'
+    | 'pathLength'
+    | 'patternContentUnits'
+    | 'patternTransform'
+    | 'patternUnits'
+    | 'points'
+    | 'pointsAtX'
+    | 'pointsAtY'
+    | 'pointsAtZ'
+    | 'preserveAlpha'
+    | 'preserveAspectRatio'
+    | 'primitiveUnits'
+    | 'radius'
+    | 'refX'
+    | 'refY'
+    | 'renderingIntent'
+    | 'repeatCount'
+    | 'repeatDur'
+    | 'requiredExtensions'
+    | 'requiredFeatures'
+    | 'restart'
+    | 'result'
+    | 'seed'
+    | 'slope'
+    | 'spacing'
+    | 'specularConstant'
+    | 'specularExponent'
+    | 'speed'
+    | 'spreadMethod'
+    | 'startOffset'
+    | 'stdDeviation'
+    | 'stemh'
+    | 'stemv'
+    | 'stitchTiles'
+    | 'strikethroughPosition'
+    | 'strikethroughThickness'
+    | 'surfaceScale'
+    | 'systemLanguage'
+    | 'tableValues'
+    | 'targetX'
+    | 'targetY'
+    | 'textLength'
+    | 'to'
+    | 'u1'
+    | 'u2'
+    | 'underlinePosition'
+    | 'underlineThickness'
+    | 'unicodeRange'
+    | 'unitsPerEm'
+    | 'vAlphabetic'
+    | 'vertAdvY'
+    | 'vertOriginX'
+    | 'vertOriginY'
+    | 'vHanging'
+    | 'vIdeographic'
+    | 'viewBox'
+    | 'viewTarget'
+    | 'vMathematical'
+    | 'widths'
+    | 'x1'
+    | 'x2'
+    | 'xChannelSelector'
+    | 'xHeight'
+    | 'xlinkActuate'
+    | 'xlinkArcrole'
+    | 'xlinkHref'
+    | 'xlinkRole'
+    | 'xlinkShow'
+    | 'xlinkTitle'
+    | 'xlinkType'
+    | 'xmlBase'
+    | 'xmlLang'
+    | 'xmlns'
+    | 'xmlnsXlink'
+    | 'xmlSpace'
+    | 'y1'
+    | 'y2'
+    | 'yChannelSelector'
+    | 'z'
+    | 'zoomAndPan'
+  > &
+    React_2.RefAttributes<SVGSVGElement>
+>;
+
+// @public (undocumented)
+export type DefaultEmptyIllustrationProps = React_2.SVGProps<SVGSVGElement>;
+
+// @public (undocumented)
 export const DynamicForm: React_2.ForwardRefExoticComponent<
   DynamicFormProps & React_2.RefAttributes<DynamicFormRef>
 >;
@@ -174,6 +662,7 @@ export interface DynamicFormProps extends Omit<
   defaultValue?: RowValues[];
   dependencies?: ProFormDependency[];
   fields: ProFormField[];
+  listName?: NamePath;
   maxRows?: number;
   minRows?: number;
   onChange?: (rows: RowValues[], form: FormInstance) => void;
@@ -276,7 +765,29 @@ export interface HeaderTagsProps {
     defaultNode: React_2.ReactNode;
   }) => React_2.ReactNode;
   routes?: HeaderTagRoute[];
+  showCloseButtonAlways?: boolean;
   tabMaxWidth?: number | string;
+}
+
+// @public (undocumented)
+export const IconFont: React_2.ForwardRefExoticComponent<
+  IconFontProps & React_2.RefAttributes<HTMLSpanElement>
+>;
+
+// @public (undocumented)
+export interface IconFontProps extends Omit<React_2.HTMLAttributes<HTMLSpanElement>, 'color'> {
+  'data-testid'?: string;
+  className?: string;
+  color?: string;
+  dataTestid?: string;
+  fontClassName?: string;
+  iconStyle?: CSSProperties;
+  name?: string;
+  onClick?: MouseEventHandler<HTMLSpanElement>;
+  prefix?: string;
+  rotate?: number;
+  size?: number | string;
+  spin?: boolean;
 }
 
 // @public (undocumented)
@@ -348,12 +859,14 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
 }
 
 // @public (undocumented)
-export type ProComponentRegistry = Record<string, React_2.ComponentType<Record<string, unknown>>>;
+export type ProComponentRegistry = Record<string, ProRegistryComponent>;
 
 // @public (undocumented)
 export interface ProComponentsConfig {
   // (undocumented)
   componentRegistry?: ProComponentRegistry;
+  // (undocumented)
+  hasProvider?: boolean;
   // Warning: (ae-forgotten-export) The symbol "DeepPartial" needs to be exported by the entry point index.d.ts
   //
   // (undocumented)
@@ -381,6 +894,8 @@ export interface ProComponentsLocale {
   ProECharts: ProEChartsLocale;
   // (undocumented)
   ProForm: ProFormLocale;
+  // (undocumented)
+  ProFormList: ProFormListLocale;
   // (undocumented)
   ProNavigation: ProNavigationLocale;
   // Warning: (ae-forgotten-export) The symbol "ProSelectLocale" needs to be exported by the entry point index.d.ts
@@ -504,9 +1019,31 @@ export interface ProEllipsisProps extends Omit<TooltipProps, 'title'> {
 }
 
 // @public (undocumented)
+export const ProEmpty: React_2.ForwardRefExoticComponent<
+  ProEmptyProps & React_2.RefAttributes<HTMLDivElement>
+>;
+
+// @public (undocumented)
+export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
+  'data-testid'?: string;
+  dataTestid?: string;
+  simpleImage?: boolean;
+}
+
+// @public (undocumented)
 export const ProForm: React_2.ForwardRefExoticComponent<
   ProFormProps & React_2.RefAttributes<ProFormRef>
->;
+> & {
+  Item: (<Values = any>(props: FormItemProps<Values>) => React_2.ReactElement) & {
+    useStatus: () => {
+      status?: ValidateStatus;
+      errors: React_2.ReactNode[];
+      warnings: React_2.ReactNode[];
+    };
+  };
+  List: React_2.FC<FormListProps>;
+  useForm: useForm;
+};
 
 // @public
 export interface ProFormDependency {
@@ -514,8 +1051,8 @@ export interface ProFormDependency {
   hidden?: DependencyHiddenResolver;
   optionsMap?: Record<string, NonNullable<SelectProps['options']>>;
   resetOnSourceChange?: boolean;
-  source: string;
-  target: string;
+  source: NamePath;
+  target: NamePath;
 }
 
 // @public
@@ -526,9 +1063,9 @@ export interface ProFormField {
   formItemProps?: Omit<FormItemProps, 'name' | 'label'>;
   // Warning: (ae-forgotten-export) The symbol "HiddenResolver" needs to be exported by the entry point index.d.ts
   hidden?: HiddenResolver;
-  key?: string;
+  key?: NamePath;
   label: React_2.ReactNode;
-  name?: string;
+  name?: NamePath;
   options?: SelectProps['options'];
   placeholder?: string;
   readonly?: boolean;
@@ -553,6 +1090,20 @@ export interface ProFormFieldRenderContext {
 export type ProFormLabelPosition = 'left' | 'right' | 'top';
 
 // @public (undocumented)
+export const ProFormList: React_2.FC<ProFormListProps>;
+
+// @public (undocumented)
+export interface ProFormListLocale {
+  // (undocumented)
+  addText: string;
+  // (undocumented)
+  removeText: string;
+}
+
+// @public (undocumented)
+export type ProFormListProps = FormListProps_2;
+
+// @public (undocumented)
 export interface ProFormLocale {
   // (undocumented)
   cancelText: string;
@@ -571,7 +1122,7 @@ export interface ProFormProps extends Omit<FormProps, 'onFinish' | 'fields'> {
   componentRegistry?: ProComponentRegistry;
   dataTestid?: string;
   dependencies?: ProFormDependency[];
-  fields: ProFormField[];
+  fields?: ProFormField[];
   // (undocumented)
   footerAlign?: 'left' | 'center' | 'right';
   // (undocumented)
@@ -719,8 +1270,15 @@ export interface ProPageHeaderProps {
   onBack?: () => void;
   style?: React_2.CSSProperties;
   subTitle?: React_2.ReactNode;
+  subTitleClassName?: string;
+  subTitleStyle?: React_2.CSSProperties;
   title?: React_2.ReactNode;
+  titleClassName?: string;
+  titleStyle?: React_2.CSSProperties;
 }
+
+// @public (undocumented)
+export type ProRegistryComponent = React_2.ComponentType<any>;
 
 // Warning: (ae-forgotten-export) The symbol "ProSelectRef" needs to be exported by the entry point index.d.ts
 //
@@ -830,6 +1388,15 @@ export interface ProTableActionRef {
 }
 
 // @public (undocumented)
+export interface ProTableAlertRenderContext<
+  T extends object = Record<string, unknown>,
+> extends ProTableBatchActionContext {
+  onCleanSelected: () => void;
+  // (undocumented)
+  selectedRows: T[];
+}
+
+// @public (undocumented)
 export interface ProTableBatchAction {
   // (undocumented)
   danger?: boolean;
@@ -877,11 +1444,27 @@ export interface ProTableColumn<T extends object = Record<string, unknown>> exte
   // (undocumented)
   hidden?: boolean;
   // (undocumented)
-  key: string;
+  key?: string;
   // (undocumented)
   render?: (value: unknown, record: T, index: number) => React_2.ReactNode;
   // (undocumented)
   search?: boolean | ProTableColumnSearchConfig;
+}
+
+// @public (undocumented)
+export interface ProTableColumnPersistenceConfig {
+  // (undocumented)
+  key?: string;
+  // (undocumented)
+  storage?: ProTableColumnPersistenceStorage;
+}
+
+// @public (undocumented)
+export interface ProTableColumnPersistenceStorage {
+  // (undocumented)
+  getItem?: (key: string) => string | null | undefined;
+  // (undocumented)
+  setItem?: (key: string, value: string) => void;
 }
 
 // @public (undocumented)
@@ -904,7 +1487,15 @@ export interface ProTableLocale {
   // (undocumented)
   clearSelectionText: string;
   // (undocumented)
+  columnSettingFixedLeftText: string;
+  // (undocumented)
+  columnSettingFixedNoneText: string;
+  // (undocumented)
+  columnSettingFixedRightText: string;
+  // (undocumented)
   columnSettingPanelLabel: string;
+  // (undocumented)
+  columnSettingResetText: string;
   // (undocumented)
   columnSettingText: string;
   // (undocumented)
@@ -940,6 +1531,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   'data-testid'?: string;
   actionRef?: React_2.MutableRefObject<ProTableActionRef | undefined>;
   batchActions?: ProTableBatchAction[];
+  columnPersistence?: ProTableColumnPersistenceConfig;
   columnPersistenceKey?: string;
   columns: ProTableColumn<T>[];
   columnSettingText?: React_2.ReactNode;
@@ -965,6 +1557,12 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   showColumnSetting?: boolean;
   showRefresh?: boolean;
   showSelectionAlert?: boolean;
+  tableAlertOptionRender?:
+    | false
+    | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
+  tableAlertRender?:
+    | false
+    | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
   toolbar?: React_2.ReactNode;
   visibleColumnKeys?: string[];
 }
@@ -993,12 +1591,17 @@ export interface ProTableSearchFormConfig extends Omit<
   'fields' | 'onSearch' | 'onReset' | 'dataTestid' | 'data-testid'
 > {
   // (undocumented)
-  fields?: SearchFormField[];
+  fields?: ProTableSearchFormField[];
   // (undocumented)
   onReset?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
   // (undocumented)
   onSearch?: (values: Record<string, unknown>, meta: SearchFormActionMeta) => void;
 }
+
+// @public (undocumented)
+export type ProTableSearchFormField = {
+  name: string;
+} & Partial<Omit<SearchFormField, 'name'>>;
 
 // @public (undocumented)
 export type ProTableSelectionPayload = {
@@ -1213,22 +1816,6 @@ export interface SideBarProps {
   style?: React_2.CSSProperties;
   title?: React_2.ReactNode;
   width?: number;
-}
-
-// @public (undocumented)
-export const IconFont: React_2.ForwardRefExoticComponent<
-  IconFontProps & React_2.RefAttributes<HTMLSpanElement>
->;
-
-// @public (undocumented)
-export interface IconFontProps {
-  'data-testid'?: string;
-  ariaLabel?: string;
-  className?: string;
-  dataTestid?: string;
-  iconStyle?: CSSProperties;
-  name: string;
-  prefix?: string;
 }
 
 // Warning: (ae-forgotten-export) The symbol "LocaleComponentName" needs to be exported by the entry point index.d.ts

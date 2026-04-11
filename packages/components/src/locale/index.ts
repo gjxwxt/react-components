@@ -4,6 +4,7 @@ import enUS from './en-US.js';
 export type {
   ProComponentsLocale,
   ProFormLocale,
+  ProFormListLocale,
   ProDialogLocale,
   SearchFormLocale,
   ProStepsLocale,

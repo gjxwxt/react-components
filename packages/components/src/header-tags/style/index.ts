@@ -67,6 +67,21 @@ export const useStyles = createStyles(({ css, token }) => ({
       transform: translateX(-10px);
     }
   `,
+  tabsShowCloseButtonAlways: css`
+    && .ant-tabs-tab.ant-tabs-tab-with-remove {
+      padding-inline-end: 24px;
+    }
+
+    && .ant-tabs-tab .ant-tabs-tab-remove {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transform: translate(0, -50%);
+    }
+
+    && .cvicse-header-tags-tab-label-closable {
+      transform: translateX(-10px);
+    }
+  `,
   tabLabel: css`
     display: inline-flex;
     align-items: center;

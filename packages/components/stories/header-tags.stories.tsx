@@ -133,6 +133,10 @@ const meta: Meta<typeof HeaderTags> = {
       control: 'boolean',
       description: '是否开启右键菜单',
     },
+    showCloseButtonAlways: {
+      control: 'boolean',
+      description: '是否始终显示关闭按钮',
+    },
     renderMore: {
       control: false,
       description: '自定义渲染更多操作区域',
@@ -209,6 +213,32 @@ export const Hover显示关闭按钮: Story = {
     <Space direction="vertical" style={{ width: '100%' }}>
       <Tag color="blue">默认隐藏关闭按钮；hover 时按钮出现，标签宽度略扩展并伴随标题左移动画</Tag>
       <HeaderTags routes={defaultRoutes} activePath="/assets" />
+    </Space>
+  ),
+};
+
+export const 常显关闭按钮: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<HeaderTags
+  routes={[
+    { path: '/home', title: '首页', affix: true },
+    { path: '/assets', title: '资产中心' },
+    { path: '/detail', title: '详情页' },
+  ]}
+  activePath="/assets"
+  showCloseButtonAlways
+/>;
+`,
+      },
+    },
+  },
+  render: () => (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      <Tag color="green">设置 showCloseButtonAlways 参数后，关闭按钮始终可见</Tag>
+      <HeaderTags routes={defaultRoutes} activePath="/assets" showCloseButtonAlways />
     </Space>
   ),
 };

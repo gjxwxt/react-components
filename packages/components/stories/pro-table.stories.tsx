@@ -575,6 +575,28 @@ const selectionPayloadKeysDetail = createTypeDetail({
   ],
 });
 
+const tableAlertRenderDetail = createTypeDetail({
+  openingLines: [
+    'type TableAlertRender<T> = false | ((context: ProTableAlertRenderContext<T>) => ReactNode);',
+  ],
+  notes: [
+    '用于兼容 @ant-design/pro-table 的 tableAlertRender，主要渲染“已选提示区”左侧内容。',
+    '不传时使用组件默认提示文案；传 false 时隐藏左侧提示内容。',
+    'context 里包含 selectedRowKeys、selectedRows、selectedPayloads、onCleanSelected、refresh。',
+  ],
+});
+
+const tableAlertOptionRenderDetail = createTypeDetail({
+  openingLines: [
+    'type TableAlertOptionRender<T> = false | ((context: ProTableAlertRenderContext<T>) => ReactNode);',
+  ],
+  notes: [
+    '用于兼容 @ant-design/pro-table 的 tableAlertOptionRender，主要渲染“已选提示区”右侧操作区。',
+    '不传时使用默认“清空选择”操作；传 false 时隐藏右侧操作。',
+    '推荐在无痛迁移场景优先使用这两个兼容 props，后续再按需收敛到 batchActions。',
+  ],
+});
+
 const meta = {
   title: '数据展示/ProTable-表格',
   component: ProTable<Row>,
@@ -672,6 +694,27 @@ const meta = {
       control: 'boolean',
       description: '是否显示已选提示栏。',
     },
+    tableAlertRender: {
+      control: false,
+      description: '兼容 @ant-design/pro-table 的已选提示区左侧渲染函数；传 false 可隐藏左侧内容。',
+      table: {
+        type: {
+          summary: 'false | (context) => ReactNode',
+          detail: tableAlertRenderDetail,
+        },
+      },
+    },
+    tableAlertOptionRender: {
+      control: false,
+      description:
+        '兼容 @ant-design/pro-table 的已选提示区右侧操作渲染函数；传 false 可隐藏右侧内容。',
+      table: {
+        type: {
+          summary: 'false | (context) => ReactNode',
+          detail: tableAlertOptionRenderDetail,
+        },
+      },
+    },
   },
   tags: ['autodocs'],
 } satisfies Meta<typeof ProTable<Row>>;
@@ -714,7 +757,10 @@ const tablePreferenceStorage = {
 `.trim();
 
 const persistenceDemoColumns: ProTableColumn<Row>[] = businessColumns
-  .filter((column) => ['name', 'owner', 'status', 'budget'].includes(column.key))
+  .filter(
+    (column) =>
+      column.key !== undefined && ['name', 'owner', 'status', 'budget'].includes(column.key),
+  )
   .map((column) => ({
     ...column,
     fixed: undefined,
@@ -1191,6 +1237,31 @@ const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1'])
       },
     },
   ]}
+/>;
+`.trim();
+
+const tableAlertCompatibilityCode = `
+const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1', '2']);
+
+<ProTable<Row>
+  rowKey="id"
+  columns={businessColumns}
+  dataSource={allRows}
+  rowSelection={{
+    selectedRowKeys,
+    preserveSelectedRowKeys: true,
+    onChange: setSelectedRowKeys,
+  }}
+  tableAlertRender={({ selectedRowKeys, selectedRows }) => (
+    <span>已选任务 {selectedRowKeys.length} 项（匹配记录 {selectedRows.length}）</span>
+  )}
+  tableAlertOptionRender={({ onCleanSelected }) => (
+    <Space size={8}>
+      <ProButton type="link" onClick={onCleanSelected}>
+        清空选择
+      </ProButton>
+    </Space>
+  )}
 />;
 `.trim();
 
@@ -1739,6 +1810,71 @@ export const 跨页勾选与批量操作: Story = {
   render: () => <SelectionMemoryDemo />,
 };
 
+const TableAlertCompatibilityDemo = () => {
+  const [selectedRowKeys, setSelectedRowKeys] = React.useState<React.Key[]>(['1', '2']);
+  const [statusText, setStatusText] = React.useState(
+    '当前示例使用 tableAlertRender / tableAlertOptionRender 兼容写法。',
+  );
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Tag color="blue">{statusText}</Tag>
+
+      <ProTable<Row>
+        rowKey="id"
+        columns={businessColumns}
+        dataSource={allRows}
+        headerExtra={<strong>选中提示区兼容渲染</strong>}
+        rowSelection={{
+          selectedRowKeys,
+          preserveSelectedRowKeys: true,
+          onChange: (keys) => {
+            setSelectedRowKeys(keys);
+            setStatusText(`已切换选中项：${keys.length} 条`);
+          },
+        }}
+        tableAlertRender={({ selectedRowKeys: keys, selectedRows }) => (
+          <Space size={8}>
+            <Typography.Text>{`已选任务 ${keys.length} 项`}</Typography.Text>
+            <Typography.Text type="secondary">{`当前可取到记录 ${selectedRows.length} 条`}</Typography.Text>
+          </Space>
+        )}
+        tableAlertOptionRender={({ onCleanSelected }) => (
+          <Space size={8}>
+            <ProButton
+              type="link"
+              onClick={() => {
+                setStatusText('触发兼容清空逻辑');
+                onCleanSelected();
+              }}
+            >
+              兼容清空
+            </ProButton>
+          </Space>
+        )}
+        options={{ reload: true, setting: true }}
+        pagination={{ current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
+export const 选中提示区兼容写法: Story = {
+  args: {
+    columns: businessColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: tableAlertCompatibilityCode,
+      },
+    },
+  },
+  render: () => <TableAlertCompatibilityDemo />,
+};
+
 const EditableRowsDemo = () => {
   const [rows, setRows] = React.useState<Row[]>(allRows.slice(0, 4));
   const [editingRowId, setEditingRowId] = React.useState<string | null>('2');
@@ -1894,8 +2030,10 @@ const DialogEditingDemo = () => {
       <ProTable<Row>
         rowKey="id"
         columns={[
-          ...businessColumns.filter((column) =>
-            ['name', 'owner', 'status', 'budget', 'updatedAt'].includes(column.key),
+          ...businessColumns.filter(
+            (column) =>
+              column.key !== undefined &&
+              ['name', 'owner', 'status', 'budget', 'updatedAt'].includes(column.key),
           ),
           {
             key: 'actions',

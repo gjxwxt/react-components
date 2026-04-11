@@ -1,7 +1,7 @@
 ﻿import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
-import { Form } from 'antd';
+import { Form, Input } from 'antd';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
@@ -139,6 +139,108 @@ describe('ProForm', () => {
     ).toBe(false);
     expect(container.querySelector('.cvicse-pro-form-item-fixed-label')).not.toBeInTheDocument();
     expect(screen.getByTestId('pro-form--footer')).not.toHaveStyle({ marginInlineStart: '180px' });
+  });
+
+  it('exposes ProForm.List as a current-form-context compatible alias', async () => {
+    const onSubmit = vi.fn();
+    const ProFormCompat = ProForm as typeof ProForm & { List: typeof Form.List };
+
+    render(
+      <ProFormCompat onSubmit={onSubmit} fields={[]}>
+        <ProFormCompat.List name="hosts" initialValue={['']}>
+          {(fields) =>
+            fields.map((field) => (
+              <div key={field.key}>
+                <Form.Item {...field} noStyle>
+                  <Input placeholder="Host" />
+                </Form.Item>
+              </div>
+            ))
+          }
+        </ProFormCompat.List>
+      </ProFormCompat>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('Host'), {
+      target: { value: 'api.example.com' },
+    });
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hosts: ['api.example.com'],
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('exposes ProForm.Item as a current-form-context compatible alias', async () => {
+    const onSubmit = vi.fn();
+    const ProFormCompat = ProForm as typeof ProForm & {
+      Item: React.FC<Record<string, unknown>>;
+    };
+
+    render(
+      <ProFormCompat onSubmit={onSubmit} fields={[]}>
+        <ProFormCompat.Item name="name" label="名称" rules={[{ required: true }]}>
+          <Input placeholder="Name" />
+        </ProFormCompat.Item>
+      </ProFormCompat>,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText('Name'), {
+      target: { value: 'hello' },
+    });
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({
+          name: 'hello',
+        }),
+        expect.any(Object),
+      );
+    });
+  });
+
+  it('exposes ProForm.useForm as an antd-compatible alias', async () => {
+    const onSubmit = vi.fn();
+    const ProFormCompat = ProForm as typeof ProForm & { useForm: typeof Form.useForm };
+    let externalForm: ReturnType<typeof Form.useForm>[0] | undefined;
+
+    const TestComponent = () => {
+      const [form] = ProFormCompat.useForm();
+      externalForm = form;
+
+      return (
+        <ProFormCompat
+          form={form}
+          onSubmit={onSubmit}
+          fields={[
+            {
+              name: 'name',
+              label: '任务名称',
+              type: 'input',
+              placeholder: '请输入任务名称',
+            },
+          ]}
+        />
+      );
+    };
+
+    render(<TestComponent />);
+
+    externalForm?.setFieldValue('name', '来自 ProForm.useForm');
+    fireEvent.click(screen.getByTestId('pro-form-submit-button--button'));
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith(
+        expect.objectContaining({ name: '来自 ProForm.useForm' }),
+        externalForm,
+      );
+    });
   });
 
   it('supports dependency hidden and options linkage', async () => {

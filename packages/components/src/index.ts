@@ -15,6 +15,7 @@ export * from './pro-navigation/index.js';
 export * from './pro-select/index.js';
 export * from './search-form/index.js';
 export * from './pro-form/index.js';
+export * from './pro-form-list/index.js';
 export * from './pro-tree-select/index.js';
 export * from './grid/index.js';
 export * from './batch-upload/index.js';

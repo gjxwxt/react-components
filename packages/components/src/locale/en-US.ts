@@ -13,6 +13,11 @@ const enUS: ProComponentsLocale = {
     noText: 'No',
   },
 
+  ProFormList: {
+    addText: 'Add Item',
+    removeText: 'Remove',
+  },
+
   ProDialog: {
     okText: 'OK',
     cancelText: 'Cancel',

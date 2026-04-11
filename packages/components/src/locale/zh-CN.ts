@@ -13,6 +13,11 @@ const zhCN: ProComponentsLocale = {
     noText: '否',
   },
 
+  ProFormList: {
+    addText: '新增一项',
+    removeText: '删除',
+  },
+
   ProDialog: {
     okText: '确定',
     cancelText: '取消',
