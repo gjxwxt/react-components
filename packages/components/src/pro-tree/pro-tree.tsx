@@ -62,6 +62,13 @@ export interface ProTreeProps extends Omit<
    */
   empty?: React.ReactNode;
   /**
+   * 默认空状态插画尺寸。仅在未传入 `empty` 时生效。
+   */
+  emptyImageSize?: {
+    width?: React.CSSProperties['width'];
+    height?: React.CSSProperties['height'];
+  };
+  /**
    * 显式指定树区域高度。
    * 传入后会启用虚拟滚动与内部滚动；不传则按内容自然撑开。
    */
@@ -89,6 +96,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
       actionRender,
       onSearch,
       empty,
+      emptyImageSize,
       treeHeight,
       defaultExpandLevel,
       dataTestid,
@@ -281,6 +289,10 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
       ],
     );
     const isEmpty = filteredTreeData.length === 0;
+    const resolvedEmptyImageSize = {
+      width: emptyImageSize?.width ?? 180,
+      height: emptyImageSize?.height ?? 120,
+    };
 
     // --- 顶部控制栏 ---
     const renderHeader = () => {
@@ -341,6 +353,9 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
                 <ProEmpty
                   description={locale.emptyText}
                   dataTestid={createTestId(scope, 'empty-illustration')}
+                  styles={{
+                    image: resolvedEmptyImageSize,
+                  }}
                 />
               )}
             </div>

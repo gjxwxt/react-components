@@ -130,6 +130,15 @@ describe('ProTree', () => {
     expect(screen.getByTestId('pro-tree-empty-illustration--root')).toBeInTheDocument();
   });
 
+  it('supports customizing default empty illustration size', () => {
+    render(<ProTree treeData={[]} emptyImageSize={{ width: 220, height: 140 }} />);
+
+    expect(screen.getByTestId('pro-tree-empty-illustration--illustration-svg')).toHaveStyle({
+      width: '220px',
+      height: '140px',
+    });
+  });
+
   it('renders custom empty state when empty is provided', () => {
     render(<ProTree treeData={[]} empty={<div>自定义空态</div>} />);
 

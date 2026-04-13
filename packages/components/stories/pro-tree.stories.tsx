@@ -88,6 +88,15 @@ const meta: Meta<typeof ProTree> = {
         },
       },
     },
+    emptyImageSize: {
+      control: 'object',
+      description: '默认空状态插画尺寸，仅在未传 empty 时生效',
+      table: {
+        type: {
+          summary: '{ width?: number | string; height?: number | string }',
+        },
+      },
+    },
     treeHeight: {
       control: 'number',
       description: '显式树高度，传入后启用虚拟滚动与内部滚动',
@@ -337,6 +346,32 @@ export const 面板标题与默认空态: Story = {
     <div style={{ width: 320 }}>
       {' '}
       <ProTree title="业务域筛选" treeData={[]} treeHeight={220} />{' '}
+    </div>
+  ),
+};
+
+export const 默认空态插画尺寸: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProTree
+  title="业务域筛选"
+  treeData={[]}
+  treeHeight={220}
+  emptyImageSize={{ width: 220, height: 140 }}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <div style={{ width: 320 }}>
+      <ProTree
+        title="业务域筛选"
+        treeData={[]}
+        treeHeight={220}
+        emptyImageSize={{ width: 220, height: 140 }}
+      />
     </div>
   ),
 };
