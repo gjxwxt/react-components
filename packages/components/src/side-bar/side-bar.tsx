@@ -21,7 +21,7 @@ const SIDE_BAR_RUNTIME_VARIABLES: Record<`--${string}`, string> = {
   '--cvicse-sidebar-menu-disabled-bg':
     'var(--cvicse-theme-sidebar-menu-disabled-bg, var(--cvicse-color-primary-light-9, #eaf3ff))',
   '--cvicse-sidebar-menu-disabled-text':
-    'var(--cvicse-theme-sidebar-menu-disabled-text, var(--cvicse-text-color-secondary, #8c8c8c))',
+    'var(--cvicse-theme-sidebar-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf))',
   '--cvicse-sidebar-menu-selected-bg': 'var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)',
   '--cvicse-sidebar-menu-selected-text': 'var(--cvicse-theme-sidebar-menu-selected-text, #237cff)',
   '--cvicse-sidebar-menu-selected-bar':
@@ -199,7 +199,9 @@ export interface SideBarProps {
   /** 折叠状态发生变化时的回调 */
   onCollapsedChange?: (collapsed: boolean) => void;
   /** 自定义顶部区域渲染逻辑 */
-  headerRender?: (params: { collapsed: boolean }) => React.ReactNode;
+  headerRender?: ((params: { collapsed: boolean }) => React.ReactNode) | false;
+  /** 是否展示顶部区域；未显式传入时会根据 title/icon/headerRender 自动判断 */
+  showHeader?: boolean;
   /** 自定义底部区域（通常为折叠触发器）渲染逻辑 */
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React.ReactNode;
   /** 侧边栏展开时的宽度，默认 220px */
@@ -231,6 +233,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   defaultCollapsed = false,
   onCollapsedChange,
   headerRender,
+  showHeader,
   footerRender,
   width = 220,
   collapsedWidth,
@@ -241,7 +244,10 @@ export const SideBar: React.FC<SideBarProps> = ({
 }) => {
   const { styles, cx } = useStyles();
   const locale = useLocale('SideBar');
-  const mergedTitle = title ?? locale.title;
+  const shouldShowHeaderByInput =
+    Boolean(title) || Boolean(icon) || typeof headerRender === 'function';
+  const mergedShowHeader = headerRender === false ? false : (showHeader ?? shouldShowHeaderByInput);
+  const mergedTitle = title ?? (showHeader === true ? locale.title : undefined);
   // 与组件库统一测试协议保持一致，显式 data-testid 优先覆盖 scope 派生值。
   const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'side-bar', 'container');
   const isCollapsedControlled = typeof collapsed === 'boolean';
@@ -359,29 +365,33 @@ export const SideBar: React.FC<SideBarProps> = ({
       }
     >
       <style>{popupThemeStyleText}</style>
-      <div
-        className={cx(
-          'cvicse-side-bar-header',
-          styles.header,
-          mergedCollapsed && styles.headerCollapsed,
-        )}
-        data-testid={headerTestId}
-      >
-        {headerRender ? (
-          headerRender({ collapsed: mergedCollapsed })
-        ) : (
-          <div className={cx(styles.headerInner, mergedCollapsed && styles.headerInnerCollapsed)}>
-            {icon ? <span className={styles.headerIcon}>{icon}</span> : null}
-            <h4
-              className={cx(styles.title, mergedCollapsed && styles.titleCollapsed)}
-              aria-hidden={mergedCollapsed}
-              data-testid={titleTestId}
-            >
-              {mergedTitle}
-            </h4>
-          </div>
-        )}
-      </div>
+      {mergedShowHeader ? (
+        <div
+          className={cx(
+            'cvicse-side-bar-header',
+            styles.header,
+            mergedCollapsed && styles.headerCollapsed,
+          )}
+          data-testid={headerTestId}
+        >
+          {typeof headerRender === 'function' ? (
+            headerRender({ collapsed: mergedCollapsed })
+          ) : (
+            <div className={cx(styles.headerInner, mergedCollapsed && styles.headerInnerCollapsed)}>
+              {icon ? <span className={styles.headerIcon}>{icon}</span> : null}
+              {mergedTitle ? (
+                <h4
+                  className={cx(styles.title, mergedCollapsed && styles.titleCollapsed)}
+                  aria-hidden={mergedCollapsed}
+                  data-testid={titleTestId}
+                >
+                  {mergedTitle}
+                </h4>
+              ) : null}
+            </div>
+          )}
+        </div>
+      ) : null}
 
       <div
         className={cx(

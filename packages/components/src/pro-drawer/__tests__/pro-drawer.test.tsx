@@ -1,13 +1,38 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
+const drawerPropsSpy = vi.hoisted(() => vi.fn());
+
+vi.mock('antd', async () => {
+  const ReactModule = await vi.importActual<typeof import('react')>('react');
+  const actual = await vi.importActual<typeof import('antd')>('antd');
+  type AntdDrawerProps = React.ComponentProps<typeof actual.Drawer>;
+  const Drawer = ReactModule.forwardRef<React.ElementRef<typeof actual.Drawer>, AntdDrawerProps>(
+    (props, ref) => {
+      void ref;
+      drawerPropsSpy(props);
+      return ReactModule.createElement(actual.Drawer, props);
+    },
+  );
+
+  Drawer.displayName = 'AntdDrawerSpy';
+
+  return {
+    ...actual,
+    Drawer,
+  };
+});
+
 import { ProDrawer } from '..';
 
 describe('ProDrawer', () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    drawerPropsSpy.mockClear();
+  });
 
   it('opens and calls onClose', () => {
     const onClose = vi.fn();
@@ -31,6 +56,27 @@ describe('ProDrawer', () => {
     expect(screen.getByTestId('custom-drawer--drawer')).toBeInTheDocument();
   });
 
+  it('defaults closable placement to end when placement is not provided', () => {
+    render(
+      <ProDrawer open title="抽屉标题" closable getContainer={false}>
+        内容
+      </ProDrawer>,
+    );
+
+    const latestDrawerProps = drawerPropsSpy.mock.calls.at(-1)?.[0];
+    expect(latestDrawerProps?.closable).toEqual({ placement: 'end' });
+  });
+
+  it('keeps user provided closable placement', () => {
+    render(
+      <ProDrawer open title="抽屉标题" closable={{ placement: 'start' }} getContainer={false}>
+        内容
+      </ProDrawer>,
+    );
+
+    const latestDrawerProps = drawerPropsSpy.mock.calls.at(-1)?.[0];
+    expect(latestDrawerProps?.closable).toEqual({ placement: 'start' });
+  });
   it('prefers explicit data-testid over dataTestid', () => {
     render(
       <ProDrawer

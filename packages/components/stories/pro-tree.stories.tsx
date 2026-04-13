@@ -185,7 +185,7 @@ const disabledTreeData: TreeDataNode[] = [
     key: 'prod',
     children: [
       { title: '核心服务', key: 'prod-core', disabled: true },
-      { title: '外围服务', key: 'prod-edge', disableCheckbox: true },
+      { title: '外围服务', key: 'prod-edge', disabled: true },
     ],
   },
   {

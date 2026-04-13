@@ -25,6 +25,10 @@ export const useStyles = createStyles(({ css, token }) => ({
       overflow: hidden;
     }
 
+    && .ant-tabs-tab.ant-tabs-tab-active {
+      background: #eaf3ff;
+    }
+
     && .ant-tabs-tab.ant-tabs-tab-with-remove .ant-tabs-tab-btn {
       margin-right: 0;
     }

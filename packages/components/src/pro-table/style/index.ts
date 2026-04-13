@@ -44,7 +44,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     padding: ${token.paddingXXS}px ${token.paddingSM}px;
     border: 1px solid ${token.colorBorderSecondary};
     border-radius: ${token.borderRadius}px;
-    background: ${token.colorInfoBg};
+    background: var(--cvicse-pro-table-selection-alert-bg, rgba(0, 0, 0, 0.02));
   `,
   settingPanel: css`
     min-width: 220px;
@@ -120,6 +120,15 @@ export const useStyles = createStyles(({ css, token }) => ({
     padding: ${token.paddingLG}px 0;
     min-height: 168px;
     color: ${token.colorTextSecondary};
+
+    .ant-empty-image {
+      height: var(--cvicse-pro-table-empty-image-height, 240px);
+    }
+
+    .ant-empty-image svg {
+      width: var(--cvicse-pro-table-empty-image-width, 360px);
+      height: var(--cvicse-pro-table-empty-image-height, 240px);
+    }
   `,
   emptyText: css`
     font-size: ${token.fontSize}px;

@@ -72,7 +72,7 @@ const navigationThemeVariables = [
     key: '--cvicse-theme-navigation-menu-hover-text',
     label: '菜单 Hover 文字',
     description: '控制左侧菜单 hover 文字色。',
-    initialValue: '#33383d',
+    initialValue: '#1171ff',
   },
   {
     key: '--cvicse-theme-navigation-menu-hover-bg',
@@ -120,13 +120,13 @@ const navigationThemeVariables = [
     key: '--cvicse-theme-navigation-action-hover-text',
     label: '动作按钮 Hover 文字',
     description: '控制右侧动作按钮 hover 文字/图标色。',
-    initialValue: '#64696e',
+    initialValue: '#1171ff',
   },
   {
     key: '--cvicse-theme-navigation-action-hover-bg',
     label: '动作按钮 Hover 背景',
     description: '控制右侧动作按钮 hover 背景色。',
-    initialValue: '#f0f7ff',
+    initialValue: 'transparent',
   },
   {
     key: '--cvicse-theme-navigation-action-active-text',
@@ -162,7 +162,7 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-active-text': '#1171ff',
     '--cvicse-theme-navigation-divider': '#526077',
     '--cvicse-theme-navigation-menu-text': '#33383d',
-    '--cvicse-theme-navigation-menu-hover-text': '#33383d',
+    '--cvicse-theme-navigation-menu-hover-text': '#1171ff',
     '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
     '--cvicse-theme-navigation-menu-selected-text': '#1171ff',
     '--cvicse-theme-navigation-menu-selected-indicator': '#1171ff',
@@ -170,8 +170,8 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-menu-disabled-text': '#c5cacf',
     '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
     '--cvicse-theme-navigation-action-text': '#64696e',
-    '--cvicse-theme-navigation-action-hover-text': '#64696e',
-    '--cvicse-theme-navigation-action-hover-bg': '#f0f7ff',
+    '--cvicse-theme-navigation-action-hover-text': '#1171ff',
+    '--cvicse-theme-navigation-action-hover-bg': 'transparent',
     '--cvicse-theme-navigation-action-active-text': '#64696e',
     '--cvicse-theme-navigation-action-active-bg': '#f0f7ff',
     '--cvicse-theme-navigation-action-disabled-text': '#c5cacf',
@@ -184,7 +184,7 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-active-text': '#69acff',
     '--cvicse-theme-navigation-divider': '#e6e7e8',
     '--cvicse-theme-navigation-menu-text': '#ffffff',
-    '--cvicse-theme-navigation-menu-hover-text': '#ffffff',
+    '--cvicse-theme-navigation-menu-hover-text': '#69acff',
     '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
     '--cvicse-theme-navigation-menu-selected-text': '#69acff',
     '--cvicse-theme-navigation-menu-selected-indicator': '#69acff',
@@ -192,8 +192,8 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-menu-disabled-text': '#6e7891',
     '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
     '--cvicse-theme-navigation-action-text': '#ffffff',
-    '--cvicse-theme-navigation-action-hover-text': '#ffffff',
-    '--cvicse-theme-navigation-action-hover-bg': 'rgba(255, 255, 255, 0.12)',
+    '--cvicse-theme-navigation-action-hover-text': '#69acff',
+    '--cvicse-theme-navigation-action-hover-bg': 'transparent',
     '--cvicse-theme-navigation-action-active-text': '#ffffff',
     '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.18)',
     '--cvicse-theme-navigation-action-disabled-text': '#6e7891',
@@ -215,7 +215,7 @@ const navigationThemePresetVariables: Record<'light' | 'dark' | 'brand', Record<
     '--cvicse-theme-navigation-menu-disabled-bg': 'transparent',
     '--cvicse-theme-navigation-action-text': '#ffffff',
     '--cvicse-theme-navigation-action-hover-text': '#ffffff',
-    '--cvicse-theme-navigation-action-hover-bg': 'rgba(255, 255, 255, 0.16)',
+    '--cvicse-theme-navigation-action-hover-bg': 'transparent',
     '--cvicse-theme-navigation-action-active-text': '#ffffff',
     '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.24)',
     '--cvicse-theme-navigation-action-disabled-text': 'rgba(255, 255, 255, 0.45)',
@@ -469,13 +469,13 @@ function ActionsDemo(): React.ReactElement {
             { key: 'theme', type: 'theme' },
             { key: 'divider', type: 'divider' },
             { key: 'switch', type: 'switch', onClick: () => setLastAction('系统切换') },
-            { key: 'logout', type: 'logout', onClick: () => setLastAction('退出登录') },
             {
               key: 'export',
               icon: <DownloadOutlined />,
               label: '导出',
               onClick: () => setLastAction('导出数据'),
             },
+            { key: 'logout', type: 'logout', onClick: () => setLastAction('退出登录') },
           ]}
           themeOptions={[
             { key: 'light', label: '浅色' },
@@ -551,8 +551,8 @@ export const 可扩展操作区: Story = {
     { key: 'theme', type: 'theme' },
     { key: 'divider', type: 'divider' },
     { key: 'switch', type: 'switch' },
-    { key: 'logout', type: 'logout' },
     { key: 'export', icon: <DownloadOutlined />, label: '导出', onClick: () => {} },
+    { key: 'logout', type: 'logout' },
   ]}
   rightExtra={
     <Dropdown menu={{ items: [{ key: 'zh-CN', label: '🇨🇳 中文' }, { key: 'en-US', label: '🇺🇸 English' }] }}>
@@ -851,7 +851,7 @@ export const 主题自定义指南: Story = {
     '--cvicse-theme-navigation-menu-hover-bg': 'transparent',
     '--cvicse-theme-navigation-menu-selected-text': '#1171ff',
     '--cvicse-theme-navigation-menu-selected-indicator': '#1171ff',
-    '--cvicse-theme-navigation-action-hover-bg': '#f0f7ff',
+    '--cvicse-theme-navigation-action-hover-bg': 'transparent',
     '--cvicse-theme-navigation-action-disabled-text': '#c5cacf',
   }}
 >

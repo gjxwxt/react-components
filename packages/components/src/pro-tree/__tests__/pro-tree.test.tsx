@@ -127,6 +127,7 @@ describe('ProTree', () => {
     render(<ProTree treeData={[]} />);
 
     expect(screen.getByText('暂无数据')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-tree-empty-illustration--root')).toBeInTheDocument();
   });
 
   it('renders custom empty state when empty is provided', () => {

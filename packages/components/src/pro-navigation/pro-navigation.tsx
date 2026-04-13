@@ -263,7 +263,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           'var(--cvicse-theme-navigation-bg, var(--cvicse-fill-color-blank, #ffffff))'
         };
         --cvicse-pro-navigation-menu-text: var(--cvicse-theme-navigation-menu-text, var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d)));
-        --cvicse-pro-navigation-menu-hover-text: var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-text));
+        --cvicse-pro-navigation-menu-hover-text: var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-selected-text));
         --cvicse-pro-navigation-menu-hover-bg: var(--cvicse-theme-navigation-menu-hover-bg, transparent);
         --cvicse-pro-navigation-menu-selected-text: var(--cvicse-theme-navigation-menu-selected-text, var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff)));
         --cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);
@@ -393,7 +393,7 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           '--cvicse-pro-navigation-menu-text':
             'var(--cvicse-theme-navigation-menu-text, var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d)))',
           '--cvicse-pro-navigation-menu-hover-text':
-            'var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-text))',
+            'var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-selected-text))',
           '--cvicse-pro-navigation-menu-hover-bg':
             'var(--cvicse-theme-navigation-menu-hover-bg, transparent)',
           '--cvicse-pro-navigation-menu-selected-text':
@@ -409,9 +409,9 @@ export const ProNavigation: React.FC<ProNavigationProps> = ({
           '--cvicse-pro-navigation-action-text':
             'var(--cvicse-theme-navigation-action-text, var(--cvicse-theme-navigation-icon, var(--cvicse-text-color-regular, #64696e)))',
           '--cvicse-pro-navigation-action-hover-text':
-            'var(--cvicse-theme-navigation-action-hover-text, var(--cvicse-pro-navigation-action-text))',
+            'var(--cvicse-theme-navigation-action-hover-text, var(--cvicse-pro-navigation-menu-selected-text))',
           '--cvicse-pro-navigation-action-hover-bg':
-            'var(--cvicse-theme-navigation-action-hover-bg, var(--cvicse-fill-color-extra-light, #f0f7ff))',
+            'var(--cvicse-theme-navigation-action-hover-bg, transparent)',
           '--cvicse-pro-navigation-action-active-text':
             'var(--cvicse-theme-navigation-action-active-text, var(--cvicse-pro-navigation-action-hover-text))',
           '--cvicse-pro-navigation-action-active-bg':

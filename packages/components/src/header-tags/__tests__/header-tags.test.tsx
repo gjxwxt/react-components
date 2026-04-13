@@ -252,5 +252,6 @@ describe('HeaderTags', () => {
     expect(styleText).toContain('opacity:1!important');
     expect(styleText).toContain('cvicse-header-tags-tab-label-closable');
     expect(styleText).toContain('translateX(-10px)');
+    expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-active{background:#eaf3ff');
   });
 });

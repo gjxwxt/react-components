@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -43,6 +43,22 @@ describe('ProDialog', () => {
     expect(screen.queryByTestId('pro-dialog--cancel-button')).toBeNull();
   });
 
+  it('renders cancel button before submit button in footer', () => {
+    render(
+      <ProDialog open appendToBody={false}>
+        Body
+      </ProDialog>,
+    );
+
+    const cancelButton = screen.getByTestId('pro-dialog--cancel-button');
+    const submitButton = screen.getByTestId('pro-dialog--submit-button');
+    const footerButtons = screen
+      .getByTestId('pro-dialog--dialog')
+      .querySelectorAll('.ant-modal-footer .ant-btn');
+
+    expect(footerButtons[0]).toBe(cancelButton);
+    expect(footerButtons[1]).toBe(submitButton);
+  });
   it('clamps maxHeight and emits submit/cancel callbacks', () => {
     const onSubmit = vi.fn();
     const onCancel = vi.fn();

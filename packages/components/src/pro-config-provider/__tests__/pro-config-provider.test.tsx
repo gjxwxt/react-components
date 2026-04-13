@@ -86,8 +86,17 @@ describe('ProConfigProvider', () => {
     expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #69acff;');
     expect(themeStyle?.textContent).toContain('--cvicse-text-color-primary: #f3f4f6;');
     expect(themeStyle?.textContent).toContain('--cvicse-theme-sidebar-bg: #171f2d;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-theme-sidebar-menu-disabled-text: #c5cacf;',
+    );
     expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-bg: #1d2129;');
     expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-text: #ffffff;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-theme-navigation-menu-hover-text: #69acff;',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-theme-navigation-action-hover-bg: transparent;',
+    );
   });
 
   it('allows cssVariables to override preset variables', () => {

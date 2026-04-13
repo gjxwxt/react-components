@@ -140,6 +140,9 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
   } else if (showFootButton) {
     footer = (
       <>
+        <Button onClick={cancelHandler} data-testid={createTestId(scope, 'cancel-button')}>
+          {cancelText ?? locale.cancelText}
+        </Button>
         <Button
           type="primary"
           onClick={handleAsyncSubmit}
@@ -147,9 +150,6 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
           data-testid={createTestId(scope, 'submit-button')}
         >
           {okText ?? locale.okText}
-        </Button>
-        <Button onClick={cancelHandler} data-testid={createTestId(scope, 'cancel-button')}>
-          {cancelText ?? locale.cancelText}
         </Button>
       </>
     );

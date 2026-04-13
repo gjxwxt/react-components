@@ -16,7 +16,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     );
     --cvicse-pro-navigation-menu-hover-text: var(
       --cvicse-theme-navigation-menu-hover-text,
-      var(--cvicse-pro-navigation-menu-text)
+      var(--cvicse-pro-navigation-menu-selected-text)
     );
     --cvicse-pro-navigation-menu-hover-bg: var(
       --cvicse-theme-navigation-menu-hover-bg,
@@ -68,11 +68,11 @@ export const useStyles = createStyles(({ css, token }) => ({
     );
     --cvicse-pro-navigation-action-hover-text: var(
       --cvicse-theme-navigation-action-hover-text,
-      var(--cvicse-pro-navigation-action-text)
+      var(--cvicse-pro-navigation-menu-selected-text)
     );
     --cvicse-pro-navigation-action-hover-bg: var(
       --cvicse-theme-navigation-action-hover-bg,
-      var(--cvicse-fill-color-extra-light, ${token.colorFillSecondary})
+      transparent
     );
     --cvicse-pro-navigation-action-active-text: var(
       --cvicse-theme-navigation-action-active-text,

@@ -60,6 +60,12 @@
   --cvicse-fill-color-dark: #e3e9f1;
   --cvicse-fill-color-darker: #dde4ec;
   --cvicse-fill-color-blank: #ffffff;
+  --cvicse-pro-table-header-bg: #f0f5fa;
+  --cvicse-pro-table-row-hover-bg: #f6faff;
+  --cvicse-pro-table-row-selected-bg: transparent;
+  --cvicse-pro-table-selection-alert-bg: rgba(0, 0, 0, 0.02);
+  --cvicse-popup-item-hover-bg: #f0f5fa;
+  --cvicse-popup-item-selected-bg: #eaf3ff;
 
   --cvicse-box-shadow-darker: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
     0 3px 6px -4px rgba(0, 0, 0, 0.12);
@@ -132,7 +138,7 @@
     var(--cvicse-theme-sidebar-menu-selected-text, #237cff)
   );
   --cvicse-theme-sidebar-menu-disabled-bg: var(--cvicse-color-primary-light-9, #eaf3ff);
-  --cvicse-theme-sidebar-menu-disabled-text: var(--cvicse-text-color-secondary, #8c8c8c);
+  --cvicse-theme-sidebar-menu-disabled-text: var(--cvicse-text-color-disabled, #c5cacf);
   --cvicse-theme-sidebar-footer-toggle-text: var(--cvicse-fill-color-blank, #ffffff);
   --cvicse-theme-sidebar-footer-toggle-hover-bg: rgba(255, 255, 255, 0.16);
   --cvicse-theme-sidebar-footer-toggle-hover-text: var(
@@ -150,8 +156,8 @@
     var(--cvicse-text-color-primary, #33383d)
   );
   --cvicse-theme-navigation-menu-hover-text: var(
-    --cvicse-theme-navigation-menu-text,
-    var(--cvicse-theme-navigation-text, var(--cvicse-text-color-primary, #33383d))
+    --cvicse-theme-navigation-menu-selected-text,
+    var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff))
   );
   --cvicse-theme-navigation-menu-hover-bg: transparent;
   --cvicse-theme-navigation-menu-selected-text: var(
@@ -166,10 +172,10 @@
     var(--cvicse-text-color-regular, #64696e)
   );
   --cvicse-theme-navigation-action-hover-text: var(
-    --cvicse-theme-navigation-action-text,
-    var(--cvicse-theme-navigation-icon, var(--cvicse-text-color-regular, #64696e))
+    --cvicse-theme-navigation-menu-selected-text,
+    var(--cvicse-theme-navigation-active-text, var(--cvicse-color-primary, #1171ff))
   );
-  --cvicse-theme-navigation-action-hover-bg: var(--cvicse-fill-color-extra-light, #f0f7ff);
+  --cvicse-theme-navigation-action-hover-bg: transparent;
   --cvicse-theme-navigation-action-active-text: var(
     --cvicse-theme-navigation-action-hover-text,
     var(--cvicse-theme-navigation-action-text, var(--cvicse-text-color-regular, #64696e))
@@ -245,4 +251,44 @@
 body {
   font-family: var(--cvicse-font-family);
   color: var(--cvicse-text-color-primary);
+}
+
+.cvicse-pro-table .ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--cvicse-pro-table-header-bg, #f0f5fa);
+}
+
+.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row:hover > td,
+.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+  background: var(--cvicse-pro-table-row-hover-bg, #f6faff);
+}
+
+.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td,
+.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td,
+.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-row-hover {
+  background: var(--cvicse-pro-table-row-selected-bg, transparent);
+}
+
+.ant-select-dropdown .ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+  background: var(--cvicse-popup-item-hover-bg, #f0f5fa);
+}
+
+.ant-select-dropdown .ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--cvicse-popup-item-selected-bg, #eaf3ff);
+}
+
+.ant-tree .ant-tree-treenode:not(.ant-tree-treenode-disabled) .ant-tree-node-content-wrapper:hover {
+  background: var(--cvicse-popup-item-hover-bg, #f0f5fa);
+}
+
+.ant-tree .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background: var(--cvicse-popup-item-selected-bg, #eaf3ff);
+}
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):hover,
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-title:not(.ant-dropdown-menu-item-disabled):hover {
+  background: var(--cvicse-popup-item-hover-bg, #f0f5fa);
+}
+
+.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled) {
+  background: var(--cvicse-popup-item-selected-bg, #eaf3ff);
 }

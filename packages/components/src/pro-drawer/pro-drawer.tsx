@@ -94,6 +94,25 @@ function resolveSizeAxis(placement: DrawerProps['placement']): 'width' | 'height
   return placement === 'top' || placement === 'bottom' ? 'height' : 'width';
 }
 
+function resolveClosable(closable: DrawerProps['closable']): DrawerProps['closable'] {
+  if (closable === false) {
+    return false;
+  }
+
+  if (closable && typeof closable === 'object') {
+    if (closable.placement) {
+      return closable;
+    }
+
+    return {
+      placement: 'end',
+      ...closable,
+    };
+  }
+
+  return { placement: 'end' };
+}
+
 function mergeClassName(...values: Array<string | undefined>): string | undefined {
   const merged = values.filter(Boolean).join(' ').trim();
   return merged || undefined;
@@ -119,6 +138,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
     dataTestid,
     className,
     placement = 'right',
+    closable,
     width,
     height,
     children,
@@ -204,6 +224,7 @@ export const ProDrawer: React.FC<ProDrawerProps> = (rawProps) => {
         {...rest}
         open={open}
         placement={placement}
+        closable={resolveClosable(closable)}
         width={width}
         height={height}
         className={mergeClassName(className, instanceClassRef.current)}

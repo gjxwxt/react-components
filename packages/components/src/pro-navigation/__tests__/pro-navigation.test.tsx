@@ -316,10 +316,13 @@ describe('ProNavigation', () => {
       '--cvicse-pro-navigation-menu-selected-bg: var(--cvicse-theme-navigation-menu-selected-bg, transparent);',
     );
     expect(root.getAttribute('style')).toContain(
-      '--cvicse-pro-navigation-action-hover-text: var(--cvicse-theme-navigation-action-hover-text, var(--cvicse-pro-navigation-action-text));',
+      '--cvicse-pro-navigation-menu-hover-text: var(--cvicse-theme-navigation-menu-hover-text, var(--cvicse-pro-navigation-menu-selected-text));',
     );
     expect(root.getAttribute('style')).toContain(
-      '--cvicse-pro-navigation-action-hover-bg: var(--cvicse-theme-navigation-action-hover-bg, var(--cvicse-fill-color-extra-light, #f0f7ff));',
+      '--cvicse-pro-navigation-action-hover-text: var(--cvicse-theme-navigation-action-hover-text, var(--cvicse-pro-navigation-menu-selected-text));',
+    );
+    expect(root.getAttribute('style')).toContain(
+      '--cvicse-pro-navigation-action-hover-bg: var(--cvicse-theme-navigation-action-hover-bg, transparent);',
     );
     expect(root.getAttribute('style')).toContain(
       '--cvicse-pro-navigation-divider: var(--cvicse-theme-navigation-divider, var(--cvicse-border-color, #d4dce7));',

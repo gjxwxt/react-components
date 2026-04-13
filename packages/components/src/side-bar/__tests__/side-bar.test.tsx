@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -32,6 +32,26 @@ describe('SideBar', () => {
     expect(screen.getByText('场景导航')).toBeInTheDocument();
     expect(screen.getByText('总览工作台')).toBeInTheDocument();
     expect(screen.getByText('流程引擎')).toBeInTheDocument();
+  });
+
+  it('hides header area when title and icon are not provided', () => {
+    render(<SideBar items={items} dataTestid="sidebar" />);
+
+    expect(screen.queryByTestId('sidebar--header')).not.toBeInTheDocument();
+  });
+
+  it('supports explicitly hiding header area even when title is provided', () => {
+    render(<SideBar title="场景导航" items={items} headerRender={false} dataTestid="sidebar" />);
+
+    expect(screen.queryByTestId('sidebar--header')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('sidebar--title')).not.toBeInTheDocument();
+  });
+
+  it('supports forcing header area when showHeader is true', () => {
+    render(<SideBar items={items} showHeader dataTestid="sidebar" />);
+
+    expect(screen.getByTestId('sidebar--header')).toBeInTheDocument();
+    expect(screen.getByTestId('sidebar--title')).toBeInTheDocument();
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
@@ -224,6 +244,9 @@ describe('SideBar', () => {
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-menu-child-selected-hover-bg: var(--cvicse-theme-sidebar-menu-child-selected-hover-bg, var(--cvicse-theme-sidebar-menu-child-selected-bg, var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-disabled-text: var(--cvicse-theme-sidebar-menu-disabled-text, var(--cvicse-text-color-disabled, #c5cacf));',
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-footer-toggle-hover-text: var(--cvicse-theme-sidebar-footer-toggle-hover-text, var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff)));',

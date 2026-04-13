@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { Empty, Tree, Input } from 'antd';
+import { Tree, Input } from 'antd';
 import type { GetRef } from 'antd';
 import type { TreeProps, TreeDataNode } from 'antd';
 import type { SearchProps } from 'antd/es/input';
@@ -8,6 +8,7 @@ import { createTestId } from '@cvicse/react-utils';
 import { getExpandKeysByLevel, searchTree, highlightKeyword } from './utils.js';
 import { useStyles } from './style/index.js';
 import { useLocale } from '../locale/index.js';
+import { ProEmpty } from '../pro-empty/index.js';
 
 type ProTreeRef = GetRef<typeof Tree>;
 type ProTreeComponent = React.ForwardRefExoticComponent<
@@ -337,10 +338,9 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
           {isEmpty ? (
             <div className={styles.emptyWrap} data-testid={createTestId(scope, 'empty')}>
               {empty ?? (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                <ProEmpty
                   description={locale.emptyText}
-                  styles={{ image: { height: 56 } }}
+                  dataTestid={createTestId(scope, 'empty-illustration')}
                 />
               )}
             </div>
