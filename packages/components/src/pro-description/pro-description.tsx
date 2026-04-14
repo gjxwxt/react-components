@@ -3,6 +3,7 @@ import { Descriptions } from 'antd';
 import type { DescriptionsProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
+import { useStyles } from './style/index.js';
 
 type InternalProDescriptionProps = ProDescriptionProps & {
   'data-testid'?: string;
@@ -50,11 +51,12 @@ export const ProDescription = React.forwardRef<HTMLDivElement, ProDescriptionPro
   (rawProps, ref) => {
     const props = rawProps as InternalProDescriptionProps;
     const { data, schema, dataTestid, ...rest } = props;
+    const { styles } = useStyles();
     const scope = dataTestid ?? 'pro-description';
     const testId = props['data-testid'] ?? createTestId(scope, 'descriptions');
 
     return (
-      <div ref={ref}>
+      <div ref={ref} className={styles.root}>
         <Descriptions {...rest} data-testid={testId}>
           {schema.map((item, index) => {
             const value = resolveDataByPath(data, item.prop);

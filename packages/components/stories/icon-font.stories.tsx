@@ -3,17 +3,24 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Space, message } from 'antd';
 
 import { IconFont } from '../src/icon-font';
-import './resources/iconfont/iconfont.css';
 
 const meta: Meta<typeof IconFont> = {
   title: '通用/IconFont-图标组件',
   component: IconFont,
   tags: ['autodocs'],
+  args: {
+    fontClassName: 'c-iconfont',
+  },
   argTypes: {
     name: {
       control: 'text',
       description:
-        '图标名称，对应 iconfont 资源的 name，例如：原class为 \`iconfont icon-home\`, 可直接传入home，不带前缀，也可直接使用className传入，即\`className="iconfont icon-home"\` 同 \`name="home"\`',
+        '图标名称，对应 iconfont 资源的 name。例如 class 为 \`c-iconfont icon-sousuo\` 时，可传 \`name="sousuo"\`；也可直接通过 \`className\` 传完整 icon 类名。',
+    },
+    fontClassName: {
+      control: 'text',
+      description:
+        '字体基类，默认值为 \`c-iconfont\`。本页示例统一使用 \`@cvicse/style-base\` 提供的 \`c-iconfont\`。',
     },
     prefix: {
       control: 'text',
@@ -52,20 +59,18 @@ const meta: Meta<typeof IconFont> = {
 \`IconFont\` 是一个基于 **Iconfont (Font-class)** 模式封装的图标中心化渲染组件。它通过类名映射来渲染图标，具有极高的渲染性能和极小的 HTML 体积。
 
 ### 核心依赖
-本组件依赖于图标库生成的 **CSS 样式文件** (通常包含 \`.iconfont\` 和 \`.icon-xxx\` 定义) 以及相应的 **字体文件** (如 \`.ttf\`, \`.woff2\`)。
+本组件依赖于图标库生成的 **CSS 样式文件**（通常包含 \`.iconfont\` / \`.c-iconfont\` 与 \`.icon-xxx\` 定义）以及对应字体文件（如 \`.ttf\`、\`.woff2\`）。
 
 ### 使用指南
-1. **获取资源**：访问 [iconfont.cn](https://www.iconfont.cn/)，创建/加入项目并下载代码到本地。
-2. **引入样式**：将下载包中的图标样式文件引入到你的项目中（如 \`import './path/to/iconfont.css'\`）。
-3. **配置与匹配逻辑**：
+1. **安装并引入样式基线**：若想直接使用通用业务图标库的自带图标时即「设计资源-中间件业务图标库」图标时，可以通过\`pnpm add @cvicse/style-base\`，并在应用入口引入 \`import '@cvicse/style-base'\`。或者访问 [iconfont.cn](https://www.iconfont.cn/)，创建/加入项目并下载代码到本地。将下载包中的图标样式文件引入到你的项目中（如 \`import './path/to/iconfont.css'\`）。使用图标时在IconFont组件中配置对应的 \`name\` 或 \`className\` 即可使用图标。
+2. **配置与匹配逻辑**：
     - **方式 A：使用 \`name\` 自动匹配（推荐）**
       - 组件会自动拼装类名：\`{fontClassName} {prefix}-{name}\`。
-      - 默认支持 iconfont.cn 标准输出：\`fontClassName="iconfont"\`，\`prefix="icon"\`。
-      - 例如：\`<IconFont name="home" />\` 相当于简写 -> \`class="iconfont icon-home"\`。
+      - 例如：\`<IconFont fontClassName="c-iconfont" name="sousuo" />\` => \`class="c-iconfont icon-sousuo"\`。
     - **方式 B：使用 \`className\` 手动匹配**
-      - 如果你已经有了完整的图标类名字符串（例如从官网直接复制），可以直接通过 \`className\` 传入。
-      - 注意：即使这种方式，组件依然会自动附加 \`fontClassName\` 基类（默认 \`iconfont\`），确保字体生效。
-      - 例如：\`<IconFont className="icon-home" />\`等同于手动匹配具体iconfont => \`class="iconfont icon-home"\`。
+      - 如果你已经有完整 icon 类名字符串，可直接通过 \`className\` 传入。
+      - 组件仍会自动附加 \`fontClassName\` 基类，确保字体生效。
+3. **本 Storybook 说明**：本页示例已在 \`meta.args\` 中默认设置 \`fontClassName: 'c-iconfont'\`，所有图标均来自 \`@cvicse/style-base\`。
 4. **动画与 transform 说明**：
     - 当 \`spin\` 开启且系统为“减少动态效果”（\`prefers-reduced-motion: reduce\`）时，组件会静态降级为不播放旋转动画。
     - 当 \`rotate\` 与 \`iconStyle.transform\` 同时设置时，最终 transform 会合并为：\`rotate(...) + iconStyle.transform\`。
@@ -83,7 +88,7 @@ export const 基础示例: Story = {
     docs: {
       source: {
         code: `
-<IconFont name="chaxun" />
+<IconFont name="sousuo" />
 <IconFont name="shanchu" />
 `,
       },
@@ -91,7 +96,7 @@ export const 基础示例: Story = {
   },
   render: () => (
     <Space size={20}>
-      <IconFont name="chaxun" />
+      <IconFont name="sousuo" />
       <IconFont name="shanchu" />
     </Space>
   ),
@@ -102,15 +107,15 @@ export const 使用方式对比: Story = {
     docs: {
       description: {
         story:
-          '组件支持通过 `name` 属性自动拼接类名，也支持直接通过 `className` 传入完整类名。无论哪种方式，组件都会自动应用基础字体类名（默认 `iconfont`）和功能性样式。',
+          '组件支持通过 `name` 属性自动拼接类名，也支持直接通过 `className` 传入完整类名。无论哪种方式，组件都会自动应用基础字体类名和功能性样式。',
       },
       source: {
         code: `
-{/* 方式 1：推荐方式，通过 name 自动拼接 (生成 iconfont icon-fanhui) */}
-<IconFont name="fanhui" size={24} color="#1890ff" />
+{/* 方式 1：推荐方式，通过 name 自动拼接 (生成 c-iconfont icon-jiantou) */}
+<IconFont name="jiantou" size={24} color="#1890ff" />
 
-{/* 方式 2：灵活方式，直接传入 className (保留 iconfont 并追加自定义类名) */}
-<IconFont className="icon-fanhui" size={24} color="#52c41a" />
+{/* 方式 2：灵活方式，直接传入 className (保留 c-iconfont 并追加自定义类名) */}
+<IconFont className="icon-jiantou" size={24} color="#52c41a" />
 `,
       },
     },
@@ -119,11 +124,11 @@ export const 使用方式对比: Story = {
     <Space size={40}>
       <div style={{ textAlign: 'center' }}>
         <div style={{ marginBottom: 8, fontSize: 12, color: '#999' }}>方式 1：name 属性</div>
-        <IconFont name="fanhui" size={32} color="#1890ff" />
+        <IconFont name="jiantou" size={32} color="#1890ff" />
       </div>
       <div style={{ textAlign: 'center' }}>
         <div style={{ marginBottom: 8, fontSize: 12, color: '#999' }}>方式 2：className 属性</div>
-        <IconFont className="icon-fanhui" size={32} color="#52c41a" />
+        <IconFont className="icon-jiantou" size={32} color="#52c41a" />
       </div>
     </Space>
   ),
@@ -135,10 +140,10 @@ export const 尺寸控制: Story = {
       source: {
         code: `
 <Space size={20}>
-  <IconFont name="yunshangchuan" size={16} />
-  <IconFont name="yunshangchuan" size={24} />
-  <IconFont name="yunshangchuan" size={32} />
-  <IconFont name="yunshangchuan" size="3em" />
+  <IconFont name="daochu" size={16} />
+  <IconFont name="daochu" size={24} />
+  <IconFont name="daochu" size={32} />
+  <IconFont name="daochu" size="3em" />
 </Space>
 `,
       },
@@ -146,10 +151,10 @@ export const 尺寸控制: Story = {
   },
   render: () => (
     <Space size={20}>
-      <IconFont name="yunshangchuan" size={16} />
-      <IconFont name="yunshangchuan" size={24} />
-      <IconFont name="yunshangchuan" size={32} />
-      <IconFont name="yunshangchuan" size="3em" />
+      <IconFont name="daochu" size={16} />
+      <IconFont name="daochu" size={24} />
+      <IconFont name="daochu" size={32} />
+      <IconFont name="daochu" size="3em" />
     </Space>
   ),
 };
@@ -160,10 +165,10 @@ export const 颜色定制: Story = {
       source: {
         code: `
 <Space size={20}>
-  <IconFont name="duihao" size={24} color="#1890ff" />
-  <IconFont name="duihao" size={24} color="#52c41a" />
-  <IconFont name="chahao" size={24} color="#f5222d" />
-  <IconFont name="bohui" size={24} color="#faad14" />
+  <IconFont name="gaojing-mianxing" size={24} color="#1890ff" />
+  <IconFont name="huanfu-mianxing" size={24} color="#52c41a" />
+  <IconFont name="tuichu-mianxing" size={24} color="#f5222d" />
+  <IconFont name="quanping-mianxing" size={24} color="#faad14" />
 </Space>
 `,
       },
@@ -171,10 +176,10 @@ export const 颜色定制: Story = {
   },
   render: () => (
     <Space size={20}>
-      <IconFont name="duihao" size={24} color="#1890ff" />
-      <IconFont name="duihao" size={24} color="#52c41a" />
-      <IconFont name="chahao" size={24} color="#f5222d" />
-      <IconFont name="bohui" size={24} color="#faad14" />
+      <IconFont name="gaojing-mianxing" size={24} color="#1890ff" />
+      <IconFont name="huanfu-mianxing" size={24} color="#52c41a" />
+      <IconFont name="tuichu-mianxing" size={24} color="#f5222d" />
+      <IconFont name="quanping-mianxing" size={24} color="#faad14" />
     </Space>
   ),
 };
@@ -185,8 +190,8 @@ export const 旋转动画: Story = {
       source: {
         code: `
 <Space size={20}>
-  <IconFont name="yunshangchuan" size={24} spin />
-  <IconFont name="chaxun" size={24} spin />
+  <IconFont name="shuaxin" size={24} spin />
+  <IconFont name="sousuo-mianxing" size={24} spin />
 </Space>
 `,
       },
@@ -194,8 +199,8 @@ export const 旋转动画: Story = {
   },
   render: () => (
     <Space size={20}>
-      <IconFont name="yunshangchuan" size={24} spin />
-      <IconFont name="chaxun" size={24} spin />
+      <IconFont name="shuaxin" size={24} spin />
+      <IconFont name="sousuo-mianxing" size={24} spin />
     </Space>
   ),
 };
@@ -206,10 +211,10 @@ export const 静态角度旋转: Story = {
       source: {
         code: `
 <Space size={20}>
-  <IconFont name="fanhui" size={24} />
-  <IconFont name="fanhui" size={24} rotate={90} />
-  <IconFont name="fanhui" size={24} rotate={180} />
-  <IconFont name="fanhui" size={24} rotate={270} />
+  <IconFont name="jiantou" size={24} />
+  <IconFont name="jiantou" size={24} rotate={90} />
+  <IconFont name="jiantou" size={24} rotate={180} />
+  <IconFont name="jiantou" size={24} rotate={270} />
 </Space>
 `,
       },
@@ -217,15 +222,15 @@ export const 静态角度旋转: Story = {
   },
   render: () => (
     <Space size={20}>
-      <IconFont name="fanhui" size={24} />
-      <IconFont name="fanhui" size={24} rotate={90} />
-      <IconFont name="fanhui" size={24} rotate={180} />
-      <IconFont name="fanhui" size={24} rotate={270} />
+      <IconFont name="jiantou" size={24} />
+      <IconFont name="jiantou" size={24} rotate={90} />
+      <IconFont name="jiantou" size={24} rotate={180} />
+      <IconFont name="jiantou" size={24} rotate={270} />
     </Space>
   ),
 };
 
-export const 交互式图表: Story = {
+export const 交互式图标: Story = {
   parameters: {
     docs: {
       source: {
@@ -268,15 +273,15 @@ export const 自定义属性和样式: Story = {
 <Space size={20}>
   {/* 使用 iconStyle 扩展样式 */}
   <IconFont 
-    name="wodetijiao" 
+    name="shuaxin" 
     iconStyle={{ padding: 8, background: '#f0f2f5', borderRadius: 4, fontSize: 32 }} 
   />
 
   {/* 使用 className 扩展样式 (假设外部定义了 .custom-style) */}
-  <IconFont name="xinzeng" className="custom-style" size={32} />
+  <IconFont name="jiaoseguanli" className="custom-style" size={32} />
   
   {/* 透传自定义 HTML 属性 */}
-  <IconFont name="chaxun" data-test-id="search-icon" title="搜索" />
+  <IconFont name="sousuo" data-test-id="search-icon" title="搜索" />
 </Space>
 `,
       },
@@ -285,16 +290,16 @@ export const 自定义属性和样式: Story = {
   render: () => (
     <Space size={20}>
       <IconFont
-        name="wodetijiao"
+        name="shuaxin"
         iconStyle={{ padding: 8, background: '#f0f2f5', borderRadius: 4, fontSize: 32 }}
       />
       <IconFont
-        name="xinzeng"
+        name="jiaoseguanli"
         className="custom-style"
         size={32}
         iconStyle={{ border: '1px solid #d9d9d9', borderRadius: 4 }}
       />
-      <IconFont name="chaxun" data-test-id="search-icon" title="搜索" size={32} />
+      <IconFont name="sousuo" data-test-id="search-icon" title="搜索" size={32} />
     </Space>
   ),
 };
@@ -311,7 +316,7 @@ export const 无障碍访问: Story = {
   </div>
   <div>
     <strong>纯装饰图标（默认）：</strong>
-    <IconFont name="woyiyuedu" size={24} /> 自动变为 aria-hidden="true"
+    <IconFont name="xinxi" size={24} /> 自动变为 aria-hidden="true"
   </div>
 </Space>
 `,
@@ -341,7 +346,7 @@ export const 无障碍访问: Story = {
         隐藏屏幕阅读器朗读该元素。
         <br />
         <br />
-        <IconFont name="woyiyuedu" size={24} />
+        <IconFont name="xinxi" size={24} />
       </div>
     </Space>
   ),

@@ -17,7 +17,7 @@ Usage:
 Examples:
   pnpm --filter @cvicse/react-components gen:component ProGrid
   pnpm --filter @cvicse/react-components gen:component Grid --kind atomic
-  pnpm --filter @cvicse/react-components gen:component ProBatchUpload --dry-run
+  pnpm --filter @cvicse/react-components gen:component ProUpload --dry-run
 `);
 }
 

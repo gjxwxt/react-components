@@ -3,6 +3,7 @@ import { Empty } from 'antd';
 import type { EmptyProps } from 'antd';
 
 import { createTestId } from '@cvicse/react-utils';
+import { useStyles } from './style/index.js';
 import { DefaultEmptyIllustration } from './empty-illustration.js';
 
 type InternalProEmptyProps = ProEmptyProps & {
@@ -18,22 +19,37 @@ export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
   'data-testid'?: string;
 }
 
+const defaultDescriptionStyle: React.CSSProperties = {
+  position: 'absolute',
+  top: '70%',
+  left: '50%',
+  transform: 'translate(-50%, -50%)',
+};
+
 export const ProEmpty = React.forwardRef<HTMLDivElement, ProEmptyProps>((rawProps, ref) => {
   const props = rawProps as InternalProEmptyProps;
-  const { simpleImage = false, image, dataTestid, ...rest } = props;
+  const { simpleImage = false, image, dataTestid, styles, ...rest } = props;
+  const resolvedStyles =
+    styles?.description === undefined
+      ? { ...styles, description: defaultDescriptionStyle }
+      : (styles ?? {});
   const scope = dataTestid ?? 'pro-empty';
   const testId = props['data-testid'] ?? createTestId(scope, 'empty');
+  const { styles: emptyStyles, cx } = useStyles();
   const resolvedImage =
     image ??
     (simpleImage ? (
       Empty.PRESENTED_IMAGE_SIMPLE
     ) : (
-      <DefaultEmptyIllustration data-testid={createTestId(scope, 'illustration-svg')} />
+      <DefaultEmptyIllustration
+        data-testid={createTestId(scope, 'illustration-svg')}
+        style={resolvedStyles?.image}
+      />
     ));
 
   return (
-    <div ref={ref} data-testid={createTestId(scope, 'root')}>
-      <Empty {...rest} image={resolvedImage} data-testid={testId} />
+    <div ref={ref} data-testid={createTestId(scope, 'root')} className={cx(emptyStyles.root)}>
+      <Empty {...rest} styles={resolvedStyles} image={resolvedImage} data-testid={testId} />
     </div>
   );
 });

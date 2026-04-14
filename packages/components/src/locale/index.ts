@@ -8,7 +8,7 @@ export type {
   ProDialogLocale,
   SearchFormLocale,
   ProStepsLocale,
-  BatchUploadLocale,
+  ProUploadLocale,
   DynamicFormLocale,
   ProTableLocale,
   ProEChartsLocale,

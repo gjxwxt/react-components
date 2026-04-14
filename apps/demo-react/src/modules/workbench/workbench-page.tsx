@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { BellOutlined, DashboardOutlined, DeploymentUnitOutlined } from '@ant-design/icons';
 
 import {
-  BatchUpload,
+  ProUpload,
   HeaderTags,
   ProAlert,
   ProBreadCrumb,
@@ -523,7 +523,7 @@ const WorkbenchPage: React.FC = () => {
           </Suspense>
         </ProCard>
         <ProCard header="批量导入演练" shadow="always">
-          <BatchUpload
+          <ProUpload
             fileList={uploadFileList}
             uploading={uploadingFiles}
             onUploadingChange={setUploadingFiles}

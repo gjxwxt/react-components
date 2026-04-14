@@ -229,6 +229,84 @@ const basicScenarioFields: ProFormField[] = [
   },
 ];
 
+const readonlyDisabledAllTypeFields: ProFormField[] = [
+  { key: 'title', label: '输入框', type: 'input', placeholder: 'input' },
+  { key: 'summary', label: '多行输入', type: 'textarea', placeholder: 'textarea' },
+  {
+    key: 'city',
+    label: '自动完成',
+    type: 'autoComplete',
+    options: [
+      { label: '北京', value: 'beijing' },
+      { label: '上海', value: 'shanghai' },
+      { label: '广州', value: 'guangzhou' },
+    ],
+  },
+  {
+    key: 'mode',
+    label: '下拉单选',
+    type: 'select',
+    options: [
+      { label: '简单模式', value: 'simple' },
+      { label: '高级模式', value: 'advanced' },
+    ],
+  },
+  {
+    key: 'tags',
+    label: '下拉多选',
+    type: 'multiSelect',
+    options: [
+      { label: '运维', value: 'ops' },
+      { label: '风控', value: 'risk' },
+      { label: '审计', value: 'audit' },
+    ],
+  },
+  {
+    key: 'priority',
+    label: '单选组',
+    type: 'radio',
+    options: [
+      { label: 'P0', value: 'P0' },
+      { label: 'P1', value: 'P1' },
+      { label: 'P2', value: 'P2' },
+    ],
+  },
+  {
+    key: 'channels',
+    label: '多选组',
+    type: 'checkboxGroup',
+    options: [
+      { label: '邮件', value: 'email' },
+      { label: '短信', value: 'sms' },
+      { label: '站内信', value: 'inbox' },
+    ],
+  },
+  {
+    key: 'agreement',
+    label: '单个勾选',
+    type: 'checkbox',
+    placeholder: '我已阅读并同意协议',
+  },
+  { key: 'enabled', label: '开关', type: 'switch' },
+  { key: 'amount', label: '数字', type: 'number', placeholder: 'number' },
+  { key: 'executeDate', label: '日期', type: 'date' },
+  { key: 'executeTime', label: '时间', type: 'time' },
+  { key: 'activeRange', label: '日期区间', type: 'dateRange', placeholder: '请选择生效时间' },
+];
+
+const readonlyDisabledAllTypeInitialValues = {
+  title: '流程审批',
+  summary: '用于统一禁用态视觉规范',
+  city: 'shanghai',
+  mode: 'advanced',
+  tags: ['ops', 'risk'],
+  priority: 'P1',
+  agreement: true,
+  channels: ['email', 'inbox'],
+  amount: 20,
+  enabled: true,
+};
+
 const RegistryInput: React.FC<{
   value?: string;
   onChange?: (value: string) => void;
@@ -400,30 +478,19 @@ export const ReadonlyAndDisabled: Story = {
     <Space direction="vertical" style={{ width: '100%' }} size={16}>
       <ProForm
         labelWidth={STORY_LABEL_WIDTH}
+        columns={2}
         readonly
-        fields={[
-          {
-            name: 'readonlyName',
-            label: '只读字段',
-            type: 'input',
-          },
-          {
-            name: 'readonlyMode',
-            label: '只读选择',
-            type: 'select',
-            options: [
-              { label: '简单模式', value: 'simple' },
-              { label: '高级模式', value: 'advanced' },
-            ],
-          },
-        ]}
-        initialValues={{ readonlyName: '只读内容', readonlyMode: 'simple' }}
+        showFootButton={false}
+        fields={readonlyDisabledAllTypeFields}
+        initialValues={readonlyDisabledAllTypeInitialValues}
       />
       <ProForm
         labelWidth={STORY_LABEL_WIDTH}
+        columns={2}
         disabled
-        fields={baseFields}
-        initialValues={{ name: '全表单禁用', owner: '系统', priority: 'P2' }}
+        showFootButton={false}
+        fields={readonlyDisabledAllTypeFields}
+        initialValues={readonlyDisabledAllTypeInitialValues}
       />
       <ProForm
         labelWidth={STORY_LABEL_WIDTH}
@@ -440,20 +507,26 @@ export const ReadonlyAndDisabled: Story = {
       source: {
         code: `
 <Space direction="vertical" style={{ width: '100%' }} size={16}>
-  {/* 全表单只读 */}
+  {/* 全字段类型只读 */}
   <ProForm
     labelWidth={140}
+    columns={2}
     readonly
-    fields={[
-      { name: 'readonlyName', label: '只读字段', type: 'input' },
-      { name: 'readonlyMode', label: '只读选择', type: 'select', options: [...] },
-    ]}
-    initialValues={{ readonlyName: '只读内容', readonlyMode: 'simple' }}
+    showFootButton={false}
+    fields={readonlyDisabledAllTypeFields}
+    initialValues={readonlyDisabledAllTypeInitialValues}
   />
-  
-  {/* 全表单禁用 */}
-  <ProForm disabled fields={baseFields} initialValues={...} />
-  
+
+  {/* 全字段类型禁用（用于视觉一致性检查） */}
+  <ProForm
+    labelWidth={140}
+    columns={2}
+    disabled
+    showFootButton={false}
+    fields={readonlyDisabledAllTypeFields}
+    initialValues={readonlyDisabledAllTypeInitialValues}
+  />
+
   {/* 字段级精细控制 */}
   <ProForm
     fields={[

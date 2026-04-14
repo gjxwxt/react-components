@@ -7,7 +7,7 @@ import { useStyles } from './style/index.js';
 export interface IconFontProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'color'> {
   /** 图标名称，对应 svg 资源的 name */
   name?: string;
-  /** 基础字体类名（匹配 iconfont.css 的定义），默认 'iconfont' */
+  /** 基础字体类名（匹配 iconfont.css 的定义），默认 'c-iconfont' */
   fontClassName?: string;
   /** 图标类名前缀，默认 'icon' */
   prefix?: string;
@@ -35,7 +35,7 @@ export const IconFont = React.forwardRef<HTMLSpanElement, IconFontProps>(
   (
     {
       name,
-      fontClassName = 'iconfont',
+      fontClassName = 'c-iconfont',
       prefix = 'icon',
       size,
       color,

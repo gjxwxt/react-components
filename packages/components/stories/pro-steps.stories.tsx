@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Button, Card, Form, Input, Select, Table, Tag, message } from 'antd';
+import { Button, Card, Tag, message } from 'antd';
 import { SmileOutlined, SolutionOutlined, UserOutlined } from '@ant-design/icons';
 
 import { ProForm } from '../src/pro-form';
 import { ProSteps } from '../src/pro-steps';
+import { ProTable } from '../src/pro-table';
 import { createObjectTypeDetail } from './story-type-detail';
 
 const proStepItemDetail = createObjectTypeDetail({
@@ -166,8 +167,8 @@ export const Default: Story = {
 };
 
 const StepGuardFormDemo = () => {
-  const [basicForm] = Form.useForm();
-  const [teamForm] = Form.useForm();
+  const [basicForm] = ProForm.useForm();
+  const [teamForm] = ProForm.useForm();
 
   return (
     <Card title="分步表单（beforeNext 驱动）">
@@ -184,22 +185,28 @@ const StepGuardFormDemo = () => {
               }
             },
             panel: (
-              <Form form={basicForm} layout="vertical">
-                <Form.Item
-                  name="name"
-                  label="姓名"
-                  rules={[{ required: true, message: '请输入姓名' }]}
-                >
-                  <Input placeholder="请输入姓名" />
-                </Form.Item>
-                <Form.Item
-                  name="email"
-                  label="邮箱"
-                  rules={[{ required: true, type: 'email', message: '请输入正确邮箱' }]}
-                >
-                  <Input placeholder="请输入邮箱" />
-                </Form.Item>
-              </Form>
+              <ProForm
+                form={basicForm}
+                showFootButton={false}
+                fields={[
+                  {
+                    name: 'name',
+                    label: '姓名',
+                    type: 'input',
+                    placeholder: '请输入姓名',
+                    formItemProps: { rules: [{ required: true, message: '请输入姓名' }] },
+                  },
+                  {
+                    name: 'email',
+                    label: '邮箱',
+                    type: 'input',
+                    placeholder: '请输入邮箱',
+                    formItemProps: {
+                      rules: [{ required: true, type: 'email', message: '请输入正确邮箱' }],
+                    },
+                  },
+                ]}
+              />
             ),
           },
           {
@@ -213,18 +220,22 @@ const StepGuardFormDemo = () => {
               }
             },
             panel: (
-              <Form form={teamForm} layout="vertical">
-                <Form.Item
-                  name="team"
-                  label="所属团队"
-                  rules={[{ required: true, message: '请选择团队' }]}
-                >
-                  <Select placeholder="请选择团队">
-                    <Select.Option value="tech">技术部</Select.Option>
-                    <Select.Option value="design">设计部</Select.Option>
-                  </Select>
-                </Form.Item>
-              </Form>
+              <ProForm
+                form={teamForm}
+                showFootButton={false}
+                fields={[
+                  {
+                    name: 'team',
+                    label: '所属团队',
+                    type: 'select',
+                    formItemProps: { rules: [{ required: true, message: '请选择团队' }] },
+                    options: [
+                      { label: '技术部', value: 'tech' },
+                      { label: '设计部', value: 'design' },
+                    ],
+                  },
+                ]}
+              />
             ),
           },
           {
@@ -254,8 +265,8 @@ export const StepGuardForm = {
       source: {
         code: `
 const StepGuardFormDemo = () => {
-  const [basicForm] = Form.useForm();
-  const [teamForm] = Form.useForm();
+  const [basicForm] = ProForm.useForm();
+  const [teamForm] = ProForm.useForm();
 
   return (
     <ProSteps
@@ -270,13 +281,7 @@ const StepGuardFormDemo = () => {
               return false;
             }
           },
-          panel: (
-            <Form form={basicForm} layout="vertical">
-              <Form.Item name="name" label="姓名" rules={[{ required: true }]}>
-                <Input />
-              </Form.Item>
-            </Form>
-          ),
+          panel: <ProForm form={basicForm} showFootButton={false} fields={[/* ... */]} />,
         },
         {
           title: '团队设置',
@@ -288,13 +293,7 @@ const StepGuardFormDemo = () => {
               return false;
             }
           },
-          panel: (
-            <Form form={teamForm} layout="vertical">
-              <Form.Item name="team" label="所属团队" rules={[{ required: true }]}>
-                <Select />
-              </Form.Item>
-            </Form>
-          ),
+          panel: <ProForm form={teamForm} showFootButton={false} fields={[/* ... */]} />,
         },
         { title: '结果确认', panel: <div>确认内容</div> },
       ]}
@@ -308,7 +307,7 @@ const StepGuardFormDemo = () => {
 };
 
 const CompositeGuardDemo = () => {
-  const [form] = Form.useForm();
+  const [form] = ProForm.useForm();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
   const rows = [
@@ -317,7 +316,7 @@ const CompositeGuardDemo = () => {
   ];
 
   return (
-    <Card title="复合内容校验 (Form + Table)">
+    <Card title="复合内容校验 (ProForm + ProTable)">
       <ProSteps
         items={[
           {
@@ -338,16 +337,21 @@ const CompositeGuardDemo = () => {
             },
             panel: (
               <div style={{ display: 'grid', gap: 16 }}>
-                <Form form={form} layout="vertical">
-                  <Form.Item
-                    name="projectName"
-                    label="项目名称"
-                    rules={[{ required: true, message: '请输入项目名称' }]}
-                  >
-                    <Input placeholder="请输入项目名称" />
-                  </Form.Item>
-                </Form>
-                <Table
+                <ProForm
+                  form={form}
+                  showFootButton={false}
+                  fields={[
+                    {
+                      name: 'projectName',
+                      label: '项目名称',
+                      type: 'input',
+                      placeholder: '请输入项目名称',
+                      formItemProps: { rules: [{ required: true, message: '请输入项目名称' }] },
+                    },
+                  ]}
+                />
+                <ProTable
+                  rowKey="key"
                   rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }}
                   pagination={false}
                   dataSource={rows}
@@ -382,7 +386,7 @@ export const CompositeGuard = {
       source: {
         code: `
 const CompositeGuardDemo = () => {
-  const [form] = Form.useForm();
+  const [form] = ProForm.useForm();
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
 
   return (
@@ -406,8 +410,17 @@ const CompositeGuardDemo = () => {
           },
           panel: (
             <>
-              <Form form={form} layout="vertical">{/* 表单区 */}</Form>
-              <Table rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }} />
+              <ProForm form={form} showFootButton={false} fields={[/* 表单区 */]} />
+              <ProTable
+                rowKey="key"
+                rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }}
+                pagination={false}
+                dataSource={rows}
+                columns={[
+                  { title: '资源名称', dataIndex: 'name', key: 'name' },
+                  { title: '负责人', dataIndex: 'owner', key: 'owner' },
+                ]}
+              />
             </>
           ),
         },
@@ -864,8 +877,8 @@ export const VerticalLayout = {
 };
 
 const ProFormIntegrationDemo = () => {
-  const [enterpriseForm] = Form.useForm();
-  const [contactForm] = Form.useForm();
+  const [enterpriseForm] = ProForm.useForm();
+  const [contactForm] = ProForm.useForm();
 
   return (
     <Card title="企业入驻申请 (ProForm + beforeNext)">
@@ -969,8 +982,8 @@ export const ProFormIntegration = {
       source: {
         code: `
 const ProFormIntegrationDemo = () => {
-  const [enterpriseForm] = Form.useForm();
-  const [contactForm] = Form.useForm();
+  const [enterpriseForm] = ProForm.useForm();
+  const [contactForm] = ProForm.useForm();
 
   return (
     <ProSteps

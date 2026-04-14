@@ -98,6 +98,139 @@ export const 基础示例: Story = {
   },
 };
 
+export const 常用示例: Story = {
+  name: '常用示例',
+  args: {
+    data: {},
+    schema: [],
+  },
+  render: () => {
+    const detailData = {
+      orderNo: 'ORD-20260413-001',
+      status: '运行中',
+      owner: '王小明',
+      region: '华东-上海',
+      createdAt: '2026-04-13 14:35:00',
+      updatedAt: '2026-04-13 16:10:00',
+      remark: '',
+    };
+
+    return (
+      <ProDescription
+        title="资源详情"
+        bordered
+        column={2}
+        data={detailData}
+        schema={[
+          { label: '订单编号', prop: 'orderNo' },
+          {
+            label: '状态',
+            prop: 'status',
+            render: (value) => (
+              <span style={{ color: '#1677ff', fontWeight: 500 }}>{String(value)}</span>
+            ),
+          },
+          { label: '负责人', prop: 'owner' },
+          { label: '所属区域', prop: 'region' },
+          { label: '创建时间', prop: 'createdAt' },
+          { label: '更新时间', prop: 'updatedAt' },
+          { label: '备注', prop: 'remark', span: 2, default: '暂无备注' },
+        ]}
+      />
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProDescription
+  title="资源详情"
+  bordered
+  column={2}
+  data={detailData}
+  schema={[
+    { label: '订单编号', prop: 'orderNo' },
+    { label: '状态', prop: 'status', render: (value) => <span>{value}</span> },
+    { label: '负责人', prop: 'owner' },
+    { label: '所属区域', prop: 'region' },
+    { label: '创建时间', prop: 'createdAt' },
+    { label: '更新时间', prop: 'updatedAt' },
+    { label: '备注', prop: 'remark', span: 2, default: '暂无备注' },
+  ]}
+/>`,
+      },
+    },
+  },
+};
+
+export const 主题变量覆盖: Story = {
+  name: '主题变量覆盖',
+  args: {
+    data: {},
+    schema: [],
+  },
+  render: () => {
+    const data = {
+      code: 'APP-2401',
+      owner: '平台研发组',
+      status: '已发布',
+      desc: '用于演示 ProDescription 主题变量覆盖效果',
+    };
+
+    return (
+      <div
+        style={
+          {
+            '--cvicse-pro-description-title-color': '#5f6b7a',
+            '--cvicse-pro-description-label-bg': '#eaf3ff',
+            '--cvicse-pro-description-label-color': '#1f2d3d',
+            '--cvicse-pro-description-content-color': '#1f2d3d',
+          } as React.CSSProperties
+        }
+      >
+        <ProDescription
+          title="变量覆盖示例"
+          bordered
+          data={data}
+          schema={[
+            { label: '应用编码', prop: 'code' },
+            { label: '负责人', prop: 'owner' },
+            { label: '状态', prop: 'status' },
+            { label: '说明', prop: 'desc', span: 2 },
+          ]}
+        />
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<div
+  style={{
+    '--cvicse-pro-description-title-color': '#5f6b7a',
+    '--cvicse-pro-description-label-bg': '#eaf3ff',
+    '--cvicse-pro-description-label-color': '#1f2d3d',
+    '--cvicse-pro-description-content-color': '#1f2d3d',
+  }}
+>
+  <ProDescription
+    title="变量覆盖示例"
+    bordered
+    data={data}
+    schema={[
+      { label: '应用编码', prop: 'code' },
+      { label: '负责人', prop: 'owner' },
+      { label: '状态', prop: 'status' },
+      { label: '说明', prop: 'desc', span: 2 },
+    ]}
+  />
+</div>`,
+      },
+    },
+  },
+};
+
 export const 复杂渲染与空值处理: Story = {
   name: '复杂渲染与空值处理',
   args: {

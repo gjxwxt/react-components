@@ -15,9 +15,75 @@ export interface IconGalleryProps {
   items: IconItem[];
 }
 
+const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const hashString = (value: string) => {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i += 1) {
+    hash ^= value.charCodeAt(i);
+    hash += (hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24);
+  }
+  return (hash >>> 0).toString(36);
+};
+
+let svgScopeCounter = 0;
+
+const useSvgScope = () => {
+  const scopeRef = React.useRef<string | null>(null);
+  if (!scopeRef.current) {
+    svgScopeCounter += 1;
+    scopeRef.current = `scope-${svgScopeCounter}`;
+  }
+  return scopeRef.current;
+};
+
+const scopeSvgIds = (rawSvg: string, scope: string) => {
+  const idPattern = /\bid=(['"])([^'"]+)\1/g;
+  const sourceIds = new Set<string>();
+  let match: RegExpExecArray | null = idPattern.exec(rawSvg);
+
+  while (match) {
+    sourceIds.add(match[2]);
+    match = idPattern.exec(rawSvg);
+  }
+
+  if (sourceIds.size === 0) {
+    return rawSvg;
+  }
+
+  let nextSvg = rawSvg;
+  const idMap = new Map<string, string>();
+  const prefix = `svg-${hashString(scope)}`;
+  let idIndex = 0;
+
+  sourceIds.forEach((sourceId) => {
+    idMap.set(sourceId, `${prefix}-${idIndex}`);
+    idIndex += 1;
+  });
+
+  idMap.forEach((targetId, sourceId) => {
+    const escapedSourceId = escapeRegExp(sourceId);
+    const idAttrPattern = new RegExp(`\\bid=(["'])${escapedSourceId}\\1`, 'g');
+    const urlRefPattern = new RegExp(`url\\(\\s*(["'])?#${escapedSourceId}\\1\\s*\\)`, 'g');
+    const hrefPattern = new RegExp(`\\b(xlink:href|href)=(["'])#${escapedSourceId}\\2`, 'g');
+
+    nextSvg = nextSvg.replace(idAttrPattern, `id="${targetId}"`);
+    nextSvg = nextSvg.replace(urlRefPattern, `url(#${targetId})`);
+    nextSvg = nextSvg.replace(hrefPattern, `$1="${`#${targetId}`}"`);
+  });
+
+  return nextSvg;
+};
+
 const LazyPreview: React.FC<{ item: IconItem }> = ({ item }) => {
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = React.useState(false);
+  const instanceId = useSvgScope();
+  const scopedRawSvg = React.useMemo(
+    () =>
+      item.rawSvg ? scopeSvgIds(item.rawSvg, `${instanceId}-${item.name}-${item.src}`) : undefined,
+    [instanceId, item.name, item.rawSvg, item.src],
+  );
 
   React.useEffect(() => {
     const node = hostRef.current;
@@ -49,10 +115,10 @@ const LazyPreview: React.FC<{ item: IconItem }> = ({ item }) => {
       {visible ? (
         item.fontClass ? (
           <i className={`c-iconfont ${item.fontClass}`} />
-        ) : item.rawSvg ? (
+        ) : scopedRawSvg ? (
           <div
             className="icon-gallery-inline-svg"
-            dangerouslySetInnerHTML={{ __html: item.rawSvg }}
+            dangerouslySetInnerHTML={{ __html: scopedRawSvg }}
           />
         ) : (
           <img src={item.src} alt={item.name} loading="lazy" decoding="async" />
@@ -65,15 +131,22 @@ const LazyPreview: React.FC<{ item: IconItem }> = ({ item }) => {
 };
 
 const IconPreviewPanel: React.FC<{ item: IconItem }> = ({ item }) => {
+  const instanceId = useSvgScope();
+  const scopedRawSvg = React.useMemo(
+    () =>
+      item.rawSvg ? scopeSvgIds(item.rawSvg, `${instanceId}-${item.name}-${item.src}`) : undefined,
+    [instanceId, item.name, item.rawSvg, item.src],
+  );
+
   return (
     <div className="icon-gallery-panel">
       <div className="icon-gallery-panel-preview">
         {item.fontClass ? (
           <i className={`c-iconfont ${item.fontClass}`} />
-        ) : item.rawSvg ? (
+        ) : scopedRawSvg ? (
           <div
             className="icon-gallery-panel-inline-svg"
-            dangerouslySetInnerHTML={{ __html: item.rawSvg }}
+            dangerouslySetInnerHTML={{ __html: scopedRawSvg }}
           />
         ) : (
           <img src={item.src} alt={item.name} />

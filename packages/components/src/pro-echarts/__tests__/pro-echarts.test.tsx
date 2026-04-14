@@ -10,24 +10,28 @@ const resizeMock = vi.fn();
 const instanceMock = { resize: resizeMock };
 
 vi.mock('echarts-for-react', () => ({
-  default: React.forwardRef((props: Record<string, unknown>, ref: React.Ref<{ getEchartsInstance: () => unknown }>) => {
-    React.useImperativeHandle(ref, () => ({
-      getEchartsInstance: () => instanceMock,
-    }));
-    return (
-      <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
-        <button
-          type="button"
-          onClick={() =>
-            (props.onEvents as Record<string, (event: unknown) => void>)?.click?.({ type: 'click' })
-          }
-        >
-          trigger-click
-        </button>
-        <span>{JSON.stringify(props.option)}</span>
-      </div>
-    );
-  }),
+  default: React.forwardRef(
+    (props: Record<string, unknown>, ref: React.Ref<{ getEchartsInstance: () => unknown }>) => {
+      React.useImperativeHandle(ref, () => ({
+        getEchartsInstance: () => instanceMock,
+      }));
+      return (
+        <div data-testid={String(props['data-testid'] ?? 'mock-echarts')}>
+          <button
+            type="button"
+            onClick={() =>
+              (props.onEvents as Record<string, (event: unknown) => void>)?.click?.({
+                type: 'click',
+              })
+            }
+          >
+            trigger-click
+          </button>
+          <span>{JSON.stringify(props.option)}</span>
+        </div>
+      );
+    },
+  ),
 }));
 
 describe('ProECharts', () => {
@@ -38,7 +42,10 @@ describe('ProECharts', () => {
 
   it('renders chart when option contains series', () => {
     render(
-      <ProECharts option={{ title: { text: '任务状态' }, series: [{ type: 'line', data: [1, 2] }] }} data-testid="chart" />,
+      <ProECharts
+        option={{ title: { text: '任务状态' }, series: [{ type: 'line', data: [1, 2] }] }}
+        data-testid="chart"
+      />,
     );
     expect(screen.getByTestId('chart')).toBeInTheDocument();
     expect(screen.getByText(/任务状态/)).toBeInTheDocument();
@@ -46,7 +53,12 @@ describe('ProECharts', () => {
 
   it('supports onEvents callback', () => {
     const onClick = vi.fn();
-    render(<ProECharts option={{ series: [{ type: 'line', data: [1, 2] }] }} onEvents={{ click: onClick }} />);
+    render(
+      <ProECharts
+        option={{ series: [{ type: 'line', data: [1, 2] }] }}
+        onEvents={{ click: onClick }}
+      />,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'trigger-click' }));
     expect(onClick).toHaveBeenCalled();
   });
@@ -59,6 +71,13 @@ describe('ProECharts', () => {
   it('renders default empty text when empty prop is not provided', () => {
     render(<ProECharts option={{}} />);
     expect(screen.getByText('暂无数据')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-echarts-empty--illustration-svg')).toBeInTheDocument();
+  });
+
+  it('uses caller style width and height for default empty illustration', () => {
+    render(<ProECharts option={{}} style={{ width: 360, height: 180 }} />);
+    const illustration = screen.getByTestId('pro-echarts-empty--illustration-svg');
+    expect(illustration).toHaveStyle({ width: '360px', height: '180px' });
   });
 
   it('keeps explicit data-testid in empty state and non-empty state', () => {
@@ -67,7 +86,10 @@ describe('ProECharts', () => {
     expect(screen.getByTestId('chart-explicit')).toBeInTheDocument();
 
     rerender(
-      <ProECharts option={{ series: [{ type: 'line', data: [1, 2, 3] }] }} data-testid="chart-explicit" />,
+      <ProECharts
+        option={{ series: [{ type: 'line', data: [1, 2, 3] }] }}
+        data-testid="chart-explicit"
+      />,
     );
 
     expect(screen.getByTestId('chart-explicit')).toBeInTheDocument();

@@ -18,7 +18,7 @@ export * from './pro-form/index.js';
 export * from './pro-form-list/index.js';
 export * from './pro-tree-select/index.js';
 export * from './grid/index.js';
-export * from './batch-upload/index.js';
+export * from './pro-upload/index.js';
 export * from './side-bar/index.js';
 export * from './pro-config-provider/index.js';
 export * from './pro-table/index.js';

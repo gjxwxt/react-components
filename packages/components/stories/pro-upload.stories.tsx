@@ -1,15 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
-import { Alert, Space, Tag } from 'antd';
+import { Alert, Space, Tag, message } from 'antd';
 import type { UploadFile } from 'antd/es/upload/interface';
 
-import { BatchUpload } from '../src/batch-upload';
+import { ProUpload } from '../src/pro-upload';
+import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
+import { ProDialog } from '../src/pro-dialog';
 import { ProPageHeader } from '../src/pro-page-header';
 import { createObjectTypeDetail } from './story-type-detail';
 
-const batchUploadSubmitContextDetail = createObjectTypeDetail({
-  name: 'BatchUploadSubmitContext',
+const ProUploadSubmitContextDetail = createObjectTypeDetail({
+  name: 'ProUploadSubmitContext',
   fields: [
     { name: 'files', type: 'UploadFile[]', description: '当前待上传的所有文件' },
     { name: 'failedFiles', type: 'UploadFile[]', description: '当前状态为 error 的文件' },
@@ -22,8 +24,8 @@ const batchUploadSubmitContextDetail = createObjectTypeDetail({
   ],
 });
 
-const batchUploadSummaryDetail = createObjectTypeDetail({
-  name: 'BatchUploadSummary',
+const ProUploadSummaryDetail = createObjectTypeDetail({
+  name: 'ProUploadSummary',
   fields: [
     { name: 'successCount', type: 'number', description: '成功上传的文件总数' },
     { name: 'errorCount', type: 'number', description: '失败上传的文件总数' },
@@ -32,18 +34,18 @@ const batchUploadSummaryDetail = createObjectTypeDetail({
 });
 
 const meta = {
-  title: '数据展示/BatchUpload-批量上传',
-  component: BatchUpload,
+  title: '数据展示/ProUpload-上传',
+  component: ProUpload,
   argTypes: {
     onSubmitUpload: {
-      description: batchUploadSubmitContextDetail,
+      description: ProUploadSubmitContextDetail,
     },
     onComplete: {
-      description: batchUploadSummaryDetail,
+      description: ProUploadSummaryDetail,
     },
   },
   tags: ['autodocs'],
-} satisfies Meta<typeof BatchUpload>;
+} satisfies Meta<typeof ProUpload>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -63,8 +65,8 @@ export const 导入中心模板: Story = {
     return (
       <div style={{ minHeight: '100vh', background: '#f5f7fa', padding: 16 }}>
         <ProPageHeader
-          title="批量导入中心"
-          subTitle="页面模板 / 批量上传页"
+          title="导入中心"
+          subTitle="页面模板 / 上传页"
           extra={
             <Space>
               <Tag color="blue">支持：csv / xlsx / json</Tag>
@@ -79,7 +81,7 @@ export const 导入中心模板: Story = {
             <Alert
               type="info"
               showIcon
-              message="推荐把批量上传作为独立导入中心"
+              message="推荐把上传能力作为独立导入中心"
               description="页面左侧展示规则与状态，右侧承载上传动作和结果回显，更接近业务场景里的真实导入页。"
             />
 
@@ -98,8 +100,8 @@ export const 导入中心模板: Story = {
           </ProCard>
 
           <div style={{ display: 'grid', gap: 16 }}>
-            <ProCard header="批量上传模板" shadow="never">
-              <BatchUpload
+            <ProCard header="上传模板" shadow="never">
+              <ProUpload
                 fileList={fileList}
                 onFileListChange={setFileList}
                 onSubmitUpload={async ({ files }) => {
@@ -120,7 +122,7 @@ export const 导入中心模板: Story = {
                   );
                 }}
                 onComplete={(summary) => {
-                  console.log('BatchUpload completed:', summary);
+                  console.log('ProUpload completed:', summary);
                 }}
                 showSummary
                 uploadText="开始校验并导入"
@@ -182,10 +184,10 @@ export const 导入中心模板: Story = {
       source: {
         code: `
 <ProPageHeader
-  title="批量导入中心"
+  title="导入中心"
   extra={<Tag color="blue">支持：csv / xlsx / json</Tag>}
 />
-<BatchUpload
+<ProUpload
   onSubmitUpload={async ({ files }) => {
     // 模拟服务端校验
     return files.map(file => ({
@@ -204,6 +206,108 @@ export const 导入中心模板: Story = {
   },
 };
 
+export const 按钮触发上传弹窗: Story = {
+  name: '按钮触发上传弹窗',
+  render: () => {
+    const [open, setOpen] = React.useState(false);
+    const [fileList, setFileList] = React.useState<UploadFile[]>([]);
+
+    return (
+      <div style={{ padding: 24 }}>
+        <ProButton type="primary" onClick={() => setOpen(true)}>
+          打开导入弹窗
+        </ProButton>
+
+        <ProDialog
+          open={open}
+          title="数据导入"
+          width={720}
+          showFootButton={false}
+          onClose={() => setOpen(false)}
+          onCancel={() => setOpen(false)}
+        >
+          <div style={{ display: 'grid', gap: 12 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+              }}
+            >
+              <Space wrap>
+                <a href="#" onClick={(event) => event.preventDefault()}>
+                  下载模板
+                </a>
+                <Tag color="blue">支持单文件与多文件</Tag>
+                <Tag color="gold">建议单文件不超过 5MB</Tag>
+              </Space>
+              <span style={{ color: '#8c8c8c' }}>支持格式：csv / xlsx / json</span>
+            </div>
+
+            <Alert
+              type="info"
+              showIcon
+              message="推荐流程：先下载模板填写数据，再上传校验并导入。"
+            />
+
+            <ProUpload
+              fileList={fileList}
+              onFileListChange={setFileList}
+              onSubmitUpload={async ({ files }) => {
+                await new Promise((resolve) => window.setTimeout(resolve, 600));
+                return files.map((file) =>
+                  file.name.includes('error')
+                    ? { uid: file.uid, status: 'error', errorMessage: '模拟校验失败' }
+                    : { uid: file.uid, status: 'done' },
+                );
+              }}
+              onComplete={(summary) => {
+                if (summary.errorCount > 0) {
+                  message.warning(
+                    `导入完成：成功 ${summary.successCount}，失败 ${summary.errorCount}`,
+                  );
+                  return;
+                }
+                message.success(`导入完成：共 ${summary.successCount} 个文件`);
+              }}
+              dragText="点击或拖拽文件到此区域"
+              dragHintText="默认手动上传；如果只传单文件可设置 multiple={false} + maxCount={1}"
+            />
+          </div>
+        </ProDialog>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+const [open, setOpen] = React.useState(false);
+const [fileList, setFileList] = React.useState<UploadFile[]>([]);
+
+return (
+  <>
+    <ProButton type="primary" onClick={() => setOpen(true)}>
+      打开导入弹窗
+    </ProButton>
+
+    <ProDialog open={open} title="数据导入" showFootButton={false} onClose={() => setOpen(false)}>
+      <div style={{ display: 'grid', gap: 12 }}>
+        <Space>
+          <a href="#">下载模板</a>
+          <Tag color="blue">支持单文件与多文件</Tag>
+        </Space>
+        <ProUpload fileList={fileList} onFileListChange={setFileList} />
+      </div>
+    </ProDialog>
+  </>
+);`,
+      },
+    },
+  },
+};
+
 export const Basic: Story = {
   name: '基础用法',
   args: {},
@@ -213,7 +317,7 @@ export const Controlled: Story = {
   name: '受控模式',
   render: () => {
     const [fileList, setFileList] = React.useState<UploadFile[]>([]);
-    return <BatchUpload fileList={fileList} onFileListChange={setFileList} />;
+    return <ProUpload fileList={fileList} onFileListChange={setFileList} />;
   },
   parameters: {
     docs: {
@@ -222,13 +326,22 @@ export const Controlled: Story = {
 const [fileList, setFileList] = React.useState<UploadFile[]>([]);
 
 return (
-  <BatchUpload
+  <ProUpload
     fileList={fileList}
     onFileListChange={setFileList}
   />
 );`,
       },
     },
+  },
+};
+
+export const 单文件上传: Story = {
+  name: '单文件上传',
+  args: {
+    multiple: false,
+    maxCount: 1,
+    dragHintText: '限制单文件上传，可用于头像、附件等场景。',
   },
 };
 
@@ -241,7 +354,7 @@ export const WithCustomSubmit: Story = {
     ]);
 
     return (
-      <BatchUpload
+      <ProUpload
         fileList={fileList}
         onFileListChange={setFileList}
         onSubmitUpload={async ({ files }) => {
@@ -259,7 +372,7 @@ export const WithCustomSubmit: Story = {
     docs: {
       source: {
         code: `
-<BatchUpload
+<ProUpload
   onSubmitUpload={async ({ files }) => {
     // 注入了失败隔离和重试能力，返回结果数组即可
     return files.map(file => ({
@@ -284,7 +397,7 @@ export const PartialFailureWithRetry: Story = {
     ]);
 
     return (
-      <BatchUpload
+      <ProUpload
         fileList={fileList}
         onFileListChange={setFileList}
         onSubmitUpload={async ({ files }) => {
@@ -306,7 +419,7 @@ export const PartialFailureWithRetry: Story = {
         }}
         onComplete={(summary) => {
           // story 中保留回调用法，便于业务方参考整体流程收口点
-          console.log('BatchUpload completed:', summary);
+          console.log('ProUpload completed:', summary);
         }}
       />
     );
@@ -315,7 +428,7 @@ export const PartialFailureWithRetry: Story = {
     docs: {
       source: {
         code: `
-<BatchUpload
+<ProUpload
   onRetry={(failedFiles) => {
     // 用户点击重试按钮时触发，一般用于重新提交失败的文件
     console.log('重试文件:', failedFiles);

@@ -11,11 +11,21 @@ import { resourceGroups } from './catalog';
 
 1. 安装：`pnpm add @cvicse/react-components @cvicse/style-base`
 2. 在应用入口引入：`import '@cvicse/style-base'`
-3. 复制图标代码并直接使用：
+3. 图标列表由 `@cvicse/style-base/fonts.css` 自动生成，复制图标代码并直接使用：
 
 ```tsx
 <i class="c-iconfont icon-huanfu-mianxing"></i>
 ```
+
+或者使用组件库提供的 `IconFont` 组件：
+
+```tsx
+import { IconFont } from '@cvicse/react-components';
+<IconFont className="icon-huanfu-mianxing" />;
+```
+
 点击卡片将复制 iconfont 用法（`<i class="c-iconfont icon-xxx"></i>`）。
 
-<IconGallery items={resourceGroups.find((group) => group.id === 'middleware-business')?.items ?? []} />
+<IconGallery
+  items={resourceGroups.find((group) => group.id === 'middleware-business')?.items ?? []}
+/>

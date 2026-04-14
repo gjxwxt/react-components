@@ -36,7 +36,7 @@ const zhCN: ProComponentsLocale = {
     finishText: '完成',
   },
 
-  BatchUpload: {
+  ProUpload: {
     uploadText: '开始上传',
     uploadingText: '上传中...',
     cancelText: '取消上传',

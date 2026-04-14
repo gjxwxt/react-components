@@ -5,6 +5,7 @@ import type { EChartsOption, EChartsType } from 'echarts';
 
 import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale.js';
+import { ProEmpty } from '../pro-empty/index.js';
 import { useStyles } from './style/index.js';
 
 type BaseProps = React.ComponentProps<typeof ReactECharts>;
@@ -85,8 +86,16 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
   const locale = useLocale('ProECharts');
   const echartsRef = React.useRef<EChartsReact | null>(null);
   const resizeTimerRef = React.useRef<number | null>(null);
-  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-echarts', 'chart');
+  const scope = dataTestid ?? 'pro-echarts';
+  const testId = explicitDataTestid ?? createTestId(scope, 'chart');
   const isEmpty = !hasSeriesData(option);
+  const emptyImageStyle = React.useMemo<React.CSSProperties>(
+    () => ({
+      width: style?.width ?? 240,
+      height: style?.height ?? 240,
+    }),
+    [style?.height, style?.width],
+  );
 
   const resize = React.useCallback(() => {
     echartsRef.current?.getEchartsInstance()?.resize();
@@ -133,7 +142,15 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
         data-testid={testId}
         style={{ height: 240, width: '100%', ...style }}
       >
-        {empty ?? <span className={styles.emptyText}>{locale.emptyText}</span>}
+        {empty ?? (
+          <ProEmpty
+            description={<span className={styles.emptyText}>{locale.emptyText}</span>}
+            dataTestid={createTestId(scope, 'empty')}
+            styles={{
+              image: emptyImageStyle,
+            }}
+          />
+        )}
       </div>
     );
   }

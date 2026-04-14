@@ -1,6 +1,8 @@
 @font-face {
   font-family: 'cvicse-iconfont';
-  src: url('./fonts/iconfont.woff2') format('woff2'), url('./fonts/iconfont.woff') format('woff'),
+  src:
+    url('./fonts/iconfont.woff2') format('woff2'),
+    url('./fonts/iconfont.woff') format('woff'),
     url('./fonts/iconfont.ttf') format('truetype');
 }
 
@@ -31,6 +33,138 @@
   line-height: 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-shanchushuju1:before {
+  content: '\e680';
+}
+
+.icon-wenshuju1:before {
+  content: '\e679';
+}
+
+.icon-lengshuju1:before {
+  content: '\e67a';
+}
+
+.icon-zhiduyonghu1:before {
+  content: '\e67b';
+}
+
+.icon-reshuju1:before {
+  content: '\e67c';
+}
+
+.icon-kaifazhe1:before {
+  content: '\e67d';
+}
+
+.icon-fenxishi1:before {
+  content: '\e67e';
+}
+
+.icon-chaojiguanliyuan1:before {
+  content: '\e67f';
+}
+
+.icon-jiqunguanli:before {
+  content: '\e66d';
+}
+
+.icon-jiqun:before {
+  content: '\e66e';
+}
+
+.icon-daochu:before {
+  content: '\e658';
+}
+
+.icon-bianji:before {
+  content: '\e66f';
+}
+
+.icon-bangdingsuoyin:before {
+  content: '\e670';
+}
+
+.icon-earth:before {
+  content: '\e65d';
+}
+
+.icon-yonghu:before {
+  content: '\e65e';
+}
+
+.icon-zhankai:before {
+  content: '\e65f';
+}
+
+.icon-zhihang:before {
+  content: '\e660';
+}
+
+.icon-yanfa:before {
+  content: '\e661';
+}
+
+.icon-sousuo:before {
+  content: '\e662';
+}
+
+.icon-shengmingzhouqi:before {
+  content: '\e65c';
+}
+
+.icon-shujuchaxun:before {
+  content: '\e663';
+}
+
+.icon-shanchu:before {
+  content: '\e664';
+}
+
+.icon-shouqi:before {
+  content: '\e665';
+}
+
+.icon-liebiao:before {
+  content: '\e666';
+}
+
+.icon-xinxi:before {
+  content: '\e667';
+}
+
+.icon-shuaxin:before {
+  content: '\e668';
+}
+
+.icon-suoyinguanli:before {
+  content: '\e669';
+}
+
+.icon-lishi:before {
+  content: '\e66a';
+}
+
+.icon-kaifa:before {
+  content: '\e65b';
+}
+
+.icon-jiqunquanxian:before {
+  content: '\e65a';
+}
+
+.icon-jiaoseguanli:before {
+  content: '\e66b';
+}
+
+.icon-jiantou:before {
+  content: '\e66c';
+}
+
+.icon-jiqunjiankong:before {
+  content: '\e659';
 }
 
 .icon-huanfu-mianxing:before {

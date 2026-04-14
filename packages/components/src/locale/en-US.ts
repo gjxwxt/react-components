@@ -36,7 +36,7 @@ const enUS: ProComponentsLocale = {
     finishText: 'Finish',
   },
 
-  BatchUpload: {
+  ProUpload: {
     uploadText: 'Upload',
     uploadingText: 'Uploading...',
     cancelText: 'Cancel',

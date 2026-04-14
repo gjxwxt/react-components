@@ -21,7 +21,7 @@ describe('IconFont', () => {
 
     const icon = screen.getByTestId('icon-font--icon');
     expect(icon.tagName).toBe('SPAN');
-    expect(icon).toHaveClass('iconfont'); // default fontClassName
+    expect(icon).toHaveClass('c-iconfont'); // default fontClassName
     expect(icon).toHaveClass('c-iconfont-home'); // prefix works
     expect(icon).toHaveClass('extra-icon');
     expect(icon).toHaveStyle({ fontSize: '18px' });

@@ -13,7 +13,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
     focusable="false"
-    style={{ width: 180, height: 120, ...style }}
+    style={{ width: 256, height: 256, ...(style || {}) }}
     {...rest}
   >
     <g>

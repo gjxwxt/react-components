@@ -65,6 +65,10 @@ const lightSemanticVariables: Record<`--${string}`, string> = {
   '--cvicse-theme-navigation-action-active-bg': '#f0f7ff',
   '--cvicse-theme-navigation-action-disabled-text': '#c5cacf',
   '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  '--cvicse-pro-description-title-color': '#94999e',
+  '--cvicse-pro-description-label-bg': '#f0f5fa',
+  '--cvicse-pro-description-label-color': '#33383d',
+  '--cvicse-pro-description-content-color': '#33383d',
 
   '--cvicse-card-shadow': '0 2px 8px rgba(0, 0, 0, 0.15)',
   '--cvicse-sidebar-hover-shadow': '0 8px 20px rgba(15, 23, 42, 0.06)',
@@ -127,6 +131,10 @@ const darkSemanticVariables: Record<`--${string}`, string> = {
   '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.18)',
   '--cvicse-theme-navigation-action-disabled-text': '#6e7891',
   '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  '--cvicse-pro-description-title-color': '#9ca3af',
+  '--cvicse-pro-description-label-bg': '#2a3447',
+  '--cvicse-pro-description-label-color': '#f3f4f6',
+  '--cvicse-pro-description-content-color': '#f3f4f6',
 
   '--cvicse-card-shadow': '0 2px 8px rgba(0, 0, 0, 0.35)',
   '--cvicse-sidebar-hover-shadow': '0 10px 28px rgba(0, 0, 0, 0.3)',
@@ -189,6 +197,10 @@ const brandSemanticVariables: Record<`--${string}`, string> = {
   '--cvicse-theme-navigation-action-active-bg': 'rgba(255, 255, 255, 0.24)',
   '--cvicse-theme-navigation-action-disabled-text': 'rgba(255, 255, 255, 0.45)',
   '--cvicse-theme-navigation-action-disabled-bg': 'transparent',
+  '--cvicse-pro-description-title-color': '#5f6b7a',
+  '--cvicse-pro-description-label-bg': '#f0f5fa',
+  '--cvicse-pro-description-label-color': '#213547',
+  '--cvicse-pro-description-content-color': '#213547',
 
   '--cvicse-card-shadow': '0 2px 8px rgba(0, 0, 0, 0.2)',
   '--cvicse-sidebar-hover-shadow': '0 8px 20px rgba(15, 23, 42, 0.16)',

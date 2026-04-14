@@ -46,97 +46,6 @@ import { useForm } from 'antd/es/form/Form.js';
 import { ValidateStatus } from 'antd/es/form/FormItem/index.js';
 
 // @public (undocumented)
-export const BatchUpload: React_2.FC<BatchUploadProps>;
-
-// @public (undocumented)
-export interface BatchUploadLocale {
-  // (undocumented)
-  cancelText: string;
-  // (undocumented)
-  clearText: string;
-  dragHint: (formats: string) => string;
-  // (undocumented)
-  dragText: string;
-  errorCount: (count: number) => string;
-  // (undocumented)
-  retryText: string;
-  successCount: (count: number) => string;
-  // (undocumented)
-  uploadError: string;
-  // (undocumented)
-  uploadingText: string;
-  // (undocumented)
-  uploadText: string;
-}
-
-// @public (undocumented)
-export interface BatchUploadProps extends Omit<
-  UploadProps,
-  'onChange' | 'fileList' | 'data-testid'
-> {
-  'data-testid'?: string;
-  cancelText?: React_2.ReactNode;
-  clearText?: React_2.ReactNode;
-  dataTestid?: string;
-  defaultFileList?: UploadFile[];
-  dragHintText?: React_2.ReactNode;
-  dragText?: React_2.ReactNode;
-  fileList?: UploadFile[];
-  onComplete?: (summary: BatchUploadSummary) => void;
-  onFileListChange?: (fileList: UploadFile[]) => void;
-  onRetry?: (files: UploadFile[]) => void;
-  onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
-  onUploadingChange?: (uploading: boolean) => void;
-  retryText?: React_2.ReactNode;
-  showSummary?: boolean;
-  showUploadButton?: boolean;
-  uploading?: boolean;
-  uploadingText?: React_2.ReactNode;
-  uploadText?: React_2.ReactNode;
-}
-
-// @public (undocumented)
-export interface BatchUploadResultItem {
-  // (undocumented)
-  errorMessage?: string;
-  // (undocumented)
-  response?: unknown;
-  // (undocumented)
-  status: BatchUploadResultStatus;
-  // (undocumented)
-  uid: string;
-}
-
-// @public (undocumented)
-export type BatchUploadResultStatus = 'done' | 'error';
-
-// @public (undocumented)
-export interface BatchUploadSubmitContext {
-  // (undocumented)
-  failedFiles: UploadFile[];
-  // (undocumented)
-  files: UploadFile[];
-  // (undocumented)
-  setFileStatus: (uid: string, status: BatchUploadResultStatus, errorMessage?: string) => void;
-  // (undocumented)
-  signal: AbortSignal;
-}
-
-// @public (undocumented)
-export interface BatchUploadSummary {
-  // (undocumented)
-  errorCount: number;
-  // (undocumented)
-  errors: Array<{
-    uid: string;
-    name: string;
-    message: string;
-  }>;
-  // (undocumented)
-  successCount: number;
-}
-
-// @public (undocumented)
 export type BuiltInProThemeKey = keyof typeof proThemePresets;
 
 // @public
@@ -881,8 +790,6 @@ export interface ProComponentsLocale {
   // (undocumented)
   antd?: Locale;
   // (undocumented)
-  BatchUpload: BatchUploadLocale;
-  // (undocumented)
   DynamicForm: DynamicFormLocale;
   // (undocumented)
   HeaderTags: HeaderTagsLocale;
@@ -910,6 +817,8 @@ export interface ProComponentsLocale {
   //
   // (undocumented)
   ProTree: ProTreeLocale;
+  // (undocumented)
+  ProUpload: ProUploadLocale;
   // (undocumented)
   SearchForm: SearchFormLocale;
   // (undocumented)
@@ -1650,6 +1559,10 @@ export interface ProTreeProps extends Omit<
   dataTestid?: string;
   defaultExpandLevel?: number;
   empty?: React_2.ReactNode;
+  emptyImageSize?: {
+    width?: React_2.CSSProperties['width'];
+    height?: React_2.CSSProperties['height'];
+  };
   expandedKeys?: React_2.Key[];
   onExpand?: TreeProps['onExpand'];
   onSearch?: (value: string) => void;
@@ -1669,6 +1582,94 @@ export interface ProTreeSelectProps extends Omit<TreeSelectProps, 'treeData' | '
   'data-testid'?: string;
   dataTestid?: string;
   treeData: NonNullable<TreeSelectProps['treeData']>;
+}
+
+// @public (undocumented)
+export const ProUpload: React_2.FC<ProUploadProps>;
+
+// @public (undocumented)
+export interface ProUploadLocale {
+  // (undocumented)
+  cancelText: string;
+  // (undocumented)
+  clearText: string;
+  dragHint: (formats: string) => string;
+  // (undocumented)
+  dragText: string;
+  errorCount: (count: number) => string;
+  // (undocumented)
+  retryText: string;
+  successCount: (count: number) => string;
+  // (undocumented)
+  uploadError: string;
+  // (undocumented)
+  uploadingText: string;
+  // (undocumented)
+  uploadText: string;
+}
+
+// @public (undocumented)
+export interface ProUploadProps extends Omit<UploadProps, 'onChange' | 'fileList' | 'data-testid'> {
+  'data-testid'?: string;
+  cancelText?: React_2.ReactNode;
+  clearText?: React_2.ReactNode;
+  dataTestid?: string;
+  defaultFileList?: UploadFile[];
+  dragHintText?: React_2.ReactNode;
+  dragText?: React_2.ReactNode;
+  fileList?: UploadFile[];
+  onComplete?: (summary: ProUploadSummary) => void;
+  onFileListChange?: (fileList: UploadFile[]) => void;
+  onRetry?: (files: UploadFile[]) => void;
+  onSubmitUpload?: (context: ProUploadSubmitContext) => Promise<ProUploadResultItem[] | void>;
+  onUploadingChange?: (uploading: boolean) => void;
+  retryText?: React_2.ReactNode;
+  showSummary?: boolean;
+  showUploadButton?: boolean;
+  uploading?: boolean;
+  uploadingText?: React_2.ReactNode;
+  uploadText?: React_2.ReactNode;
+}
+
+// @public (undocumented)
+export interface ProUploadResultItem {
+  // (undocumented)
+  errorMessage?: string;
+  // (undocumented)
+  response?: unknown;
+  // (undocumented)
+  status: ProUploadResultStatus;
+  // (undocumented)
+  uid: string;
+}
+
+// @public (undocumented)
+export type ProUploadResultStatus = 'done' | 'error';
+
+// @public (undocumented)
+export interface ProUploadSubmitContext {
+  // (undocumented)
+  failedFiles: UploadFile[];
+  // (undocumented)
+  files: UploadFile[];
+  // (undocumented)
+  setFileStatus: (uid: string, status: ProUploadResultStatus, errorMessage?: string) => void;
+  // (undocumented)
+  signal: AbortSignal;
+}
+
+// @public (undocumented)
+export interface ProUploadSummary {
+  // (undocumented)
+  errorCount: number;
+  // (undocumented)
+  errors: Array<{
+    uid: string;
+    name: string;
+    message: string;
+  }>;
+  // (undocumented)
+  successCount: number;
 }
 
 // @public (undocumented)
@@ -1794,7 +1795,7 @@ export interface SideBarProps {
   defaultOpenKeys?: string[];
   defaultSelectedKey?: string;
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React_2.ReactNode;
-  headerRender?: (params: { collapsed: boolean }) => React_2.ReactNode;
+  headerRender?: ((params: { collapsed: boolean }) => React_2.ReactNode) | false;
   icon?: React_2.ReactNode;
   items: NonNullable<MenuProps['items']>;
   menuProps?: Omit<
@@ -1813,6 +1814,7 @@ export interface SideBarProps {
   onSelect?: (key: string) => void;
   openKeys?: string[];
   selectedKey?: string;
+  showHeader?: boolean;
   style?: React_2.CSSProperties;
   title?: React_2.ReactNode;
   width?: number;

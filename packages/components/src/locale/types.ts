@@ -45,8 +45,8 @@ export interface ProStepsLocale {
   finishText: string;
 }
 
-// ─── BatchUpload ───────────────────────────────────────────
-export interface BatchUploadLocale {
+// ─── ProUpload ───────────────────────────────────────────
+export interface ProUploadLocale {
   uploadText: string;
   uploadingText: string;
   cancelText: string;
@@ -147,7 +147,7 @@ export interface ProComponentsLocale {
   ProDialog: ProDialogLocale;
   SearchForm: SearchFormLocale;
   ProSteps: ProStepsLocale;
-  BatchUpload: BatchUploadLocale;
+  ProUpload: ProUploadLocale;
   DynamicForm: DynamicFormLocale;
   ProTable: ProTableLocale;
   ProECharts: ProEChartsLocale;

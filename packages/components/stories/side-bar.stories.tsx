@@ -306,6 +306,10 @@ const meta = {
         },
       },
     },
+    showHeader: {
+      description: '是否展示顶部区域；默认根据 title/icon/headerRender 自动判断。',
+      control: 'boolean',
+    },
   },
   args: {
     items: [],
@@ -404,6 +408,14 @@ export const Basic: Story = {
     title: '场景导航',
     icon: <DashboardOutlined />,
     items,
+  },
+};
+
+export const NoHeader: Story = {
+  name: '无顶部区域',
+  args: {
+    items,
+    showHeader: false,
   },
 };
 

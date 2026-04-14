@@ -5,40 +5,40 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UploadFile } from 'antd/es/upload/interface';
 import '../../__tests__/setup';
 
-import { BatchUpload } from '..';
+import { ProUpload } from '..';
 import { ProConfigProvider } from '../../index.js';
 
-describe('BatchUpload', () => {
+describe('ProUpload', () => {
   afterEach(cleanup);
 
   it('renders trigger text', () => {
-    render(<BatchUpload />);
+    render(<ProUpload />);
     expect(screen.getByText('点击或拖拽文件到此区域上传')).toBeInTheDocument();
-    expect(screen.getByTestId('batch-upload--illustration')).toBeInTheDocument();
-    expect(screen.getByTestId('batch-upload--illustration')).toHaveAttribute(
+    expect(screen.getByTestId('pro-upload--illustration')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-upload--illustration')).toHaveAttribute(
       'src',
       expect.stringContaining('%23CED0D2'),
     );
   });
 
   it('switches illustration when files have been selected', () => {
-    render(<BatchUpload defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]} />);
+    render(<ProUpload defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]} />);
 
-    expect(screen.getByTestId('batch-upload--illustration')).toHaveAttribute(
+    expect(screen.getByTestId('pro-upload--illustration')).toHaveAttribute(
       'src',
       expect.stringContaining('%23409EFF'),
     );
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
-    render(<BatchUpload data-testid="explicit-upload" dataTestid="legacy-upload" />);
+    render(<ProUpload data-testid="explicit-upload" dataTestid="legacy-upload" />);
 
     expect(screen.getByTestId('explicit-upload')).toBeInTheDocument();
     expect(screen.queryByTestId('legacy-upload--uploader')).not.toBeInTheDocument();
   });
 
   it('supports custom dragText and dragHintText', () => {
-    render(<BatchUpload dragText="上传文件" dragHintText="仅支持 CSV" />);
+    render(<ProUpload dragText="上传文件" dragHintText="仅支持 CSV" />);
     expect(screen.getByText('上传文件')).toBeInTheDocument();
     expect(screen.getByText('仅支持 CSV')).toBeInTheDocument();
   });
@@ -51,7 +51,7 @@ describe('BatchUpload', () => {
       status: 'done',
     };
 
-    render(<BatchUpload defaultFileList={[file]} onFileListChange={onFileListChange} />);
+    render(<ProUpload defaultFileList={[file]} onFileListChange={onFileListChange} />);
 
     fireEvent.click(screen.getByRole('button', { name: '清空列表' }));
     expect(onFileListChange).toHaveBeenCalledWith([]);
@@ -67,7 +67,7 @@ describe('BatchUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'done' },
     ];
 
-    render(<BatchUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
+    render(<ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
 
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
@@ -85,7 +85,7 @@ describe('BatchUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'error', error: { message: '错误' } as Error },
     ];
 
-    render(<BatchUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
+    render(<ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
     await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
@@ -100,7 +100,7 @@ describe('BatchUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'error', error: { message: '错误' } as Error },
     ];
 
-    render(<BatchUpload defaultFileList={files} onRetry={onRetry} />);
+    render(<ProUpload defaultFileList={files} onRetry={onRetry} />);
     fireEvent.click(screen.getByRole('button', { name: '重试失败项' }));
 
     expect(onRetry).toHaveBeenCalledTimes(1);
@@ -120,11 +120,7 @@ describe('BatchUpload', () => {
     ];
 
     render(
-      <BatchUpload
-        defaultFileList={files}
-        onSubmitUpload={onSubmitUpload}
-        onComplete={onComplete}
-      />,
+      <ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} onComplete={onComplete} />,
     );
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
@@ -147,7 +143,7 @@ describe('BatchUpload', () => {
     );
 
     render(
-      <BatchUpload
+      <ProUpload
         defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'uploading' }]}
         onSubmitUpload={onSubmitUpload}
         onComplete={onComplete}
@@ -171,7 +167,7 @@ describe('BatchUpload', () => {
     const onSubmitUpload = vi.fn().mockRejectedValue(new Error('网络错误'));
 
     render(
-      <BatchUpload
+      <ProUpload
         defaultFileList={files}
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
@@ -193,7 +189,7 @@ describe('BatchUpload', () => {
     const ControlledCase: React.FC = () => {
       const [uploading, setUploading] = React.useState(false);
       return (
-        <BatchUpload
+        <ProUpload
           uploading={uploading}
           defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]}
           onSubmitUpload={async ({ files }) => {
@@ -222,7 +218,7 @@ describe('BatchUpload', () => {
     );
 
     render(
-      <BatchUpload
+      <ProUpload
         defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]}
         onSubmitUpload={onSubmitUpload}
         onUploadingChange={onUploadingChange}
@@ -255,7 +251,7 @@ describe('BatchUpload', () => {
       );
 
     render(
-      <BatchUpload
+      <ProUpload
         defaultFileList={[
           { uid: '1', name: 'retry.csv', status: 'error', error: { message: '校验失败' } as Error },
         ]}
@@ -289,7 +285,7 @@ describe('BatchUpload', () => {
     );
 
     render(
-      <BatchUpload
+      <ProUpload
         defaultFileList={[
           { uid: '1', name: 'late.csv', status: 'error', error: { message: '旧错误' } as Error },
         ]}
@@ -317,7 +313,7 @@ describe('BatchUpload', () => {
     const fileList: UploadFile[] = [{ uid: '1', name: 'locale.csv', status: 'error' }];
     const { rerender } = render(
       <ProConfigProvider locale="zh-CN">
-        <BatchUpload defaultFileList={fileList} />
+        <ProUpload defaultFileList={fileList} />
       </ProConfigProvider>,
     );
 
@@ -325,7 +321,7 @@ describe('BatchUpload', () => {
 
     rerender(
       <ProConfigProvider locale="en-US">
-        <BatchUpload defaultFileList={fileList} />
+        <ProUpload defaultFileList={fileList} />
       </ProConfigProvider>,
     );
 

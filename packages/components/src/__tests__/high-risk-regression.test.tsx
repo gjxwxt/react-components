@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UploadFile } from 'antd/es/upload/interface';
 
 import './setup';
-import { BatchUpload } from '../batch-upload/index.js';
+import { ProUpload } from '../pro-upload/index.js';
 import { ProECharts } from '../pro-echarts/index.js';
 import { ProForm } from '../pro-form/index.js';
 import { ProTable, type ProTableColumn } from '../pro-table/index.js';
@@ -101,7 +101,7 @@ describe('High Risk Regression Scenarios', () => {
       const fileRows = files.map((file) => ({ id: file.uid, name: file.name, owner: '系统导入' }));
       return (
         <div>
-          <BatchUpload fileList={files} onFileListChange={setFiles} dataTestid="risk-upload" />
+          <ProUpload fileList={files} onFileListChange={setFiles} dataTestid="risk-upload" />
           <ProECharts
             data-testid="risk-chart"
             option={{

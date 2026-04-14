@@ -3,38 +3,35 @@ import { Alert, Upload } from 'antd';
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface';
 
 import { createTestId } from '@cvicse/react-utils';
-import uploadIllustration from '../assets/illustrations/batch-upload/upload.svg';
-import uploadedIllustration from '../assets/illustrations/batch-upload/uploaded.svg';
+import uploadIllustration from '../assets/illustrations/pro-upload/upload.svg';
+import uploadedIllustration from '../assets/illustrations/pro-upload/uploaded.svg';
 import { ProButton } from '../pro-button/index.js';
 import { useLocale } from '../locale/useLocale.js';
 import { useStyles } from './style/index.js';
 
-export type BatchUploadResultStatus = 'done' | 'error';
+export type ProUploadResultStatus = 'done' | 'error';
 
-export interface BatchUploadResultItem {
+export interface ProUploadResultItem {
   uid: string;
-  status: BatchUploadResultStatus;
+  status: ProUploadResultStatus;
   errorMessage?: string;
   response?: unknown;
 }
 
-export interface BatchUploadSubmitContext {
+export interface ProUploadSubmitContext {
   files: UploadFile[];
   failedFiles: UploadFile[];
   signal: AbortSignal;
-  setFileStatus: (uid: string, status: BatchUploadResultStatus, errorMessage?: string) => void;
+  setFileStatus: (uid: string, status: ProUploadResultStatus, errorMessage?: string) => void;
 }
 
-export interface BatchUploadSummary {
+export interface ProUploadSummary {
   successCount: number;
   errorCount: number;
   errors: Array<{ uid: string; name: string; message: string }>;
 }
 
-export interface BatchUploadProps extends Omit<
-  UploadProps,
-  'onChange' | 'fileList' | 'data-testid'
-> {
+export interface ProUploadProps extends Omit<UploadProps, 'onChange' | 'fileList' | 'data-testid'> {
   /** 当前选中的文件列表（受控模式） */
   fileList?: UploadFile[];
   /** 默认选中的文件列表（非受控模式） */
@@ -42,11 +39,11 @@ export interface BatchUploadProps extends Omit<
   /** 文件列表发生变化（增删、状态改变）时的回调 */
   onFileListChange?: (fileList: UploadFile[]) => void;
   /** 点击主上传按钮时触发，需返回 Promise 以管控上传生命周期，注入了重试、失败隔离等能力 */
-  onSubmitUpload?: (context: BatchUploadSubmitContext) => Promise<BatchUploadResultItem[] | void>;
+  onSubmitUpload?: (context: ProUploadSubmitContext) => Promise<ProUploadResultItem[] | void>;
   /** 当上传失败后，用户点击重试按钮触发此回调 */
   onRetry?: (files: UploadFile[]) => void;
   /** 所有文件（无论成功失败）上传流程结束后的汇总回调 */
-  onComplete?: (summary: BatchUploadSummary) => void;
+  onComplete?: (summary: ProUploadSummary) => void;
   /** 当前是否处于上传中状态（受控模式） */
   uploading?: boolean;
   /** 上传状态改变时的回调（如开始、结束、取消） */
@@ -82,9 +79,9 @@ const getFileErrorMessage = (file: UploadFile, fallbackMessage: string): string 
     file.percent?.toString()
   )?.toString() ?? fallbackMessage;
 
-const buildSummary = (fileList: UploadFile[], fallbackErrorMessage: string): BatchUploadSummary => {
+const buildSummary = (fileList: UploadFile[], fallbackErrorMessage: string): ProUploadSummary => {
   let successCount = 0;
-  const errors: BatchUploadSummary['errors'] = [];
+  const errors: ProUploadSummary['errors'] = [];
 
   fileList.forEach((file) => {
     if (file.status === 'done') {
@@ -107,7 +104,7 @@ const buildSummary = (fileList: UploadFile[], fallbackErrorMessage: string): Bat
   };
 };
 
-export const BatchUpload: React.FC<BatchUploadProps> = ({
+export const ProUpload: React.FC<ProUploadProps> = ({
   fileList,
   defaultFileList = [],
   onFileListChange,
@@ -133,7 +130,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   disabled,
   ...restProps
 }) => {
-  const locale = useLocale('BatchUpload');
+  const locale = useLocale('ProUpload');
   const { styles, cx } = useStyles();
   const mergedUploadText = uploadText ?? locale.uploadText;
   const mergedUploadingText = uploadingText ?? locale.uploadingText;
@@ -150,7 +147,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   const mergedUploading = isUploadingControlled ? Boolean(uploading) : innerUploading;
   const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
   // 与组件库其余组件保持一致：显式 data-testid 优先于 dataTestid 派生值。
-  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'batch-upload', 'uploader');
+  const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-upload', 'uploader');
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const submitSequenceRef = React.useRef(0);
   const activeSubmitIdRef = React.useRef<number | null>(null);
@@ -161,7 +158,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   fileListRef.current = mergedFileList;
 
   // summary 从 mergedFileList 派生，受控模式下外部更新也能同步
-  const summary = React.useMemo<BatchUploadSummary | null>(
+  const summary = React.useMemo<ProUploadSummary | null>(
     () =>
       showSummary && mergedFileList.length > 0
         ? buildSummary(mergedFileList, locale.uploadError)
@@ -230,7 +227,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
     );
   }, []);
 
-  const setFileStatus: BatchUploadSubmitContext['setFileStatus'] = React.useCallback(
+  const setFileStatus: ProUploadSubmitContext['setFileStatus'] = React.useCallback(
     (uid, status, errorMessage) => {
       // 使用 ref 读取最新 fileList，避免异步逐条回写时的 stale closure 问题
       const nextFileList = fileListRef.current.map((file) => {
@@ -254,7 +251,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
   );
 
   const applySubmitResults = React.useCallback(
-    (results: BatchUploadResultItem[]) => {
+    (results: ProUploadResultItem[]) => {
       if (!results.length) return;
       const resultMap = new Map(results.map((item) => [item.uid, item]));
       const nextFileList = fileListRef.current.map((file) => {
@@ -369,7 +366,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
               alt=""
               aria-hidden="true"
               className={styles.illustration}
-              data-testid={createTestId(dataTestid ?? 'batch-upload', 'illustration')}
+              data-testid={createTestId(dataTestid ?? 'pro-upload', 'illustration')}
             />
             <p className={styles.dragTitle}>{mergedDragText}</p>
             {mergedDragHintText ? <p className={styles.dragHint}>{mergedDragHintText}</p> : null}
@@ -385,7 +382,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             loading={mergedUploading}
             disabled={disabled || mergedFileList.length === 0}
             onClick={handleSubmitUpload}
-            dataTestid={createTestId(dataTestid ?? 'batch-upload', 'submit')}
+            dataTestid={createTestId(dataTestid ?? 'pro-upload', 'submit')}
           >
             {mergedUploading ? mergedUploadingText : mergedUploadText}
           </ProButton>
@@ -396,7 +393,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
             size="small"
             disabled={disabled || mergedUploading || failedFiles.length === 0}
             onClick={handleRetry}
-            dataTestid={createTestId(dataTestid ?? 'batch-upload', 'retry')}
+            dataTestid={createTestId(dataTestid ?? 'pro-upload', 'retry')}
           >
             {mergedRetryText}
           </ProButton>
@@ -406,7 +403,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           size="small"
           disabled={!mergedUploading}
           onClick={handleCancelUpload}
-          dataTestid={createTestId(dataTestid ?? 'batch-upload', 'cancel')}
+          dataTestid={createTestId(dataTestid ?? 'pro-upload', 'cancel')}
         >
           {mergedCancelText}
         </ProButton>
@@ -415,7 +412,7 @@ export const BatchUpload: React.FC<BatchUploadProps> = ({
           size="small"
           onClick={() => updateFileList([])}
           disabled={disabled || mergedUploading || !mergedFileList.length}
-          dataTestid={createTestId(dataTestid ?? 'batch-upload', 'clear')}
+          dataTestid={createTestId(dataTestid ?? 'pro-upload', 'clear')}
         >
           {mergedClearText}
         </ProButton>

@@ -17,24 +17,6 @@ export const useStyles = createStyles(({ css, token }) => ({
     .ant-form-small .cvicse-pro-form-label-wrap .anticon {
       font-size: ${token.fontSizeSM}px;
     }
-
-    .ant-input[disabled],
-    .ant-input-disabled,
-    .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled,
-    .ant-input-number-disabled,
-    .ant-picker.ant-picker-disabled {
-      background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-      border-color: var(--cvicse-pro-form-disabled-border, #a4dce7);
-      color: var(--cvicse-pro-form-disabled-text, #c5cacf);
-    }
-
-    .ant-input[disabled],
-    .ant-input-disabled,
-    .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled .ant-input,
-    .ant-input-number-disabled .ant-input-number-input {
-      -webkit-text-fill-color: var(--cvicse-pro-form-disabled-text, #c5cacf);
-      color: var(--cvicse-pro-form-disabled-text, #c5cacf);
-    }
   `,
   labelWrap: css`
     display: inline-flex;
