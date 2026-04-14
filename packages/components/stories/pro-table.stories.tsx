@@ -500,6 +500,46 @@ const proTableRequestDetail = createTypeDetail({
   ],
 });
 
+const proTableDataLifecycleDetail = createObjectTypeDetail({
+  name: 'ProTableDataLifecycle',
+  fields: [
+    {
+      name: 'transform',
+      type: '(data, context) => T[] | Promise<T[]>',
+      optional: true,
+      description:
+        '数据转换钩子。会在 request 与本地 dataSource 两种模式下统一执行，支持异步转换。',
+    },
+    {
+      name: 'onDataLoaded',
+      type: '(payload) => void',
+      optional: true,
+      description:
+        '数据加载完成回调。payload 同时包含 rawData、data 和 context（source/reason/pagination/params）。',
+    },
+    {
+      name: 'onDataError',
+      type: '(error, context) => void',
+      optional: true,
+      description:
+        '数据生命周期错误回调。可识别 phase（request/transform/onDataLoaded）并做差异化上报。',
+    },
+  ],
+  notes: [
+    '这是 ProTable 唯一的数据生命周期入口，替代分散的“数据后处理 + 加载完成”回调。',
+    'reason 可区分 mount、pagination-change、search-submit、refresh、reload、reset 等触发来源。',
+  ],
+  example: [
+    '<ProTable<Row>',
+    '  dataLifecycle={{',
+    '    transform: async (rows) => enrichRows(rows),',
+    '    onDataLoaded: ({ data, context }) => console.log(data.length, context.reason),',
+    '    onDataError: (error, context) => report(error, context.phase),',
+    '  }}',
+    '/>',
+  ],
+});
+
 const proTableBatchActionDetail = createObjectTypeDetail({
   name: 'ProTableBatchAction',
   fields: [
@@ -605,7 +645,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。列偏好持久化默认走安全 localStorage，也可以通过 `columnPersistence.storage` 接入业务统一存储层。',
+          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。数据后处理与加载事件统一走 `dataLifecycle`。列偏好持久化默认走安全 localStorage，也可以通过 `columnPersistence.storage` 接入业务统一存储层。',
       },
     },
   },
@@ -667,6 +707,17 @@ const meta = {
         type: {
           summary: 'ProTableRequest<T>',
           detail: proTableRequestDetail,
+        },
+      },
+    },
+    dataLifecycle: {
+      control: false,
+      description:
+        '统一数据生命周期入口：支持 `transform`、`onDataLoaded`、`onDataError`，覆盖 request 与本地 dataSource 两种模式。',
+      table: {
+        type: {
+          summary: 'ProTableDataLifecycle<T>',
+          detail: proTableDataLifecycleDetail,
         },
       },
     },
@@ -1175,6 +1226,35 @@ const [externalScope, setExternalScope] = React.useState<'all' | 'mine'>('all');
 />;
 `.trim();
 
+const dataLifecycleCode = `
+const [loadedInfo, setLoadedInfo] = React.useState('尚未加载');
+const [errorInfo, setErrorInfo] = React.useState('');
+
+<ProTable<Row>
+  rowKey="id"
+  columns={businessColumns}
+  request={async ({ current, pageSize }) => {
+    const start = (current - 1) * pageSize;
+    return {
+      data: allRows.slice(start, start + pageSize),
+      total: allRows.length,
+      success: true,
+    };
+  }}
+  dataLifecycle={{
+    transform: async (rows) =>
+      rows.map((row) => ({ ...row, name: String(row.name) + '（生命周期转换）' })),
+    onDataLoaded: ({ data, context }) =>
+      setLoadedInfo(
+        'source=' + context.source + '; reason=' + context.reason + '; count=' + data.length,
+      ),
+    onDataError: (error, context) =>
+      setErrorInfo(context.phase + ': ' + String((error as Error).message ?? error)),
+  }}
+  pagination={{ current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true }}
+/>;
+`.trim();
+
 const searchRequestCode = `
 const actionRef = React.useRef<ProTableActionRef>();
 const [submittedValues, setSubmittedValues] = React.useState({ status: 'processing' });
@@ -1605,6 +1685,64 @@ const RequestContractDemo = () => {
   );
 };
 
+const DataLifecycleDemo = () => {
+  const [loadedInfo, setLoadedInfo] = React.useState('尚未加载');
+  const [errorInfo, setErrorInfo] = React.useState('');
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="数据生命周期"
+        description="通过 dataLifecycle 统一处理“数据转换、加载完成回调、错误上报”。request 与本地 dataSource 都会走同一套协议。"
+      />
+      <Space wrap>
+        <Tag color="blue">{loadedInfo}</Tag>
+        {errorInfo ? <Tag color="red">{errorInfo}</Tag> : null}
+      </Space>
+
+      <ProTable<Row>
+        rowKey="id"
+        columns={businessColumns}
+        headerExtra={<strong>统一数据生命周期</strong>}
+        search={
+          <Typography.Text type="secondary">
+            transform 支持异步；onDataLoaded 可拿到 source/reason/pagination/params 等上下文。
+          </Typography.Text>
+        }
+        request={async ({ current, pageSize }) => {
+          const start = (current - 1) * pageSize;
+          return {
+            data: allRows.slice(start, start + pageSize),
+            total: allRows.length,
+            success: true,
+          };
+        }}
+        dataLifecycle={{
+          transform: async (rows) =>
+            rows.map((row) => ({
+              ...row,
+              name: `${row.name}（生命周期转换）`,
+            })),
+          onDataLoaded: ({ data, context }) => {
+            setLoadedInfo(
+              `source=${context.source}; reason=${context.reason}; count=${data.length}`,
+            );
+            setErrorInfo('');
+          },
+          onDataError: (error, context) => {
+            setErrorInfo(`${context.phase}: ${String((error as Error).message ?? error)}`);
+          },
+        }}
+        options={{ reload: true, setting: true, density: true, fullScreen: true }}
+        pagination={{ current: 1, pageSize: 4, total: allRows.length, showSizeChanger: true }}
+        scroll={{ x: 1480 }}
+      />
+    </div>
+  );
+};
+
 const SearchRequestDemo = () => {
   const actionRef = React.useRef<ProTableActionRef>();
   const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({
@@ -1708,6 +1846,21 @@ export const 远程请求协议: Story = {
     },
   },
   render: () => <RequestContractDemo />,
+};
+
+export const 数据生命周期: Story = {
+  args: {
+    columns: businessColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: dataLifecycleCode,
+      },
+    },
+  },
+  render: () => <DataLifecycleDemo />,
 };
 
 export const 搜索栏联动与远程请求: Story = {

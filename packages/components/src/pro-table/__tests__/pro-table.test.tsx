@@ -229,6 +229,94 @@ describe('ProTable', () => {
     });
   });
 
+  it('applies dataLifecycle.transform to request result and reports loaded payload', async () => {
+    const transform = vi.fn((rows: DemoRow[]) =>
+      rows.map((item) => ({
+        ...item,
+        name: `${item.name}-已处理`,
+      })),
+    );
+    const onDataLoaded = vi.fn();
+    const request = vi.fn().mockResolvedValue({
+      data: [{ id: 'r-3', name: '生命周期任务', status: '运行中' }],
+      total: 1,
+      success: true,
+    });
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        dataLifecycle={{ transform, onDataLoaded }}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('生命周期任务-已处理')).toBeInTheDocument();
+      expect(transform).toHaveBeenCalledWith(
+        [{ id: 'r-3', name: '生命周期任务', status: '运行中' }],
+        expect.objectContaining({ source: 'request', reason: 'mount' }),
+      );
+      expect(onDataLoaded).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rawData: [{ id: 'r-3', name: '生命周期任务', status: '运行中' }],
+          data: [{ id: 'r-3', name: '生命周期任务-已处理', status: '运行中' }],
+          context: expect.objectContaining({ source: 'request' }),
+        }),
+      );
+    });
+  });
+
+  it('applies dataLifecycle.transform in local dataSource mode', async () => {
+    const transform = vi.fn(async (rows: DemoRow[]) =>
+      rows.filter((item) => item.status === '运行中'),
+    );
+
+    render(
+      <ProTable<DemoRow> columns={columns} dataSource={dataSource} dataLifecycle={{ transform }} />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('任务A')).toBeInTheDocument();
+      expect(screen.queryByText('任务B')).not.toBeInTheDocument();
+    });
+  });
+
+  it('emits dataLifecycle.onDataError when transform throws', async () => {
+    const onDataError = vi.fn();
+    const request = vi.fn().mockResolvedValue({
+      data: [{ id: 'r-4', name: '异常任务', status: '运行中' }],
+      total: 1,
+      success: true,
+    });
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        dataLifecycle={{
+          transform: () => {
+            throw new Error('transform failed');
+          },
+          onDataError,
+        }}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(onDataError).toHaveBeenCalledWith(
+        expect.objectContaining({ message: 'transform failed' }),
+        expect.objectContaining({
+          source: 'request',
+          phase: 'transform',
+        }),
+      );
+      expect(screen.queryByText('异常任务')).not.toBeInTheDocument();
+    });
+  });
+
   it('supports custom action text', () => {
     render(
       <ProTable<DemoRow>

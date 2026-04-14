@@ -91,6 +91,48 @@ export type ProTableRequest<T extends object = Record<string, unknown>> = (
   params: { current: number; pageSize: number } & Record<string, unknown>,
 ) => Promise<ProTableRequestResult<T>>;
 
+export type ProTableDataSourceType = 'request' | 'dataSource';
+export type ProTableDataLoadReason =
+  | 'mount'
+  | 'params-change'
+  | 'pagination-change'
+  | 'search-submit'
+  | 'search-reset'
+  | 'refresh'
+  | 'reload'
+  | 'reset'
+  | 'data-source-change';
+
+export interface ProTableDataLifecycleContext<T extends object = Record<string, unknown>> {
+  source: ProTableDataSourceType;
+  reason: ProTableDataLoadReason;
+  params: Record<string, unknown>;
+  pagination: {
+    current: number;
+    pageSize: number;
+    total?: number;
+  };
+  rawResult?: ProTableRequestResult<T>;
+}
+
+export interface ProTableDataLoadedPayload<T extends object = Record<string, unknown>> {
+  rawData: T[];
+  data: T[];
+  context: ProTableDataLifecycleContext<T>;
+}
+
+export interface ProTableDataErrorContext<
+  T extends object = Record<string, unknown>,
+> extends ProTableDataLifecycleContext<T> {
+  phase: 'request' | 'transform' | 'onDataLoaded';
+}
+
+export interface ProTableDataLifecycle<T extends object = Record<string, unknown>> {
+  transform?: (data: T[], context: ProTableDataLifecycleContext<T>) => T[] | Promise<T[]>;
+  onDataLoaded?: (payload: ProTableDataLoadedPayload<T>) => void;
+  onDataError?: (error: unknown, context: ProTableDataErrorContext<T>) => void;
+}
+
 export interface ProTableToolbarOptions {
   reload?: boolean;
   setting?: boolean;
@@ -203,6 +245,8 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   manualRequest?: boolean;
   /** 远程请求失败回调 */
   onRequestError?: (error: unknown) => void;
+  /** 数据生命周期钩子：支持数据转换、加载回调和分阶段错误处理 */
+  dataLifecycle?: ProTableDataLifecycle<T>;
   /** 暴露表格动作引用，支持 reload/reset/clearSelected */
   actionRef?: React.MutableRefObject<ProTableActionRef | undefined>;
   /** 勾选时除 selectedRowKeys 外需要缓存到批量上下文中的字段列表 */
@@ -406,6 +450,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   params,
   manualRequest = false,
   onRequestError,
+  dataLifecycle,
   actionRef,
   selectionPayloadKeys,
   showSelectionAlert = true,
@@ -417,6 +462,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   rowKey = 'id',
   locale: tableLocale,
   loading = false,
+  scroll: tableScroll,
   dataTestid,
   ['data-testid']: explicitDataTestid,
   className,
@@ -452,6 +498,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const [innerTableSize, setInnerTableSize] = React.useState<ProTableSize>('middle');
   const [isFullScreen, setIsFullScreen] = React.useState(false);
   const [requestDataSource, setRequestDataSource] = React.useState<T[]>([]);
+  const [localDataSource, setLocalDataSource] = React.useState<T[]>(dataSource);
   const [requestTotal, setRequestTotal] = React.useState<number | undefined>(undefined);
   const [requestLoading, setRequestLoading] = React.useState(false);
   const [searchFormValues, setSearchFormValues] = React.useState<Record<string, unknown>>(() =>
@@ -461,9 +508,19 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   );
   const hasManualTriggeredRef = React.useRef(false);
   const requestIdRef = React.useRef(0);
+  const localDataProcessIdRef = React.useRef(0);
+  const nextRequestReasonRef = React.useRef<ProTableDataLoadReason>('mount');
+  const hasLoadedLocalDataRef = React.useRef(false);
   const requestSelectionPayloadCacheRef = React.useRef(
     new Map<React.Key, ProTableSelectionPayload>(),
   );
+
+  const dataLifecycleRef = React.useRef(dataLifecycle);
+  dataLifecycleRef.current = dataLifecycle;
+
+  const onRequestErrorRef = React.useRef(onRequestError);
+  onRequestErrorRef.current = onRequestError;
+
   const normalizedColumns = React.useMemo(() => normalizeColumns(columns), [columns]);
   const flatColumns = React.useMemo(() => flattenColumns(normalizedColumns), [normalizedColumns]);
   const allColumnKeys = React.useMemo(
@@ -747,55 +804,221 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     }
   }, [params, searchFormValues]);
 
+  const mergedRequestParams = React.useMemo(
+    () => ({
+      ...(params ?? {}),
+      ...searchFormValues,
+    }),
+    [params, searchFormValues],
+  );
+
+  const emitDataLifecycleError = React.useCallback(
+    (error: unknown, context: ProTableDataErrorContext<T>) => {
+      try {
+        dataLifecycleRef.current?.onDataError?.(error, context);
+      } catch {
+        // keep render flow stable if user error callback throws
+      }
+    },
+    [],
+  );
+
+  const createDataLifecycleContext = React.useCallback(
+    ({
+      source,
+      reason,
+      current: nextCurrent,
+      pageSize: nextPageSize,
+      total,
+      rawResult,
+    }: {
+      source: ProTableDataSourceType;
+      reason: ProTableDataLoadReason;
+      current: number;
+      pageSize: number;
+      total?: number;
+      rawResult?: ProTableRequestResult<T>;
+    }): ProTableDataLifecycleContext<T> => ({
+      source,
+      reason,
+      params: mergedRequestParams,
+      pagination: {
+        current: nextCurrent,
+        pageSize: nextPageSize,
+        total,
+      },
+      rawResult,
+    }),
+    [mergedRequestParams],
+  );
+
   const runRequest = React.useCallback(
-    async (nextPage: number = current, nextPageSize: number = pageSize) => {
+    async (
+      nextPage: number = current,
+      nextPageSize: number = pageSize,
+      reason: ProTableDataLoadReason = nextRequestReasonRef.current,
+    ) => {
       if (!request) return;
 
       const nextRequestId = requestIdRef.current + 1;
       requestIdRef.current = nextRequestId;
+      nextRequestReasonRef.current = 'params-change';
       setRequestLoading(true);
 
       try {
         const result = await request({
           current: nextPage,
           pageSize: nextPageSize,
-          ...(params ?? {}),
-          ...searchFormValues,
+          ...mergedRequestParams,
         });
 
         if (requestIdRef.current !== nextRequestId) return;
-        if (result?.success === false) {
-          setRequestDataSource([]);
-          setRequestTotal(0);
-          return;
+
+        const requestSucceeded = result?.success !== false;
+        const rawData = requestSucceeded ? (result?.data ?? []) : [];
+        const total = requestSucceeded
+          ? typeof result?.total === 'number'
+            ? result.total
+            : undefined
+          : 0;
+        const lifecycleContext = createDataLifecycleContext({
+          source: 'request',
+          reason,
+          current: nextPage,
+          pageSize: nextPageSize,
+          total,
+          rawResult: result,
+        });
+
+        let nextData = rawData;
+        const transform = dataLifecycleRef.current?.transform;
+        if (transform) {
+          try {
+            nextData = await transform(rawData, lifecycleContext);
+          } catch (error) {
+            emitDataLifecycleError(error, {
+              ...lifecycleContext,
+              phase: 'transform',
+            });
+            return;
+          }
         }
 
-        setRequestDataSource(result?.data ?? []);
-        setRequestTotal(typeof result?.total === 'number' ? result.total : undefined);
+        if (requestIdRef.current !== nextRequestId) return;
+
+        setRequestDataSource(nextData);
+        setRequestTotal(total);
+
+        if (dataLifecycleRef.current?.onDataLoaded) {
+          try {
+            dataLifecycleRef.current.onDataLoaded({
+              rawData,
+              data: nextData,
+              context: lifecycleContext,
+            });
+          } catch (error) {
+            emitDataLifecycleError(error, {
+              ...lifecycleContext,
+              phase: 'onDataLoaded',
+            });
+          }
+        }
       } catch (error) {
         if (requestIdRef.current !== nextRequestId) return;
-        onRequestError?.(error);
+        onRequestErrorRef.current?.(error);
+        emitDataLifecycleError(error, {
+          ...createDataLifecycleContext({
+            source: 'request',
+            reason,
+            current: nextPage,
+            pageSize: nextPageSize,
+          }),
+          phase: 'request',
+        });
       } finally {
         if (requestIdRef.current === nextRequestId) {
           setRequestLoading(false);
         }
       }
     },
-    [current, onRequestError, pageSize, params, request, searchFormValues],
+    [
+      createDataLifecycleContext,
+      current,
+      emitDataLifecycleError,
+      mergedRequestParams,
+      pageSize,
+      request,
+    ],
   );
 
   React.useEffect(() => {
     if (!request) return;
     if (manualRequest && !hasManualTriggeredRef.current) return;
-    void runRequest();
+    void runRequest(current, pageSize, nextRequestReasonRef.current);
   }, [manualRequest, request, requestParamKey, runRequest]);
 
-  const rawDataSource = request ? requestDataSource : dataSource;
+  React.useEffect(() => {
+    if (request) return;
+
+    const nextProcessId = localDataProcessIdRef.current + 1;
+    localDataProcessIdRef.current = nextProcessId;
+    const reason: ProTableDataLoadReason = hasLoadedLocalDataRef.current
+      ? 'data-source-change'
+      : 'mount';
+    hasLoadedLocalDataRef.current = true;
+    const lifecycleContext = createDataLifecycleContext({
+      source: 'dataSource',
+      reason,
+      current,
+      pageSize,
+      total: dataSource.length,
+    });
+
+    const runLocalDataLifecycle = async () => {
+      let nextData = dataSource;
+      const transform = dataLifecycleRef.current?.transform;
+      if (transform) {
+        try {
+          nextData = await transform(dataSource, lifecycleContext);
+        } catch (error) {
+          if (localDataProcessIdRef.current !== nextProcessId) return;
+          emitDataLifecycleError(error, {
+            ...lifecycleContext,
+            phase: 'transform',
+          });
+          setLocalDataSource([]);
+          return;
+        }
+      }
+
+      if (localDataProcessIdRef.current !== nextProcessId) return;
+      setLocalDataSource(nextData);
+
+      if (dataLifecycleRef.current?.onDataLoaded) {
+        try {
+          dataLifecycleRef.current.onDataLoaded({
+            rawData: dataSource,
+            data: nextData,
+            context: lifecycleContext,
+          });
+        } catch (error) {
+          emitDataLifecycleError(error, {
+            ...lifecycleContext,
+            phase: 'onDataLoaded',
+          });
+        }
+      }
+    };
+
+    void runLocalDataLifecycle();
+  }, [createDataLifecycleContext, current, dataSource, emitDataLifecycleError, pageSize, request]);
+
+  const rawDataSource = request ? requestDataSource : localDataSource;
   const mergedTotal = request
     ? (requestTotal ?? requestDataSource.length)
     : pagination === false
-      ? dataSource.length
-      : (pagination.total ?? dataSource.length);
+      ? localDataSource.length
+      : (pagination.total ?? localDataSource.length);
   const mergedLoading = request ? requestLoading || Boolean(loading) : loading;
   const controlledTableSize = rest.size as ProTableSize | undefined;
   const mergedTableSize = controlledTableSize ?? innerTableSize;
@@ -817,6 +1040,19 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     const start = (safeCurrent - 1) * pageSize;
     return rawDataSource.slice(start, start + pageSize);
   }, [pageSize, pagination, rawDataSource, request, safeCurrent]);
+  const mergedTableScroll = React.useMemo<TableProps<T>['scroll']>(() => {
+    if (!tableScroll || mergedDataSource.length > 0) {
+      return tableScroll;
+    }
+
+    if (typeof tableScroll !== 'object' || tableScroll.x == null) {
+      return tableScroll;
+    }
+
+    const restScroll = { ...tableScroll };
+    delete restScroll.x;
+    return Object.keys(restScroll).length > 0 ? restScroll : undefined;
+  }, [mergedDataSource.length, tableScroll]);
 
   const getRecordKey = React.useCallback(
     (record: T): React.Key => {
@@ -885,20 +1121,26 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     if (request) return undefined;
 
     const recordMap = new Map<React.Key, T>();
-    dataSource.forEach((record) => {
+    localDataSource.forEach((record) => {
       recordMap.set(getRecordKey(record), record);
     });
     return recordMap;
-  }, [dataSource, getRecordKey, request]);
+  }, [getRecordKey, localDataSource, request]);
   const allLocalSelectionPayloadMap = React.useMemo(() => {
     if (request || !shouldCollectSelectionPayloads) return undefined;
 
     const payloadMap = new Map<React.Key, ProTableSelectionPayload>();
-    dataSource.forEach((record) => {
+    localDataSource.forEach((record) => {
       payloadMap.set(getRecordKey(record), createSelectionPayload(record));
     });
     return payloadMap;
-  }, [createSelectionPayload, dataSource, getRecordKey, request, shouldCollectSelectionPayloads]);
+  }, [
+    createSelectionPayload,
+    getRecordKey,
+    localDataSource,
+    request,
+    shouldCollectSelectionPayloads,
+  ]);
   const selectionPayloadMap = React.useMemo(() => {
     if (!shouldCollectSelectionPayloads) {
       return new Map<React.Key, ProTableSelectionPayload>();
@@ -1035,10 +1277,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const handleRefresh = React.useCallback(() => {
     if (request) {
       hasManualTriggeredRef.current = true;
-      void runRequest();
+      nextRequestReasonRef.current = 'refresh';
+      void runRequest(current, pageSize, 'refresh');
     }
     onRefresh?.();
-  }, [onRefresh, request, runRequest]);
+  }, [current, onRefresh, pageSize, request, runRequest]);
 
   const selectedPayloadsForContext = React.useMemo(() => {
     if (!shouldCollectSelectionPayloads || !mergedSelectedRowKeys.length) {
@@ -1064,12 +1307,14 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     actionRef.current = {
       reload: async () => {
         hasManualTriggeredRef.current = true;
-        await runRequest();
+        nextRequestReasonRef.current = 'reload';
+        await runRequest(current, pageSize, 'reload');
       },
       reset: async () => {
         hasManualTriggeredRef.current = true;
+        nextRequestReasonRef.current = 'reset';
         setCurrent(1);
-        await runRequest(1, pageSize);
+        await runRequest(1, pageSize, 'reset');
       },
       clearSelected: clearSelection,
     };
@@ -1077,7 +1322,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     return () => {
       actionRef.current = undefined;
     };
-  }, [actionRef, clearSelection, pageSize, runRequest]);
+  }, [actionRef, clearSelection, current, pageSize, runRequest]);
 
   React.useEffect(() => {
     if (
@@ -1226,6 +1471,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const handlePaginationChange: PaginationProps['onChange'] = (page, size) => {
     if (request) {
       hasManualTriggeredRef.current = true;
+      nextRequestReasonRef.current = 'pagination-change';
     }
     setCurrent(page);
     setPageSize(size);
@@ -1235,6 +1481,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const handleShowSizeChange: PaginationProps['onShowSizeChange'] = (page, size) => {
     if (request) {
       hasManualTriggeredRef.current = true;
+      nextRequestReasonRef.current = 'pagination-change';
     }
     setCurrent(page);
     setPageSize(size);
@@ -1258,6 +1505,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       setSearchFormValues(normalizedValues);
       if (request) {
         hasManualTriggeredRef.current = true;
+        nextRequestReasonRef.current = 'search-submit';
       }
       if (meta.resetPage) {
         setCurrent(1);
@@ -1272,6 +1520,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       setSearchFormValues(normalizedValues);
       if (request) {
         hasManualTriggeredRef.current = true;
+        nextRequestReasonRef.current = 'search-reset';
       }
       if (meta.resetPage) {
         setCurrent(1);
@@ -1427,6 +1676,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         rowSelection={mergedRowSelection}
         locale={mergedTableLocale}
         pagination={false}
+        scroll={mergedTableScroll}
       />
 
       {showPager ? (
