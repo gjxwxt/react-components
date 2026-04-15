@@ -244,6 +244,30 @@ const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
   return typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
 };
 
+type ProFormItemLayoutContextValue = {
+  useFixedLabelWidth: boolean;
+};
+
+const ProFormItemLayoutContext = React.createContext<ProFormItemLayoutContextValue>({
+  useFixedLabelWidth: false,
+});
+
+const ProFormItemBase: React.FC<FormItemProps> = (props) => {
+  const { useFixedLabelWidth } = React.useContext(ProFormItemLayoutContext);
+  const { className, labelCol, label, noStyle } = props;
+  const shouldUseFixedLabelWidthForItem =
+    useFixedLabelWidth && !labelCol && !noStyle && label !== undefined;
+  const mergedClassName = shouldUseFixedLabelWidthForItem
+    ? [className, 'cvicse-pro-form-item-fixed-label'].filter(Boolean).join(' ')
+    : className;
+
+  return <Form.Item {...props} className={mergedClassName} />;
+};
+
+const ProFormItem = Object.assign(ProFormItemBase, {
+  useStatus: Form.Item.useStatus,
+});
+
 const resolveHidden = (hidden: HiddenResolver | undefined, values: Record<string, unknown>) => {
   if (typeof hidden === 'function') {
     return hidden(values);
@@ -598,6 +622,12 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const normalizedLabelWidth = normalizeLabelWidth(labelWidth);
   const shouldUseFixedLabelWidth = resolvedLayout === 'horizontal' && Boolean(normalizedLabelWidth);
   const hasGlobalLabelCol = formProps.labelCol !== undefined;
+  const fixedLabelWidthContextValue = React.useMemo(
+    () => ({
+      useFixedLabelWidth: shouldUseFixedLabelWidth && !hasGlobalLabelCol,
+    }),
+    [hasGlobalLabelCol, shouldUseFixedLabelWidth],
+  );
   const rootStyle = React.useMemo(() => {
     if (!shouldUseFixedLabelWidth || !normalizedLabelWidth) {
       return style;
@@ -831,44 +861,46 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
       style={rootStyle}
       data-testid={createTestId(scope, 'container')}
     >
-      <Form
-        form={form}
-        initialValues={initialValues}
-        layout={resolvedLayout}
-        labelAlign={resolvedLabelAlign}
-        style={formStyle}
-        onFinish={handleFinish}
-        onKeyDown={handleFormKeyDown}
-        onValuesChange={handleValuesChange}
-        {...formProps}
-      >
-        {useGridLayout ? (
-          <div
-            className={styles.grid}
-            style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}
-          >
-            {renderedFields}
-            {renderedChildren?.wrapped ? renderedChildren.content : null}
-            {footer ? (
-              <Form.Item className={styles.operation} style={{ gridColumn: '1 / -1' }}>
-                {footer}
-              </Form.Item>
-            ) : null}
-          </div>
-        ) : (
-          <>
-            {renderedFields}
-            {renderedChildren?.wrapped ? null : renderedChildren?.content}
-            {footer ? <Form.Item className={styles.operation}>{footer}</Form.Item> : null}
-          </>
-        )}
-      </Form>
+      <ProFormItemLayoutContext.Provider value={fixedLabelWidthContextValue}>
+        <Form
+          form={form}
+          initialValues={initialValues}
+          layout={resolvedLayout}
+          labelAlign={resolvedLabelAlign}
+          style={formStyle}
+          onFinish={handleFinish}
+          onKeyDown={handleFormKeyDown}
+          onValuesChange={handleValuesChange}
+          {...formProps}
+        >
+          {useGridLayout ? (
+            <div
+              className={styles.grid}
+              style={{ gridTemplateColumns: `repeat(${normalizedColumns}, minmax(0, 1fr))` }}
+            >
+              {renderedFields}
+              {renderedChildren?.wrapped ? renderedChildren.content : null}
+              {footer ? (
+                <Form.Item className={styles.operation} style={{ gridColumn: '1 / -1' }}>
+                  {footer}
+                </Form.Item>
+              ) : null}
+            </div>
+          ) : (
+            <>
+              {renderedFields}
+              {renderedChildren?.wrapped ? null : renderedChildren?.content}
+              {footer ? <Form.Item className={styles.operation}>{footer}</Form.Item> : null}
+            </>
+          )}
+        </Form>
+      </ProFormItemLayoutContext.Provider>
     </div>
   );
 };
 
 export const ProForm = Object.assign(React.forwardRef<ProFormRef, ProFormProps>(ProFormInner), {
-  Item: Form.Item,
+  Item: ProFormItem,
   List: ProFormList,
   useForm: Form.useForm,
 });

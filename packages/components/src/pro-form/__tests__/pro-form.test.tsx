@@ -99,6 +99,39 @@ describe('ProForm', () => {
     expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(2);
   });
 
+  it('supports unified label width for ProForm.Item children in horizontal layout', () => {
+    const { container } = render(
+      <ProForm labelWidth={180} showFootButton={false} fields={[]}>
+        <ProForm.Item name="name" label="姓名">
+          <Input />
+        </ProForm.Item>
+        <ProForm.Item name="idNo" label="证件号码（身份证/护照）">
+          <Input />
+        </ProForm.Item>
+      </ProForm>,
+    );
+
+    expect(screen.getByTestId('pro-form--container')).toHaveStyle({
+      '--cvicse-pro-form-label-width': '180px',
+    });
+    expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(2);
+  });
+
+  it('does not force fixed label width for ProForm.Item children with explicit labelCol', () => {
+    const { container } = render(
+      <ProForm labelWidth={180} showFootButton={false} fields={[]}>
+        <ProForm.Item name="name" label="姓名">
+          <Input />
+        </ProForm.Item>
+        <ProForm.Item name="idNo" label="证件号码（身份证/护照）" labelCol={{ flex: '120px' }}>
+          <Input />
+        </ProForm.Item>
+      </ProForm>,
+    );
+
+    expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(1);
+  });
+
   it('does not force fixed label width in non-horizontal layout', () => {
     const { container } = render(
       <ProForm
@@ -203,6 +236,10 @@ describe('ProForm', () => {
         expect.any(Object),
       );
     });
+  });
+
+  it('preserves Form.Item.useStatus on ProForm.Item alias', () => {
+    expect((ProForm.Item as typeof Form.Item).useStatus).toBe(Form.Item.useStatus);
   });
 
   it('exposes ProForm.useForm as an antd-compatible alias', async () => {
