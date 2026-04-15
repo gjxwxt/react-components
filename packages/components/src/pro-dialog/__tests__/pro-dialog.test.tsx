@@ -70,7 +70,7 @@ describe('ProDialog', () => {
     );
 
     const body = screen.getByTestId('pro-dialog--body');
-    expect(body).toHaveStyle({ maxHeight: '500px' });
+    expect(body).toHaveStyle({ maxHeight: '600px' });
     expect(body.className).not.toContain('pro-dialog-body');
 
     fireEvent.click(screen.getByTestId('pro-dialog--submit-button'));
@@ -78,6 +78,16 @@ describe('ProDialog', () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the default maxHeight when maxHeight is omitted', () => {
+    render(
+      <ProDialog open appendToBody={false}>
+        Body
+      </ProDialog>,
+    );
+
+    expect(screen.getByTestId('pro-dialog--body')).toHaveStyle({ maxHeight: '420px' });
   });
 
   it('generates test ids from dataTestid', () => {

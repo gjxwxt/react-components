@@ -8,8 +8,8 @@ import { useStyles } from './style/index.js';
 
 const DEFAULT_DIALOG_MAX_WIDTH = 720;
 const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';
-const DEFAULT_DIALOG_MAX_HEIGHT = 300;
-const DIALOG_MAX_HEIGHT_LIMIT = 500;
+const DEFAULT_DIALOG_MAX_HEIGHT = 420;
+const DIALOG_MAX_HEIGHT_LIMIT = 600;
 
 type InternalProDialogProps = ProDialogProps & {
   'data-testid'?: string;
