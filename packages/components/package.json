@@ -62,10 +62,10 @@
     "@babel/preset-typescript": "^7.28.5",
     "@cvicse/config-react": "workspace:*",
     "@cvicse/icons": "workspace:*",
-    "@storybook/addon-essentials": "^7.6.20",
-    "@storybook/blocks": "^7.6.20",
-    "@storybook/react": "^7.6.20",
-    "@storybook/react-vite": "^7.6.20",
+    "@storybook/addon-essentials": "^8.6.18",
+    "@storybook/blocks": "^8.6.18",
+    "@storybook/react": "^8.6.18",
+    "@storybook/react-vite": "^8.6.18",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^12.1.5",
     "@types/react": "^16.14.66",
@@ -74,7 +74,7 @@
     "jsdom": "^26.0.0",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
-    "storybook": "^7.6.20",
+    "storybook": "^8.6.18",
     "vite": "^4.5.5"
   },
   "peerDependencies": {

@@ -35,6 +35,29 @@ describe('SearchForm', () => {
     expect(screen.getByTestId('search-form-fields')).toHaveAttribute('data-layout-mode', 'flex');
   });
 
+  it('keeps select placeholder from componentProps when field placeholder is absent', () => {
+    render(
+      <SearchForm
+        fields={[
+          {
+            type: 'select',
+            name: 'status',
+            label: '状态',
+            options: [
+              { label: '运行中', value: 'running' },
+              { label: '已完成', value: 'done' },
+            ],
+            componentProps: {
+              placeholder: '请选择状态',
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('请选择状态')).toBeInTheDocument();
+  });
+
   it('submits values on search', async () => {
     const onSearch = vi.fn();
     render(

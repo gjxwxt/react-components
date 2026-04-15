@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { afterEach, vi } from 'vitest';
 
 if (!window.matchMedia) {
   Object.defineProperty(window, 'matchMedia', {
@@ -17,7 +18,8 @@ if (!window.matchMedia) {
 }
 
 const nativeGetComputedStyle = window.getComputedStyle.bind(window);
-window.getComputedStyle = ((elt: Element) => nativeGetComputedStyle(elt)) as typeof window.getComputedStyle;
+window.getComputedStyle = ((elt: Element) =>
+  nativeGetComputedStyle(elt)) as typeof window.getComputedStyle;
 
 const originalConsoleError = console.error;
 
@@ -30,3 +32,8 @@ console.error = (...args: unknown[]) => {
   }
   originalConsoleError(...args);
 };
+
+afterEach(() => {
+  // Ensure fake timers from one test never leak into the next test.
+  vi.useRealTimers();
+});

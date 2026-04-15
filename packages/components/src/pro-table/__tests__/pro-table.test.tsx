@@ -623,16 +623,79 @@ describe('ProTable', () => {
 
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
     expect(screen.getByLabelText('名称')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
+    });
 
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
       target: { value: '任务A' },
     });
-    fireEvent.click(screen.getByText('查询'));
+    fireEvent.click(screen.getByTestId('search-form-submit--button'));
 
     await waitFor(() => {
       expect(request).toHaveBeenLastCalledWith(
         expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
       );
+    });
+  });
+
+  it('shows loading on search submit button while request is pending after search', async () => {
+    let resolveSecondRequest: ((value: unknown) => void) | undefined;
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: dataSource,
+        total: dataSource.length,
+        success: true,
+      })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecondRequest = resolve;
+          }),
+      );
+
+    render(
+      <ProTable<DemoRow>
+        columns={[
+          {
+            key: 'name',
+            title: '名称',
+            dataIndex: 'name',
+            search: {
+              type: 'text',
+              placeholder: '请输入任务名称',
+            },
+          },
+        ]}
+        request={request}
+        pagination={{ current: 1, pageSize: 10, total: 0 }}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('任务A')).toBeInTheDocument();
+    });
+
+    fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
+      target: { value: '任务A' },
+    });
+    fireEvent.click(screen.getByTestId('search-form-submit--button'));
+
+    await waitFor(() => {
+      expect(request).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId('search-form-submit--button')).toHaveClass('ant-btn-loading');
+    });
+
+    resolveSecondRequest?.({
+      data: dataSource,
+      total: dataSource.length,
+      success: true,
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
     });
   });
 

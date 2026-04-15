@@ -342,11 +342,16 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     }
 
     if (type === 'select') {
+      const selectPlaceholder =
+        placeholder !== undefined
+          ? placeholder
+          : (componentProps as { placeholder?: string } | undefined)?.placeholder;
+
       return (
         <ProSelect
           {...restConfig}
           {...componentProps}
-          placeholder={placeholder}
+          placeholder={selectPlaceholder}
           options={options}
           aria-label={label}
           dataTestid={`search-form-${name}-select`}

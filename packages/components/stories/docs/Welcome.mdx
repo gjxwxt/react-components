@@ -1,4 +1,4 @@
-import { Meta } from '@storybook/blocks';
+import { Meta, Markdown } from '@storybook/blocks';
 
 <Meta title="项目简介/Welcome" />
 
@@ -8,14 +8,20 @@ import { Meta } from '@storybook/blocks';
 
 ## 包说明
 
-| 包名 | 说明 |
-| --- | --- |
-| `@cvicse/react-components` | React 业务组件库主包 |
-| `@cvicse/style-base` | 统一基础样式与主题桥接 |
-| `@cvicse/react-utils` | 通用工具函数 |
+<Markdown>
+{`
+
+| 包名                     | 说明                   |
+| ------------------------ | ---------------------- |
+| @cvicse/react-components | React 业务组件库主包   |
+| @cvicse/style-base       | 统一基础样式与主题桥接 |
+| @cvicse/react-utils      | 通用工具函数           |
 
 ## 开始使用
 
+`}
+
+</Markdown>
 1. 安装：
 
 ```bash

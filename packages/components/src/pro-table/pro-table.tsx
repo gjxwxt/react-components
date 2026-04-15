@@ -65,7 +65,7 @@ export interface ProTableAlertRenderContext<
   T extends object = Record<string, unknown>,
 > extends ProTableBatchActionContext {
   selectedRows: T[];
-  /** 兼容 @ant-design/pro-table 旧参数命名 */
+  /** 兼容 \@ant-design/pro-table 旧参数命名 */
   onCleanSelected: () => void;
 }
 
@@ -254,7 +254,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   /** 是否显示选中提示栏（仅 rowSelection 生效） */
   showSelectionAlert?: boolean;
   /**
-   * 兼容 @ant-design/pro-table 的选中提示区内容渲染
+   * 兼容 \@ant-design/pro-table 的选中提示区内容渲染
    * - 传 `false` 可隐藏左侧提示内容
    * - 不传时使用默认“已选择 X 项”
    */
@@ -262,7 +262,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     | false
     | ((context: ProTableAlertRenderContext<T>) => React.ReactNode | null | undefined);
   /**
-   * 兼容 @ant-design/pro-table 的选中提示区右侧操作渲染
+   * 兼容 \@ant-design/pro-table 的选中提示区右侧操作渲染
    * - 传 `false` 可隐藏右侧操作内容
    * - 不传时使用默认“清空选择”
    */
@@ -1561,6 +1561,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             {...resolvedBuiltInSearchForm}
             onSearch={handleSearchFormSubmit}
             onReset={handleSearchFormReset}
+            loading={Boolean(mergedLoading)}
             dataTestid={createTestId(scope, 'search-form')}
             className={styles.searchForm}
           />

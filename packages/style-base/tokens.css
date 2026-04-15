@@ -65,7 +65,7 @@
   --cvicse-pro-table-row-selected-bg: #f6faff;
   --cvicse-pro-table-selection-alert-bg: rgba(0, 0, 0, 0.02);
   --cvicse-pro-form-disabled-bg: #f0f5fa;
-  --cvicse-pro-form-disabled-border: #D4dce7;
+  --cvicse-pro-form-disabled-border: #d4dce7;
   --cvicse-pro-form-disabled-text: #c5cacf;
   --cvicse-popup-item-hover-bg: #f0f5fa;
   --cvicse-popup-item-hover-text: #33383d;
@@ -76,9 +76,11 @@
   --cvicse-pro-description-label-color: var(--cvicse-text-color-primary, #33383d);
   --cvicse-pro-description-content-color: var(--cvicse-text-color-primary, #33383d);
 
-  --cvicse-box-shadow-darker: 0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
+  --cvicse-box-shadow-darker:
+    0 9px 28px 8px rgba(0, 0, 0, 0.05), 0 6px 16px 0 rgba(0, 0, 0, 0.08),
     0 3px 6px -4px rgba(0, 0, 0, 0.12);
-  --cvicse-font-family: 'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
+  --cvicse-font-family:
+    'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
 
   /* Semantic theme tokens for composable components. */
@@ -102,18 +104,30 @@
     --cvicse-theme-sidebar-menu-hover-bg,
     var(--cvicse-color-primary-light-9, #eaf3ff)
   );
-  --cvicse-theme-sidebar-menu-parent-hover-text: var(--cvicse-theme-sidebar-menu-hover-text, #0050b3);
-  --cvicse-theme-sidebar-menu-parent-child-selected-bg: var(--cvicse-theme-sidebar-menu-parent-open-bg, #237cff);
+  --cvicse-theme-sidebar-menu-parent-hover-text: var(
+    --cvicse-theme-sidebar-menu-hover-text,
+    #0050b3
+  );
+  --cvicse-theme-sidebar-menu-parent-child-selected-bg: var(
+    --cvicse-theme-sidebar-menu-parent-open-bg,
+    #237cff
+  );
   --cvicse-theme-sidebar-menu-parent-child-selected-text: var(
     --cvicse-theme-sidebar-menu-parent-open-text,
     var(--cvicse-fill-color-blank, #ffffff)
   );
-  --cvicse-theme-sidebar-menu-parent-child-selected-closed-bg: var(--cvicse-theme-sidebar-menu-parent-open-bg, #237cff);
+  --cvicse-theme-sidebar-menu-parent-child-selected-closed-bg: var(
+    --cvicse-theme-sidebar-menu-parent-open-bg,
+    #237cff
+  );
   --cvicse-theme-sidebar-menu-parent-child-selected-closed-text: var(
     --cvicse-theme-sidebar-menu-parent-open-text,
     var(--cvicse-fill-color-blank, #ffffff)
   );
-  --cvicse-theme-sidebar-menu-parent-child-selected-open-bg: var(--cvicse-theme-sidebar-menu-parent-open-bg, #237cff);
+  --cvicse-theme-sidebar-menu-parent-child-selected-open-bg: var(
+    --cvicse-theme-sidebar-menu-parent-open-bg,
+    #237cff
+  );
   --cvicse-theme-sidebar-menu-parent-child-selected-open-text: var(
     --cvicse-theme-sidebar-menu-parent-open-text,
     var(--cvicse-fill-color-blank, #ffffff)
@@ -135,9 +149,18 @@
     --cvicse-theme-sidebar-menu-hover-bg,
     var(--cvicse-color-primary-light-9, #eaf3ff)
   );
-  --cvicse-theme-sidebar-menu-child-hover-text: var(--cvicse-theme-sidebar-menu-hover-text, #0050b3);
-  --cvicse-theme-sidebar-menu-child-selected-bg: var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff);
-  --cvicse-theme-sidebar-menu-child-selected-text: var(--cvicse-theme-sidebar-menu-selected-text, #237cff);
+  --cvicse-theme-sidebar-menu-child-hover-text: var(
+    --cvicse-theme-sidebar-menu-hover-text,
+    #0050b3
+  );
+  --cvicse-theme-sidebar-menu-child-selected-bg: var(
+    --cvicse-theme-sidebar-menu-selected-bg,
+    #f0f5ff
+  );
+  --cvicse-theme-sidebar-menu-child-selected-text: var(
+    --cvicse-theme-sidebar-menu-selected-text,
+    #237cff
+  );
   --cvicse-theme-sidebar-menu-child-selected-hover-bg: var(
     --cvicse-theme-sidebar-menu-child-selected-bg,
     var(--cvicse-theme-sidebar-menu-selected-bg, #f0f5ff)
@@ -267,8 +290,16 @@ html body .ant-input[disabled],
 html body .ant-input-disabled,
 html body .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
   color: var(--cvicse-pro-form-disabled-text, #c5cacf);
+}
+
+/* AntD outlined disabled input/textarea uses dedicated hover selectors with higher specificity. */
+html body .ant-input.ant-input-disabled:hover,
+html body .ant-input-outlined.ant-input-disabled:hover:not([disabled]),
+html body .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled:hover {
+  background: var(--cvicse-pro-form-disabled-bg, #f0f5fa) !important;
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7) !important;
 }
 
 html body .ant-input[disabled],
@@ -282,7 +313,7 @@ html body .ant-input-number-disabled,
 html body .ant-input-number-disabled:hover,
 html body .ant-input-number-disabled.ant-input-number-focused {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
 }
 
 html body .ant-input-number-disabled .ant-input-number-input {
@@ -295,14 +326,14 @@ html body .ant-input-number-outlined[disabled],
 html body .ant-input-number-outlined.ant-input-number-disabled:hover:not([disabled]),
 html body .ant-input-number-outlined[disabled]:hover:not([disabled]) {
   background-color: var(--cvicse-pro-form-disabled-bg, #f0f5fa) !important;
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7) !important;
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7) !important;
 }
 
 html body .ant-picker.ant-picker-disabled,
 html body .ant-picker.ant-picker-disabled:hover,
 html body .ant-picker.ant-picker-disabled.ant-picker-focused {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
 }
 
 html body .ant-picker.ant-picker-disabled .ant-picker-input > input[disabled] {
@@ -320,13 +351,36 @@ html body .ant-picker-outlined[disabled],
 html body .ant-picker-outlined.ant-picker-disabled:hover:not([disabled]),
 html body .ant-picker-outlined[disabled]:hover:not([disabled]) {
   background-color: var(--cvicse-pro-form-disabled-bg, #f0f5fa) !important;
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7) !important;
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7) !important;
 }
 
-html body .ant-select-outlined.ant-select-disabled:not(.ant-select-customize-input) .ant-select-selector,
-html body .ant-select-outlined.ant-select-disabled:not(.ant-select-customize-input):hover .ant-select-selector {
+html
+  body
+  .ant-select-outlined.ant-select-disabled:not(.ant-select-customize-input)
+  .ant-select-selector,
+html
+  body
+  .ant-select-outlined.ant-select-disabled:not(.ant-select-customize-input):hover
+  .ant-select-selector {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
+}
+
+/* AntD multiple select has a dedicated disabled selector rule; cover it explicitly. */
+html
+  body
+  .ant-select-disabled.ant-select-multiple:not(.ant-select-customize-input)
+  .ant-select-selector,
+html
+  body
+  .ant-select-disabled.ant-select-multiple:not(.ant-select-customize-input):hover
+  .ant-select-selector,
+html
+  body
+  .ant-select-disabled.ant-select-multiple:not(.ant-select-customize-input).ant-select-focused
+  .ant-select-selector {
+  background: var(--cvicse-pro-form-disabled-bg, #f0f5fa) !important;
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7) !important;
 }
 
 html body .ant-select-disabled .ant-select-selection-item,
@@ -339,7 +393,7 @@ html body .ant-select-disabled .ant-select-arrow {
 
 html body .ant-select-disabled.ant-select-multiple .ant-select-selection-item {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
 }
 
 html body .ant-checkbox-wrapper-disabled,
@@ -352,14 +406,14 @@ html body .ant-radio-wrapper-disabled .ant-radio + span {
 html body .ant-checkbox-disabled .ant-checkbox-inner,
 html body .ant-radio-disabled .ant-radio-inner {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
 }
 
 html body .ant-radio-input[disabled] + .ant-radio-inner,
 html body .ant-radio-disabled:hover .ant-radio-inner,
 html body .ant-radio-wrapper-disabled:hover .ant-radio-inner {
   background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
-  border-color: var(--cvicse-pro-form-disabled-border, #D4dce7);
+  border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
 }
 
 html body .ant-radio-input[disabled] + .ant-radio-inner::after,
@@ -383,7 +437,11 @@ html body .ant-switch.ant-switch-disabled:hover {
 
 .cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td,
 .cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected:hover > td,
-.cvicse-pro-table .ant-table-wrapper .ant-table-tbody > tr.ant-table-row-selected > td.ant-table-cell-row-hover {
+.cvicse-pro-table
+  .ant-table-wrapper
+  .ant-table-tbody
+  > tr.ant-table-row-selected
+  > td.ant-table-cell-row-hover {
   background: var(--cvicse-pro-table-row-selected-bg, transparent) !important;
 }
 
@@ -407,13 +465,19 @@ html body .ant-switch.ant-switch-disabled:hover {
   color: var(--cvicse-popup-item-selected-text, #1171ff);
 }
 
-.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):hover,
-.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-submenu-title:not(.ant-dropdown-menu-item-disabled):hover {
+.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item:not(.ant-dropdown-menu-item-disabled):hover,
+.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-submenu-title:not(.ant-dropdown-menu-item-disabled):hover {
   background: var(--cvicse-popup-item-hover-bg, #f0f5fa);
   color: var(--cvicse-popup-item-hover-text, #33383d);
 }
 
-.ant-dropdown .ant-dropdown-menu .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled) {
+.ant-dropdown
+  .ant-dropdown-menu
+  .ant-dropdown-menu-item-selected:not(.ant-dropdown-menu-item-disabled) {
   background: var(--cvicse-popup-item-selected-bg, #eaf3ff);
   color: var(--cvicse-popup-item-selected-text, #1171ff);
 }
