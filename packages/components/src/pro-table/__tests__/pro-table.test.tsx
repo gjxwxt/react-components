@@ -108,6 +108,28 @@ describe('ProTable', () => {
     expect(screen.getByText('暂无数据')).toBeInTheDocument();
   });
 
+  it('keeps horizontal scroll behavior when table is empty', () => {
+    const wideColumns = Array.from({ length: 8 }, (_, index) => ({
+      key: `col-${index}`,
+      title: `列${index + 1}`,
+      dataIndex: 'name' as const,
+      width: 160,
+    }));
+    const { container } = render(
+      <ProTable<DemoRow> columns={wideColumns} dataSource={[]} scroll={{ x: 1280 }} />,
+    );
+
+    expect(container.querySelector('.ant-table-content')).toHaveStyle({
+      overflowX: 'auto',
+      overflowY: 'hidden',
+    });
+    expect(container.querySelector('table')).toHaveStyle({
+      width: '1280px',
+      minWidth: '100%',
+      tableLayout: 'auto',
+    });
+  });
+
   it('allows overriding table emptyText through locale prop', () => {
     render(
       <ProTable<DemoRow>

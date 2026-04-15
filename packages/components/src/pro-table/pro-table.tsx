@@ -1041,18 +1041,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     return rawDataSource.slice(start, start + pageSize);
   }, [pageSize, pagination, rawDataSource, request, safeCurrent]);
   const mergedTableScroll = React.useMemo<TableProps<T>['scroll']>(() => {
-    if (!tableScroll || mergedDataSource.length > 0) {
-      return tableScroll;
-    }
-
-    if (typeof tableScroll !== 'object' || tableScroll.x == null) {
-      return tableScroll;
-    }
-
-    const restScroll = { ...tableScroll };
-    delete restScroll.x;
-    return Object.keys(restScroll).length > 0 ? restScroll : undefined;
-  }, [mergedDataSource.length, tableScroll]);
+    return tableScroll;
+  }, [tableScroll]);
 
   const getRecordKey = React.useCallback(
     (record: T): React.Key => {
