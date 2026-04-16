@@ -7,7 +7,7 @@
     "paths": {
       "@cvicse/react-utils": ["packages/utils/src/index.ts"],
       "@cvicse/icons": ["packages/icons/src/index.ts"],
-      "@cvicse/style-base": ["packages/style-base/index.css"],
+      "@cvicse/react-style-base": ["packages/style-base/index.css"],
       "@cvicse/config-react": ["packages/config-react/src/index.ts"]
     },
     "strict": true,

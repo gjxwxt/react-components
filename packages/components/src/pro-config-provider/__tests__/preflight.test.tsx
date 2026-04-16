@@ -132,6 +132,6 @@ describe('preflight', () => {
       expect(warnSpy).toHaveBeenCalledTimes(1);
     });
 
-    expect(warnSpy.mock.calls[0]?.[0]).toContain('@cvicse/style-base/index.css');
+    expect(warnSpy.mock.calls[0]?.[0]).toContain('@cvicse/react-style-base/index.css');
   });
 });

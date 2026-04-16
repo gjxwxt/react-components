@@ -20,7 +20,7 @@ const meta: Meta<typeof IconFont> = {
     fontClassName: {
       control: 'text',
       description:
-        '字体基类，默认值为 \`c-iconfont\`。本页示例统一使用 \`@cvicse/style-base\` 提供的 \`c-iconfont\`。',
+        '字体基类，默认值为 \`c-iconfont\`。本页示例统一使用 \`@cvicse/react-style-base\` 提供的 \`c-iconfont\`。',
     },
     prefix: {
       control: 'text',
@@ -62,7 +62,7 @@ const meta: Meta<typeof IconFont> = {
 本组件依赖于图标库生成的 **CSS 样式文件**（通常包含 \`.iconfont\` / \`.c-iconfont\` 与 \`.icon-xxx\` 定义）以及对应字体文件（如 \`.ttf\`、\`.woff2\`）。
 
 ### 使用指南
-1. **安装并引入样式基线**：若想直接使用通用业务图标库的自带图标时即「设计资源-中间件业务图标库」图标时，可以通过\`pnpm add @cvicse/style-base\`，并在应用入口引入 \`import '@cvicse/style-base'\`。或者访问 [iconfont.cn](https://www.iconfont.cn/)，创建/加入项目并下载代码到本地。将下载包中的图标样式文件引入到你的项目中（如 \`import './path/to/iconfont.css'\`）。使用图标时在IconFont组件中配置对应的 \`name\` 或 \`className\` 即可使用图标。
+1. **安装并引入样式基线**：若想直接使用通用业务图标库的自带图标时即「设计资源-中间件业务图标库」图标时，可以通过\`pnpm add @cvicse/react-style-base\`，并在应用入口引入 \`import '@cvicse/react-style-base'\`。或者访问 [iconfont.cn](https://www.iconfont.cn/)，创建/加入项目并下载代码到本地。将下载包中的图标样式文件引入到你的项目中（如 \`import './path/to/iconfont.css'\`）。使用图标时在IconFont组件中配置对应的 \`name\` 或 \`className\` 即可使用图标。
 2. **配置与匹配逻辑**：
     - **方式 A：使用 \`name\` 自动匹配（推荐）**
       - 组件会自动拼装类名：\`{fontClassName} {prefix}-{name}\`。
@@ -70,7 +70,7 @@ const meta: Meta<typeof IconFont> = {
     - **方式 B：使用 \`className\` 手动匹配**
       - 如果你已经有完整 icon 类名字符串，可直接通过 \`className\` 传入。
       - 组件仍会自动附加 \`fontClassName\` 基类，确保字体生效。
-3. **本 Storybook 说明**：本页示例已在 \`meta.args\` 中默认设置 \`fontClassName: 'c-iconfont'\`，所有图标均来自 \`@cvicse/style-base\`。
+3. **本 Storybook 说明**：本页示例已在 \`meta.args\` 中默认设置 \`fontClassName: 'c-iconfont'\`，所有图标均来自 \`@cvicse/react-style-base\`。
 4. **动画与 transform 说明**：
     - 当 \`spin\` 开启且系统为“减少动态效果”（\`prefers-reduced-motion: reduce\`）时，组件会静态降级为不播放旋转动画。
     - 当 \`rotate\` 与 \`iconStyle.transform\` 同时设置时，最终 transform 会合并为：\`rotate(...) + iconStyle.transform\`。

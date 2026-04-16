@@ -121,7 +121,7 @@ const OwnerPickerInput: React.FC<React.ComponentProps<typeof Input>> = (props) =
 };
 
 const rootBootstrapCode = `
-import '@cvicse/style-base/index.css';
+import '@cvicse/react-style-base/index.css';
 
 import { ProConfigProvider } from '@cvicse/react-components';
 
@@ -166,7 +166,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '推荐在应用入口先引入 `@cvicse/style-base/index.css`，再使用 `ProConfigProvider` 统一挂载 `locale`、`themeKey`、`cssVariables` 和 `componentRegistry`。这样组件库与 antd 的主题、文案和扩展字段能力都能在根节点统一收口。',
+          '推荐在应用入口先引入 `@cvicse/react-style-base/index.css`，再使用 `ProConfigProvider` 统一挂载 `locale`、`themeKey`、`cssVariables` 和 `componentRegistry`。这样组件库与 antd 的主题、文案和扩展字段能力都能在根节点统一收口。',
       },
     },
   },
@@ -242,14 +242,14 @@ export const 标准接入骨架: Story = {
         type="info"
         showIcon
         message="推荐把业务根入口的接入职责收口到 ProConfigProvider"
-        description="1. 入口先引入 @cvicse/style-base/index.css；2. 用 ProConfigProvider 包住 Router / App；3. 在 Provider 上统一挂 locale、themeKey、cssVariables、componentRegistry。"
+        description="1. 入口先引入 @cvicse/react-style-base/index.css；2. 用 ProConfigProvider 包住 Router / App；3. 在 Provider 上统一挂 locale、themeKey、cssVariables、componentRegistry。"
       />
 
       <CardWrapper title="推荐根入口职责">
         <div style={{ display: 'grid', gap: 12 }}>
           <div>
             <strong>样式入口：</strong>
-            <code style={{ marginLeft: 8 }}>@cvicse/style-base/index.css</code>
+            <code style={{ marginLeft: 8 }}>@cvicse/react-style-base/index.css</code>
           </div>
           <div>
             <strong>全局主题：</strong>在 <code>themeKey</code> 和 <code>cssVariables</code>{' '}

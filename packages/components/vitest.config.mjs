@@ -11,7 +11,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@cvicse/react-utils': path.resolve(workspaceRoot, 'packages/utils/dist/index.js'),
-      '@cvicse/style-base': path.resolve(workspaceRoot, 'packages/style-base/index.css'),
+      '@cvicse/react-style-base': path.resolve(workspaceRoot, 'packages/style-base/index.css'),
     },
   },
   server: {

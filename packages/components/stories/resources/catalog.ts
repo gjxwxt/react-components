@@ -1,4 +1,8 @@
-import { illustrationItems, middlewareBusinessItems, projectInnerItems } from './icon-resource-data';
+import {
+  illustrationItems,
+  middlewareBusinessItems,
+  projectInnerItems,
+} from './icon-resource-data';
 import type { IconItem } from './IconGallery';
 
 export interface ResourceGroup {
@@ -8,7 +12,9 @@ export interface ResourceGroup {
   items: IconItem[];
 }
 
-const toIconItems = (items: Array<{ name: string; src: string; snippet: string; fontClass?: string; rawSvg?: string }>): IconItem[] =>
+const toIconItems = (
+  items: Array<{ name: string; src: string; snippet: string; fontClass?: string; rawSvg?: string }>,
+): IconItem[] =>
   items.map((item) => ({
     name: item.name,
     src: item.src,
@@ -27,7 +33,8 @@ export const resourceGroups: ResourceGroup[] = [
   {
     id: 'middleware-business',
     title: '中间件业务图标库',
-    description: '图标来源于 @cvicse/style-base 字体图标，复制 <i class="c-iconfont icon-xxx"></i> 用法。',
+    description:
+      '图标来源于 @cvicse/react-style-base 字体图标，复制 <i class="c-iconfont icon-xxx"></i> 用法。',
     items: toIconItems(middlewareBusinessItems),
   },
   {

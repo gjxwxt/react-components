@@ -25,7 +25,7 @@ export default defineConfig({
         replacement: path.resolve(workspaceRoot, 'packages/icons/src/index.ts'),
       },
       {
-        find: '@cvicse/style-base',
+        find: '@cvicse/react-style-base',
         replacement: path.resolve(workspaceRoot, 'packages/style-base/index.css'),
       },
     ],
@@ -45,7 +45,7 @@ export default defineConfig({
       '@cvicse/react-components/charts',
       '@cvicse/react-utils',
       '@cvicse/icons',
-      '@cvicse/style-base',
+      '@cvicse/react-style-base',
     ],
   },
   build: {

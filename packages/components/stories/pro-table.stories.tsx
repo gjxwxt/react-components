@@ -234,6 +234,12 @@ const businessColumns: ProTableColumn<Row>[] = [
     width: 340,
   },
   {
+    title: '过期时间',
+    dataIndex: 'expire_range',
+    hidden: true,
+    search: false,
+  },
+  {
     key: 'actions',
     title: '操作',
     width: 180,

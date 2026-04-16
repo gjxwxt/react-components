@@ -58,7 +58,7 @@ importers:
       '@cvicse/react-components':
         specifier: workspace:*
         version: link:../../packages/components
-      '@cvicse/style-base':
+      '@cvicse/react-style-base':
         specifier: workspace:*
         version: link:../../packages/style-base
       antd:
@@ -98,7 +98,7 @@ importers:
       '@cvicse/react-utils':
         specifier: workspace:*
         version: link:../utils
-      '@cvicse/style-base':
+      '@cvicse/react-style-base':
         specifier: workspace:*
         version: link:../style-base
       antd-style:

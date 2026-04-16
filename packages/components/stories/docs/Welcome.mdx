@@ -14,7 +14,7 @@ import { Meta, Markdown } from '@storybook/blocks';
 | 包名                     | 说明                   |
 | ------------------------ | ---------------------- |
 | @cvicse/react-components | React 业务组件库主包   |
-| @cvicse/style-base       | 统一基础样式与主题桥接 |
+| @cvicse/react-style-base       | 统一基础样式与主题桥接 |
 | @cvicse/react-utils      | 通用工具函数           |
 
 ## 开始使用
@@ -25,14 +25,14 @@ import { Meta, Markdown } from '@storybook/blocks';
 1. 安装：
 
 ```bash
-pnpm add @cvicse/react-components @cvicse/style-base
+pnpm add @cvicse/react-components @cvicse/react-style-base
 ```
 
 2. 在应用入口引入样式：
 
 ```tsx
 import 'antd/dist/antd.css';
-import '@cvicse/style-base';
+import '@cvicse/react-style-base';
 ```
 
 3. 组件使用：

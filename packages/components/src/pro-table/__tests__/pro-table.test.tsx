@@ -1288,4 +1288,36 @@ describe('ProTable', () => {
       expect((checkboxes[0] as HTMLInputElement).checked).toBe(true);
     });
   });
+
+  it('shows a hidden column after enabling it from column setting', async () => {
+    const hiddenColumnColumns = [
+      ...columns,
+      {
+        key: 'expire_range',
+        title: '有效期',
+        dataIndex: 'expire_range' as const,
+        hidden: true,
+        render: () => '30天',
+      },
+    ];
+
+    render(
+      <ProTable<DemoRow & { expire_range?: string }>
+        columns={hiddenColumnColumns}
+        dataSource={dataSource}
+        showColumnSetting
+      />,
+    );
+
+    expect(screen.queryByRole('columnheader', { name: '有效期' })).not.toBeInTheDocument();
+    expect(screen.queryByText('30天')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('列设置'));
+    fireEvent.click(screen.getByRole('checkbox', { name: '有效期' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('columnheader', { name: '有效期' })).toBeInTheDocument();
+      expect(screen.getAllByText('30天')).toHaveLength(2);
+    });
+  });
 });

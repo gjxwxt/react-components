@@ -8,7 +8,7 @@ export function createWorkspaceAliases(options: WorkspaceAliasOptions): Record<s
   const { workspaceRoot } = options;
   return {
     '@cvicse/react-utils': path.resolve(workspaceRoot, 'packages/utils/src/index.ts'),
-    '@cvicse/style-base': path.resolve(workspaceRoot, 'packages/style-base/index.css'),
+    '@cvicse/react-style-base': path.resolve(workspaceRoot, 'packages/style-base/index.css'),
   };
 }
 

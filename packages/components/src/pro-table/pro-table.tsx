@@ -1088,13 +1088,16 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       sortColumnsByFixed(
         items
           .filter((item) => mergedVisibleKeys.includes(item.key))
-          .map((item) => ({
-            ...item,
-            key: item.key,
-            fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
-            children: item.children ? mapColumns(item.children) : undefined,
-            render: item.render as TableColumnsType<T>[number]['render'],
-          })),
+          .map((item) => {
+            const { hidden: _hidden, ...tableColumn } = item;
+            return {
+              ...tableColumn,
+              key: item.key,
+              fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
+              children: item.children ? mapColumns(item.children) : undefined,
+              render: item.render as TableColumnsType<T>[number]['render'],
+            };
+          }),
       );
 
     return mapColumns(normalizedColumns);

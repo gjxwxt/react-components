@@ -55,7 +55,7 @@
    - 优先评估最小 Umi fixture
    - 若引入成本过高，则先用轻量消费冒烟脚本覆盖主风险
 2. 覆盖最小接入面：
-   - `@cvicse/style-base`
+   - `@cvicse/react-style-base`
    - `ProConfigProvider`
    - `SearchForm + ProTable`
    - `ProForm + ProDialog`
@@ -121,7 +121,7 @@
    - React 版本
    - ReactDOM 版本
    - antd 版本
-   - 是否引入 `@cvicse/style-base`
+   - 是否引入 `@cvicse/react-style-base`
    - 是否推荐包裹 `ProConfigProvider`
 2. 明确预检输出方式：
    - warning
@@ -138,7 +138,7 @@
 1. 已新增预检模块：`packages/components/src/pro-config-provider/preflight.ts`
 2. 已接入 `ProConfigProvider`：
    - 开发态检查 `React / ReactDOM / antd` 主版本
-   - 开发态检测是否引入 `@cvicse/style-base/index.css`
+   - 开发态检测是否引入 `@cvicse/react-style-base/index.css`
 3. 已接入 `useLocale`：
    - 在缺少 `ProConfigProvider` 时给出一次性提示
 4. 预检 warning 已默认在 `production` 与测试进程中静默，避免影响正式产物与测试输出
@@ -242,7 +242,7 @@
 当前进展：
 
 1. 已在 Storybook 为 `ProConfigProvider` 补“标准接入骨架”示例：
-   - 明确 `@cvicse/style-base/index.css` 入口
+   - 明确 `@cvicse/react-style-base/index.css` 入口
    - 明确 `ProConfigProvider` 作为业务根 Provider 的推荐位置
    - 明确 `locale / themeKey / cssVariables / componentRegistry` 的推荐收口方式
 2. 已在 Storybook 为 `ProTable` 补 `columnPersistence` 说明与自定义 storage adapter 示例，方便业务理解列偏好接管路径

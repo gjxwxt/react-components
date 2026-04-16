@@ -8,7 +8,7 @@
 
 1. `@cvicse/react-components`
 2. `@cvicse/react-utils`
-3. `@cvicse/style-base`
+3. `@cvicse/react-style-base`
 4. `@cvicse/icons`
 5. `@cvicse/config-react`
 
@@ -30,7 +30,7 @@
 ## 4. 包依赖与导入规范
 
 1. 公共工具统一从 `@cvicse/react-utils` 导入。
-2. 基础样式统一从 `@cvicse/style-base` 导入。
+2. 基础样式统一从 `@cvicse/react-style-base` 导入。
 3. 图标统一从 `@cvicse/icons` 具名导入。
 4. 禁止跨包深层相对路径（如 `../../../../utils/src/...`）。
 5. Vite/Storybook alias 统一由 `@cvicse/config-react` 提供。

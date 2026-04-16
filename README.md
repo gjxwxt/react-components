@@ -19,8 +19,8 @@ pnpm storybook
 ## 2. 业务接入最佳实践
 
 1. 明确安装并引入基础样式：
-   - 依赖：`@cvicse/react-components`、`@cvicse/style-base`
-   - 入口：`import '@cvicse/style-base/index.css'`
+   - 依赖：`@cvicse/react-components`、`@cvicse/react-style-base`
+   - 入口：`import '@cvicse/react-style-base/index.css'`
 2. 在应用根节点统一包裹 `ProConfigProvider`，不要把全局配置散落到页面里。
 3. 重能力优先子路径引入：
    - `@cvicse/react-components/charts`

@@ -128,7 +128,7 @@ export function runProviderPreflightChecks(): void {
   ) {
     warnOnce(
       'missing-style-base',
-      `${WARNING_PREFIX} @cvicse/style-base/index.css was not detected. Import it once in your app entry to ensure normalize, fonts and design tokens are applied.`,
+      `${WARNING_PREFIX} @cvicse/react-style-base/index.css was not detected. Import it once in your app entry to ensure normalize, fonts and design tokens are applied.`,
     );
   }
 }

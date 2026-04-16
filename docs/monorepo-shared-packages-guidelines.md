@@ -11,14 +11,14 @@
 ## 当前公共包边界
 
 - `@cvicse/react-utils`：通用工具与 `data-testid` 相关能力。
-- `@cvicse/style-base`：基础样式层（normalize/tokens/antd bridge）。
+- `@cvicse/react-style-base`：基础样式层（normalize/tokens/antd bridge）。
 - `@cvicse/icons`：图标资源与导出。
 - `@cvicse/config-react`：React 构建配置复用层（Vite/Storybook alias 基线）。
 
 ## 必须遵守
 
 1. 组件代码中的公共工具只能从 `@cvicse/react-utils` 导入。
-2. 组件基础样式只能从 `@cvicse/style-base` 导入。
+2. 组件基础样式只能从 `@cvicse/react-style-base` 导入。
 3. 图标能力统一从 `@cvicse/icons` 导入，优先具名导入。
 4. Vite/Storybook 的 workspace alias 统一通过 `@cvicse/config-react` 维护，避免各处重复配置。
 5. 禁止在 `packages/components/src/utils` 新增与公共包重复的实现。

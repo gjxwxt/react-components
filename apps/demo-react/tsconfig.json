@@ -9,7 +9,7 @@
       "@cvicse/react-components": ["../../packages/components/src/index.ts"],
       "@cvicse/react-components/*": ["../../packages/components/src/*/index.ts"],
       "@cvicse/icons": ["../../packages/icons/src/index.ts"],
-      "@cvicse/style-base": ["../../packages/style-base/src/index.ts"],
+      "@cvicse/react-style-base": ["../../packages/style-base/index.css"],
       "@cvicse/react-utils": ["../../packages/utils/src/index.ts"]
     }
   },

@@ -84,7 +84,7 @@
     "react-dom": ">=16.14.0"
   },
   "dependencies": {
-    "@cvicse/style-base": "workspace:*",
+    "@cvicse/react-style-base": "workspace:*",
     "@cvicse/react-utils": "workspace:*",
     "antd-style": "^4.1.0",
     "echarts": "^5.6.0",
