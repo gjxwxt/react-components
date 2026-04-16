@@ -1,5 +1,3 @@
-import { execSync } from 'node:child_process';
-
 const PUBLIC_REGISTRY_HOSTS = new Set([
   'registry.npmjs.org',
   'registry.npmmirror.com',
@@ -7,6 +5,7 @@ const PUBLIC_REGISTRY_HOSTS = new Set([
   'r.cnpmjs.org',
   'registry.npm.taobao.org',
 ]);
+const DEFAULT_PUBLISH_REGISTRY_URL = 'http://192.168.55.3:8081/repository/npm-zjj/';
 
 function fail(message) {
   console.error(`[release] ${message}`);
@@ -18,11 +17,9 @@ function normalizeRegistry(value) {
 }
 
 const configuredRegistry = normalizeRegistry(
-  process.env.NPM_REGISTRY_URL ||
-    execSync('pnpm config get registry', {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    }),
+  process.env.NPM_PUBLISH_REGISTRY_URL ||
+    process.env.NPM_REGISTRY_URL ||
+    DEFAULT_PUBLISH_REGISTRY_URL,
 );
 
 if (!configuredRegistry || configuredRegistry === 'undefined' || configuredRegistry === 'null') {

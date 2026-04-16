@@ -23,11 +23,15 @@ before_script:
       . "$NVM_DIR/nvm.sh"
       nvm use 20
     fi
+  - export NPM_DEFAULT_INSTALL_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj-group/"
+  - export NPM_DEFAULT_PUBLISH_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj/"
+  - export NPM_EFFECTIVE_INSTALL_REGISTRY_URL="${NPM_INSTALL_REGISTRY_URL:-$NPM_DEFAULT_INSTALL_REGISTRY_URL}"
+  - export NPM_EFFECTIVE_PUBLISH_REGISTRY_URL="${NPM_PUBLISH_REGISTRY_URL:-${NPM_REGISTRY_URL:-$NPM_DEFAULT_PUBLISH_REGISTRY_URL}}"
   - node -v
   - corepack enable
   - corepack prepare pnpm@10.32.1 --activate
   - pnpm config set store-dir "$PNPM_STORE_PATH"
-  - if [ -n "$NPM_REGISTRY_URL" ]; then pnpm config set registry "$NPM_REGISTRY_URL"; fi
+  - pnpm config set registry "$NPM_EFFECTIVE_INSTALL_REGISTRY_URL"
   - pnpm install --frozen-lockfile
 
 workflow:
@@ -53,10 +57,9 @@ verify:
 release:
   stage: release
   script:
-    - if [ -z "$NPM_REGISTRY_URL" ]; then echo "NPM_REGISTRY_URL is required for internal release."; exit 1; fi
     - if [ -z "$NPM_TOKEN" ]; then echo "NPM_TOKEN is required for internal release."; exit 1; fi
-    - pnpm config set registry "$NPM_REGISTRY_URL"
-    - node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_REGISTRY_URL); const registryPath=`${registry.host}${registry.pathname}`.replace(/\/?$/, '/'); const npmrcPath=path.join(os.homedir(), '.npmrc'); fs.appendFileSync(npmrcPath, `\n//${registryPath}:_authToken=${process.env.NPM_TOKEN}\nalways-auth=true\n`);"
+    - pnpm config set registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
+    - node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL); const registryPath=`${registry.host}${registry.pathname}`.replace(/\/?$/, '/'); const npmrcPath=path.join(os.homedir(), '.npmrc'); fs.appendFileSync(npmrcPath, `\n//${registryPath}:_authToken=${process.env.NPM_TOKEN}\nalways-auth=true\n`);"
     - pnpm release:check
     - pnpm --filter @cvicse/react-components smoke:consumer
     - pnpm observe:nonfunctional:check

@@ -19,7 +19,8 @@
     "dist-cjs"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "restricted",
+    "registry": "http://192.168.55.3:8081/repository/npm-zjj/"
   },
   "scripts": {
     "build": "node -e \"const fs=require('fs');['dist','dist-cjs'].forEach((d)=>fs.rmSync(d,{recursive:true,force:true}));\" && tsc -p tsconfig.build.json && tsc -p tsconfig.build.cjs.json && node -e \"const fs=require('fs'); fs.mkdirSync('dist-cjs',{recursive:true}); fs.writeFileSync('dist-cjs/package.json', JSON.stringify({type:'commonjs'}, null, 2));\"",

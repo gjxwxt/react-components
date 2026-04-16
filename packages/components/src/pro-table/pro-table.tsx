@@ -1089,6 +1089,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         items
           .filter((item) => mergedVisibleKeys.includes(item.key))
           .map((item) => {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const { hidden: _hidden, ...tableColumn } = item;
             return {
               ...tableColumn,

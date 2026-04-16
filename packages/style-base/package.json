@@ -13,7 +13,8 @@
     "scss"
   ],
   "publishConfig": {
-    "access": "restricted"
+    "access": "restricted",
+    "registry": "http://192.168.55.3:8081/repository/npm-zjj/"
   },
   "sideEffects": [
     "**/*.css",

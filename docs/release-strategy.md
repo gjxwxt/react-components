@@ -25,11 +25,12 @@
 
 ## 3.1 内网发布约束
 
-1. 发布 registry 不以仓库根 `.npmrc` 为准，而以环境变量 `NPM_REGISTRY_URL` 为准。
-2. 发布凭据通过环境变量 `NPM_TOKEN` 注入，禁止把 token 写入仓库。
-3. GitLab `release` job 必须在受保护分支下手动触发，并由具备内网仓库权限的账号执行。
-4. 若未配置 `NPM_REGISTRY_URL / NPM_TOKEN`，`release` job 必须失败，避免误发到默认 registry。
-5. 本地或 CI 执行 `pnpm release:publish` 时，若当前 registry 指向常见公网 registry / 镜像源，命令必须失败。
+1. 仓库根 `.npmrc` 默认将安装源收口到 `http://192.168.55.3:8081/repository/npm-zjj-group/`。
+2. 各发布包的 `publishConfig.registry` 固定指向 `http://192.168.55.3:8081/repository/npm-zjj/`。
+3. CI 可通过 `NPM_INSTALL_REGISTRY_URL` / `NPM_PUBLISH_REGISTRY_URL` 覆盖默认安装源与发布源；`NPM_REGISTRY_URL` 仅保留为发布源兼容别名。
+4. 发布凭据通过环境变量 `NPM_TOKEN` 注入，禁止把 token 写入仓库。
+5. GitLab `release` job 必须在受保护分支下手动触发，并由具备内网仓库权限的账号执行。
+6. 本地或 CI 执行 `pnpm release:publish` 时，若当前 registry 指向常见公网 registry / 镜像源，命令必须失败。
 
 ## 4. 发布流程（本地 / CI 一致）
 
