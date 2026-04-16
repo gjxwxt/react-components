@@ -33,6 +33,7 @@ pnpm storybook
 1. `docs/内网发布与接入指南.md`
 2. `docs/React16-Umi-antd5-试点接入专项任务清单.md`
 3. `docs/试点问题回写机制.md`
+4. `docs/GitLab-CI-Nexus-发布流程图与操作手册.md`
 
 ## 3. 文档地图（精简版）
 

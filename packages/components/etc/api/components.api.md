@@ -427,7 +427,7 @@ export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
 
 // @public (undocumented)
 export const ProForm: React_2.ForwardRefExoticComponent<ProFormProps & React_2.RefAttributes<ProFormRef>> & {
-    Item: (<Values = any>(props: FormItemProps<Values>) => React_2.ReactElement) & {
+    Item: React_2.FC<FormItemProps<any>> & {
         useStatus: () => {
             status?: ValidateStatus;
             errors: React_2.ReactNode[];
