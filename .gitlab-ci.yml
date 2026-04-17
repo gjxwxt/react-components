@@ -55,6 +55,7 @@ before_script:
   - corepack prepare pnpm@10.32.1 --activate
   - pnpm config set store-dir "$PNPM_STORE_PATH"
   - pnpm config set registry "$NPM_EFFECTIVE_INSTALL_REGISTRY_URL"
+  - pnpm config set @cvicse:registry "$NPM_EFFECTIVE_INSTALL_REGISTRY_URL"
   - pnpm install --frozen-lockfile
 
 workflow:
@@ -81,7 +82,9 @@ release:
   stage: release
   script:
     - if [ -z "${NPM_TOKEN:-}" ] && { [ -z "${NPM_EFFECTIVE_PUBLISH_USERNAME:-}" ] || [ -z "${NPM_EFFECTIVE_PUBLISH_PASSWORD:-}" ]; }; then echo "Either NPM_TOKEN or publish username/password is required for internal release."; exit 1; fi
+    - export NPM_PUBLISH_REGISTRY_URL="$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
     - pnpm config set registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
+    - pnpm config set @cvicse:registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
     - |
       node <<'NODE'
       const fs = require('fs');
