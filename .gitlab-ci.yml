@@ -1,6 +1,6 @@
 variables:
   CI_NODE_IMAGE: 'node:22'
-  NODE_MAJOR_VERSION: '22'
+  NODE_VERSION: '22.22.0'
   PNPM_STORE_PATH: '$CI_PROJECT_DIR/.pnpm-store'
 
 stages:
@@ -26,8 +26,8 @@ before_script:
       exit 1
     fi
     . "$NVM_DIR/nvm.sh"
-    if ! nvm use "$NODE_MAJOR_VERSION"; then
-      echo "Node $NODE_MAJOR_VERSION is not installed on this shell runner."
+    if ! nvm use "$NODE_VERSION"; then
+      echo "Node $NODE_VERSION is not installed on this shell runner."
       echo "Runner: ${CI_RUNNER_DESCRIPTION:-unknown} (${CI_RUNNER_ID:-unknown-id})"
       nvm ls
       exit 1
@@ -36,6 +36,19 @@ before_script:
   - export NPM_DEFAULT_PUBLISH_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj/"
   - export NPM_EFFECTIVE_INSTALL_REGISTRY_URL="${NPM_INSTALL_REGISTRY_URL:-$NPM_DEFAULT_INSTALL_REGISTRY_URL}"
   - export NPM_EFFECTIVE_PUBLISH_REGISTRY_URL="${NPM_PUBLISH_REGISTRY_URL:-${NPM_REGISTRY_URL:-$NPM_DEFAULT_PUBLISH_REGISTRY_URL}}"
+  - export NPM_EFFECTIVE_INSTALL_USERNAME="${NPM_INSTALL_USERNAME:-${NPM_USERNAME:-}}"
+  - export NPM_EFFECTIVE_INSTALL_PASSWORD="${NPM_INSTALL_PASSWORD:-${NPM_PASSWORD:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_USERNAME="${NPM_PUBLISH_USERNAME:-${NPM_USERNAME:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_PASSWORD="${NPM_PUBLISH_PASSWORD:-${NPM_PASSWORD:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_EMAIL="${NPM_PUBLISH_EMAIL:-${NPM_EMAIL:-ci@inforbus.com}}"
+  - export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+  - export COREPACK_NPM_REGISTRY="${NPM_EFFECTIVE_INSTALL_REGISTRY_URL%/}"
+  - if [ -n "${NPM_INSTALL_TOKEN:-}" ]; then export COREPACK_NPM_TOKEN="$NPM_INSTALL_TOKEN"; elif [ -n "${NPM_TOKEN:-}" ]; then export COREPACK_NPM_TOKEN="$NPM_TOKEN"; fi
+  - if [ -n "${NPM_EFFECTIVE_INSTALL_USERNAME:-}" ] && [ -n "${NPM_EFFECTIVE_INSTALL_PASSWORD:-}" ]; then export COREPACK_NPM_USERNAME="$NPM_EFFECTIVE_INSTALL_USERNAME"; export COREPACK_NPM_PASSWORD="$NPM_EFFECTIVE_INSTALL_PASSWORD"; fi
+  - |
+    if [ -n "${NPM_EFFECTIVE_INSTALL_USERNAME:-}" ] && [ -n "${NPM_EFFECTIVE_INSTALL_PASSWORD:-}" ]; then
+      node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_EFFECTIVE_INSTALL_REGISTRY_URL); let registryPath=registry.host + registry.pathname; if (!registryPath.endsWith('/')) registryPath += '/'; const npmrcPath=path.join(os.homedir(), '.npmrc'); const username=process.env.NPM_EFFECTIVE_INSTALL_USERNAME; const password=process.env.NPM_EFFECTIVE_INSTALL_PASSWORD; const lines=['//' + registryPath + ':username=' + username, '//' + registryPath + ':_password=' + Buffer.from(password,'utf8').toString('base64'), '//' + registryPath + ':always-auth=true']; fs.appendFileSync(npmrcPath, '\\n' + lines.join('\\n') + '\\n');"
+    fi
   - echo "CI_JOB_IMAGE=${CI_JOB_IMAGE:-<shell-runner-no-image>}"
   - node -v
   - corepack enable
@@ -67,9 +80,36 @@ verify:
 release:
   stage: release
   script:
-    - if [ -z "$NPM_TOKEN" ]; then echo "NPM_TOKEN is required for internal release."; exit 1; fi
+    - if [ -z "${NPM_TOKEN:-}" ] && { [ -z "${NPM_EFFECTIVE_PUBLISH_USERNAME:-}" ] || [ -z "${NPM_EFFECTIVE_PUBLISH_PASSWORD:-}" ]; }; then echo "Either NPM_TOKEN or publish username/password is required for internal release."; exit 1; fi
     - pnpm config set registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
-    - node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL); const registryPath=`${registry.host}${registry.pathname}`.replace(/\/?$/, '/'); const npmrcPath=path.join(os.homedir(), '.npmrc'); fs.appendFileSync(npmrcPath, `\n//${registryPath}:_authToken=${process.env.NPM_TOKEN}\nalways-auth=true\n`);"
+    - |
+      node <<'NODE'
+      const fs = require('fs');
+      const os = require('os');
+      const path = require('path');
+      const registry = new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL);
+      let registryPath = registry.host + registry.pathname;
+      if (!registryPath.endsWith('/')) registryPath += '/';
+      const npmrcPath = path.join(os.homedir(), '.npmrc');
+      const token = process.env.NPM_TOKEN;
+      const username = process.env.NPM_EFFECTIVE_PUBLISH_USERNAME;
+      const password = process.env.NPM_EFFECTIVE_PUBLISH_PASSWORD;
+      const email = process.env.NPM_EFFECTIVE_PUBLISH_EMAIL || 'ci@inforbus.com';
+      const lines = [];
+
+      if (token) {
+        lines.push('//' + registryPath + ':_authToken=' + token);
+      } else if (username && password) {
+        lines.push('//' + registryPath + ':username=' + username);
+        lines.push('//' + registryPath + ':_password=' + Buffer.from(password, 'utf8').toString('base64'));
+        lines.push('//' + registryPath + ':email=' + email);
+      } else {
+        throw new Error('Missing publish credentials: provide NPM_TOKEN or publish username/password.');
+      }
+
+      lines.push('//' + registryPath + ':always-auth=true');
+      fs.appendFileSync(npmrcPath, '\n' + lines.join('\n') + '\n');
+      NODE
     - pnpm release:check
     - pnpm --filter @cvicse/react-components smoke:consumer
     - pnpm observe:nonfunctional:check
