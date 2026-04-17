@@ -1,5 +1,5 @@
 import 'antd/dist/reset.css';
-import '@cvicse/style-base';
+import '@cvicse/react-style-base';
 import './docs.css';
 import React from 'react';
 import type { Preview } from '@storybook/react';

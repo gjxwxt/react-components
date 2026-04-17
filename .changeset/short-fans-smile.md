@@ -1,6 +1,6 @@
 ---
 '@cvicse/react-components': patch
-'@cvicse/style-base': patch
+'@cvicse/react-style-base': patch
 ---
 
 收口组件库历史 API 双轨入口，统一主路径协议并保持 antd 参数透传能力：
