@@ -26,8 +26,12 @@ before_script:
       exit 1
     fi
     . "$NVM_DIR/nvm.sh"
-    nvm install "$NODE_MAJOR_VERSION"
-    nvm use "$NODE_MAJOR_VERSION"
+    if ! nvm use "$NODE_MAJOR_VERSION"; then
+      echo "Node $NODE_MAJOR_VERSION is not installed on this shell runner."
+      echo "Runner: ${CI_RUNNER_DESCRIPTION:-unknown} (${CI_RUNNER_ID:-unknown-id})"
+      nvm ls
+      exit 1
+    fi
   - export NPM_DEFAULT_INSTALL_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj-group/"
   - export NPM_DEFAULT_PUBLISH_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj/"
   - export NPM_EFFECTIVE_INSTALL_REGISTRY_URL="${NPM_INSTALL_REGISTRY_URL:-$NPM_DEFAULT_INSTALL_REGISTRY_URL}"
