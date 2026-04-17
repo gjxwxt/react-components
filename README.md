@@ -15,6 +15,7 @@ pnpm storybook
 2. `pnpm gate:static`：`lint + typecheck + test`
 3. `pnpm release:check`：发版前全链路检查
 4. `pnpm release`：`check + version + publish`（会阻止误发公网 registry）
+5. CI 基础镜像维护：`docker/ci/README.md`
 
 ## 2. 业务接入最佳实践
 
