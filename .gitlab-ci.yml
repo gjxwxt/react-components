@@ -1,4 +1,6 @@
 variables:
+  CI_NODE_IMAGE: 'node:22'
+  NODE_MAJOR_VERSION: '22'
   PNPM_STORE_PATH: '$CI_PROJECT_DIR/.pnpm-store'
 
 stages:
@@ -6,7 +8,7 @@ stages:
   - release
 
 default:
-  image: node:20
+  image: $CI_NODE_IMAGE
 
 cache:
   key:
@@ -19,14 +21,18 @@ cache:
 before_script:
   - export NVM_DIR="$HOME/.nvm"
   - |
-    if [ -s "$NVM_DIR/nvm.sh" ]; then
-      . "$NVM_DIR/nvm.sh"
-      nvm use 20
+    if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+      echo "nvm not found for runner user. Install nvm for the gitlab-runner account first."
+      exit 1
     fi
+    . "$NVM_DIR/nvm.sh"
+    nvm install "$NODE_MAJOR_VERSION"
+    nvm use "$NODE_MAJOR_VERSION"
   - export NPM_DEFAULT_INSTALL_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj-group/"
   - export NPM_DEFAULT_PUBLISH_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj/"
   - export NPM_EFFECTIVE_INSTALL_REGISTRY_URL="${NPM_INSTALL_REGISTRY_URL:-$NPM_DEFAULT_INSTALL_REGISTRY_URL}"
   - export NPM_EFFECTIVE_PUBLISH_REGISTRY_URL="${NPM_PUBLISH_REGISTRY_URL:-${NPM_REGISTRY_URL:-$NPM_DEFAULT_PUBLISH_REGISTRY_URL}}"
+  - echo "CI_JOB_IMAGE=${CI_JOB_IMAGE:-<shell-runner-no-image>}"
   - node -v
   - corepack enable
   - corepack prepare pnpm@10.32.1 --activate

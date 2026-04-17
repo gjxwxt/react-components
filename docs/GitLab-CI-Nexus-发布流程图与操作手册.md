@@ -23,7 +23,7 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 
 当前 [`.gitlab-ci.yml`](../.gitlab-ci.yml) 主要负责：
 
-1. 固定发布环境：统一 `Node 20 + pnpm 10.32.1`
+1. 固定发布环境：统一 `Node 22 + pnpm 10.32.1`（通过 `CI_NODE_IMAGE` 可切换到内部 CI 基础镜像）
 2. 安装依赖时走 `npm-zjj-group`
 3. 自动执行发布前门禁：
    - `pnpm gate:static`
