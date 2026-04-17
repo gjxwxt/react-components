@@ -131,8 +131,14 @@ describe('DynamicForm', () => {
     fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
     await waitFor(() => {
       expect(onSubmit).not.toHaveBeenCalled();
-      expect(screen.getByText('请输入任务名称')).toBeInTheDocument();
     });
+    expect(
+      await screen.findByText(
+        '请输入任务名称',
+        { selector: '.ant-form-item-explain-error' },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '流程改造任务' } });
     fireEvent.click(screen.getByTestId('dynamic-form-submit-button--button'));
