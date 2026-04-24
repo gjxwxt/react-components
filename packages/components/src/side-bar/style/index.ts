@@ -133,6 +133,12 @@ export const useStyles = createStyles(({ css, token }) => {
         border-inline-end: none !important;
       }
 
+      /* 对齐旧版视觉规范：去掉 antd 在 rightTop/rightBottom placement 默认注入的 8px 起始内边距 */
+      &.ant-menu-submenu-placement-rightTop,
+      &.ant-menu-submenu-placement-rightBottom {
+        padding-inline-start: 0 !important;
+      }
+
       /* 禁用弹出菜单的过渡动画 */
       .ant-menu-item,
       .ant-menu-submenu-title,
@@ -222,7 +228,8 @@ export const useStyles = createStyles(({ css, token }) => {
     menuWrap: css`
       flex: 1;
       min-height: 0;
-      overflow: auto;
+      overflow-x: hidden;
+      overflow-y: auto;
       padding: ${token.paddingXS}px 0;
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -235,6 +242,9 @@ export const useStyles = createStyles(({ css, token }) => {
       }
 
       /* 确保折叠状态立即生效 */
+      && .ant-menu-inline-collapsed {
+        width: 100% !important;
+      }
       && .ant-menu-inline-collapsed .ant-menu-item,
       && .ant-menu-inline-collapsed .ant-menu-submenu-title {
         padding-inline-end: 0 !important;

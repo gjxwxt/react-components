@@ -171,6 +171,118 @@ describe('ProTable', () => {
     expect(screen.getByText('Batch Action')).toBeInTheDocument();
   });
 
+  it('supports search separator divider mode and style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        search={<div>Search Area</div>}
+        searchSeparator={{ mode: 'divider', gap: 16, color: '#d9d9d9' }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-search-divider-gap': '16px',
+      '--cvicse-pro-table-search-divider-color': '#d9d9d9',
+      '--cvicse-pro-table-search-form-margin-bottom': '0px',
+    });
+    expect(
+      screen.getByText('Search Area').closest('[data-search-divider="true"]'),
+    ).toBeInTheDocument();
+  });
+
+  it('supports search split mode with card-like style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        search={<div>Search Split Area</div>}
+        searchSeparator={{
+          mode: 'split',
+          gap: 16,
+          splitBackground: '#fafafa',
+          splitBorderColor: '#d9d9d9',
+          splitBorderRadius: 12,
+          splitPadding: 20,
+        }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-layout-gap': '16px',
+      '--cvicse-pro-table-search-split-bg': '#fafafa',
+      '--cvicse-pro-table-search-split-border-color': '#d9d9d9',
+      '--cvicse-pro-table-search-split-radius': '12px',
+      '--cvicse-pro-table-search-split-padding': '20px',
+      '--cvicse-pro-table-search-form-margin-bottom': '0px',
+    });
+
+    expect(
+      screen.getByText('Search Split Area').closest('[data-search-separator="split"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('任务A').closest('[data-search-separator="split-main"]'),
+    ).toBeInTheDocument();
+  });
+
+  it('supports splitting custom toolbar into left and right areas', () => {
+    const { container } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        headerExtra={<span>Header Extra</span>}
+        toolbarLeft={<button type="button">Create</button>}
+        toolbar={<button type="button">Batch Action</button>}
+      />,
+    );
+
+    const header = container.querySelector('header');
+    const toolbarGroup = screen.getByText('Batch Action').closest('[role="group"]');
+    const createButton = screen.getByText('Create');
+
+    expect(header).toBeInTheDocument();
+    expect(toolbarGroup).toBeInTheDocument();
+    expect(header?.firstElementChild).toContainElement(createButton);
+    expect(header?.lastElementChild).toBe(toolbarGroup);
+  });
+
+  it('does not render header container when no toolbar area content is configured', () => {
+    const { container } = render(
+      <ProTable<DemoRow> columns={columns} dataSource={dataSource} options={false} />,
+    );
+
+    expect(container.querySelector('header')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '表格工具栏' })).not.toBeInTheDocument();
+  });
+
+  it('supports table scrollbar style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        scroll={{ x: 1200 }}
+        scrollbar={{
+          size: 6,
+          borderRadius: 4,
+          thumbColor: '#bfbfbf',
+          thumbHoverColor: '#8c8c8c',
+          trackColor: '#f5f5f5',
+        }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-scrollbar-size': '6px',
+      '--cvicse-pro-table-scrollbar-radius': '4px',
+      '--cvicse-pro-table-scrollbar-thumb-color': '#bfbfbf',
+      '--cvicse-pro-table-scrollbar-thumb-hover-color': '#8c8c8c',
+      '--cvicse-pro-table-scrollbar-track-color': '#f5f5f5',
+    });
+  });
+
   it('supports batch actions and resolves disabled state from context', () => {
     render(
       <ProTable<DemoRow>

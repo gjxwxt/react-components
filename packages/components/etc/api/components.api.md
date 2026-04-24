@@ -422,6 +422,7 @@ export const ProEmpty: React_2.ForwardRefExoticComponent<ProEmptyProps & React_2
 export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
     'data-testid'?: string;
     dataTestid?: string;
+    overlayDescription?: boolean;
     simpleImage?: boolean;
 }
 
@@ -767,19 +768,14 @@ export interface ProTableAlertRenderContext<T extends object = Record<string, un
 
 // @public (undocumented)
 export interface ProTableBatchAction {
-    // (undocumented)
     danger?: boolean;
     // (undocumented)
     disabled?: boolean | ((context: ProTableBatchActionContext) => boolean);
-    // (undocumented)
     key: string;
-    // (undocumented)
     label: React_2.ReactNode;
-    // (undocumented)
     loading?: boolean;
     // (undocumented)
     onClick: (context: ProTableBatchActionContext) => void;
-    // (undocumented)
     type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
 }
 
@@ -835,13 +831,9 @@ export interface ProTableColumnPersistenceStorage {
 
 // @public (undocumented)
 export interface ProTableColumnSearchConfig extends Omit<Partial<SearchFormField>, 'name' | 'label'> {
-    // (undocumented)
     label?: string;
-    // (undocumented)
     name?: string;
-    // (undocumented)
     order?: number;
-    // (undocumented)
     transform?: (value: unknown, values: Record<string, unknown>) => Record<string, unknown>;
 }
 
@@ -962,8 +954,10 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     params?: Record<string, unknown>;
     refreshText?: React_2.ReactNode;
     request?: ProTableRequest<T>;
+    scrollbar?: ProTableScrollbarConfig;
     search?: React_2.ReactNode;
     searchForm?: false | ProTableSearchFormConfig;
+    searchSeparator?: ProTableSearchSeparatorMode | ProTableSearchDividerConfig;
     selectionPayloadKeys?: Array<Extract<keyof T, string>>;
     showColumnSetting?: boolean;
     showRefresh?: boolean;
@@ -971,6 +965,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     tableAlertOptionRender?: false | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
     tableAlertRender?: false | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
     toolbar?: React_2.ReactNode;
+    toolbarLeft?: React_2.ReactNode;
     visibleColumnKeys?: string[];
 }
 
@@ -982,12 +977,36 @@ export type ProTableRequest<T extends object = Record<string, unknown>> = (param
 
 // @public (undocumented)
 export interface ProTableRequestResult<T extends object = Record<string, unknown>> {
-    // (undocumented)
     data: T[];
-    // (undocumented)
     success?: boolean;
-    // (undocumented)
     total?: number;
+}
+
+// @public (undocumented)
+export interface ProTableScrollbarConfig {
+    borderRadius?: number | string;
+    size?: number | string;
+    thumbColor?: string;
+    thumbHoverColor?: string;
+    trackColor?: string;
+}
+
+// @public (undocumented)
+export interface ProTableSearchDividerConfig {
+    // (undocumented)
+    color?: string;
+    // (undocumented)
+    gap?: number | string;
+    // (undocumented)
+    mode?: ProTableSearchSeparatorMode;
+    // (undocumented)
+    splitBackground?: string;
+    // (undocumented)
+    splitBorderColor?: string;
+    // (undocumented)
+    splitBorderRadius?: number | string;
+    // (undocumented)
+    splitPadding?: number | string;
 }
 
 // @public (undocumented)
@@ -1004,6 +1023,9 @@ export interface ProTableSearchFormConfig extends Omit<SearchFormProps, 'fields'
 export type ProTableSearchFormField = {
     name: string;
 } & Partial<Omit<SearchFormField, 'name'>>;
+
+// @public (undocumented)
+export type ProTableSearchSeparatorMode = 'default' | 'divider' | 'split';
 
 // @public (undocumented)
 export type ProTableSelectionPayload = {
@@ -1114,6 +1136,8 @@ export interface ProUploadProps extends Omit<UploadProps, 'onChange' | 'fileList
     onSubmitUpload?: (context: ProUploadSubmitContext) => Promise<ProUploadResultItem[] | void>;
     onUploadingChange?: (uploading: boolean) => void;
     retryText?: React_2.ReactNode;
+    showCancelButton?: boolean;
+    showClearButton?: boolean;
     showSummary?: boolean;
     showUploadButton?: boolean;
     uploading?: boolean;

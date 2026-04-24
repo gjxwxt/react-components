@@ -9,25 +9,30 @@ export const useStyles = createStyles(({ css, token }) => ({
     width: 100%;
   `,
   draggerContent: css`
-    display: grid;
-    justify-items: center;
-    gap: ${token.marginSM}px;
-    padding: ${token.paddingLG}px ${token.paddingSM}px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: ${token.marginXS}px;
+    padding: ${token.paddingMD}px ${token.paddingSM}px;
     text-align: center;
+    transition: all 0.3s;
   `,
   illustration: css`
-    width: 72px;
-    height: 72px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: ${token.marginXS}px;
     object-fit: contain;
     user-select: none;
+    opacity: 0.85;
   `,
   dragTitle: css`
     color: ${token.colorText};
-    font-size: ${token.fontSizeLG}px;
+    font-size: ${token.fontSize}px;
     margin: 0;
   `,
   dragHint: css`
-    color: ${token.colorTextSecondary};
+    color: ${token.colorTextDescription};
     font-size: ${token.fontSizeSM}px;
     margin: 0;
   `,
@@ -35,14 +40,15 @@ export const useStyles = createStyles(({ css, token }) => ({
     display: flex;
     justify-content: flex-end;
     gap: ${token.marginXS}px;
-    margin-top: ${token.marginSM}px;
+    margin-top: ${token.marginXS}px;
   `,
   summary: css`
-    margin-top: ${token.marginSM}px;
+    margin-top: ${token.marginXS}px;
     display: flex;
     align-items: center;
-    gap: ${token.marginSM}px;
+    gap: ${token.marginXS}px;
     flex-wrap: wrap;
+    font-size: ${token.fontSizeSM}px;
     color: ${token.colorTextSecondary};
   `,
   errorAlert: css`

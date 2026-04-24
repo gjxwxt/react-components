@@ -50,8 +50,12 @@ export interface ProUploadProps extends Omit<UploadProps, 'onChange' | 'fileList
   onUploadingChange?: (uploading: boolean) => void;
   /** 是否渲染“开始上传”的主按钮（如果希望页面外部接管上传则传 false） */
   showUploadButton?: boolean;
-  /** 上传完成后是否显示带有错误明细的报告/汇总 Alert */
+  /** 上传完成后是否显示带有错误明细的报告/汇总 Alert, 默认 false */
   showSummary?: boolean;
+  /** 是否显示“取消上传”按钮，默认 false */
+  showCancelButton?: boolean;
+  /** 是否显示“清空列表”按钮，默认 false */
+  showClearButton?: boolean;
   /** 上传按钮默认文案 */
   uploadText?: React.ReactNode;
   /** 上传中按钮文案 */
@@ -113,8 +117,10 @@ export const ProUpload: React.FC<ProUploadProps> = ({
   onComplete,
   uploading,
   onUploadingChange,
-  showUploadButton,
-  showSummary = true,
+  showUploadButton = false,
+  showSummary = false,
+  showCancelButton = false,
+  showClearButton = false,
   uploadText,
   uploadingText,
   cancelText,
@@ -125,7 +131,7 @@ export const ProUpload: React.FC<ProUploadProps> = ({
   className,
   dataTestid,
   ['data-testid']: explicitDataTestid,
-  multiple = true,
+  multiple = false,
   accept = '.csv,.xlsx,.xls,.json',
   disabled,
   ...restProps
@@ -145,7 +151,7 @@ export const ProUpload: React.FC<ProUploadProps> = ({
 
   const mergedFileList = isControlled ? fileList : innerFileList;
   const mergedUploading = isUploadingControlled ? Boolean(uploading) : innerUploading;
-  const mergedShowUploadButton = showUploadButton ?? Boolean(onSubmitUpload);
+  const mergedShowUploadButton = showUploadButton;
   // 与组件库其余组件保持一致：显式 data-testid 优先于 dataTestid 派生值。
   const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-upload', 'uploader');
   const abortControllerRef = React.useRef<AbortController | null>(null);
@@ -374,49 +380,55 @@ export const ProUpload: React.FC<ProUploadProps> = ({
         </Upload.Dragger>
       </div>
 
-      <div className={styles.actions}>
-        {mergedShowUploadButton ? (
-          <ProButton
-            size="small"
-            type="primary"
-            loading={mergedUploading}
-            disabled={disabled || mergedFileList.length === 0}
-            onClick={handleSubmitUpload}
-            dataTestid={createTestId(dataTestid ?? 'pro-upload', 'submit')}
-          >
-            {mergedUploading ? mergedUploadingText : mergedUploadText}
-          </ProButton>
-        ) : null}
+      {mergedShowUploadButton || onRetry || showCancelButton || showClearButton ? (
+        <div className={styles.actions}>
+          {mergedShowUploadButton ? (
+            <ProButton
+              size="small"
+              type="primary"
+              loading={mergedUploading}
+              disabled={disabled || mergedFileList.length === 0}
+              onClick={handleSubmitUpload}
+              dataTestid={createTestId(dataTestid ?? 'pro-upload', 'submit')}
+            >
+              {mergedUploading ? mergedUploadingText : mergedUploadText}
+            </ProButton>
+          ) : null}
 
-        {onRetry ? (
-          <ProButton
-            size="small"
-            disabled={disabled || mergedUploading || failedFiles.length === 0}
-            onClick={handleRetry}
-            dataTestid={createTestId(dataTestid ?? 'pro-upload', 'retry')}
-          >
-            {mergedRetryText}
-          </ProButton>
-        ) : null}
+          {onRetry ? (
+            <ProButton
+              size="small"
+              disabled={disabled || mergedUploading || failedFiles.length === 0}
+              onClick={handleRetry}
+              dataTestid={createTestId(dataTestid ?? 'pro-upload', 'retry')}
+            >
+              {mergedRetryText}
+            </ProButton>
+          ) : null}
 
-        <ProButton
-          size="small"
-          disabled={!mergedUploading}
-          onClick={handleCancelUpload}
-          dataTestid={createTestId(dataTestid ?? 'pro-upload', 'cancel')}
-        >
-          {mergedCancelText}
-        </ProButton>
+          {showCancelButton ? (
+            <ProButton
+              size="small"
+              disabled={!mergedUploading}
+              onClick={handleCancelUpload}
+              dataTestid={createTestId(dataTestid ?? 'pro-upload', 'cancel')}
+            >
+              {mergedCancelText}
+            </ProButton>
+          ) : null}
 
-        <ProButton
-          size="small"
-          onClick={() => updateFileList([])}
-          disabled={disabled || mergedUploading || !mergedFileList.length}
-          dataTestid={createTestId(dataTestid ?? 'pro-upload', 'clear')}
-        >
-          {mergedClearText}
-        </ProButton>
-      </div>
+          {showClearButton ? (
+            <ProButton
+              size="small"
+              onClick={() => updateFileList([])}
+              disabled={disabled || mergedUploading || !mergedFileList.length}
+              dataTestid={createTestId(dataTestid ?? 'pro-upload', 'clear')}
+            >
+              {mergedClearText}
+            </ProButton>
+          ) : null}
+        </div>
+      ) : null}
 
       {showSummary && summary ? (
         <div className={styles.summary}>

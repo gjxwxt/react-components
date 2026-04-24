@@ -125,6 +125,9 @@ export const 导入中心模板: Story = {
                   console.log('ProUpload completed:', summary);
                 }}
                 showSummary
+                showUploadButton
+                showClearButton
+                showCancelButton
                 uploadText="开始校验并导入"
                 uploadingText="正在校验..."
                 retryText="重试失败项"
@@ -199,6 +202,7 @@ export const 导入中心模板: Story = {
     // 模拟重试逻辑
   }}
   showSummary
+  showUploadButton
   uploadText="开始校验并导入"
 />`,
       },
@@ -298,7 +302,7 @@ return (
           <a href="#">下载模板</a>
           <Tag color="blue">支持单文件与多文件</Tag>
         </Space>
-        <ProUpload fileList={fileList} onFileListChange={setFileList} />
+        <ProUpload fileList={fileList} onFileListChange={setFileList} showUploadButton />
       </div>
     </ProDialog>
   </>
@@ -365,6 +369,7 @@ export const WithCustomSubmit: Story = {
               : { uid: file.uid, status: 'done' },
           );
         }}
+        showUploadButton
       />
     );
   },
@@ -421,6 +426,7 @@ export const PartialFailureWithRetry: Story = {
           // story 中保留回调用法，便于业务方参考整体流程收口点
           console.log('ProUpload completed:', summary);
         }}
+        showUploadButton
       />
     );
   },

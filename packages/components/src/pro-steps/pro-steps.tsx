@@ -350,9 +350,11 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
           }
         />
 
-        <div key={current} style={{ marginTop: 24 }} data-testid={`${scope}-panel-container`}>
-          {currentItem?.panel}
-        </div>
+        {currentItem?.panel != null && (
+          <div key={current} style={{ marginTop: 24 }} data-testid={`${scope}-panel-container`}>
+            {currentItem.panel}
+          </div>
+        )}
 
         {children}
 

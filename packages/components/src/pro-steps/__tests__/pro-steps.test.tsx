@@ -321,6 +321,19 @@ describe('ProSteps', () => {
     expect(screen.getByTestId('pro-steps-root').className).toContain('custom-steps');
   });
 
+  it('does not render panel container when current step panel is missing', () => {
+    render(
+      <ProSteps
+        items={[
+          { title: 'Step 1' },
+          { title: 'Step 2', panel: <div data-testid="panel-1">Content 1</div> },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByTestId('pro-steps-panel-container')).not.toBeInTheDocument();
+  });
+
   it('uses locale defaults instead of hardcoded button text', () => {
     render(
       <ProConfigProvider locale="en-US">

@@ -10,6 +10,7 @@ import { ProForm, type ProFormRef } from '../src/pro-form';
 import noDataIllustration from '../src/assets/illustrations/pro-table/no-data.svg';
 import { ProTable, type ProTableActionRef, type ProTableColumn } from '../src/pro-table';
 import { createObjectTypeDetail, createTypeDetail } from './story-type-detail';
+import { ProCard } from '../src';
 
 type Row = {
   id: string;
@@ -483,6 +484,25 @@ const proTableSearchFormDetail = createObjectTypeDetail({
   notes: ['表级 searchForm 更适合管布局、折叠和默认值；字段来源建议优先写在列级 search 上。'],
 });
 
+const proTableSearchSeparatorDetail = createTypeDetail({
+  openingLines: [
+    "type ProTableSearchSeparator = 'default' | 'divider' | 'split' | {",
+    "  mode?: 'default' | 'divider' | 'split';",
+    '  gap?: number | string;',
+    '  color?: string;',
+    '  splitBackground?: string;',
+    '  splitBorderColor?: string;',
+    '  splitBorderRadius?: number | string;',
+    '  splitPadding?: number | string;',
+    '};',
+  ],
+  notes: [
+    '`default`：搜索区和表格区保持一体化布局。',
+    '`divider`：在搜索区底部增加分割线，保持单卡布局。',
+    '`split`：搜索区与表格区拆成两张卡片，适合复杂列表页。',
+  ],
+});
+
 const proTableRequestDetail = createTypeDetail({
   openingLines: ['type ProTableRequest<T> = ('],
   bodyLines: [
@@ -688,6 +708,17 @@ const meta = {
         type: {
           summary: 'false | ProTableSearchFormConfig',
           detail: proTableSearchFormDetail,
+        },
+      },
+    },
+    searchSeparator: {
+      control: 'object',
+      description:
+        '搜索区与表格区分隔模式：`default`（一体化）、`divider`（分割线）、`split`（双卡布局）。',
+      table: {
+        type: {
+          summary: 'ProTableSearchSeparatorMode | ProTableSearchDividerConfig',
+          detail: proTableSearchSeparatorDetail,
         },
       },
     },
@@ -1199,6 +1230,51 @@ const filteredRows = allRows.filter((row) => {
 />;
 `.trim();
 
+const searchSeparatorCode = `
+const separatorModes = [
+  { key: 'default', title: 'default（一体化）', searchSeparator: 'default' },
+  { key: 'divider', title: 'divider（分割线）', searchSeparator: { mode: 'divider', gap: 12 } },
+  {
+    key: 'split',
+    title: 'split（双卡布局）',
+    searchSeparator: { mode: 'split', gap: 16, splitPadding: 20 },
+  },
+];
+
+return (
+  <div style={{ display: 'grid', gap: 24 }}>
+    {separatorModes.map((item) => (
+      <ProCard>
+        <ProTable<Row>
+          key={item.key}
+          rowKey="id"
+          columns={separatorDemoColumns}
+          dataSource={allRows}
+          headerExtra={<strong>{item.title}</strong>}
+          searchSeparator={item.searchSeparator}
+          searchForm={{
+            columns: 4,
+            labelWidth: 'auto',
+            collapsible: true,
+            collapseRenderCount: 3,
+          }}
+          toolbar={
+            <Space>
+              <ProButton type="primary" size="small">
+                新建任务
+              </ProButton>
+              <ProButton size="small">批量导出</ProButton>
+            </Space>
+          }
+          options={{ reload: true, setting: true }}
+          pagination={{ current: 1, pageSize: 2, total: allRows.length, showSizeChanger: true }}
+        />
+      </ProCard>
+    ))}
+  </div>
+);
+`.trim();
+
 const requestContractCode = `
 const actionRef = React.useRef<ProTableActionRef>();
 const [externalScope, setExternalScope] = React.useState<'all' | 'mine'>('all');
@@ -1547,6 +1623,88 @@ const statusSortOrder: Record<Row['status'], number> = {
   done: 1,
 };
 
+const separatorDemoColumns: ProTableColumn<Row>[] = searchEnabledColumns
+  .filter(
+    (column) =>
+      column.key !== undefined &&
+      ['name', 'owner', 'status', 'updatedAt', 'actions'].includes(column.key),
+  )
+  .map((column) => ({
+    ...column,
+    fixed: undefined,
+  }));
+
+const SearchSeparatorDemo = () => {
+  const separatorModes: Array<{
+    key: 'default' | 'divider' | 'split';
+    title: string;
+    description: string;
+    searchSeparator: 'default' | { mode: 'divider' | 'split'; gap: number; splitPadding?: number };
+  }> = [
+    {
+      key: 'default',
+      title: 'default（一体化）',
+      description: '搜索区、工具栏、表格与分页保持同一容器，适合大部分常规列表页。',
+      searchSeparator: 'default',
+    },
+    {
+      key: 'divider',
+      title: 'divider（分割线）',
+      description: '搜索区与表格区通过分割线做视觉区分，仍保留单卡结构。',
+      searchSeparator: { mode: 'divider', gap: 12 },
+    },
+    {
+      key: 'split',
+      title: 'split（双卡布局）',
+      description: '搜索区独立为第一张卡片，工具栏+表格+分页独立为第二张卡片。',
+      searchSeparator: { mode: 'split', gap: 16, splitPadding: 20 },
+    },
+  ];
+
+  return (
+    <div style={{ display: 'grid', gap: 24 }}>
+      <Alert
+        type="info"
+        showIcon
+        message="搜索区分隔模式"
+        description="统一用 searchSeparator 控制：default（一体化）、divider（分割线）、split（双卡布局）。"
+      />
+
+      {separatorModes.map((mode) => (
+        <div key={mode.key} style={{ display: 'grid', gap: 8 }}>
+          <Typography.Text strong>{mode.title}</Typography.Text>
+          <Typography.Text type="secondary">{mode.description}</Typography.Text>
+          <ProCard>
+            <ProTable<Row>
+              rowKey="id"
+              columns={separatorDemoColumns}
+              dataSource={allRows}
+              headerExtra={<strong>{mode.title}</strong>}
+              searchSeparator={mode.searchSeparator}
+              searchForm={{
+                columns: 4,
+                labelWidth: 'auto',
+                collapsible: true,
+                collapseRenderCount: 3,
+              }}
+              toolbar={
+                <Space>
+                  <ProButton type="primary" size="small">
+                    新建任务
+                  </ProButton>
+                  <ProButton size="small">批量导出</ProButton>
+                </Space>
+              }
+              options={{ reload: true, setting: true }}
+              pagination={{ current: 1, pageSize: 2, total: allRows.length, showSizeChanger: true }}
+            />
+          </ProCard>
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const SearchLinkedDemo = () => {
   const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({
     status: 'processing',
@@ -1837,6 +1995,21 @@ export const 搜索栏联动: Story = {
     },
   },
   render: () => <SearchLinkedDemo />,
+};
+
+export const 搜索区分隔模式: Story = {
+  args: {
+    columns: separatorDemoColumns,
+    dataSource: allRows,
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: searchSeparatorCode,
+      },
+    },
+  },
+  render: () => <SearchSeparatorDemo />,
 };
 
 export const 远程请求协议: Story = {

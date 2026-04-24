@@ -13,6 +13,8 @@ type InternalProEmptyProps = ProEmptyProps & {
 export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
   /** 开启后使用 antd 自带简约空态图，默认使用组件库内联空态插画 */
   simpleImage?: boolean;
+  /** 是否将描述文案覆盖在插画区域内，默认开启；关闭后文案走正常文档流布局 */
+  overlayDescription?: boolean;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
@@ -28,10 +30,19 @@ const defaultDescriptionStyle: React.CSSProperties = {
 
 export const ProEmpty = React.forwardRef<HTMLDivElement, ProEmptyProps>((rawProps, ref) => {
   const props = rawProps as InternalProEmptyProps;
-  const { simpleImage = false, image, dataTestid, styles, ...rest } = props;
+  const {
+    simpleImage = false,
+    image,
+    dataTestid,
+    styles,
+    overlayDescription = true,
+    ...rest
+  } = props;
   const resolvedStyles =
     styles?.description === undefined
-      ? { ...styles, description: defaultDescriptionStyle }
+      ? overlayDescription
+        ? { ...styles, description: defaultDescriptionStyle }
+        : styles
       : (styles ?? {});
   const scope = dataTestid ?? 'pro-empty';
   const testId = props['data-testid'] ?? createTestId(scope, 'empty');

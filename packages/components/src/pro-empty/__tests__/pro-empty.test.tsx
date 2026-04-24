@@ -84,4 +84,15 @@ describe('ProEmpty', () => {
       transform: 'none',
     });
   });
+
+  it('supports placing description below illustration when overlay is disabled', () => {
+    render(<ProEmpty overlayDescription={false} description="暂无数据" />);
+    const descriptionWrap = screen.getByText('暂无数据').closest('.ant-empty-description');
+    expect(descriptionWrap).not.toHaveStyle({
+      position: 'absolute',
+      top: '70%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
+    });
+  });
 });

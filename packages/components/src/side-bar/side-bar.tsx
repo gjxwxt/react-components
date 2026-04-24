@@ -5,6 +5,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale.js';
+import { DEFAULT_SUBMENU_POPUP_OFFSET, mapPopupMenuItems } from './menu-item-utils.js';
 import { useStyles } from './style/index.js';
 
 const SIDE_BAR_RUNTIME_VARIABLES: Record<`--${string}`, string> = {
@@ -139,28 +140,6 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
   return false;
 };
 
-const mapPopupMenuItems = (
-  items: NonNullable<MenuProps['items']>,
-  popupClassName: string,
-): NonNullable<MenuProps['items']> =>
-  items.map((item) => {
-    if (
-      !item ||
-      item.type === 'divider' ||
-      item.type === 'group' ||
-      !('children' in item) ||
-      !item.children
-    ) {
-      return item;
-    }
-
-    return {
-      ...item,
-      popupClassName,
-      children: mapPopupMenuItems(item.children, popupClassName),
-    };
-  });
-
 export interface SideBarProps {
   /** 侧边栏顶部标题 */
   title?: React.ReactNode;
@@ -208,6 +187,8 @@ export interface SideBarProps {
   width?: number;
   /** 侧边栏折叠收起时的宽度，默认 64px (按 antd 标准) */
   collapsedWidth?: number;
+  /** 侧栏折叠态子菜单弹层偏移，默认 [8, 0]，用于避免弹层与菜单重叠 */
+  submenuPopupOffset?: [number, number];
   /** 容器级内联样式 */
   style?: React.CSSProperties;
   /** 测试钩子 ID */
@@ -237,6 +218,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   footerRender,
   width = 220,
   collapsedWidth,
+  submenuPopupOffset,
   style,
   dataTestid,
   ['data-testid']: explicitDataTestid,
@@ -275,6 +257,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   const toggleTestId = createTestId(createTestId(dataTestid ?? 'side-bar', 'toggle'), 'button');
   // antd Menu 折叠态内部宽度为 80px，加上 1.6px 边框 = 81.6
   const mergedCollapsedWidth = collapsedWidth ?? 81.6;
+  const mergedSubmenuPopupOffset = submenuPopupOffset ?? DEFAULT_SUBMENU_POPUP_OFFSET;
   const customCssVariables = React.useMemo(() => extractCssVariables(style), [style]);
   const popupThemeVariables = React.useMemo(
     () => ({
@@ -296,8 +279,9 @@ export const SideBar: React.FC<SideBarProps> = ({
   );
 
   const mergedItems = React.useMemo(
-    () => mapPopupMenuItems(items, cx(styles.popupMenu, popupThemeClassName)),
-    [cx, items, popupThemeClassName, styles.popupMenu],
+    () =>
+      mapPopupMenuItems(items, cx(styles.popupMenu, popupThemeClassName), mergedSubmenuPopupOffset),
+    [cx, items, mergedSubmenuPopupOffset, popupThemeClassName, styles.popupMenu],
   );
   const firstSelectableKey = React.useMemo(() => getFirstSelectableKey(items), [items]);
 
