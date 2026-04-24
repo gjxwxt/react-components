@@ -1317,6 +1317,7 @@ export interface SideBarProps {
     selectedKey?: string;
     showHeader?: boolean;
     style?: React_2.CSSProperties;
+    submenuPopupOffset?: [number, number];
     title?: React_2.ReactNode;
     width?: number;
 }

@@ -101,7 +101,12 @@ describe('High Risk Regression Scenarios', () => {
       const fileRows = files.map((file) => ({ id: file.uid, name: file.name, owner: '系统导入' }));
       return (
         <div>
-          <ProUpload fileList={files} onFileListChange={setFiles} dataTestid="risk-upload" />
+          <ProUpload
+            fileList={files}
+            onFileListChange={setFiles}
+            dataTestid="risk-upload"
+            showClearButton
+          />
           <ProECharts
             data-testid="risk-chart"
             option={{
