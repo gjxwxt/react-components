@@ -1,0 +1,13 @@
+# @cvicse/react-style-base
+
+## 0.1.1
+
+### Patch Changes
+
+- 9ef00b3: 统一组件库历史 API 入口，移除冗余协议分支与废弃参数：
+  - ProNavigation 移除 legacy actions/user 兼容分支，统一 `actions` + `user` 语义。
+  - ProTable 移除 `onColumnVisibilityChange`，统一 `onVisibleColumnKeysChange`。
+  - ProSteps 移除 `isHorizontal` 入口，统一 `direction` 控制方向。
+  - ProDialog / ProDrawer 可见性统一为 `open`。
+
+  同步更新相关 stories、demo 与测试。
