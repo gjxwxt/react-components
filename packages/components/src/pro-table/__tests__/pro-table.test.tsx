@@ -542,7 +542,11 @@ describe('ProTable', () => {
 
     fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
     await screen.findByRole('group', { name: '列设置面板' });
-    fireEvent.click(await screen.findByTestId('pro-table--column-setting-fixed-status-left'));
+    const fixedLeftButton = await screen.findByTestId(
+      'pro-table--column-setting-fixed-status-left',
+    );
+    expect(fixedLeftButton).toHaveClass('ant-btn');
+    fireEvent.click(fixedLeftButton);
 
     await waitFor(() => {
       expect(screen.getByRole('columnheader', { name: '状态' })).toHaveClass(

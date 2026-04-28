@@ -181,6 +181,10 @@ export const useStyles = createStyles(({ css, token }) => ({
       color 0.2s ease,
       border-color 0.2s ease,
       background 0.2s ease;
+
+    &&.ant-btn {
+      box-shadow: none;
+    }
   `,
   settingFixedButtonActive: css`
     border-color: ${token.colorPrimary};

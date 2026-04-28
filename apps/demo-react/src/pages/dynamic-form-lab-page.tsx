@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Space, Tag } from 'antd';
+import { Alert, Input, Space, Tag } from 'antd';
 import {
   DynamicForm,
   ProAlert,
@@ -18,7 +18,7 @@ const ReviewerInput: React.FC<{
   onChange?: (nextValue: string) => void;
   placeholder?: string;
 }> = ({ value, onChange, placeholder }) => (
-  <input
+  <Input
     style={{
       width: '100%',
       border: '1px solid #d9d9d9',

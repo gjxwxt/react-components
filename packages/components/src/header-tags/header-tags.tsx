@@ -294,7 +294,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
           applyActivePath(nextPath);
         }
       },
-      [applyActivePath, applyRoutesChange, currentPath, mergedRoutes],
+      [applyActivePath, applyRoutesChange, currentPath, keyToPath, mergedRoutes],
     ) as TabsProps['onEdit'];
 
     const handleTabChange = useCallback(

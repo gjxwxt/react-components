@@ -465,7 +465,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const mergedCancelText = cancelText ?? locale.cancelText;
   const [localForm] = Form.useForm();
   const form = propsForm || localForm;
-  const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
+  const watchedValues = Form.useWatch([], form) as Record<string, unknown> | undefined;
+  const values = React.useMemo(() => watchedValues ?? {}, [watchedValues]);
   const scope = dataTestid ?? 'pro-form';
   const mergedComponentRegistry = React.useMemo(
     () => ({

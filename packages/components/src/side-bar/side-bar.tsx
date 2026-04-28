@@ -5,6 +5,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons';
 
 import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale.js';
+import { ProButton } from '../pro-button/index.js';
 import { DEFAULT_SUBMENU_POPUP_OFFSET, mapPopupMenuItems } from './menu-item-utils.js';
 import { useStyles } from './style/index.js';
 
@@ -413,15 +414,15 @@ export const SideBar: React.FC<SideBarProps> = ({
         {footerRender ? (
           footerRender({ collapsed: mergedCollapsed, toggle: handleToggle })
         ) : (
-          <button
-            type="button"
+          <ProButton
+            type="text"
             className={styles.footerToggle}
             onClick={handleToggle}
             aria-label={mergedCollapsed ? '展开侧栏' : '收起侧栏'}
             data-testid={toggleTestId}
           >
             {mergedCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          </button>
+          </ProButton>
         )}
       </div>
     </aside>

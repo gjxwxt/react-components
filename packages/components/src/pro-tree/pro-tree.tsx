@@ -281,6 +281,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
       [
         searchValue,
         actionRender,
+        locale.actionText,
         styles.highlight,
         styles.customNodeBase,
         styles.customTitle,

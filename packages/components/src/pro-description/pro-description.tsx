@@ -33,6 +33,9 @@ export interface ProDescriptionProps extends Omit<DescriptionsProps, 'children'>
   'data-testid'?: string;
 }
 
+const isRecordValue = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object';
+
 function resolveDataByPath(data: Record<string, unknown>, path?: string): unknown {
   if (!path) {
     return undefined;
@@ -40,8 +43,8 @@ function resolveDataByPath(data: Record<string, unknown>, path?: string): unknow
 
   // 支持 a.b.c 形式的嵌套字段读取，减少业务方为简单取值额外编写 render 的成本。
   return path.split('.').reduce<unknown>((current, key) => {
-    if (current && typeof current === 'object' && key in (current as Record<string, unknown>)) {
-      return (current as Record<string, unknown>)[key];
+    if (isRecordValue(current) && key in current) {
+      return current[key];
     }
     return undefined;
   }, data);

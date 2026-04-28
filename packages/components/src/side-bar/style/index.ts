@@ -287,6 +287,11 @@ export const useStyles = createStyles(({ css, token }) => {
         color 150ms ease,
         transform 120ms ease;
 
+      &&.ant-btn {
+        padding: 0;
+        box-shadow: none;
+      }
+
       &:hover {
         background: var(--cvicse-sidebar-footer-toggle-hover-bg);
         color: var(--cvicse-sidebar-footer-toggle-hover-text);

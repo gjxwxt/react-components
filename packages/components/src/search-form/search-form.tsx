@@ -29,6 +29,12 @@ export interface SearchFormFieldRenderContext {
   form: FormInstance;
 }
 
+// 动态 componentProps 的内部读取辅助结构，用于安全提取常见 UI 字段。
+type SearchFormComponentPropsLike = Record<string, unknown> & {
+  className?: string;
+  placeholder?: string | [string, string];
+};
+
 export type SearchFormField = {
   name: string;
   label: string;
@@ -123,6 +129,23 @@ const removeEmptyValues = (values: Record<string, unknown>) =>
       ([, value]) => value !== undefined && value !== null && value !== '',
     ),
   );
+
+const getComponentClassName = (componentProps?: Record<string, unknown>): string | undefined =>
+  typeof (componentProps as SearchFormComponentPropsLike | undefined)?.className === 'string'
+    ? (componentProps as SearchFormComponentPropsLike).className
+    : undefined;
+
+const getComponentPlaceholder = (componentProps?: Record<string, unknown>): string | undefined =>
+  typeof (componentProps as SearchFormComponentPropsLike | undefined)?.placeholder === 'string'
+    ? ((componentProps as SearchFormComponentPropsLike).placeholder as string)
+    : undefined;
+
+const getRangePlaceholder = (
+  componentProps?: Record<string, unknown>,
+): [string, string] | undefined => {
+  const placeholder = (componentProps as SearchFormComponentPropsLike | undefined)?.placeholder;
+  return Array.isArray(placeholder) ? (placeholder as [string, string]) : undefined;
+};
 
 const toggleCollapsedState = ({
   mergedCollapsed,
@@ -329,10 +352,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       placeholder,
       ...restConfig
     } = field;
-    const componentClassName =
-      typeof (componentProps as { className?: unknown } | undefined)?.className === 'string'
-        ? (componentProps as { className: string }).className
-        : undefined;
+    const componentClassName = getComponentClassName(componentProps);
 
     if (render) return render({ field, values, form });
 
@@ -343,9 +363,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
     if (type === 'select') {
       const selectPlaceholder =
-        placeholder !== undefined
-          ? placeholder
-          : (componentProps as { placeholder?: string } | undefined)?.placeholder;
+        placeholder !== undefined ? placeholder : getComponentPlaceholder(componentProps);
 
       return (
         <ProSelect
@@ -372,10 +390,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     }
 
     if (type === 'dateRange') {
-      const rangePlaceholder = Array.isArray(
-        (componentProps as { placeholder?: unknown } | undefined)?.placeholder,
-      )
-        ? (componentProps as { placeholder?: [string, string] }).placeholder
+      const rangePlaceholder = getRangePlaceholder(componentProps)
+        ? getRangePlaceholder(componentProps)
         : placeholder
           ? ([placeholder, placeholder] as [string, string])
           : undefined;

@@ -182,6 +182,13 @@ type ProTablePersistedColumnSettings = {
   fixedStates?: Record<string, ProTableColumnFixedState>;
 };
 
+// 解析本地持久化数据时使用的宽松包裹类型，便于运行时逐步收窄旧格式。
+type ProTablePersistedColumnSettingsRecord = Record<string, unknown> & {
+  visibleKeys?: unknown;
+  fixedStates?: unknown;
+  fixedMap?: unknown;
+};
+
 export interface ProTableActionRef {
   reload: () => Promise<void>;
   reset: () => Promise<void>;
@@ -466,6 +473,10 @@ const normalizeColumnFixedState = (value: unknown): ProTableColumnFixedState | u
 
   return undefined;
 };
+
+const isPersistedColumnSettingsRecord = (
+  value: unknown,
+): value is ProTablePersistedColumnSettingsRecord => value !== null && typeof value === 'object';
 
 const getDefaultColumnFixedState = <T extends object = Record<string, unknown>>(
   column: ProTableColumn<T>,
@@ -846,7 +857,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     try {
       const raw = resolvedColumnPersistenceStorage.getItem?.(resolvedColumnPersistenceKey);
       if (!raw) return undefined;
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw) as unknown;
 
       if (Array.isArray(parsed)) {
         return {
@@ -858,7 +869,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         };
       }
 
-      if (!parsed || typeof parsed !== 'object') {
+      if (!isPersistedColumnSettingsRecord(parsed)) {
         return undefined;
       }
 
@@ -869,12 +880,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             ),
           )
         : undefined;
-      const fixedStates =
-        parsed.fixedStates && typeof parsed.fixedStates === 'object'
-          ? normalizeColumnFixedStates(parsed.fixedStates as Record<string, unknown>)
-          : parsed.fixedMap && typeof parsed.fixedMap === 'object'
-            ? normalizeColumnFixedStates(parsed.fixedMap as Record<string, unknown>)
-            : undefined;
+      const fixedStates = isPersistedColumnSettingsRecord(parsed.fixedStates)
+        ? normalizeColumnFixedStates(parsed.fixedStates)
+        : isPersistedColumnSettingsRecord(parsed.fixedMap)
+          ? normalizeColumnFixedStates(parsed.fixedMap)
+          : undefined;
 
       return {
         visibleKeys: nextVisibleKeys,
@@ -1166,7 +1176,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     if (!request) return;
     if (manualRequest && !hasManualTriggeredRef.current) return;
     void runRequest(current, pageSize, nextRequestReasonRef.current);
-  }, [manualRequest, request, requestParamKey, runRequest]);
+  }, [current, manualRequest, pageSize, request, requestParamKey, runRequest]);
 
   React.useEffect(() => {
     if (request) return;
@@ -1443,9 +1453,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                         : locale.columnSettingFixedNoneText;
 
                   return (
-                    <button
+                    <ProButton
                       key={fixedState}
-                      type="button"
                       className={cx(
                         styles.settingFixedButton,
                         columnFixedState === fixedState && styles.settingFixedButtonActive,
@@ -1459,7 +1468,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                       onClick={() => handleColumnFixedStateChange(column.key, fixedState)}
                     >
                       {label}
-                    </button>
+                    </ProButton>
                   );
                 })}
               </div>

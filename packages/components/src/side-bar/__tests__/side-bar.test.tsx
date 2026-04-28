@@ -79,7 +79,7 @@ describe('SideBar', () => {
   it('supports uncontrolled collapse toggle', () => {
     render(<SideBar title="场景导航" items={items} dataTestid="enterprise-side" />);
 
-    expect(screen.getByRole('button', { name: '收起侧栏' })).not.toHaveClass('ant-btn');
+    expect(screen.getByRole('button', { name: '收起侧栏' })).toHaveClass('ant-btn');
     expect(screen.getByTestId('enterprise-side--container')).toHaveAttribute(
       'data-collapsed',
       'false',

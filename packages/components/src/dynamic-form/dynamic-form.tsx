@@ -307,7 +307,8 @@ const DynamicFormInner: React.ForwardRefRenderFunction<DynamicFormRef, DynamicFo
   const safeMaxRows = Math.max(safeMinRows, Math.floor(maxRows));
   const mergedShowActionBar = showActionBar ?? !readonly;
   const normalizedColumns = Number.isFinite(columns) ? Math.max(1, Math.floor(columns)) : 1;
-  const rows = (Form.useWatch(listName, form) ?? []) as RowValues[];
+  const watchedRows = Form.useWatch(listName, form) as RowValues[] | undefined;
+  const rows = React.useMemo(() => watchedRows ?? [], [watchedRows]);
 
   const mergedComponentRegistry = React.useMemo(
     () => ({
