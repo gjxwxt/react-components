@@ -17,7 +17,8 @@
     "gen:component": "pnpm --filter @cvicse/react-components gen:component",
     "demo:dev": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/react-components build && pnpm --filter @cvicse/demo-react dev",
     "demo:build": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/react-components build && pnpm --filter @cvicse/demo-react build",
-    "lint": "pnpm -r lint",
+    "lint": "pnpm lint:root && pnpm -r lint",
+    "lint:root": "eslint \"*.{js,mjs,cjs}\" \"scripts/**/*.{js,mjs,cjs}\" \"apps/**/*.{js,mjs,cjs}\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
@@ -56,7 +57,11 @@
     "vitest": "^3.0.8"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}": [
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
   }
