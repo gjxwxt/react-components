@@ -1,5 +1,14 @@
 # @cvicse/react-components
 
+## 0.1.2
+
+### Patch Changes
+
+- Align package releases for the current component, utils, style-base, and config-react changes.
+- Updated dependencies
+  - @cvicse/react-utils@0.1.1
+  - @cvicse/react-style-base@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
