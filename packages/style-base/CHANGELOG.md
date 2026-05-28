@@ -1,5 +1,15 @@
 # @cvicse/react-style-base
 
+## 0.1.3
+
+### Patch Changes
+
+- ProCard style/className 透传重构、ProEmpty API 拆分、ProTable 新增 embedded variant：
+  - ProCard: `style`/`className` 作用于内层 Card，新增 `wrapperStyle` 控制外层容器。
+  - ProEmpty: `styles` 拆为 `rootStyle`/`imageStyle`/`descriptionStyle`，overlay 描述改为绝对定位。
+  - ProTable: 新增 `variant` (`'default' | 'embedded'`)，嵌入模式去掉外层容器壳。
+  - ProECharts / ProTree: 适配 ProEmpty 新 API。
+
 ## 0.1.2
 
 ### Patch Changes
