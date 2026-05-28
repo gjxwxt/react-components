@@ -86,4 +86,40 @@ describe('ProCard', () => {
       'box-shadow: var(--cvicse-card-shadow, 0 2px 8px rgba(0, 0, 0, 0.15));',
     );
   });
+
+  it('forwards style to the inner Card instead of the wrapper', () => {
+    render(
+      <ProCard
+        dataTestid="styled-card"
+        style={{ border: '2px solid rgb(255, 77, 79)', borderRadius: 12 }}
+        wrapperStyle={{ padding: 8 }}
+      >
+        Body
+      </ProCard>,
+    );
+
+    const wrapper = screen.getByTestId('styled-card--card');
+    const antCard = wrapper.querySelector('.ant-card');
+
+    expect(wrapper).toHaveStyle({ padding: '8px' });
+    expect(wrapper).not.toHaveStyle({ border: '2px solid rgb(255, 77, 79)' });
+    expect(antCard).toHaveStyle({
+      border: '2px solid rgb(255, 77, 79)',
+      borderRadius: '12px',
+    });
+  });
+
+  it('forwards className to the inner Card instead of the wrapper', () => {
+    render(
+      <ProCard dataTestid="classed-card" className="custom-card-class">
+        Body
+      </ProCard>,
+    );
+
+    const wrapper = screen.getByTestId('classed-card--card');
+    const antCard = wrapper.querySelector('.ant-card');
+
+    expect(wrapper).not.toHaveClass('custom-card-class');
+    expect(antCard).toHaveClass('custom-card-class');
+  });
 });

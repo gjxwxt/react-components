@@ -503,6 +503,14 @@ const proTableSearchSeparatorDetail = createTypeDetail({
   ],
 });
 
+const proTableVariantDetail = createTypeDetail({
+  openingLines: ["type ProTableVariant = 'default' | 'embedded';"],
+  notes: [
+    '`default`：保持独立列表容器，自带背景、圆角与内边距。',
+    '`embedded`：收起外层容器的背景、圆角与内边距，适合嵌入表单项、卡片内容区等已有容器。',
+  ],
+});
+
 const proTableRequestDetail = createTypeDetail({
   openingLines: ['type ProTableRequest<T> = ('],
   bodyLines: [
@@ -671,7 +679,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。数据后处理与加载事件统一走 `dataLifecycle`。列偏好持久化默认走安全 localStorage，也可以通过 `columnPersistence.storage` 接入业务统一存储层。',
+          '推荐把列表页查询写成“列上声明 search，表上通过 searchForm 控布局”。`request` 会自动收到 `{ current, pageSize, ...params, ...searchValues }`，并返回 `{ data, total, success }`。数据后处理与加载事件统一走 `dataLifecycle`。列偏好持久化默认走安全 localStorage，也可以通过 `columnPersistence.storage` 接入业务统一存储层。需要嵌入表单或卡片内容区时，可传 `variant="embedded"` 去掉外层容器壳。',
       },
     },
   },
@@ -694,6 +702,17 @@ const meta = {
         type: {
           summary: 'false | TablePaginationConfig',
           detail: proTablePaginationDetail,
+        },
+      },
+    },
+    variant: {
+      control: 'radio',
+      options: ['default', 'embedded'],
+      description: '表格容器形态：default 保持独立容器，embedded 适合嵌入已有内容区。',
+      table: {
+        type: {
+          summary: 'ProTableVariant',
+          detail: proTableVariantDetail,
         },
       },
     },

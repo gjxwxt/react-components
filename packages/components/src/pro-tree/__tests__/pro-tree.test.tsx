@@ -133,9 +133,12 @@ describe('ProTree', () => {
   it('supports customizing default empty illustration size', () => {
     render(<ProTree treeData={[]} emptyImageSize={{ width: 220, height: 140 }} />);
 
+    const emptyRoot = screen.getByTestId('pro-tree-empty-illustration--empty');
+    const imageWrap = emptyRoot.querySelector('.ant-empty-image');
+    expect(imageWrap).toHaveStyle({ width: '220px', height: '140px' });
     expect(screen.getByTestId('pro-tree-empty-illustration--illustration-svg')).toHaveStyle({
-      width: '220px',
-      height: '140px',
+      width: '100%',
+      height: '100%',
     });
   });
 

@@ -227,6 +227,17 @@ describe('ProTable', () => {
     ).toBeInTheDocument();
   });
 
+  it('supports embedded variant with plain container variables', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} variant="embedded" />);
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-root-padding': '0px',
+      '--cvicse-pro-table-root-bg': 'transparent',
+      '--cvicse-pro-table-root-radius': '0px',
+    });
+  });
+
   it('supports splitting custom toolbar into left and right areas', () => {
     const { container } = render(
       <ProTable<DemoRow>

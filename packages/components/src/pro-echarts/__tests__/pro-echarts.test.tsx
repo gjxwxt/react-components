@@ -76,8 +76,11 @@ describe('ProECharts', () => {
 
   it('uses caller style width and height for default empty illustration', () => {
     render(<ProECharts option={{}} style={{ width: 360, height: 180 }} />);
+    const emptyRoot = screen.getByTestId('pro-echarts-empty--empty');
+    const imageWrap = emptyRoot.querySelector('.ant-empty-image');
+    expect(imageWrap).toHaveStyle({ width: '360px', height: '180px' });
     const illustration = screen.getByTestId('pro-echarts-empty--illustration-svg');
-    expect(illustration).toHaveStyle({ width: '360px', height: '180px' });
+    expect(illustration).toHaveStyle({ width: '100%', height: '100%' });
   });
 
   it('keeps explicit data-testid in empty state and non-empty state', () => {

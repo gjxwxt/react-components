@@ -33,6 +33,8 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
    * 默认值：`'never'`
    */
   shadow?: 'always' | 'hover' | 'never';
+  /** 外层定位容器样式，仅作用于 ProCard wrapper */
+  wrapperStyle?: React.CSSProperties;
 }
 
 function resolveCardStyle(
@@ -61,6 +63,7 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
       bodyStyle = { padding: '16px' },
       styles,
       style,
+      wrapperStyle,
       className,
       children,
       hoverable,
@@ -87,8 +90,8 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     return (
       <div
         ref={ref}
-        className={className ? `${s.hoverCardWrapper} ${className}` : s.hoverCardWrapper}
-        style={style}
+        className={s.hoverCardWrapper}
+        style={wrapperStyle}
         data-testid={createTestId(scope, 'card')}
       >
         {shouldShowActions ? (
@@ -108,13 +111,10 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
         <Card
           {...rest}
           title={header}
+          className={className}
           hoverable={resolvedHoverable}
           styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
-          style={
-            style?.height
-              ? { height: '100%', ...resolveCardStyle(shadow) }
-              : resolveCardStyle(shadow)
-          }
+          style={resolveCardStyle(shadow, style)}
         >
           {children}
         </Card>

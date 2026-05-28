@@ -49,10 +49,17 @@ const proCardPropsDetail = createObjectTypeDetail({
       description: '鼠标移过时是否浮起（默认随 shadow 状态变化）',
     },
     { name: 'bordered', type: 'boolean', optional: true, description: '是否有边框' },
+    {
+      name: 'wrapperStyle',
+      type: 'CSSProperties',
+      optional: true,
+      description: '外层定位容器样式；style 会透传到底层 Card',
+    },
   ],
   notes: [
     '卡片组件是布局的基础单元，通常配合 Grid 使用以实现响应式排版。',
     'shadow 默认为 "hover"，在复杂背景下建议使用 "always" 以增加层次感。',
+    'style 和 className 会作用到底层 antd Card；如需定制外层定位容器，请使用 wrapperStyle。',
   ],
   example: [
     '<ProCard header="项目概览" shadow="always">',

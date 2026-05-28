@@ -207,6 +207,7 @@ export interface ProTableSearchFormConfig extends Omit<
 export type ProTableSearchFormField = { name: string } & Partial<Omit<SearchFormField, 'name'>>;
 
 export type ProTableSearchSeparatorMode = 'default' | 'divider' | 'split';
+export type ProTableVariant = 'default' | 'embedded';
 
 export interface ProTableSearchDividerConfig {
   mode?: ProTableSearchSeparatorMode;
@@ -283,6 +284,8 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   pagination?: false | ProTablePagination;
   /** 左侧搜索/筛选区域的 React 节点 */
   search?: React.ReactNode;
+  /** 表格容器形态：default 保持独立卡片容器；embedded 适合嵌入表单/卡片内容区 */
+  variant?: ProTableVariant;
   /**
    * 内置 SearchForm 快捷配置。
    *
@@ -557,6 +560,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   onVisibleColumnKeysChange,
   pagination = false,
   search,
+  variant = 'default',
   searchForm = false,
   searchSeparator,
   headerExtra,
@@ -599,6 +603,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const mergedRefreshText = refreshText ?? locale.refreshText;
   const mergedColumnSettingText = columnSettingText ?? locale.columnSettingText;
   const scope = dataTestid ?? 'pro-table';
+  const isEmbeddedVariant = variant === 'embedded';
   const resolvedSearchForm = searchForm || undefined;
   const resolvedSearchSeparator = React.useMemo(
     () => resolveSearchSeparator(searchSeparator),
@@ -625,6 +630,12 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const testId = explicitDataTestid ?? createTestId(scope, 'table');
   const tableCustomStyle = React.useMemo<React.CSSProperties>(() => {
     const cssVars: React.CSSProperties = {};
+
+    if (isEmbeddedVariant) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-padding'] = '0px';
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-bg'] = 'transparent';
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-radius'] = '0px';
+    }
 
     if (searchAreaDecorated) {
       (cssVars as Record<string, string>)['--cvicse-pro-table-search-form-margin-bottom'] = '0px';
@@ -696,6 +707,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
 
     return cssVars;
   }, [
+    isEmbeddedVariant,
     scrollbar?.borderRadius,
     scrollbar?.size,
     scrollbar?.thumbColor,

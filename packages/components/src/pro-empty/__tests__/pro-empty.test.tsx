@@ -12,7 +12,8 @@ describe('ProEmpty', () => {
     render(<ProEmpty description="暂无数据" />);
     expect(screen.getByTestId('pro-empty--empty')).toBeInTheDocument();
     expect(screen.getByTestId('pro-empty--illustration-svg')).toBeInTheDocument();
-    expect(screen.getByText('暂无数据')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-empty--overlay-description')).toHaveTextContent('暂无数据');
+    expect(screen.queryByText('暂无数据')?.closest('.ant-empty-description')).toBeNull();
   });
 
   it('supports falling back to antd simple illustration', () => {
@@ -45,54 +46,74 @@ describe('ProEmpty', () => {
     expect(screen.queryByTestId('pro-empty--illustration-svg')).not.toBeInTheDocument();
   });
 
-  it('applies styles.image to default illustration', () => {
-    render(<ProEmpty description="暂无数据" styles={{ image: { width: 222, height: 111 } }} />);
+  it('applies imageStyle to the antd image container', () => {
+    render(<ProEmpty description="暂无数据" imageStyle={{ width: 222, height: 111 }} />);
+    const imageWrap = screen.getByTestId('pro-empty--empty').querySelector('.ant-empty-image');
     const illustration = screen.getByTestId('pro-empty--illustration-svg');
-    expect(illustration).toHaveStyle({ width: '222px', height: '111px' });
+    expect(imageWrap).toHaveStyle({ width: '222px', height: '111px' });
+    expect(illustration).toHaveStyle({ width: '100%', height: '100%' });
   });
 
-  it('applies default styles.description when not provided', () => {
+  it('applies rootStyle to the empty root node', () => {
+    render(<ProEmpty description="暂无数据" rootStyle={{ paddingTop: 64 }} />);
+    expect(screen.getByTestId('pro-empty--empty')).toHaveStyle({ paddingTop: '64px' });
+  });
+
+  it('renders overlay description inside the image shell by default', () => {
     render(<ProEmpty description="暂无数据" />);
-    const descriptionWrap = screen.getByText('暂无数据').closest('.ant-empty-description');
-    expect(descriptionWrap).toHaveStyle({
+    const overlayDescription = screen.getByTestId('pro-empty--overlay-description');
+    expect(overlayDescription).toHaveStyle({
       position: 'absolute',
-      top: '70%',
-      left: '50%',
-      transform: 'translate(-50%, -50%)',
+      left: '0px',
+      right: '0px',
+      bottom: '12%',
+      textAlign: 'center',
     });
+    expect(screen.queryByText('暂无数据')?.closest('.ant-empty-description')).toBeNull();
   });
 
   it('respects styles.description override', () => {
     render(
       <ProEmpty
         description="暂无数据"
-        styles={{
-          description: {
-            position: 'static',
-            top: '10%',
-            left: '10%',
-            transform: 'none',
-          },
+        descriptionStyle={{
+          position: 'static',
+          bottom: '20%',
+          color: 'rgb(255, 77, 79)',
         }}
       />,
     );
-    const descriptionWrap = screen.getByText('暂无数据').closest('.ant-empty-description');
-    expect(descriptionWrap).toHaveStyle({
+    const overlayDescription = screen.getByTestId('pro-empty--overlay-description');
+    expect(overlayDescription).toHaveStyle({
       position: 'static',
-      top: '10%',
-      left: '10%',
-      transform: 'none',
+      bottom: '20%',
+      color: 'rgb(255, 77, 79)',
     });
   });
 
   it('supports placing description below illustration when overlay is disabled', () => {
-    render(<ProEmpty overlayDescription={false} description="暂无数据" />);
+    render(
+      <ProEmpty
+        overlayDescription={false}
+        description="暂无数据"
+        descriptionStyle={{ color: 'rgb(255, 77, 79)' }}
+      />,
+    );
     const descriptionWrap = screen.getByText('暂无数据').closest('.ant-empty-description');
-    expect(descriptionWrap).not.toHaveStyle({
-      position: 'absolute',
-      top: '70%',
-      left: '50%',
-      transform: 'translate(-50%, -50%)',
-    });
+    expect(descriptionWrap).toBeInTheDocument();
+    expect(descriptionWrap).toHaveStyle({ color: 'rgb(255, 77, 79)' });
+    expect(screen.queryByTestId('pro-empty--overlay-description')).toBeNull();
+  });
+
+  it('does not force overlay mode when description is omitted', () => {
+    render(<ProEmpty />);
+    expect(screen.getByTestId('pro-empty--empty')).toBeInTheDocument();
+    expect(screen.queryByTestId('pro-empty--overlay-description')).toBeNull();
+  });
+
+  it('supports overlay description with simpleImage without relying on ant-empty-description', () => {
+    render(<ProEmpty simpleImage description="暂无数据" />);
+    expect(screen.getByTestId('pro-empty--overlay-description')).toHaveTextContent('暂无数据');
+    expect(screen.queryByText('暂无数据')?.closest('.ant-empty-description')).toBeNull();
   });
 });
