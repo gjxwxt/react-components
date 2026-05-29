@@ -1,5 +1,13 @@
 # @cvicse/react-components
 
+## 0.1.4
+
+### Patch Changes
+
+- 0074449: 移除 `dist-cjs` 入口里对 `require.extensions['.svg']` 的注入，避免在 webpack 优化阶段出现 `require.extensions is not supported by webpack` 告警。
+
+  对常规 ESM（`module`/`import`）消费路径无影响。
+
 ## 0.1.3
 
 ### Patch Changes
