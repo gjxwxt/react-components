@@ -110,6 +110,8 @@ sonar:
       command -v sonar-scanner || true
       "${SONAR_SCANNER_BIN}" -v
       curl -sS --connect-timeout 5 "${SONAR_HOST_URL}/api/server/version" || true
+    - pnpm --filter @cvicse/react-utils exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov tests
+    - pnpm --filter @cvicse/react-utils build
     - pnpm --filter @cvicse/react-components exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov src
     - >
       "${SONAR_SCANNER_BIN}"
