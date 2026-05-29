@@ -191,7 +191,11 @@ importers:
 
   packages/style-base: {}
 
-  packages/utils: {}
+  packages/utils:
+    devDependencies:
+      '@vitest/coverage-v8':
+        specifier: ^3.2.4
+        version: 3.2.4(vitest@3.2.4(@types/node@22.19.15)(jiti@2.6.1)(jsdom@26.1.0)(terser@5.46.1)(yaml@2.8.3))
 
 packages:
   '@adobe/css-tools@4.4.4':
