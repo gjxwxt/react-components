@@ -2,6 +2,18 @@ variables:
   CI_NODE_IMAGE: 'node:22'
   NODE_VERSION: '22.22.0'
   PNPM_STORE_PATH: '$CI_PROJECT_DIR/.pnpm-store'
+  SONAR_HOST_URL:
+    value: 'http://192.168.55.250:32650'
+    description: 'SonarQube server URL (can be overridden when running pipeline manually)'
+  SONAR_PROJECT_KEY:
+    value: 'cvicse-react-components_AZ5tsfD6p3GKq5xKOP8X'
+    description: 'SonarQube project key (can be overridden when running pipeline manually)'
+  SONAR_TOKEN:
+    value: 'sqp_1ef096ac5fd8c4eb06c3e09ce347c9264b592382'
+    description: 'SonarQube token (can be overridden when running pipeline manually)'
+  SONAR_SCANNER_BIN:
+    value: '/home/mquser/tools/sonar-scanner/bin/sonar-scanner'
+    description: 'Absolute path of sonar-scanner binary on runner host'
 
 stages:
   - verify
@@ -83,19 +95,36 @@ sonar:
   variables:
     GIT_DEPTH: '0'
   script:
-    - test -n "${SONAR_HOST_URL:-}" || { echo "SONAR_HOST_URL is required"; exit 1; }
-    - test -n "${SONAR_TOKEN:-}" || { echo "SONAR_TOKEN is required"; exit 1; }
-    - test -n "${SONAR_PROJECT_KEY:-}" || { echo "SONAR_PROJECT_KEY is required"; exit 1; }
-    - sonar-scanner -v
+    - |
+      echo "Runner=${CI_RUNNER_DESCRIPTION:-unknown} Host=$(hostname) User=$(whoami)"
+      echo "PATH=$PATH"
+      test -n "${SONAR_HOST_URL:-}" || { echo "SONAR_HOST_URL is required"; exit 1; }
+      test -n "${SONAR_TOKEN:-}" || { echo "SONAR_TOKEN is required"; exit 1; }
+      test -n "${SONAR_PROJECT_KEY:-}" || { echo "SONAR_PROJECT_KEY is required"; exit 1; }
+      test -n "${SONAR_SCANNER_BIN:-}" || { echo "SONAR_SCANNER_BIN is required"; exit 1; }
+      test -x "${SONAR_SCANNER_BIN}" || {
+        echo "sonar-scanner not executable: ${SONAR_SCANNER_BIN}"
+        ls -l "${SONAR_SCANNER_BIN}" || true
+        exit 1
+      }
+      command -v sonar-scanner || true
+      "${SONAR_SCANNER_BIN}" -v
+      curl -sS --connect-timeout 5 "${SONAR_HOST_URL}/api/server/version" || true
     - pnpm --filter @cvicse/react-components exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov src
     - >
-      sonar-scanner
+      "${SONAR_SCANNER_BIN}"
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.login="${SONAR_TOKEN}"
       -Dsonar.projectKey="${SONAR_PROJECT_KEY}"
       -Dsonar.qualitygate.wait=true
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: manual
+      allow_failure: false
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: false
 
 release:
   stage: release
