@@ -78,6 +78,25 @@ verify:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+sonar:
+  stage: verify
+  variables:
+    GIT_DEPTH: '0'
+  script:
+    - test -n "${SONAR_HOST_URL:-}" || { echo "SONAR_HOST_URL is required"; exit 1; }
+    - test -n "${SONAR_TOKEN:-}" || { echo "SONAR_TOKEN is required"; exit 1; }
+    - test -n "${SONAR_PROJECT_KEY:-}" || { echo "SONAR_PROJECT_KEY is required"; exit 1; }
+    - sonar-scanner -v
+    - pnpm --filter @cvicse/react-components exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov src
+    - >
+      sonar-scanner
+      -Dsonar.host.url="${SONAR_HOST_URL}"
+      -Dsonar.login="${SONAR_TOKEN}"
+      -Dsonar.projectKey="${SONAR_PROJECT_KEY}"
+      -Dsonar.qualitygate.wait=true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 release:
   stage: release
   script:
