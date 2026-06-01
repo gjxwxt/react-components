@@ -71,9 +71,10 @@
 ### 5.4 SideBar
 
 1. `width` 与 `collapsedWidth` 当前兼容 `number | string`，其中 `number` 按 `px` 处理，`string` 允许传入 `rem / % / calc()` 等合法 CSS 长度。
-2. 新增 `dimensions` 作为尺寸令牌配置入口，用于 header、menu item、icon、footer toggle 等局部尺寸微调；未传时保持既有默认值。
+2. 新增 `dimensions` 作为尺寸令牌配置入口，用于 header、menu item、icon、折叠态 popup 子菜单、footer toggle 等局部尺寸微调；未传时保持既有默认值。
 3. 上述能力属于增强型配置，不改变既有受控 / 非受控模式、默认折叠逻辑与菜单选中逻辑；历史仅传 `number` 的接入方式继续有效。
 4. 默认折叠按钮 hover/active 视觉目前由 `SideBar` 局部语义变量覆盖 antd `text` 按钮默认态；业务不应依赖全局 `Button` token 去推断侧栏底部按钮颜色。
+5. 折叠态 popup 子菜单当前允许通过 `popupMinInlineSize`、`popupMaxInlineSize`、`popupMenuIconOffsetInlineStart`、`popupMenuIconGap`、`popupPaddingInlineEnd` 调整弹层宽度、图标间距和文本截断行为；未配置时保持默认最小宽度与省略策略。
 
 ## 6. 不兼容处理策略
 

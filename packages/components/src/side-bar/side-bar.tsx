@@ -99,6 +99,11 @@ const SIDE_BAR_DIMENSION_DEFAULTS = {
   menuIconFontSize: 14,
   menuIconOffsetInlineStart: 16,
   menuIconGap: 12,
+  popupMinInlineSize: 176,
+  popupMaxInlineSize: 'min(22rem, 240px, calc(100vw - 32px))',
+  popupMenuIconOffsetInlineStart: 12,
+  popupMenuIconGap: 8,
+  popupPaddingInlineEnd: 12,
   submenuIndent: 32,
   headerIconSize: 20,
   headerIconFontSize: 16,
@@ -184,6 +189,11 @@ export interface SideBarProps {
     menuIconFontSize?: CssLength;
     menuIconOffsetInlineStart?: CssLength;
     menuIconGap?: CssLength;
+    popupMinInlineSize?: CssLength;
+    popupMaxInlineSize?: CssLength;
+    popupMenuIconOffsetInlineStart?: CssLength;
+    popupMenuIconGap?: CssLength;
+    popupPaddingInlineEnd?: CssLength;
     submenuIndent?: CssLength;
     headerIconSize?: CssLength;
     headerIconFontSize?: CssLength;
@@ -345,6 +355,21 @@ export const SideBar: React.FC<SideBarProps> = ({
         '--cvicse-sidebar-menu-icon-gap':
           normalizeCssLength(dimensions?.menuIconGap) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconGap)!,
+        '--cvicse-sidebar-popup-min-inline-size':
+          normalizeCssLength(dimensions?.popupMinInlineSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.popupMinInlineSize)!,
+        '--cvicse-sidebar-popup-max-inline-size':
+          normalizeCssLength(dimensions?.popupMaxInlineSize) ??
+          String(SIDE_BAR_DIMENSION_DEFAULTS.popupMaxInlineSize),
+        '--cvicse-sidebar-popup-menu-icon-offset-inline-start':
+          normalizeCssLength(dimensions?.popupMenuIconOffsetInlineStart) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.popupMenuIconOffsetInlineStart)!,
+        '--cvicse-sidebar-popup-menu-icon-gap':
+          normalizeCssLength(dimensions?.popupMenuIconGap) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.popupMenuIconGap)!,
+        '--cvicse-sidebar-popup-padding-inline-end':
+          normalizeCssLength(dimensions?.popupPaddingInlineEnd) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.popupPaddingInlineEnd)!,
         '--cvicse-sidebar-submenu-indent':
           normalizeCssLength(dimensions?.submenuIndent) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.submenuIndent)!,

@@ -1,5 +1,14 @@
 # @cvicse/react-components
 
+## 0.3.0
+
+### Minor Changes
+
+- 补充 `SideBar` 折叠态 popup 子菜单的尺寸与间距配置能力：
+  - `dimensions` 新增 `popupMinInlineSize`、`popupMaxInlineSize`、`popupMenuIconOffsetInlineStart`、`popupMenuIconGap`、`popupPaddingInlineEnd`。
+  - 允许统一控制折叠态弹出菜单的宽度、图标间距、尾部留白和文本省略行为。
+  - 同步更新相关测试、Storybook 文档和 API 兼容边界说明。
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1322,6 +1322,11 @@ export interface SideBarProps {
         menuIconFontSize?: CssLength;
         menuIconOffsetInlineStart?: CssLength;
         menuIconGap?: CssLength;
+        popupMinInlineSize?: CssLength;
+        popupMaxInlineSize?: CssLength;
+        popupMenuIconOffsetInlineStart?: CssLength;
+        popupMenuIconGap?: CssLength;
+        popupPaddingInlineEnd?: CssLength;
         submenuIndent?: CssLength;
         headerIconSize?: CssLength;
         headerIconFontSize?: CssLength;

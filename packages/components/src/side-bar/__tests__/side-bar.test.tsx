@@ -266,6 +266,11 @@ describe('SideBar', () => {
           menuIconSize: '1.4rem',
           menuIconGap: '1.2rem',
           menuIconOffsetInlineStart: '1.6rem',
+          popupMinInlineSize: '11.2rem',
+          popupMaxInlineSize: 'min(22rem, 240px, calc(100vw - 32px))',
+          popupMenuIconOffsetInlineStart: '1.2rem',
+          popupMenuIconGap: '0.8rem',
+          popupPaddingInlineEnd: '1.2rem',
           footerPaddingInlineStart: '1.68rem',
         }}
       />,
@@ -284,6 +289,21 @@ describe('SideBar', () => {
     expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-icon-gap: 1.2rem;');
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-menu-icon-offset-inline-start: 1.6rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-min-inline-size: 11.2rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-max-inline-size: min(22rem, 240px, calc(100vw - 32px));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-menu-icon-offset-inline-start: 1.2rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-menu-icon-gap: 0.8rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-padding-inline-end: 1.2rem;',
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-footer-padding-inline-start: 1.68rem;',
@@ -321,6 +341,9 @@ describe('SideBar', () => {
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-footer-toggle-hover-text: var(--cvicse-theme-sidebar-footer-toggle-hover-text, var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff)));',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-popup-min-inline-size: 176px;',
     );
   });
 
@@ -360,6 +383,19 @@ describe('SideBar', () => {
     expect(styleText).toContain('ant-menu-item-icon+span');
     expect(styleText).toContain('anticon+span');
     expect(styleText).toContain('margin-inline-start:0');
+    expect(styleText).toContain('inline-size:max-content');
+    expect(styleText).toContain('min-inline-size:var(--cvicse-sidebar-popup-min-inline-size)');
+    expect(styleText).toContain('max-inline-size:var(--cvicse-sidebar-popup-max-inline-size)');
+    expect(styleText).toContain(
+      'padding-inline:0var(--cvicse-sidebar-popup-padding-inline-end)!important',
+    );
+    expect(styleText).toContain(
+      'margin-inline-start:var(--cvicse-sidebar-popup-menu-icon-offset-inline-start)!important',
+    );
+    expect(styleText).toContain(
+      'margin-inline-end:var(--cvicse-sidebar-popup-menu-icon-gap)!important',
+    );
+    expect(styleText).toContain('text-overflow:ellipsis!important');
   });
 
   it('selects the first leaf menu item when nested items are provided in uncontrolled mode', () => {

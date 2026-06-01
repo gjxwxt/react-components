@@ -180,11 +180,32 @@ export const useStyles = createStyles(({ css, token }) => {
       .ant-menu {
         background: transparent !important;
         border-inline-end: none !important;
+        inline-size: max-content !important;
+        min-inline-size: var(--cvicse-sidebar-popup-min-inline-size) !important;
+        max-inline-size: var(--cvicse-sidebar-popup-max-inline-size) !important;
       }
 
       .ant-menu-vertical .ant-menu-item,
       .ant-menu-vertical .ant-menu-submenu-title {
-        padding-inline: 0 !important;
+        padding-inline: 0 var(--cvicse-sidebar-popup-padding-inline-end) !important;
+        min-inline-size: var(--cvicse-sidebar-popup-min-inline-size) !important;
+        max-inline-size: var(--cvicse-sidebar-popup-max-inline-size) !important;
+        box-sizing: border-box !important;
+      }
+
+      .ant-menu-vertical .ant-menu-item .ant-menu-item-icon,
+      .ant-menu-vertical .ant-menu-submenu-title .ant-menu-item-icon {
+        margin-inline-start: var(--cvicse-sidebar-popup-menu-icon-offset-inline-start) !important;
+        margin-inline-end: var(--cvicse-sidebar-popup-menu-icon-gap) !important;
+      }
+
+      .ant-menu-vertical .ant-menu-item .ant-menu-title-content,
+      .ant-menu-vertical .ant-menu-submenu-title .ant-menu-title-content {
+        flex: 1 1 auto;
+        min-width: 0 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
       }
 
       /* 对齐旧版视觉规范：去掉 antd 在 rightTop/rightBottom placement 默认注入的 8px 起始内边距 */
