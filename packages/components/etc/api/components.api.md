@@ -57,6 +57,9 @@ export interface CardAction {
 }
 
 // @public (undocumented)
+export type CssLength = number | string;
+
+// @public (undocumented)
 export const DefaultEmptyIllustration: React_2.ForwardRefExoticComponent<Pick<DefaultEmptyIllustrationProps, "string" | "alignmentBaseline" | "baselineShift" | "clipPath" | "clipRule" | "color" | "colorInterpolationFilters" | "cursor" | "cx" | "cy" | "d" | "direction" | "display" | "dominantBaseline" | "fill" | "fillOpacity" | "fillRule" | "filter" | "floodColor" | "floodOpacity" | "fontFamily" | "fontSize" | "fontSizeAdjust" | "fontStyle" | "fontVariant" | "fontWeight" | "height" | "imageRendering" | "letterSpacing" | "lightingColor" | "markerEnd" | "markerMid" | "markerStart" | "opacity" | "order" | "paintOrder" | "pointerEvents" | "r" | "rotate" | "rx" | "ry" | "scale" | "shapeRendering" | "stopColor" | "stopOpacity" | "stroke" | "strokeDasharray" | "strokeDashoffset" | "strokeLinecap" | "strokeLinejoin" | "strokeMiterlimit" | "strokeOpacity" | "strokeWidth" | "textAnchor" | "textRendering" | "transform" | "unicodeBidi" | "vectorEffect" | "visibility" | "width" | "wordSpacing" | "writingMode" | "x" | "y" | "mask" | "offset" | "overflow" | "textDecoration" | "clip" | "fontStretch" | "colorInterpolation" | "colorRendering" | "glyphOrientationVertical" | "end" | "alphabetic" | "ideographic" | "mathematical" | "accumulate" | "local" | "style" | "hanging" | "unicode" | "name" | "type" | "className" | "id" | "lang" | "tabIndex" | "role" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerEnterCapture" | "onPointerLeave" | "onPointerLeaveCapture" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "href" | "media" | "target" | "origin" | "path" | "values" | "mode" | "key" | "crossOrigin" | "max" | "method" | "min" | "version" | "accentHeight" | "additive" | "allowReorder" | "amplitude" | "arabicForm" | "ascent" | "attributeName" | "attributeType" | "autoReverse" | "azimuth" | "baseFrequency" | "baseProfile" | "bbox" | "begin" | "bias" | "by" | "calcMode" | "capHeight" | "clipPathUnits" | "colorProfile" | "contentScriptType" | "contentStyleType" | "decelerate" | "descent" | "diffuseConstant" | "divisor" | "dur" | "dx" | "dy" | "edgeMode" | "elevation" | "enableBackground" | "exponent" | "externalResourcesRequired" | "filterRes" | "filterUnits" | "focusable" | "format" | "fr" | "from" | "fx" | "fy" | "g1" | "g2" | "glyphName" | "glyphOrientationHorizontal" | "glyphRef" | "gradientTransform" | "gradientUnits" | "horizAdvX" | "horizOriginX" | "in2" | "in" | "intercept" | "k1" | "k2" | "k3" | "k4" | "k" | "kernelMatrix" | "kernelUnitLength" | "kerning" | "keyPoints" | "keySplines" | "keyTimes" | "lengthAdjust" | "limitingConeAngle" | "markerHeight" | "markerUnits" | "markerWidth" | "maskContentUnits" | "maskUnits" | "numOctaves" | "operator" | "orient" | "orientation" | "overlinePosition" | "overlineThickness" | "panose1" | "pathLength" | "patternContentUnits" | "patternTransform" | "patternUnits" | "points" | "pointsAtX" | "pointsAtY" | "pointsAtZ" | "preserveAlpha" | "preserveAspectRatio" | "primitiveUnits" | "radius" | "refX" | "refY" | "renderingIntent" | "repeatCount" | "repeatDur" | "requiredExtensions" | "requiredFeatures" | "restart" | "result" | "seed" | "slope" | "spacing" | "specularConstant" | "specularExponent" | "speed" | "spreadMethod" | "startOffset" | "stdDeviation" | "stemh" | "stemv" | "stitchTiles" | "strikethroughPosition" | "strikethroughThickness" | "surfaceScale" | "systemLanguage" | "tableValues" | "targetX" | "targetY" | "textLength" | "to" | "u1" | "u2" | "underlinePosition" | "underlineThickness" | "unicodeRange" | "unitsPerEm" | "vAlphabetic" | "vertAdvY" | "vertOriginX" | "vertOriginY" | "vHanging" | "vIdeographic" | "viewBox" | "viewTarget" | "vMathematical" | "widths" | "x1" | "x2" | "xChannelSelector" | "xHeight" | "xlinkActuate" | "xlinkArcrole" | "xlinkHref" | "xlinkRole" | "xlinkShow" | "xlinkTitle" | "xlinkType" | "xmlBase" | "xmlLang" | "xmlns" | "xmlnsXlink" | "xmlSpace" | "y1" | "y2" | "yChannelSelector" | "z" | "zoomAndPan"> & React_2.RefAttributes<SVGSVGElement>>;
 
 // @public (undocumented)
@@ -260,6 +263,7 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
     header?: React_2.ReactNode;
     shadow?: 'always' | 'hover' | 'never';
     showActions?: boolean;
+    wrapperStyle?: React_2.CSSProperties;
 }
 
 // @public (undocumented)
@@ -419,10 +423,13 @@ export interface ProEllipsisProps extends Omit<TooltipProps, 'title'> {
 export const ProEmpty: React_2.ForwardRefExoticComponent<ProEmptyProps & React_2.RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
+export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid' | 'style' | 'styles'> {
     'data-testid'?: string;
     dataTestid?: string;
+    descriptionStyle?: React_2.CSSProperties;
+    imageStyle?: React_2.CSSProperties;
     overlayDescription?: boolean;
+    rootStyle?: React_2.CSSProperties;
     simpleImage?: boolean;
 }
 
@@ -966,6 +973,7 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     tableAlertRender?: false | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
     toolbar?: React_2.ReactNode;
     toolbarLeft?: React_2.ReactNode;
+    variant?: ProTableVariant;
     visibleColumnKeys?: string[];
 }
 
@@ -1047,6 +1055,9 @@ export interface ProTableToolbarOptions {
     // (undocumented)
     setting?: boolean;
 }
+
+// @public (undocumented)
+export type ProTableVariant = 'default' | 'embedded';
 
 // @public (undocumented)
 export type ProThemeKey = BuiltInProThemeKey | (string & {});
@@ -1295,11 +1306,31 @@ export interface SideBarProps {
     'data-testid'?: string;
     className?: string;
     collapsed?: boolean;
-    collapsedWidth?: number;
+    collapsedWidth?: CssLength;
     dataTestid?: string;
     defaultCollapsed?: boolean;
     defaultOpenKeys?: string[];
     defaultSelectedKey?: string;
+    dimensions?: {
+        headerMinHeight?: CssLength;
+        footerMinHeight?: CssLength;
+        menuItemHeight?: CssLength;
+        subMenuItemHeight?: CssLength;
+        menuFontSize?: CssLength;
+        subMenuFontSize?: CssLength;
+        menuIconSize?: CssLength;
+        menuIconFontSize?: CssLength;
+        menuIconOffsetInlineStart?: CssLength;
+        menuIconGap?: CssLength;
+        submenuIndent?: CssLength;
+        headerIconSize?: CssLength;
+        headerIconFontSize?: CssLength;
+        titleFontSize?: CssLength;
+        titleMaxWidth?: CssLength;
+        footerPaddingInlineStart?: CssLength;
+        footerToggleSize?: CssLength;
+        footerToggleMinHeight?: CssLength;
+    };
     footerRender?: (params: {
         collapsed: boolean;
         toggle: () => void;
@@ -1319,7 +1350,7 @@ export interface SideBarProps {
     style?: React_2.CSSProperties;
     submenuPopupOffset?: [number, number];
     title?: React_2.ReactNode;
-    width?: number;
+    width?: CssLength;
 }
 
 // Warning: (ae-forgotten-export) The symbol "LocaleComponentName" needs to be exported by the entry point index.d.ts

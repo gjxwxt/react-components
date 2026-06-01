@@ -22,6 +22,115 @@ const sideBarItemDetail = createObjectTypeDetail({
   ],
 });
 
+const sideBarDimensionsDetail = createObjectTypeDetail({
+  name: 'SideBarDimensions',
+  fields: [
+    {
+      name: 'headerMinHeight',
+      type: 'number | string',
+      optional: true,
+      description: '顶部区域最小高度。',
+    },
+    {
+      name: 'footerMinHeight',
+      type: 'number | string',
+      optional: true,
+      description: '底部区域最小高度。',
+    },
+    {
+      name: 'menuItemHeight',
+      type: 'number | string',
+      optional: true,
+      description: '一级菜单项最小高度。',
+    },
+    {
+      name: 'subMenuItemHeight',
+      type: 'number | string',
+      optional: true,
+      description: '二级菜单项最小高度。',
+    },
+    {
+      name: 'menuFontSize',
+      type: 'number | string',
+      optional: true,
+      description: '一级菜单字体大小。',
+    },
+    {
+      name: 'subMenuFontSize',
+      type: 'number | string',
+      optional: true,
+      description: '二级菜单字体大小。',
+    },
+    {
+      name: 'menuIconSize',
+      type: 'number | string',
+      optional: true,
+      description: '菜单图标尺寸。',
+    },
+    {
+      name: 'menuIconFontSize',
+      type: 'number | string',
+      optional: true,
+      description: '菜单图标字号。',
+    },
+    {
+      name: 'menuIconOffsetInlineStart',
+      type: 'number | string',
+      optional: true,
+      description: '菜单图标起始侧偏移。',
+    },
+    {
+      name: 'menuIconGap',
+      type: 'number | string',
+      optional: true,
+      description: '菜单图标与标题间距。',
+    },
+    {
+      name: 'submenuIndent',
+      type: 'number | string',
+      optional: true,
+      description: 'inline 模式子菜单缩进。',
+    },
+    {
+      name: 'headerIconSize',
+      type: 'number | string',
+      optional: true,
+      description: '顶部图标尺寸。',
+    },
+    {
+      name: 'headerIconFontSize',
+      type: 'number | string',
+      optional: true,
+      description: '顶部图标字号。',
+    },
+    { name: 'titleFontSize', type: 'number | string', optional: true, description: '标题字号。' },
+    {
+      name: 'titleMaxWidth',
+      type: 'number | string',
+      optional: true,
+      description: '标题最大宽度。',
+    },
+    {
+      name: 'footerPaddingInlineStart',
+      type: 'number | string',
+      optional: true,
+      description: '底部内容起始侧内边距。',
+    },
+    {
+      name: 'footerToggleSize',
+      type: 'number | string',
+      optional: true,
+      description: '默认折叠按钮宽度。',
+    },
+    {
+      name: 'footerToggleMinHeight',
+      type: 'number | string',
+      optional: true,
+      description: '默认折叠按钮最小高度。',
+    },
+  ],
+});
+
 const items = [
   { key: 'dashboard', icon: <DashboardOutlined />, label: '总览工作台' },
   {
@@ -310,6 +419,34 @@ const meta = {
       description: '是否展示顶部区域；默认根据 title/icon/headerRender 自动判断。',
       control: 'boolean',
     },
+    width: {
+      description: '展开态宽度，支持 number(px) 或任意合法 CSS 长度。',
+      table: {
+        type: {
+          summary: 'number | string',
+        },
+      },
+      control: 'text',
+    },
+    collapsedWidth: {
+      description: '折叠态宽度，支持 number(px) 或任意合法 CSS 长度。',
+      table: {
+        type: {
+          summary: 'number | string',
+        },
+      },
+      control: 'text',
+    },
+    dimensions: {
+      description: '侧栏内部尺寸令牌，支持 number(px) 或任意合法 CSS 长度。',
+      table: {
+        type: {
+          summary: 'SideBarDimensions',
+          detail: sideBarDimensionsDetail,
+        },
+      },
+      control: false,
+    },
   },
   args: {
     items: [],
@@ -416,6 +553,55 @@ export const NoHeader: Story = {
   args: {
     items,
     showHeader: false,
+  },
+};
+
+export const DimensionCustomize: Story = {
+  name: '尺寸定制',
+  args: {
+    title: '紧凑型导航',
+    icon: <DashboardOutlined />,
+    items,
+    width: '18rem',
+    collapsedWidth: '4.5rem',
+    defaultOpenKeys: ['workflow'],
+    dimensions: {
+      headerMinHeight: '3rem',
+      footerMinHeight: '2.5rem',
+      menuItemHeight: '2.75rem',
+      subMenuItemHeight: '2.4rem',
+      menuFontSize: '0.875rem',
+      subMenuFontSize: '0.8125rem',
+      menuIconSize: '0.9375rem',
+      menuIconGap: '0.625rem',
+      menuIconOffsetInlineStart: '0.875rem',
+      submenuIndent: '1.75rem',
+      footerPaddingInlineStart: '1rem',
+      footerToggleSize: '2rem',
+      footerToggleMinHeight: '2rem',
+    },
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SideBar
+  title="紧凑型导航"
+  icon={<DashboardOutlined />}
+  items={items}
+  width="18rem"
+  collapsedWidth="4.5rem"
+  dimensions={{
+    headerMinHeight: '3rem',
+    menuItemHeight: '2.75rem',
+    subMenuItemHeight: '2.4rem',
+    menuFontSize: '0.875rem',
+    submenuIndent: '1.75rem',
+    footerPaddingInlineStart: '1rem',
+  }}
+/>`,
+      },
+    },
   },
 };
 

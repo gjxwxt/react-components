@@ -112,8 +112,12 @@ describe('SideBar', () => {
     const toggleButton = screen.getByRole('button', { name: '收起侧栏' });
 
     expect(getComputedStyle(footer).justifyContent).toBe('flex-start');
-    expect(getComputedStyle(footer).paddingLeft).toBe('28px');
-    expect(getComputedStyle(toggleButton).width).toBe('24px');
+    expect(footer).toHaveStyle({
+      paddingInlineStart: 'var(--cvicse-sidebar-footer-padding-inline-start)',
+    });
+    expect(toggleButton).toHaveStyle({
+      width: 'var(--cvicse-sidebar-footer-toggle-size)',
+    });
 
     fireEvent.click(toggleButton);
 
@@ -219,6 +223,73 @@ describe('SideBar', () => {
     });
   });
 
+  it('supports CSS length strings for expanded and collapsed widths', () => {
+    const { rerender } = render(
+      <SideBar
+        title="场景导航"
+        items={items}
+        dataTestid="sidebar"
+        width="20.8rem"
+        collapsedWidth="4.2rem"
+        collapsed
+      />,
+    );
+
+    const container = screen.getByTestId('sidebar--container');
+    expect(container).toHaveStyle({ width: '4.2rem' });
+
+    rerender(
+      <SideBar
+        title="场景导航"
+        items={items}
+        dataTestid="sidebar"
+        width="20.8rem"
+        collapsedWidth="4.2rem"
+        collapsed={false}
+      />,
+    );
+
+    expect(screen.getByTestId('sidebar--container')).toHaveStyle({ width: '20.8rem' });
+  });
+
+  it('exposes dimension tokens on container styles', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        items={items}
+        dataTestid="sidebar"
+        dimensions={{
+          menuFontSize: '1.4rem',
+          subMenuFontSize: '1.3rem',
+          menuItemHeight: '4rem',
+          subMenuItemHeight: '3.6rem',
+          menuIconSize: '1.4rem',
+          menuIconGap: '1.2rem',
+          menuIconOffsetInlineStart: '1.6rem',
+          footerPaddingInlineStart: '1.68rem',
+        }}
+      />,
+    );
+
+    const container = screen.getByTestId('sidebar--container');
+    expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-font-size: 1.4rem;');
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-sub-item-font-size: 1.3rem;',
+    );
+    expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-item-height: 4rem;');
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-sub-item-height: 3.6rem;',
+    );
+    expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-icon-size: 1.4rem;');
+    expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-icon-gap: 1.2rem;');
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-icon-offset-inline-start: 1.6rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-footer-padding-inline-start: 1.68rem;',
+    );
+  });
+
   it('exposes menu state tokens on container styles', () => {
     render(
       <ProConfigProvider themeKey="brand">
@@ -265,6 +336,12 @@ describe('SideBar', () => {
       '.ant-menu-submenu:not(.ant-menu-submenu-disabled)>.ant-menu-submenu-title:hover{background:var(--cvicse-sidebar-menu-parent-hover-bg)',
     );
     expect(styleText).toContain('color:var(--cvicse-sidebar-menu-parent-hover-text)');
+    expect(styleText).toContain('ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):hover');
+    expect(styleText).toContain(
+      'ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):active',
+    );
+    expect(styleText).toContain('background:var(--cvicse-sidebar-footer-toggle-hover-bg)');
+    expect(styleText).toContain('color:var(--cvicse-sidebar-footer-toggle-hover-text)');
     expect(styleText).toContain(
       '.ant-menu-submenu.ant-menu-submenu-open:not(.ant-menu-submenu-selected)>.ant-menu-submenu-title{background:var(--cvicse-sidebar-menu-parent-open-bg)',
     );
@@ -280,6 +357,9 @@ describe('SideBar', () => {
         '.ant-menu-submenu:not(.ant-menu-submenu-disabled)>.ant-menu-submenu-title:hover{background:var(--cvicse-sidebar-menu-parent-hover-bg)',
       ),
     );
+    expect(styleText).toContain('ant-menu-item-icon+span');
+    expect(styleText).toContain('anticon+span');
+    expect(styleText).toContain('margin-inline-start:0');
   });
 
   it('selects the first leaf menu item when nested items are provided in uncontrolled mode', () => {

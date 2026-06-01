@@ -68,6 +68,13 @@
 1. 保留 Antd Select 的透传能力。
 2. 样式覆盖应通过组件局部 class 或 token，不再依赖历史全局 class 命名约定。
 
+### 5.4 SideBar
+
+1. `width` 与 `collapsedWidth` 当前兼容 `number | string`，其中 `number` 按 `px` 处理，`string` 允许传入 `rem / % / calc()` 等合法 CSS 长度。
+2. 新增 `dimensions` 作为尺寸令牌配置入口，用于 header、menu item、icon、footer toggle 等局部尺寸微调；未传时保持既有默认值。
+3. 上述能力属于增强型配置，不改变既有受控 / 非受控模式、默认折叠逻辑与菜单选中逻辑；历史仅传 `number` 的接入方式继续有效。
+4. 默认折叠按钮 hover/active 视觉目前由 `SideBar` 局部语义变量覆盖 antd `text` 按钮默认态；业务不应依赖全局 `Button` token 去推断侧栏底部按钮颜色。
+
 ## 6. 不兼容处理策略
 
 出现不兼容时按以下顺序处理：

@@ -89,6 +89,12 @@ describe('ProConfigProvider', () => {
     expect(themeStyle?.textContent).toContain(
       '--cvicse-theme-sidebar-menu-disabled-text: #c5cacf;',
     );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-theme-sidebar-footer-toggle-hover-bg: rgba(255, 255, 255, 0.16);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-theme-sidebar-footer-toggle-hover-text: #ffffff;',
+    );
     expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-bg: #1d2129;');
     expect(themeStyle?.textContent).toContain('--cvicse-theme-navigation-text: #ffffff;');
     expect(themeStyle?.textContent).toContain(

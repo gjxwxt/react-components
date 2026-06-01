@@ -79,6 +79,36 @@ const SIDE_BAR_RUNTIME_VARIABLES: Record<`--${string}`, string> = {
     'var(--cvicse-theme-sidebar-footer-toggle-hover-text, var(--cvicse-theme-sidebar-footer-toggle-text, var(--cvicse-fill-color-blank, #ffffff)))',
 };
 
+export type CssLength = number | string;
+
+const normalizeCssLength = (value: CssLength | undefined): string | undefined => {
+  if (value === undefined) return undefined;
+  return typeof value === 'number' ? `${value}px` : value;
+};
+
+const SIDE_BAR_DIMENSION_DEFAULTS = {
+  width: 220,
+  collapsedWidth: 81.6,
+  headerMinHeight: 52,
+  footerMinHeight: 42,
+  menuItemHeight: 40,
+  subMenuItemHeight: 36,
+  menuFontSize: 14,
+  subMenuFontSize: 13,
+  menuIconSize: 16,
+  menuIconFontSize: 14,
+  menuIconOffsetInlineStart: 16,
+  menuIconGap: 12,
+  submenuIndent: 32,
+  headerIconSize: 20,
+  headerIconFontSize: 16,
+  titleFontSize: 14,
+  titleMaxWidth: 156,
+  footerPaddingInlineStart: 28,
+  footerToggleSize: 24,
+  footerToggleMinHeight: 28,
+} as const;
+
 const extractCssVariables = (
   style?: React.CSSProperties,
 ): Record<`--${string}`, string | number> => {
@@ -142,6 +172,27 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
 };
 
 export interface SideBarProps {
+  /** 侧边栏尺寸配置，支持 number(px) 或任意合法 CSS 长度 */
+  dimensions?: {
+    headerMinHeight?: CssLength;
+    footerMinHeight?: CssLength;
+    menuItemHeight?: CssLength;
+    subMenuItemHeight?: CssLength;
+    menuFontSize?: CssLength;
+    subMenuFontSize?: CssLength;
+    menuIconSize?: CssLength;
+    menuIconFontSize?: CssLength;
+    menuIconOffsetInlineStart?: CssLength;
+    menuIconGap?: CssLength;
+    submenuIndent?: CssLength;
+    headerIconSize?: CssLength;
+    headerIconFontSize?: CssLength;
+    titleFontSize?: CssLength;
+    titleMaxWidth?: CssLength;
+    footerPaddingInlineStart?: CssLength;
+    footerToggleSize?: CssLength;
+    footerToggleMinHeight?: CssLength;
+  };
   /** 侧边栏顶部标题 */
   title?: React.ReactNode;
   /** 侧边栏顶部图标 (Logo) */
@@ -185,9 +236,9 @@ export interface SideBarProps {
   /** 自定义底部区域（通常为折叠触发器）渲染逻辑 */
   footerRender?: (params: { collapsed: boolean; toggle: () => void }) => React.ReactNode;
   /** 侧边栏展开时的宽度，默认 220px */
-  width?: number;
-  /** 侧边栏折叠收起时的宽度，默认 64px (按 antd 标准) */
-  collapsedWidth?: number;
+  width?: CssLength;
+  /** 侧边栏折叠收起时的宽度，默认 81.6px */
+  collapsedWidth?: CssLength;
   /** 侧栏折叠态子菜单弹层偏移，默认 [8, 0]，用于避免弹层与菜单重叠 */
   submenuPopupOffset?: [number, number];
   /** 容器级内联样式 */
@@ -201,6 +252,7 @@ export interface SideBarProps {
 }
 
 export const SideBar: React.FC<SideBarProps> = ({
+  dimensions,
   title,
   icon,
   items,
@@ -217,7 +269,7 @@ export const SideBar: React.FC<SideBarProps> = ({
   headerRender,
   showHeader,
   footerRender,
-  width = 220,
+  width = SIDE_BAR_DIMENSION_DEFAULTS.width,
   collapsedWidth,
   submenuPopupOffset,
   style,
@@ -257,15 +309,76 @@ export const SideBar: React.FC<SideBarProps> = ({
   const footerTestId = createTestId(dataTestid ?? 'side-bar', 'footer');
   const toggleTestId = createTestId(createTestId(dataTestid ?? 'side-bar', 'toggle'), 'button');
   // antd Menu 折叠态内部宽度为 80px，加上 1.6px 边框 = 81.6
-  const mergedCollapsedWidth = collapsedWidth ?? 81.6;
+  const mergedCollapsedWidth = collapsedWidth ?? SIDE_BAR_DIMENSION_DEFAULTS.collapsedWidth;
   const mergedSubmenuPopupOffset = submenuPopupOffset ?? DEFAULT_SUBMENU_POPUP_OFFSET;
   const customCssVariables = React.useMemo(() => extractCssVariables(style), [style]);
+  const dimensionCssVariables = React.useMemo(
+    () =>
+      ({
+        '--cvicse-sidebar-header-min-height':
+          normalizeCssLength(dimensions?.headerMinHeight) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerMinHeight)!,
+        '--cvicse-sidebar-footer-min-height':
+          normalizeCssLength(dimensions?.footerMinHeight) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.footerMinHeight)!,
+        '--cvicse-sidebar-menu-item-height':
+          normalizeCssLength(dimensions?.menuItemHeight) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuItemHeight)!,
+        '--cvicse-sidebar-menu-sub-item-height':
+          normalizeCssLength(dimensions?.subMenuItemHeight) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.subMenuItemHeight)!,
+        '--cvicse-sidebar-menu-font-size':
+          normalizeCssLength(dimensions?.menuFontSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuFontSize)!,
+        '--cvicse-sidebar-menu-sub-item-font-size':
+          normalizeCssLength(dimensions?.subMenuFontSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.subMenuFontSize)!,
+        '--cvicse-sidebar-menu-icon-size':
+          normalizeCssLength(dimensions?.menuIconSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconSize)!,
+        '--cvicse-sidebar-menu-icon-font-size':
+          normalizeCssLength(dimensions?.menuIconFontSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconFontSize)!,
+        '--cvicse-sidebar-menu-icon-offset-inline-start':
+          normalizeCssLength(dimensions?.menuIconOffsetInlineStart) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconOffsetInlineStart)!,
+        '--cvicse-sidebar-menu-icon-gap':
+          normalizeCssLength(dimensions?.menuIconGap) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconGap)!,
+        '--cvicse-sidebar-submenu-indent':
+          normalizeCssLength(dimensions?.submenuIndent) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.submenuIndent)!,
+        '--cvicse-sidebar-header-icon-size':
+          normalizeCssLength(dimensions?.headerIconSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconSize)!,
+        '--cvicse-sidebar-header-icon-font-size':
+          normalizeCssLength(dimensions?.headerIconFontSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconFontSize)!,
+        '--cvicse-sidebar-title-font-size':
+          normalizeCssLength(dimensions?.titleFontSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.titleFontSize)!,
+        '--cvicse-sidebar-title-max-width':
+          normalizeCssLength(dimensions?.titleMaxWidth) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.titleMaxWidth)!,
+        '--cvicse-sidebar-footer-padding-inline-start':
+          normalizeCssLength(dimensions?.footerPaddingInlineStart) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.footerPaddingInlineStart)!,
+        '--cvicse-sidebar-footer-toggle-size':
+          normalizeCssLength(dimensions?.footerToggleSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.footerToggleSize)!,
+        '--cvicse-sidebar-footer-toggle-min-height':
+          normalizeCssLength(dimensions?.footerToggleMinHeight) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.footerToggleMinHeight)!,
+      }) as Record<`--${string}`, string>,
+    [dimensions],
+  );
   const popupThemeVariables = React.useMemo(
     () => ({
       ...SIDE_BAR_RUNTIME_VARIABLES,
+      ...dimensionCssVariables,
       ...customCssVariables,
     }),
-    [customCssVariables],
+    [customCssVariables, dimensionCssVariables],
   );
 
   const popupThemeStyleText = React.useMemo(
@@ -277,6 +390,14 @@ export const SideBar: React.FC<SideBarProps> = ({
       }
     `,
     [popupThemeClassName, popupThemeVariables],
+  );
+  const menuInlineStyle = React.useMemo(
+    () =>
+      ({
+        borderInlineEnd: 'none',
+        '--ant-menu-inline-indent': 'var(--cvicse-sidebar-submenu-indent)',
+      }) as React.CSSProperties,
+    [],
   );
 
   const mergedItems = React.useMemo(
@@ -344,8 +465,11 @@ export const SideBar: React.FC<SideBarProps> = ({
       style={
         {
           ...SIDE_BAR_RUNTIME_VARIABLES,
+          ...dimensionCssVariables,
           ...(style ?? {}),
-          width: mergedCollapsed ? mergedCollapsedWidth : width,
+          width: mergedCollapsed
+            ? normalizeCssLength(mergedCollapsedWidth)
+            : normalizeCssLength(width),
         } as React.CSSProperties
       }
     >
@@ -395,9 +519,7 @@ export const SideBar: React.FC<SideBarProps> = ({
             openKeys={mergedOpenKeys}
             onSelect={handleMenuSelect}
             onOpenChange={(keys) => handleOpenChange(keys.map(String))}
-            style={{
-              borderInlineEnd: 'none',
-            }}
+            style={menuInlineStyle}
             {...menuProps}
           />
         </ConfigProvider>

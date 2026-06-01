@@ -10,24 +10,32 @@ export const useStyles = createStyles(({ css, token }) => {
       && .ant-menu-item,
       && .ant-menu-submenu-title {
         position: relative;
+        display: flex;
+        align-items: center;
+        min-height: var(--cvicse-sidebar-menu-item-height) ${important};
+        font-size: var(--cvicse-sidebar-menu-font-size) ${important};
         transition: none ${important}; /* 禁用所有过渡动画 */
       }
 
       && .ant-menu-item {
         background: var(--cvicse-sidebar-menu-child-bg) ${important};
         color: var(--cvicse-sidebar-menu-child-text) ${important};
+        min-height: var(--cvicse-sidebar-menu-item-height) ${important};
 
         .ant-menu-title-content {
           color: var(--cvicse-sidebar-menu-child-text) ${important};
+          font-size: var(--cvicse-sidebar-menu-font-size) ${important};
         }
       }
 
       && .ant-menu-submenu > .ant-menu-submenu-title {
         background: var(--cvicse-sidebar-menu-parent-closed-bg) ${important};
         color: var(--cvicse-sidebar-menu-parent-closed-text) ${important};
+        min-height: var(--cvicse-sidebar-menu-item-height) ${important};
 
         .ant-menu-title-content {
           color: var(--cvicse-sidebar-menu-parent-closed-text) ${important};
+          font-size: var(--cvicse-sidebar-menu-font-size) ${important};
         }
       }
 
@@ -114,6 +122,47 @@ export const useStyles = createStyles(({ css, token }) => {
           color: var(--cvicse-sidebar-menu-disabled-text) ${important};
         }
       }
+
+      && .ant-menu-item .ant-menu-item-icon,
+      && .ant-menu-submenu-title .ant-menu-item-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--cvicse-sidebar-menu-icon-size) ${important};
+        min-width: var(--cvicse-sidebar-menu-icon-size) ${important};
+        height: var(--cvicse-sidebar-menu-icon-size) ${important};
+        margin-inline-start: var(--cvicse-sidebar-menu-icon-offset-inline-start) ${important};
+        margin-inline-end: var(--cvicse-sidebar-menu-icon-gap) ${important};
+        font-size: var(--cvicse-sidebar-menu-icon-font-size) ${important};
+        line-height: 1 ${important};
+      }
+
+      && .ant-menu-item .ant-menu-item-icon > img,
+      && .ant-menu-submenu-title .ant-menu-item-icon > img {
+        width: 100% ${important};
+        height: 100% ${important};
+        object-fit: contain;
+      }
+
+      && .ant-menu-item .ant-menu-item-icon + span,
+      && .ant-menu-submenu-title .ant-menu-item-icon + span,
+      && .ant-menu-item .anticon + span,
+      && .ant-menu-submenu-title .anticon + span {
+        margin-inline-start: 0 ${important};
+      }
+
+      && .ant-menu-item .ant-menu-title-content,
+      && .ant-menu-submenu-title .ant-menu-title-content {
+        min-width: 0;
+      }
+
+      && .ant-menu-sub .ant-menu-item {
+        min-height: var(--cvicse-sidebar-menu-sub-item-height) ${important};
+
+        .ant-menu-title-content {
+          font-size: var(--cvicse-sidebar-menu-sub-item-font-size) ${important};
+        }
+      }
     `;
   };
 
@@ -131,6 +180,11 @@ export const useStyles = createStyles(({ css, token }) => {
       .ant-menu {
         background: transparent !important;
         border-inline-end: none !important;
+      }
+
+      .ant-menu-vertical .ant-menu-item,
+      .ant-menu-vertical .ant-menu-submenu-title {
+        padding-inline: 0 !important;
       }
 
       /* 对齐旧版视觉规范：去掉 antd 在 rightTop/rightBottom placement 默认注入的 8px 起始内边距 */
@@ -168,13 +222,14 @@ export const useStyles = createStyles(({ css, token }) => {
       && .ant-menu {
         background: transparent;
         border-inline-end: none;
+        font-size: var(--cvicse-sidebar-menu-font-size);
       }
 
       ${createMenuStateStyles(false)}
     `,
     header: css`
       border-bottom: 1px solid var(--cvicse-sidebar-border-color);
-      min-height: 52px;
+      min-height: var(--cvicse-sidebar-header-min-height);
       padding: ${token.paddingSM}px ${token.paddingSM + 2}px;
       display: flex;
       align-items: center;
@@ -198,21 +253,21 @@ export const useStyles = createStyles(({ css, token }) => {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      font-size: 16px;
+      width: var(--cvicse-sidebar-header-icon-size);
+      height: var(--cvicse-sidebar-header-icon-size);
+      font-size: var(--cvicse-sidebar-header-icon-font-size);
       flex: 0 0 auto;
       color: var(--cvicse-sidebar-header-text);
     `,
     title: css`
       margin: 0;
-      font-size: ${token.fontSize}px;
+      font-size: var(--cvicse-sidebar-title-font-size);
       font-weight: 600;
       color: var(--cvicse-sidebar-header-text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 156px;
+      max-width: var(--cvicse-sidebar-title-max-width);
       opacity: 1;
       transform: translateX(0);
       transition:
@@ -245,9 +300,32 @@ export const useStyles = createStyles(({ css, token }) => {
       && .ant-menu-inline-collapsed {
         width: 100% !important;
       }
-      && .ant-menu-inline-collapsed .ant-menu-item,
-      && .ant-menu-inline-collapsed .ant-menu-submenu-title {
-        padding-inline-end: 0 !important;
+      && .ant-menu-inline-collapsed > .ant-menu-item,
+      && .ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
+        justify-content: center;
+        padding-inline: 0 !important;
+      }
+      && .ant-menu-inline-collapsed > .ant-menu-item .ant-menu-item-icon,
+      &&
+        .ant-menu-inline-collapsed
+        > .ant-menu-submenu
+        > .ant-menu-submenu-title
+        .ant-menu-item-icon {
+        margin-inline-start: 0 !important;
+        margin-inline-end: 0 !important;
+      }
+      && .ant-menu-inline-collapsed > .ant-menu-item .ant-menu-title-content,
+      &&
+        .ant-menu-inline-collapsed
+        > .ant-menu-submenu
+        > .ant-menu-submenu-title
+        .ant-menu-title-content {
+        margin-inline-start: 0 !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        flex: 0 0 0 !important;
+        opacity: 0 !important;
+        overflow: hidden !important;
       }
     `,
     menuWrapCollapsed: css`
@@ -255,28 +333,28 @@ export const useStyles = createStyles(({ css, token }) => {
       padding-bottom: ${token.paddingXXS}px;
     `,
     footer: css`
-      min-height: 42px;
+      min-height: var(--cvicse-sidebar-footer-min-height);
       border-top: 1px solid var(--cvicse-sidebar-border-color);
       display: flex;
       align-items: center;
       justify-content: flex-start;
       padding: ${token.paddingXS}px;
-      padding-left: 28px;
+      padding-inline-start: var(--cvicse-sidebar-footer-padding-inline-start);
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
     `,
     footerCollapsed: css`
       padding-inline: ${token.paddingXXS}px;
-      padding-left: ${token.paddingXXS}px;
+      padding-inline-start: ${token.paddingXXS}px;
       justify-content: center;
     `,
     footerToggle: css`
-      width: 24px;
-      min-width: 24px;
+      width: var(--cvicse-sidebar-footer-toggle-size);
+      min-width: var(--cvicse-sidebar-footer-toggle-size);
       display: inline-flex;
       justify-content: center;
       align-items: center;
       gap: ${token.marginXXS}px;
-      min-height: 28px;
+      min-height: var(--cvicse-sidebar-footer-toggle-min-height);
       border: none;
       border-radius: ${token.borderRadiusSM}px;
       background: transparent;
@@ -292,6 +370,9 @@ export const useStyles = createStyles(({ css, token }) => {
         box-shadow: none;
       }
 
+      &&.ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):hover,
+      &&.ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):active,
+      &&.ant-btn.ant-btn-variant-text:not(:disabled):not(.ant-btn-disabled):focus-visible,
       &:hover {
         background: var(--cvicse-sidebar-footer-toggle-hover-bg);
         color: var(--cvicse-sidebar-footer-toggle-hover-text);

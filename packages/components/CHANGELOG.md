@@ -1,5 +1,15 @@
 # @cvicse/react-components
 
+## 0.2.0
+
+### Minor Changes
+
+- 增强 SideBar 的尺寸配置能力，并修复深色主题下默认折叠按钮的 hover 视觉表现：
+  - `SideBar` 新增 `dimensions` 尺寸令牌配置入口，支持按需调整 header、menu item、icon、footer toggle 等局部尺寸。
+  - `width` 与 `collapsedWidth` 现在支持 `number | string`，允许直接传入 `rem / % / calc()` 等合法 CSS 长度。
+  - 默认折叠按钮在深色侧栏和 antd `text` 按钮场景下，统一由 SideBar 局部语义变量接管 hover / active / focus-visible 视觉，避免回退到全局按钮主题导致对比不足。
+  - 同步补充相关 Storybook、测试和 API 兼容边界文档。
+
 ## 0.1.4
 
 ### Patch Changes
