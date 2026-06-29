@@ -168,6 +168,8 @@ export const useStyles = createStyles(({ css, token }) => {
 
   return {
     popupMenu: css`
+      ${createMenuStateStyles(true)}
+
       background: var(--cvicse-sidebar-bg) !important;
 
       &.ant-menu-submenu-popup,
@@ -187,7 +189,8 @@ export const useStyles = createStyles(({ css, token }) => {
 
       .ant-menu-vertical .ant-menu-item,
       .ant-menu-vertical .ant-menu-submenu-title {
-        padding-inline: 0 var(--cvicse-sidebar-popup-padding-inline-end) !important;
+        padding-inline: var(--cvicse-sidebar-popup-menu-icon-offset-inline-start)
+          var(--cvicse-sidebar-popup-padding-inline-end) !important;
         min-inline-size: var(--cvicse-sidebar-popup-min-inline-size) !important;
         max-inline-size: var(--cvicse-sidebar-popup-max-inline-size) !important;
         box-sizing: border-box !important;
@@ -195,7 +198,7 @@ export const useStyles = createStyles(({ css, token }) => {
 
       .ant-menu-vertical .ant-menu-item .ant-menu-item-icon,
       .ant-menu-vertical .ant-menu-submenu-title .ant-menu-item-icon {
-        margin-inline-start: var(--cvicse-sidebar-popup-menu-icon-offset-inline-start) !important;
+        margin-inline-start: 0 !important;
         margin-inline-end: var(--cvicse-sidebar-popup-menu-icon-gap) !important;
       }
 
@@ -221,13 +224,13 @@ export const useStyles = createStyles(({ css, token }) => {
       .ant-menu-title-content {
         transition: none !important;
       }
-
-      ${createMenuStateStyles(true)}
     `,
     root: css`
       display: flex;
+      flex-shrink: 0;
       flex-direction: column;
-      border: 1px solid var(--cvicse-sidebar-border-color);
+      box-sizing: border-box;
+      border: var(--cvicse-sidebar-border-width) solid var(--cvicse-sidebar-border-color);
       border-radius: ${token.borderRadiusLG}px;
       background: var(--cvicse-sidebar-bg);
       transition:
@@ -249,35 +252,51 @@ export const useStyles = createStyles(({ css, token }) => {
       ${createMenuStateStyles(false)}
     `,
     header: css`
-      border-bottom: 1px solid var(--cvicse-sidebar-border-color);
+      border-bottom: var(--cvicse-sidebar-border-width) solid var(--cvicse-sidebar-border-color);
       min-height: var(--cvicse-sidebar-header-min-height);
-      padding: ${token.paddingSM}px ${token.paddingSM + 2}px;
+      padding-block: ${token.paddingSM}px;
+      padding-inline-start: ${token.paddingSM + 2}px;
+      padding-inline-end: ${token.paddingSM + 2}px;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      overflow: hidden;
+      transition:
+        padding-inline-start 200ms cubic-bezier(0.4, 0, 0.2, 1),
+        padding-inline-end 200ms cubic-bezier(0.4, 0, 0.2, 1);
     `,
     headerCollapsed: css`
-      padding-inline: ${token.paddingXS}px;
+      padding-inline-start: calc(
+        (
+            var(--cvicse-sidebar-collapsed-width) - var(--cvicse-sidebar-border-width) - var(
+                --cvicse-sidebar-border-width
+              ) - var(--cvicse-sidebar-header-icon-width)
+          ) /
+          2
+      );
+      padding-inline-end: ${token.paddingXS}px;
     `,
     headerInner: css`
       display: flex;
       align-items: center;
       justify-content: flex-start;
+      min-width: 0;
+      width: 100%;
       gap: ${token.marginSM}px;
       transition: gap 200ms cubic-bezier(0.4, 0, 0.2, 1);
     `,
     headerInnerCollapsed: css`
-      justify-content: center;
+      justify-content: flex-start;
       gap: 0;
     `,
     headerIcon: css`
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: var(--cvicse-sidebar-header-icon-size);
-      height: var(--cvicse-sidebar-header-icon-size);
+      width: var(--cvicse-sidebar-header-icon-width);
+      height: var(--cvicse-sidebar-header-icon-height);
       font-size: var(--cvicse-sidebar-header-icon-font-size);
-      flex: 0 0 auto;
+      flex: 0 0 var(--cvicse-sidebar-header-icon-width);
       color: var(--cvicse-sidebar-header-text);
     `,
     title: css`
@@ -309,35 +328,85 @@ export const useStyles = createStyles(({ css, token }) => {
       padding: ${token.paddingXS}px 0;
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
 
-      /* 禁用 Menu 内部的所有过渡动画 */
+      /* === 基础布局覆盖：禁用 antd Menu 自带的颜色/背景过渡，保留几何属性动画 === */
+      /* popup 场景（portal）与折叠态选择器互不命中，原因见折叠态注释 */
       && .ant-menu-item,
       && .ant-menu-submenu-title,
-      && .ant-menu-submenu-arrow,
-      && .ant-menu-title-content {
+      && .ant-menu-submenu-arrow {
         transition: none !important;
       }
 
-      /* 确保折叠状态立即生效 */
-      && .ant-menu-inline-collapsed {
-        width: 100% !important;
+      /* title-content 只做快速 opacity 淡出；宽度/flex 即时收起避免布局抖动 */
+      && .ant-menu-item .ant-menu-title-content,
+      && .ant-menu-submenu-title .ant-menu-title-content {
+        transition: opacity 120ms ease !important;
       }
-      && .ant-menu-inline-collapsed > .ant-menu-item,
-      && .ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
-        justify-content: center;
+
+      /* icon slot 独立过渡，不依赖父级 transition（transition 属性不可继承） */
+      && .ant-menu-item .ant-menu-item-icon,
+      && .ant-menu-submenu-title .ant-menu-item-icon {
+        transition:
+          margin-inline-start 200ms cubic-bezier(0.4, 0, 0.2, 1),
+          margin-inline-end 200ms cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* 主 sidebar 顶层 item 在展开/折叠都不吃 antd padding，横向位置只由 item margin 与 icon slot margin 控制。 */
+      && > .ant-menu.ant-menu-root.ant-menu-inline > .ant-menu-item,
+      && > .ant-menu.ant-menu-root.ant-menu-inline > .ant-menu-submenu > .ant-menu-submenu-title {
+        justify-content: flex-start;
+        margin-inline: var(--cvicse-sidebar-menu-item-margin-inline) !important;
+        width: calc(
+          100% - var(--cvicse-sidebar-menu-item-margin-inline) - var(
+              --cvicse-sidebar-menu-item-margin-inline
+            )
+        ) !important;
         padding-inline: 0 !important;
       }
-      && .ant-menu-inline-collapsed > .ant-menu-item .ant-menu-item-icon,
+
+      /* === 折叠态覆盖 ===
+         选择器包含 .ant-menu-inline-collapsed，该类在 portal 中不存在，
+         因此折叠态规则不会影响 popup 弹层，两者完全隔离。            */
+      && > .ant-menu.ant-menu-root.ant-menu-inline-collapsed {
+        width: 100% !important;
+      }
+
+      /* 折叠态保持 flex-start，不切换锚点；padding 与展开态一致，避免瞬时反向位移。 */
+      && > .ant-menu.ant-menu-root.ant-menu-inline-collapsed > .ant-menu-item,
       &&
-        .ant-menu-inline-collapsed
+        > .ant-menu.ant-menu-root.ant-menu-inline-collapsed
+        > .ant-menu-submenu
+        > .ant-menu-submenu-title {
+        justify-content: flex-start;
+        padding-inline: 0 !important;
+      }
+
+      /* 折叠态 icon 使用最终 collapsed width 作为固定目标，不跟随动画中的 item 宽度反向移动。 */
+      && > .ant-menu.ant-menu-root.ant-menu-inline-collapsed > .ant-menu-item .ant-menu-item-icon,
+      &&
+        > .ant-menu.ant-menu-root.ant-menu-inline-collapsed
         > .ant-menu-submenu
         > .ant-menu-submenu-title
         .ant-menu-item-icon {
-        margin-inline-start: 0 !important;
+        margin-inline-start: calc(
+          (
+              var(--cvicse-sidebar-collapsed-width) - var(--cvicse-sidebar-border-width) - var(
+                  --cvicse-sidebar-border-width
+                ) - var(--cvicse-sidebar-menu-item-margin-inline) - var(
+                  --cvicse-sidebar-menu-item-margin-inline
+                ) - var(--cvicse-sidebar-menu-icon-size)
+            ) /
+            2
+        ) !important;
         margin-inline-end: 0 !important;
       }
-      && .ant-menu-inline-collapsed > .ant-menu-item .ant-menu-title-content,
+
+      /* title-content 折叠态：宽度/flex 即时清零，opacity 由上面的 transition 处理 */
       &&
-        .ant-menu-inline-collapsed
+        > .ant-menu.ant-menu-root.ant-menu-inline-collapsed
+        > .ant-menu-item
+        .ant-menu-title-content,
+      &&
+        > .ant-menu.ant-menu-root.ant-menu-inline-collapsed
         > .ant-menu-submenu
         > .ant-menu-submenu-title
         .ant-menu-title-content {
@@ -348,10 +417,16 @@ export const useStyles = createStyles(({ css, token }) => {
         opacity: 0 !important;
         overflow: hidden !important;
       }
-    `,
-    menuWrapCollapsed: css`
-      padding-top: ${token.paddingXXS}px;
-      padding-bottom: ${token.paddingXXS}px;
+
+      /* prefers-reduced-motion：无障碍，关闭动效时直接跳到最终位置 */
+      @media (prefers-reduced-motion: reduce) {
+        && .ant-menu-item .ant-menu-item-icon,
+        && .ant-menu-submenu-title .ant-menu-item-icon,
+        && .ant-menu-item .ant-menu-title-content,
+        && .ant-menu-submenu-title .ant-menu-title-content {
+          transition: none !important;
+        }
+      }
     `,
     footer: css`
       min-height: var(--cvicse-sidebar-footer-min-height);
@@ -363,10 +438,20 @@ export const useStyles = createStyles(({ css, token }) => {
       padding-inline-start: var(--cvicse-sidebar-footer-padding-inline-start);
       transition: padding 200ms cubic-bezier(0.4, 0, 0.2, 1);
     `,
+    /* 折叠态 footer 保持 flex-start，与 menu item 策略一致，避免锚点突变。
+       用 padding-inline-start calc() 让 toggle button 视觉居中：
+       offset = (collapsed-width - border-width * 2 - toggle-size) / 2
+       transition: padding 已在 footer 基础规则里覆盖 padding-inline-start，无需额外声明。 */
     footerCollapsed: css`
       padding-inline: ${token.paddingXXS}px;
-      padding-inline-start: ${token.paddingXXS}px;
-      justify-content: center;
+      padding-inline-start: calc(
+        (
+            var(--cvicse-sidebar-collapsed-width) - var(--cvicse-sidebar-border-width) - var(
+                --cvicse-sidebar-border-width
+              ) - var(--cvicse-sidebar-footer-toggle-size)
+          ) /
+          2
+      );
     `,
     footerToggle: css`
       width: var(--cvicse-sidebar-footer-toggle-size);

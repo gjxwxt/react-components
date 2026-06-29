@@ -125,7 +125,20 @@ const sideBarDimensionsDetail = createObjectTypeDetail({
       name: 'headerIconSize',
       type: 'number | string',
       optional: true,
-      description: '顶部图标尺寸。',
+      description:
+        '顶部图标方形尺寸；未单独设置宽高时作为 headerIconWidth/headerIconHeight 的回退。',
+    },
+    {
+      name: 'headerIconWidth',
+      type: 'number | string',
+      optional: true,
+      description: '顶部图标宽度，适合横向品牌 Logo 单独控制比例。',
+    },
+    {
+      name: 'headerIconHeight',
+      type: 'number | string',
+      optional: true,
+      description: '顶部图标高度，适合横向品牌 Logo 单独控制比例。',
     },
     {
       name: 'headerIconFontSize',
@@ -611,6 +624,8 @@ export const DimensionCustomize: Story = {
       popupMenuIconGap: '0.625rem',
       popupPaddingInlineEnd: '0.875rem',
       submenuIndent: '1.75rem',
+      headerIconWidth: '1.5rem',
+      headerIconHeight: '1.5rem',
       footerPaddingInlineStart: '1rem',
       footerToggleSize: '2rem',
       footerToggleMinHeight: '2rem',
@@ -634,6 +649,8 @@ export const DimensionCustomize: Story = {
     popupMinInlineSize: '11rem',
     popupMenuIconGap: '0.625rem',
     submenuIndent: '1.75rem',
+    headerIconWidth: '1.5rem',
+    headerIconHeight: '1.5rem',
     footerPaddingInlineStart: '1rem',
   }}
 />`,

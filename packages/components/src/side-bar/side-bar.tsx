@@ -11,6 +11,7 @@ import { useStyles } from './style/index.js';
 
 const SIDE_BAR_RUNTIME_VARIABLES: Record<`--${string}`, string> = {
   '--cvicse-sidebar-bg': 'var(--cvicse-theme-sidebar-bg, var(--cvicse-color-primary, #1171ff))',
+  '--cvicse-sidebar-border-width': '1px',
   '--cvicse-sidebar-border-color':
     'var(--cvicse-theme-sidebar-border-color, var(--cvicse-color-primary, #1171ff))',
   '--cvicse-sidebar-header-text':
@@ -95,6 +96,7 @@ const SIDE_BAR_DIMENSION_DEFAULTS = {
   subMenuItemHeight: 36,
   menuFontSize: 14,
   subMenuFontSize: 13,
+  menuItemMarginInline: 4,
   menuIconSize: 16,
   menuIconFontSize: 14,
   menuIconOffsetInlineStart: 16,
@@ -106,6 +108,8 @@ const SIDE_BAR_DIMENSION_DEFAULTS = {
   popupPaddingInlineEnd: 12,
   submenuIndent: 32,
   headerIconSize: 20,
+  headerIconWidth: 20,
+  headerIconHeight: 20,
   headerIconFontSize: 16,
   titleFontSize: 14,
   titleMaxWidth: 156,
@@ -136,13 +140,16 @@ const getFirstSelectableKey = (items: NonNullable<MenuProps['items']>): string =
       continue;
     }
 
+    // 父菜单 disabled 时，跳过整个 submenu（包括其子项），disabled submenu 不可选中
+    if ('disabled' in item && item.disabled) continue;
+
     if ('children' in item && item.children?.length) {
       const childKey = getFirstSelectableKey(item.children);
       if (childKey) return childKey;
+      continue;
     }
 
-    if ('key' in item && item.key && !('disabled' in item && item.disabled))
-      return String(item.key);
+    if ('key' in item && item.key) return String(item.key);
   }
 
   return '';
@@ -159,12 +166,10 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
       continue;
     }
 
-    if (
-      'key' in item &&
-      item.key &&
-      String(item.key) === targetKey &&
-      !('disabled' in item && item.disabled)
-    ) {
+    // disabled submenu 整体跳过：其子项不应被视为可选中状态
+    if ('disabled' in item && item.disabled) continue;
+
+    if ('key' in item && item.key && String(item.key) === targetKey) {
       return true;
     }
 
@@ -196,6 +201,8 @@ export interface SideBarProps {
     popupPaddingInlineEnd?: CssLength;
     submenuIndent?: CssLength;
     headerIconSize?: CssLength;
+    headerIconWidth?: CssLength;
+    headerIconHeight?: CssLength;
     headerIconFontSize?: CssLength;
     titleFontSize?: CssLength;
     titleMaxWidth?: CssLength;
@@ -343,6 +350,9 @@ export const SideBar: React.FC<SideBarProps> = ({
         '--cvicse-sidebar-menu-sub-item-font-size':
           normalizeCssLength(dimensions?.subMenuFontSize) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.subMenuFontSize)!,
+        '--cvicse-sidebar-menu-item-margin-inline': normalizeCssLength(
+          SIDE_BAR_DIMENSION_DEFAULTS.menuItemMarginInline,
+        )!,
         '--cvicse-sidebar-menu-icon-size':
           normalizeCssLength(dimensions?.menuIconSize) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.menuIconSize)!,
@@ -376,6 +386,14 @@ export const SideBar: React.FC<SideBarProps> = ({
         '--cvicse-sidebar-header-icon-size':
           normalizeCssLength(dimensions?.headerIconSize) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconSize)!,
+        '--cvicse-sidebar-header-icon-width':
+          normalizeCssLength(dimensions?.headerIconWidth) ??
+          normalizeCssLength(dimensions?.headerIconSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconWidth)!,
+        '--cvicse-sidebar-header-icon-height':
+          normalizeCssLength(dimensions?.headerIconHeight) ??
+          normalizeCssLength(dimensions?.headerIconSize) ??
+          normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconHeight)!,
         '--cvicse-sidebar-header-icon-font-size':
           normalizeCssLength(dimensions?.headerIconFontSize) ??
           normalizeCssLength(SIDE_BAR_DIMENSION_DEFAULTS.headerIconFontSize)!,
@@ -491,6 +509,10 @@ export const SideBar: React.FC<SideBarProps> = ({
         {
           ...SIDE_BAR_RUNTIME_VARIABLES,
           ...dimensionCssVariables,
+          // 注入折叠/展开宽度 CSS 变量，供 icon 与 footer 等跨盒子几何补偿使用。
+          // 这两个变量描述"配置值"，与动态 width 属性互不干扰。
+          '--cvicse-sidebar-collapsed-width': normalizeCssLength(mergedCollapsedWidth),
+          '--cvicse-sidebar-expanded-width': normalizeCssLength(width),
           ...(style ?? {}),
           width: mergedCollapsed
             ? normalizeCssLength(mergedCollapsedWidth)
@@ -527,14 +549,7 @@ export const SideBar: React.FC<SideBarProps> = ({
         </div>
       ) : null}
 
-      <div
-        className={cx(
-          'cvicse-side-bar-menu',
-          styles.menuWrap,
-          mergedCollapsed && styles.menuWrapCollapsed,
-        )}
-        data-testid={menuTestId}
-      >
+      <div className={cx('cvicse-side-bar-menu', styles.menuWrap)} data-testid={menuTestId}>
         <ConfigProvider theme={menuThemeConfig}>
           <Menu
             mode="inline"

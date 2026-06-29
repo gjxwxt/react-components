@@ -744,6 +744,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const requestIdRef = React.useRef(0);
   const localDataProcessIdRef = React.useRef(0);
   const nextRequestReasonRef = React.useRef<ProTableDataLoadReason>('mount');
+  const skipNextEffectRequestRef = React.useRef(false);
   const hasLoadedLocalDataRef = React.useRef(false);
   const requestSelectionPayloadCacheRef = React.useRef(
     new Map<React.Key, ProTableSelectionPayload>(),
@@ -1187,6 +1188,10 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   React.useEffect(() => {
     if (!request) return;
     if (manualRequest && !hasManualTriggeredRef.current) return;
+    if (skipNextEffectRequestRef.current) {
+      skipNextEffectRequestRef.current = false;
+      return;
+    }
     void runRequest(current, pageSize, nextRequestReasonRef.current);
   }, [current, manualRequest, pageSize, request, requestParamKey, runRequest]);
 
@@ -1317,6 +1322,23 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     shouldCollectSelectionPayloads,
   ]);
   const visibleColumns = React.useMemo<TableColumnsType<T>>(() => {
+    // 将 ProTableResolvedColumn 递归转为 antd TableColumn，但不做可见性过滤。
+    // 用于处理分组列（children）：子列不受 mergedVisibleKeys 控制，跟随父列整体显隐。
+    const convertChildren = (items: ProTableResolvedColumn<T>[]): TableColumnsType<T> =>
+      items
+        .filter((item) => !item.hidden)
+        .map((item) => {
+          const { hidden: _hidden, ...tableColumn } = item;
+          return {
+            ...tableColumn,
+            key: item.key,
+            fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
+            children: item.children ? convertChildren(item.children) : undefined,
+            render: item.render as TableColumnsType<T>[number]['render'],
+          };
+        });
+
+    // 顶层列根据 mergedVisibleKeys 过滤；子列通过 convertChildren 整体转换，不再二次过滤。
     const mapColumns = (items: ProTableResolvedColumn<T>[]): TableColumnsType<T> =>
       sortColumnsByFixed(
         items
@@ -1327,7 +1349,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
               ...tableColumn,
               key: item.key,
               fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
-              children: item.children ? mapColumns(item.children) : undefined,
+              children: item.children ? convertChildren(item.children) : undefined,
               render: item.render as TableColumnsType<T>[number]['render'],
             };
           }),
@@ -1538,8 +1560,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       reset: async () => {
         hasManualTriggeredRef.current = true;
         nextRequestReasonRef.current = 'reset';
-        setCurrent(1);
-        await runRequest(1, pageSize, 'reset');
+        if (current === 1) {
+          // current 不变，setCurrent(1) 不会触发 effect，需要直接发请求。
+          await runRequest(1, pageSize, 'reset');
+        } else {
+          // 请求由 reset 直接等待，下一轮 current effect 只负责同步状态，避免双请求。
+          skipNextEffectRequestRef.current = true;
+          setCurrent(1);
+          await runRequest(1, pageSize, 'reset');
+        }
       },
       clearSelected: clearSelection,
     };

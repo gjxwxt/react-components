@@ -122,7 +122,9 @@ describe('SideBar', () => {
     fireEvent.click(toggleButton);
 
     expect(container).toHaveAttribute('data-collapsed', 'true');
-    expect(getComputedStyle(footer).justifyContent).toBe('center');
+    // 折叠态保持 flex-start，不再切换到 center；
+    // padding-inline-start 由 calc() 接管居中，此处验证 justify-content 不突变。
+    expect(getComputedStyle(footer).justifyContent).toBe('flex-start');
   });
 
   it('supports custom footer render', () => {
@@ -187,6 +189,32 @@ describe('SideBar', () => {
       'ant-menu-item-selected',
     );
     expect(screen.getByText('禁用工作台').closest('.ant-menu-item')).not.toHaveClass(
+      'ant-menu-item-selected',
+    );
+  });
+
+  it('does not select children of a disabled submenu as default selected key', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        dataTestid="sidebar"
+        items={[
+          {
+            key: 'disabled-workflow',
+            label: '禁用流程',
+            disabled: true,
+            children: [
+              { key: 'disabled-child-approval', label: '审批流程' },
+              { key: 'disabled-child-state', label: '状态机配置' },
+            ],
+          },
+          { key: 'assets', label: '资产中心' },
+        ]}
+      />,
+    );
+
+    // disabled submenu 下的子项不应被选中
+    expect(screen.getByText('资产中心').closest('.ant-menu-item')).toHaveClass(
       'ant-menu-item-selected',
     );
   });
@@ -272,11 +300,14 @@ describe('SideBar', () => {
           popupMenuIconGap: '0.8rem',
           popupPaddingInlineEnd: '1.2rem',
           footerPaddingInlineStart: '1.68rem',
+          headerIconWidth: '4.3125rem',
+          headerIconHeight: '1.5rem',
         }}
       />,
     );
 
     const container = screen.getByTestId('sidebar--container');
+    expect(container.getAttribute('style')).toContain('--cvicse-sidebar-border-width: 1px;');
     expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-font-size: 1.4rem;');
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-menu-sub-item-font-size: 1.3rem;',
@@ -284,6 +315,9 @@ describe('SideBar', () => {
     expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-item-height: 4rem;');
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-menu-sub-item-height: 3.6rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-menu-item-margin-inline: 4px;',
     );
     expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-icon-size: 1.4rem;');
     expect(container.getAttribute('style')).toContain('--cvicse-sidebar-menu-icon-gap: 1.2rem;');
@@ -307,6 +341,12 @@ describe('SideBar', () => {
     );
     expect(container.getAttribute('style')).toContain(
       '--cvicse-sidebar-footer-padding-inline-start: 1.68rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-header-icon-width: 4.3125rem;',
+    );
+    expect(container.getAttribute('style')).toContain(
+      '--cvicse-sidebar-header-icon-height: 1.5rem;',
     );
   });
 
@@ -382,18 +422,46 @@ describe('SideBar', () => {
     );
     expect(styleText).toContain('ant-menu-item-icon+span');
     expect(styleText).toContain('anticon+span');
+    expect(styleText).toContain('flex-shrink:0');
+    expect(styleText).toContain(
+      'border:var(--cvicse-sidebar-border-width)solidvar(--cvicse-sidebar-border-color)',
+    );
+    expect(styleText).toContain(
+      'border-bottom:var(--cvicse-sidebar-border-width)solidvar(--cvicse-sidebar-border-color)',
+    );
+    expect(styleText).toContain('justify-content:flex-start;overflow:hidden');
+    expect(styleText).toContain(
+      'padding-inline-start:calc((var(--cvicse-sidebar-collapsed-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-header-icon-width))/2)',
+    );
+    expect(styleText).toContain('width:var(--cvicse-sidebar-header-icon-width)');
+    expect(styleText).toContain('height:var(--cvicse-sidebar-header-icon-height)');
+    expect(styleText).toContain('flex:00var(--cvicse-sidebar-header-icon-width)');
+    expect(styleText).not.toContain('padding-top:4px');
     expect(styleText).toContain('margin-inline-start:0');
+    expect(styleText).toContain('>.ant-menu.ant-menu-root.ant-menu-inline>.ant-menu-item');
+    expect(styleText).toContain(
+      '>.ant-menu.ant-menu-root.ant-menu-inline-collapsed>.ant-menu-item',
+    );
+    expect(styleText).toContain('margin-inline:var(--cvicse-sidebar-menu-item-margin-inline)');
+    expect(styleText).toContain(
+      'width:calc(100%-var(--cvicse-sidebar-menu-item-margin-inline)-var(--cvicse-sidebar-menu-item-margin-inline))!important',
+    );
+    expect(styleText).toContain('padding-inline:0!important');
     expect(styleText).toContain('inline-size:max-content');
     expect(styleText).toContain('min-inline-size:var(--cvicse-sidebar-popup-min-inline-size)');
     expect(styleText).toContain('max-inline-size:var(--cvicse-sidebar-popup-max-inline-size)');
     expect(styleText).toContain(
-      'padding-inline:0var(--cvicse-sidebar-popup-padding-inline-end)!important',
+      'padding-inline:var(--cvicse-sidebar-popup-menu-icon-offset-inline-start)var(--cvicse-sidebar-popup-padding-inline-end)!important',
     );
-    expect(styleText).toContain(
-      'margin-inline-start:var(--cvicse-sidebar-popup-menu-icon-offset-inline-start)!important',
-    );
+    expect(styleText).toContain('margin-inline-start:0!important');
     expect(styleText).toContain(
       'margin-inline-end:var(--cvicse-sidebar-popup-menu-icon-gap)!important',
+    );
+    expect(styleText).toContain(
+      'margin-inline-start:calc((var(--cvicse-sidebar-collapsed-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-menu-item-margin-inline)-var(--cvicse-sidebar-menu-item-margin-inline)-var(--cvicse-sidebar-menu-icon-size))/2)!important',
+    );
+    expect(styleText).toContain(
+      'padding-inline-start:calc((var(--cvicse-sidebar-collapsed-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-border-width)-var(--cvicse-sidebar-footer-toggle-size))/2)',
     );
     expect(styleText).toContain('text-overflow:ellipsis!important');
   });

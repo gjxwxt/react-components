@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -773,13 +773,15 @@ describe('ProTable', () => {
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
     expect(screen.getByLabelText('名称')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
+        'ant-btn-loading',
+      );
     });
 
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
       target: { value: '任务A' },
     });
-    fireEvent.click(screen.getByTestId('search-form-submit--button'));
+    fireEvent.click(screen.getByTestId('pro-table-search-form-submit--button'));
 
     await waitFor(() => {
       expect(request).toHaveBeenLastCalledWith(
@@ -830,11 +832,13 @@ describe('ProTable', () => {
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
       target: { value: '任务A' },
     });
-    fireEvent.click(screen.getByTestId('search-form-submit--button'));
+    fireEvent.click(screen.getByTestId('pro-table-search-form-submit--button'));
 
     await waitFor(() => {
       expect(request).toHaveBeenCalledTimes(2);
-      expect(screen.getByTestId('search-form-submit--button')).toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).toHaveClass(
+        'ant-btn-loading',
+      );
     });
 
     resolveSecondRequest?.({
@@ -844,7 +848,9 @@ describe('ProTable', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
+        'ant-btn-loading',
+      );
     });
   });
 
@@ -1446,5 +1452,128 @@ describe('ProTable', () => {
       expect(screen.getByRole('columnheader', { name: '有效期' })).toBeInTheDocument();
       expect(screen.getAllByText('30天')).toHaveLength(2);
     });
+  });
+
+  it('shows all children columns when a grouped column is visible', async () => {
+    type GroupedRow = { id: string; firstName: string; lastName: string };
+    const groupedColumns = [
+      {
+        key: 'name',
+        title: '姓名',
+        children: [
+          { key: 'firstName', title: '名', dataIndex: 'firstName' as const },
+          { key: 'lastName', title: '姓', dataIndex: 'lastName' as const },
+        ],
+      },
+    ];
+    const groupedData: GroupedRow[] = [{ id: '1', firstName: '三', lastName: '张' }];
+
+    render(
+      <ProTable<GroupedRow>
+        columns={groupedColumns as never}
+        dataSource={groupedData}
+        options={false}
+      />,
+    );
+
+    // 父列 key='name' 可见，子列应全部渲染，不因子列 key 不在 mergedVisibleKeys 中而被过滤掉
+    expect(screen.getByRole('columnheader', { name: '名' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: '姓' })).toBeInTheDocument();
+    expect(screen.getByText('三')).toBeInTheDocument();
+    expect(screen.getByText('张')).toBeInTheDocument();
+  });
+
+  it('keeps hidden children columns hidden in a grouped column', async () => {
+    type GroupedRow = { id: string; firstName: string; middleName: string; lastName: string };
+    const groupedColumns = [
+      {
+        key: 'name',
+        title: '姓名',
+        children: [
+          { key: 'firstName', title: '名', dataIndex: 'firstName' as const },
+          { key: 'middleName', title: '中间名', dataIndex: 'middleName' as const, hidden: true },
+          { key: 'lastName', title: '姓', dataIndex: 'lastName' as const },
+        ],
+      },
+    ];
+    const groupedData: GroupedRow[] = [
+      { id: '1', firstName: '三', middleName: '中', lastName: '张' },
+    ];
+
+    render(
+      <ProTable<GroupedRow>
+        columns={groupedColumns as never}
+        dataSource={groupedData}
+        options={false}
+      />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: '名' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: '中间名' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: '姓' })).toBeInTheDocument();
+    expect(screen.queryByText('中')).not.toBeInTheDocument();
+  });
+
+  it('actionRef.reset triggers request exactly once even when current is not 1', async () => {
+    const request = vi.fn().mockResolvedValue({
+      data: dataSource,
+      total: dataSource.length,
+      success: true,
+    });
+    const actionRef: React.MutableRefObject<ProTableActionRef | undefined> = {
+      current: undefined,
+    };
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        actionRef={actionRef}
+        // 起始在第 2 页，reset 应回到第 1 页，但只触发一次请求
+        pagination={{ current: 2, pageSize: 10, total: 20 }}
+      />,
+    );
+
+    // 等初始请求稳定（mount 阶段可能因 runRequest 引用更新产生多次 effect）
+    await waitFor(() => {
+      expect(request).toHaveBeenCalled();
+    });
+    // 额外等待确保所有 effect 链跑完
+    await new Promise((r) => setTimeout(r, 50));
+
+    const callCountBeforeReset = request.mock.calls.length;
+    let resolveResetRequest!: (value: { data: DemoRow[]; total: number; success: boolean }) => void;
+    const resetRequest = new Promise<{
+      data: DemoRow[];
+      total: number;
+      success: boolean;
+    }>((resolve) => {
+      resolveResetRequest = resolve;
+    });
+    request.mockImplementationOnce(() => resetRequest);
+
+    const resetPromise = actionRef.current?.reset() ?? Promise.resolve();
+    let resetResolved = false;
+    void resetPromise.then(() => {
+      resetResolved = true;
+    });
+
+    await waitFor(() => {
+      // reset 只应在 callCountBeforeReset 基础上增加 1 次请求
+      expect(request).toHaveBeenCalledTimes(callCountBeforeReset + 1);
+    });
+    expect(resetResolved).toBe(false);
+
+    resolveResetRequest({
+      data: dataSource,
+      total: dataSource.length,
+      success: true,
+    });
+    await resetPromise;
+    expect(resetResolved).toBe(true);
+
+    // 最后一次调用应携带 current: 1
+    const lastCall = request.mock.calls[request.mock.calls.length - 1];
+    expect(lastCall[0]).toEqual(expect.objectContaining({ current: 1 }));
   });
 });

@@ -420,6 +420,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   // 统一与组件库其余组件的约定：显式传入 data-testid 时优先级最高。
   const testId = explicitDataTestid ?? dataTestid ?? 'search-form';
+  // 将 scope 前缀统一派生到内部子节点，避免多实例时 testid 碰撞。
+  const createScopedTestId = (suffix: string) => `${testId}-${suffix}`;
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const renderedFields = React.useMemo(() => fields.filter((field) => !field.hidden), [fields]);
@@ -489,18 +491,22 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     actionsAlign === 'right' ? styles.actionSpaceRight : styles.actionSpaceLeft,
   );
   const actionsNode = (
-    <Form.Item className={actionItemClassName} data-testid="search-form-actions">
+    <Form.Item className={actionItemClassName} data-testid={createScopedTestId('actions')}>
       <Space className={actionSpaceClassName}>
         <ProButton
           type="primary"
           htmlType="submit"
           icon={<SearchOutlined />}
           loading={loading}
-          dataTestid="search-form-submit"
+          dataTestid={createScopedTestId('submit')}
         >
           {locale.searchText}
         </ProButton>
-        <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
+        <ProButton
+          onClick={handleReset}
+          icon={<ReloadOutlined />}
+          dataTestid={createScopedTestId('reset')}
+        >
           {locale.resetText}
         </ProButton>
         {canToggleCollapse ? (
@@ -525,7 +531,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               />
             }
             iconPosition="end"
-            dataTestid="search-form-collapse-toggle"
+            dataTestid={createScopedTestId('collapse-toggle')}
           >
             {mergedCollapsed ? mergedExpandText : mergedCollapseText}
           </ProButton>
@@ -554,14 +560,14 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         onKeyDown={handleKeyDown}
         {...formProps}
         style={rootStyle}
-        data-testid="search-form-form"
+        data-testid={createScopedTestId('form')}
       >
         <div
           className={cx(
             styles.fieldsWrap,
             isColumnsMode ? styles.fieldsWrapColumns : styles.fieldsWrapFlex,
           )}
-          data-testid="search-form-fields"
+          data-testid={createScopedTestId('fields')}
           data-layout-mode={isColumnsMode ? 'columns' : 'flex'}
           style={
             isColumnsMode
@@ -600,7 +606,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               isColumnsMode ? styles.actionsWrapColumns : styles.actionsWrapFlex,
               actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft,
             )}
-            data-testid="search-form-actions-wrap"
+            data-testid={createScopedTestId('actions-wrap')}
             data-layout-role="actions"
           >
             {actionsNode}
