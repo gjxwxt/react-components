@@ -86,6 +86,64 @@
     'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
 
+  /* SideBar size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-sidebar-width: 220px;
+  /* antd inline-collapsed 80px + 1.6px border thickness */
+  --cvicse-sidebar-collapsed-width: 81.6px;
+  --cvicse-sidebar-border-radius: 8px;
+  --cvicse-sidebar-header-min-height: 52px;
+  --cvicse-sidebar-footer-min-height: 42px;
+  --cvicse-sidebar-header-padding-block: 8px;
+  --cvicse-sidebar-header-padding-inline-start: 10px;
+  --cvicse-sidebar-header-padding-inline-end: 10px;
+  --cvicse-sidebar-header-collapsed-padding-inline-end: 8px;
+  --cvicse-sidebar-header-content-gap: 8px;
+  --cvicse-sidebar-menu-padding-block: 8px;
+  --cvicse-sidebar-menu-item-height: 40px;
+  --cvicse-sidebar-menu-sub-item-height: 36px;
+  --cvicse-sidebar-menu-font-size: 14px;
+  --cvicse-sidebar-menu-sub-item-font-size: 13px;
+  --cvicse-sidebar-menu-item-margin-inline: 4px;
+  --cvicse-sidebar-menu-item-margin-block: 4px;
+  --cvicse-sidebar-menu-item-border-radius: 8px;
+  --cvicse-sidebar-menu-icon-size: 16px;
+  --cvicse-sidebar-menu-icon-font-size: 14px;
+  --cvicse-sidebar-menu-icon-offset-inline-start: 16px;
+  --cvicse-sidebar-menu-icon-gap: 12px;
+  --cvicse-sidebar-popup-min-inline-size: 176px;
+  --cvicse-sidebar-popup-max-inline-size: min(22rem, 240px, calc(100vw - 32px));
+  --cvicse-sidebar-popup-border-radius: 8px;
+  --cvicse-sidebar-popup-menu-item-border-radius: var(--cvicse-sidebar-menu-item-border-radius);
+  --cvicse-sidebar-popup-padding-block: 0px;
+  --cvicse-sidebar-popup-padding-inline: 0px;
+  --cvicse-sidebar-popup-menu-icon-offset-inline-start: 12px;
+  --cvicse-sidebar-popup-menu-icon-gap: 8px;
+  --cvicse-sidebar-popup-padding-inline-end: 12px;
+  --cvicse-sidebar-collapsed-tooltip-font-size: var(--cvicse-sidebar-menu-font-size);
+  --cvicse-sidebar-collapsed-tooltip-line-height: 20px;
+  --cvicse-sidebar-collapsed-tooltip-padding-block: 6px;
+  --cvicse-sidebar-collapsed-tooltip-padding-inline: 8px;
+  --cvicse-sidebar-collapsed-tooltip-max-inline-size: 240px;
+  --cvicse-sidebar-submenu-indent: 32px;
+  --cvicse-sidebar-submenu-arrow-inline-end: 16px;
+  --cvicse-sidebar-submenu-arrow-width: 10px;
+  --cvicse-sidebar-submenu-arrow-line-width: 6px;
+  --cvicse-sidebar-submenu-arrow-line-height: 1.5px;
+  --cvicse-sidebar-submenu-arrow-stroke-width: 2;
+  --cvicse-sidebar-header-icon-size: 20px;
+  --cvicse-sidebar-header-icon-width: var(--cvicse-sidebar-header-icon-size);
+  --cvicse-sidebar-header-icon-height: var(--cvicse-sidebar-header-icon-size);
+  --cvicse-sidebar-header-icon-font-size: 16px;
+  /* Collapsed-state icon dimensions; fall back to expanded icon size by default. */
+  --cvicse-sidebar-collapsed-icon-width: var(--cvicse-sidebar-header-icon-width, 20px);
+  --cvicse-sidebar-collapsed-icon-height: var(--cvicse-sidebar-header-icon-height, 20px);
+  --cvicse-sidebar-title-font-size: 14px;
+  --cvicse-sidebar-title-max-width: 156px;
+  --cvicse-sidebar-footer-padding-inline-start: 28px;
+  --cvicse-sidebar-footer-toggle-size: 24px;
+  --cvicse-sidebar-footer-toggle-min-height: 28px;
+  --cvicse-sidebar-footer-toggle-border-radius: 4px;
+
   /* Semantic theme tokens for composable components. */
   --cvicse-theme-sidebar-bg: var(--cvicse-color-primary, #1171ff);
   --cvicse-theme-sidebar-border-color: var(--cvicse-color-primary, #1171ff);
@@ -407,10 +465,7 @@ html body .ant-select-disabled .ant-select-arrow {
 }
 
 html body .ant-select-disabled.ant-select-multiple .ant-select-selection-item {
-  background: var(
-    --cvicse-pro-form-disabled-tag-bg,
-    var(--cvicse-pro-form-disabled-bg, #f0f5fa)
-  );
+  background: var(--cvicse-pro-form-disabled-tag-bg, var(--cvicse-pro-form-disabled-bg, #f0f5fa));
   border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
   -webkit-text-fill-color: var(--cvicse-pro-form-disabled-text, #c5cacf);
   color: var(--cvicse-pro-form-disabled-text, #c5cacf);

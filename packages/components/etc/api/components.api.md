@@ -1306,6 +1306,7 @@ export interface SideBarProps {
     'data-testid'?: string;
     className?: string;
     collapsed?: boolean;
+    collapsedIcon?: React_2.ReactNode;
     collapsedWidth?: CssLength;
     dataTestid?: string;
     defaultCollapsed?: boolean;
@@ -1314,31 +1315,60 @@ export interface SideBarProps {
     dimensions?: {
         headerMinHeight?: CssLength;
         footerMinHeight?: CssLength;
+        headerPaddingBlock?: CssLength;
+        headerPaddingInlineStart?: CssLength;
+        headerPaddingInlineEnd?: CssLength;
+        headerCollapsedPaddingInlineEnd?: CssLength;
+        headerContentGap?: CssLength;
+        borderRadius?: CssLength;
+        menuPaddingBlock?: CssLength;
         menuItemHeight?: CssLength;
         subMenuItemHeight?: CssLength;
         menuFontSize?: CssLength;
         subMenuFontSize?: CssLength;
+        menuItemBorderRadius?: CssLength;
         menuIconSize?: CssLength;
         menuIconFontSize?: CssLength;
         menuIconOffsetInlineStart?: CssLength;
         menuIconGap?: CssLength;
         popupMinInlineSize?: CssLength;
         popupMaxInlineSize?: CssLength;
+        popupBorderRadius?: CssLength;
+        popupMenuItemBorderRadius?: CssLength;
+        popupPaddingBlock?: CssLength;
+        popupPaddingInline?: CssLength;
         popupMenuIconOffsetInlineStart?: CssLength;
         popupMenuIconGap?: CssLength;
         popupPaddingInlineEnd?: CssLength;
+        collapsedTooltipFontSize?: CssLength;
+        collapsedTooltipLineHeight?: CssLength;
+        collapsedTooltipPaddingBlock?: CssLength;
+        collapsedTooltipPaddingInline?: CssLength;
+        collapsedTooltipMaxInlineSize?: CssLength;
         submenuIndent?: CssLength;
+        submenuArrowInlineEnd?: CssLength;
+        submenuArrowWidth?: CssLength;
+        submenuArrowLineWidth?: CssLength;
+        submenuArrowLineHeight?: CssLength;
         headerIconSize?: CssLength;
+        headerIconWidth?: CssLength;
+        headerIconHeight?: CssLength;
         headerIconFontSize?: CssLength;
+        collapsedIconWidth?: CssLength;
+        collapsedIconHeight?: CssLength;
         titleFontSize?: CssLength;
         titleMaxWidth?: CssLength;
         footerPaddingInlineStart?: CssLength;
         footerToggleSize?: CssLength;
         footerToggleMinHeight?: CssLength;
+        footerToggleBorderRadius?: CssLength;
     };
     footerRender?: (params: {
         collapsed: boolean;
         toggle: () => void;
+    }) => React_2.ReactNode;
+    headerContentRender?: (params: {
+        collapsed: boolean;
     }) => React_2.ReactNode;
     headerRender?: ((params: {
         collapsed: boolean;

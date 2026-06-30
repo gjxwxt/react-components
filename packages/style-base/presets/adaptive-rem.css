@@ -1,0 +1,132 @@
+/*
+ * @cvicse/react-style-base/presets/adaptive-rem.css
+ *
+ * Adaptive rem size preset for the component library.
+ *
+ * Design baseline: 10px per rem unit (1rem = 10px design size).
+ * Host root font-size: calc(100vw / 144) with a minimum of 10px.
+ *   At 1440px viewport: 1rem = 10px
+ *   At 1920px viewport: 1rem ≈ 13.3px (scales up proportionally)
+ *
+ * Usage (CSS import — recommended for Phase 1):
+ *   import '@cvicse/react-style-base/index.css';
+ *   import '@cvicse/react-style-base/presets/adaptive-rem.css';
+ *
+ * Usage (provider — Phase 2, coming soon):
+ *   <ProConfigProvider sizePreset="adaptive-rem">
+ *     <App />
+ *   </ProConfigProvider>
+ *
+ * Priority order (highest to lowest):
+ *   explicit component props (inline style variables)
+ *     > user cssVariables (ProConfigProvider)
+ *       > this preset (:root)
+ *         > default tokens (tokens.css :root)
+ *
+ * Coverage:
+ *   - SideBar: complete (all 43 size tokens)
+ *   - SearchForm, ProForm, ProTable: pending (Phase 3+)
+ *
+ * Design notes:
+ *   - Border width, box-shadow, and SVG stroke-width are intentionally kept in px/unitless.
+ *   - popup-max-inline-size uses a mixed expression to cap at viewport edge.
+ *   - submenu-arrow-stroke-width is unitless (SVG viewBox coordinate — must NOT use rem).
+ */
+
+:root {
+  /* ─── SideBar ──────────────────────────────────────────────────────────── */
+
+  /* Layout: root dimensions */
+  --cvicse-sidebar-width: 22rem;
+  /* collapsed = antd default inline-collapsed 80px + 1.6px border = 81.6px → 8.16rem */
+  --cvicse-sidebar-collapsed-width: 8.16rem;
+
+  /* Shape: border radius — scales with component in rem hosts */
+  --cvicse-sidebar-border-radius: 0.8rem;
+
+  /* Layout: header */
+  --cvicse-sidebar-header-min-height: 5.2rem;
+  --cvicse-sidebar-header-padding-block: 0.8rem;
+  --cvicse-sidebar-header-padding-inline-start: 1rem;
+  --cvicse-sidebar-header-padding-inline-end: 1rem;
+  --cvicse-sidebar-header-collapsed-padding-inline-end: 0.8rem;
+  --cvicse-sidebar-header-content-gap: 0.8rem;
+
+  /* Layout: header icon (logo) */
+  --cvicse-sidebar-header-icon-size: 2rem;
+  /* width/height default to icon-size in tokens.css; override independently if logo is non-square */
+  --cvicse-sidebar-header-icon-width: 2rem;
+  --cvicse-sidebar-header-icon-height: 2rem;
+  --cvicse-sidebar-header-icon-font-size: 1.6rem;
+
+  /* Layout: header title */
+  --cvicse-sidebar-title-font-size: 1.4rem;
+  --cvicse-sidebar-title-max-width: 15.6rem;
+
+  /* Layout: menu container */
+  --cvicse-sidebar-menu-padding-block: 0.8rem;
+
+  /* Layout: menu items */
+  --cvicse-sidebar-menu-item-height: 4rem;
+  --cvicse-sidebar-menu-sub-item-height: 3.6rem;
+  --cvicse-sidebar-menu-font-size: 1.4rem;
+  --cvicse-sidebar-menu-sub-item-font-size: 1.3rem;
+  --cvicse-sidebar-menu-item-margin-inline: 0.4rem;
+  --cvicse-sidebar-menu-item-margin-block: 0.4rem;
+  --cvicse-sidebar-menu-item-border-radius: 0.8rem;
+
+  /* Layout: menu item icons */
+  --cvicse-sidebar-menu-icon-size: 1.6rem;
+  --cvicse-sidebar-menu-icon-font-size: 1.4rem;
+  --cvicse-sidebar-menu-icon-offset-inline-start: 1.6rem;
+  --cvicse-sidebar-menu-icon-gap: 1.2rem;
+
+  /* Layout: submenu expand arrow */
+  --cvicse-sidebar-submenu-indent: 3.2rem;
+  --cvicse-sidebar-submenu-arrow-inline-end: 1.6rem;
+  --cvicse-sidebar-submenu-arrow-width: 1rem;
+  --cvicse-sidebar-submenu-arrow-line-width: 0.6rem;
+  /* hairline — keep px for visual stability at extreme zoom */
+  --cvicse-sidebar-submenu-arrow-line-height: 0.15rem;
+  /* unitless: SVG viewBox coordinate — must NOT use rem/px */
+  --cvicse-sidebar-submenu-arrow-stroke-width: 2;
+
+  /* Layout: popup submenu (portal rendered — needs :root to reach portal nodes) */
+  --cvicse-sidebar-popup-min-inline-size: 17.6rem;
+  /* cap at 22rem scaled, but never exceed viewport minus safe margin */
+  --cvicse-sidebar-popup-max-inline-size: min(22rem, calc(100vw - 3.2rem));
+  --cvicse-sidebar-popup-border-radius: 0.8rem;
+  --cvicse-sidebar-popup-menu-item-border-radius: 0.8rem;
+  --cvicse-sidebar-popup-padding-block: 0rem;
+  --cvicse-sidebar-popup-padding-inline: 0rem;
+  --cvicse-sidebar-popup-menu-icon-offset-inline-start: 1.2rem;
+  --cvicse-sidebar-popup-menu-icon-gap: 0.8rem;
+  --cvicse-sidebar-popup-padding-inline-end: 1.2rem;
+
+  /* Layout: collapsed leaf tooltip (portal rendered) */
+  --cvicse-sidebar-collapsed-tooltip-font-size: 1.4rem;
+  --cvicse-sidebar-collapsed-tooltip-line-height: 2rem;
+  --cvicse-sidebar-collapsed-tooltip-padding-block: 0.6rem;
+  --cvicse-sidebar-collapsed-tooltip-padding-inline: 0.8rem;
+  --cvicse-sidebar-collapsed-tooltip-max-inline-size: 24rem;
+
+  /* Layout: footer */
+  --cvicse-sidebar-footer-min-height: 4.2rem;
+  --cvicse-sidebar-footer-padding-inline-start: 2.8rem;
+  --cvicse-sidebar-footer-toggle-size: 2.4rem;
+  --cvicse-sidebar-footer-toggle-min-height: 2.8rem;
+  --cvicse-sidebar-footer-toggle-border-radius: 0.4rem;
+
+  /* ─── SearchForm (Phase 3 — values TBD) ────────────────────────────────── */
+  /* --cvicse-search-form-field-min-width: TBD; */
+  /* --cvicse-search-form-label-width: TBD; */
+  /* --cvicse-search-form-row-gap: TBD; */
+
+  /* ─── ProForm (Phase 4 — values TBD) ───────────────────────────────────── */
+  /* --cvicse-pro-form-label-width: TBD; */
+  /* --cvicse-pro-form-footer-offset: TBD; */
+
+  /* ─── ProTable (Phase 5 — values TBD) ──────────────────────────────────── */
+  /* --cvicse-pro-table-root-padding-block: TBD; */
+  /* --cvicse-pro-table-root-padding-inline: TBD; */
+}

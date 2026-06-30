@@ -10,7 +10,8 @@
     "normalize.css",
     "fonts.css",
     "fonts",
-    "scss"
+    "scss",
+    "presets"
   ],
   "publishConfig": {
     "access": "restricted",

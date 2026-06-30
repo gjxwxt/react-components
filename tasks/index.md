@@ -21,19 +21,21 @@
 
 ## 常见任务路由
 
-| 优先级 | 任务类型                       | 建议读取                                                                                                                          |
-| ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| P0     | 组件 API 或行为变更            | `docs/rules.md`、`docs/api-compatibility-boundaries.md`、相关组件源码/测试/story                                                  |
-| P0     | Storybook 示例或文档面板       | `docs/rules.md`、`docs/storybook-rules.md`                                                                                        |
-| P0     | 质量门禁、测试、类型检查       | `docs/quality-gates.md`、`docs/rules.md`                                                                                          |
-| P1     | 发布流程、脚本、CI、Nexus      | `docs/release-strategy.md`、`docs/scripts-guide.md`、`docs/GitLab-CI-Nexus-发布流程图与操作手册.md`、`docs/内网发布与接入指南.md` |
-| P1     | i18n / locale                  | `docs/i18n-guide.md`                                                                                                              |
-| P1     | 样式架构                       | `docs/组件库样式架构决策.md`、`docs/development-guidelines.md`                                                                    |
-| P1     | 图标资源                       | `docs/图标资源架构与决策.md`                                                                                                      |
-| P1     | 组件资产状态                   | `docs/组件资产总表.md`                                                                                                            |
-| P2     | 企业页面模板                   | `docs/enterprise-page-template-index.md`、`docs/template/*.md`                                                                    |
-| P2     | 试点接入和问题回写             | `docs/React16-Umi-antd5-试点接入专项任务清单.md`、`docs/试点问题回写机制.md`                                                      |
-| P2     | 组件库维护、路线图、业务方评估 | `docs/组件库维护指南.md`、`docs/组件库负责人30-60-90天路线图.md`、`docs/业务方接入视角组件库评估与迭代方向.md`                    |
+| 优先级 | 任务类型                       | 建议读取                                                                                                                                                                                    |
+| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0     | 组件 API 或行为变更            | `docs/rules.md`、`docs/api-compatibility-boundaries.md`、相关组件源码/测试/story                                                                                                            |
+| P0     | Storybook 示例或文档面板       | `docs/rules.md`、`docs/storybook-rules.md`                                                                                                                                                  |
+| P0     | 质量门禁、测试、类型检查       | `docs/quality-gates.md`、`docs/rules.md`                                                                                                                                                    |
+| P1     | 发布流程、脚本、CI、Nexus      | `docs/release-strategy.md`、`docs/scripts-guide.md`、`docs/GitLab-CI-Nexus-发布流程图与操作手册.md`、`docs/内网发布与接入指南.md`                                                           |
+| P1     | SonarQube 扫描接入与鉴权排障   | `docs/SonarQube-扫描接入与排障小结.md`、`docs/quality-gates.md`、`.gitlab-ci.yml`、`sonar-project.properties`                                                                               |
+| P1     | i18n / locale                  | `docs/i18n-guide.md`                                                                                                                                                                        |
+| P1     | 样式架构                       | `docs/组件库样式架构决策.md`、`docs/development-guidelines.md`、`docs/size-token-rem-adaptation-decision.md`                                                                                |
+| P1     | 尺寸 token / rem 宿主适配      | `docs/size-token-rem-adaptation-decision.md`、`tasks/size-token-rem-adaptation-plan.md`、`tasks/size-token-rem-adaptation-handoff.md`、`tasks/side-bar-size-token-rem-debugging-summary.md` |
+| P1     | 图标资源                       | `docs/图标资源架构与决策.md`                                                                                                                                                                |
+| P1     | 组件资产状态                   | `docs/组件资产总表.md`                                                                                                                                                                      |
+| P2     | 企业页面模板                   | `docs/enterprise-page-template-index.md`、`docs/template/*.md`                                                                                                                              |
+| P2     | 试点接入和问题回写             | `docs/React16-Umi-antd5-试点接入专项任务清单.md`、`docs/试点问题回写机制.md`                                                                                                                |
+| P2     | 组件库维护、路线图、业务方评估 | `docs/组件库维护指南.md`、`docs/组件库负责人30-60-90天路线图.md`、`docs/业务方接入视角组件库评估与迭代方向.md`                                                                              |
 
 ## 验证矩阵
 
