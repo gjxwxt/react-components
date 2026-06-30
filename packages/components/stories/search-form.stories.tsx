@@ -5,6 +5,7 @@ import { Alert, Space, Tag } from 'antd';
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProTable } from '../src/pro-table';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { SearchForm, type SearchFormRef } from '../src/search-form';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -735,5 +736,107 @@ return (
         ]}
       />
     );
+  },
+};
+
+/**
+ * 演示在注入 \`adaptive-rem\` preset（由宿主项目提供 CSS 变量）时，
+ * 弹性的 \`fieldMinWidth\`、\`fieldMaxWidth\` 等变量如何随 \`html\` 的 \`font-size\` 缩放。
+ * 此处用本地内联样式模拟 preset 注入的效果。
+ */
+const adaptiveRemSearchFormPreviewCssVariables = {
+  '--cvicse-search-form-field-min-width': '16rem',
+  '--cvicse-search-form-field-max-width': '32rem',
+  '--cvicse-search-form-actions-min-width': '17.6rem',
+  '--cvicse-search-form-row-gap': '2.4rem',
+  '--cvicse-search-form-column-gap': '3.2rem',
+  '--cvicse-search-form-padding': '2.4rem',
+  '--cvicse-search-form-action-space-gap': '1.2rem',
+  '--cvicse-search-form-toggle-padding-inline': '0.8rem',
+  '--cvicse-search-form-toggle-font-size': '1.4rem',
+};
+
+const AdaptiveRemPresetStory: React.FC = () => {
+  const [scale, setScale] = React.useState(10);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const previousFontSize = root.style.fontSize;
+    const previousMarker = root.getAttribute('data-cvicse-adaptive-rem-preview');
+
+    root.style.fontSize = `${scale}px`;
+    root.setAttribute('data-cvicse-adaptive-rem-preview', 'true');
+
+    return () => {
+      root.style.fontSize = previousFontSize;
+      if (previousMarker === null) {
+        root.removeAttribute('data-cvicse-adaptive-rem-preview');
+      } else {
+        root.setAttribute('data-cvicse-adaptive-rem-preview', previousMarker);
+      }
+    };
+  }, [scale]);
+
+  return (
+    <ProConfigProvider cssVariables={adaptiveRemSearchFormPreviewCssVariables}>
+      <div>
+        <div style={{ marginBottom: 16 }}>
+          <label>模拟根节点 font-size (1rem = {scale}px): </label>
+          <input
+            type="range"
+            min="8"
+            max="16"
+            value={scale}
+            onChange={(e) => setScale(Number(e.target.value))}
+            style={{ verticalAlign: 'middle', marginLeft: 8 }}
+          />
+        </div>
+        <div style={{ border: '1px solid #d4dce7', borderRadius: 8 }}>
+          <SearchForm
+            // 不传任何尺寸配置，让内部使用 CSS Fallback
+            collapsible
+            fields={[
+              { type: 'text', name: 'keyword', label: '任务名称', placeholder: '请输入' },
+              {
+                type: 'select',
+                name: 'status',
+                label: '状态',
+                placeholder: '请选择',
+                options: [{ value: '1', label: '运行中' }],
+              },
+              { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入' },
+              { type: 'date', name: 'date', label: '创建时间' },
+            ]}
+          />
+        </div>
+      </div>
+    </ProConfigProvider>
+  );
+};
+
+export const AdaptiveRemPresetSimulation: Story = {
+  name: 'REM 缩放模拟 (Preset 注入)',
+  args: { fields: [] },
+  render: () => <AdaptiveRemPresetStory />,
+  parameters: {
+    docs: {
+      source: {
+        code: `
+// 1. 宿主通过 css / Provider 注入了基于 rem 的 tokens：
+// :root {
+//   --cvicse-search-form-field-min-width: 16rem;
+//   --cvicse-search-form-row-gap: 2.4rem;
+//   ...
+// }
+
+// 2. SearchForm 什么宽度都不传，就会完美应用 rem 缩放
+<SearchForm
+  fields={[
+    { type: 'text', name: 'keyword', label: '任务名称' },
+    { type: 'select', name: 'status', label: '状态' },
+  ]}
+/>`,
+      },
+    },
   },
 };

@@ -1,43 +1,44 @@
 import { createStyles } from 'antd-style';
 
-export const useStyles = createStyles(({ css, token }) => ({
-  root: css`
-    --cvicse-search-form-columns: 1;
-    --cvicse-search-form-field-min-width: 160px;
-    --cvicse-search-form-field-max-width: 320px;
-    --cvicse-search-form-actions-min-width: 176px;
-    --cvicse-search-form-label-width: auto;
-    --cvicse-search-form-label-align: right;
-    --cvicse-search-form-label-justify: flex-end;
-    --cvicse-search-form-row-gap: ${token.marginLG}px;
-    --cvicse-search-form-column-gap: ${token.marginXL}px;
+export const useStyles = createStyles(({ css, token }) => {
+  const searchFormFieldMinWidth = 'var(--cvicse-search-form-field-min-width, 160px)';
+  const searchFormFieldMaxWidth = 'var(--cvicse-search-form-field-max-width, 320px)';
+  const searchFormActionsMinWidth = 'var(--cvicse-search-form-actions-min-width, 176px)';
+  const searchFormRowGap = `var(--cvicse-search-form-row-gap, ${token.marginLG}px)`;
+  const searchFormColumnGap = `var(--cvicse-search-form-column-gap, ${token.marginXL}px)`;
+  const searchFormPadding = `var(--cvicse-search-form-padding, ${token.paddingLG}px)`;
+  const searchFormActionSpaceGap = `var(--cvicse-search-form-action-space-gap, ${token.marginSM}px)`;
+  const searchFormTogglePaddingInline = `var(--cvicse-search-form-toggle-padding-inline, ${token.paddingXS}px)`;
+  const searchFormToggleFontSize = `var(--cvicse-search-form-toggle-font-size, ${token.fontSize}px)`;
 
-    padding: ${token.paddingLG}px;
+  return {
+    root: css`
+      padding: ${searchFormPadding};
 
-    .ant-form {
-      width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-start;
-      row-gap: var(--cvicse-search-form-row-gap);
-      column-gap: var(--cvicse-search-form-column-gap);
-    }
-  `,
+      .ant-form {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        row-gap: ${searchFormRowGap};
+        column-gap: ${searchFormColumnGap};
+      }
+    `,
   fieldsWrap: css`
     min-width: 0;
   `,
   fieldsWrapFlex: css`
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(var(--cvicse-search-form-field-min-width), 1fr));
-    gap: var(--cvicse-search-form-row-gap) var(--cvicse-search-form-column-gap);
+    grid-template-columns: repeat(auto-fit, minmax(${searchFormFieldMinWidth}, 1fr));
+    gap: ${searchFormRowGap} ${searchFormColumnGap};
     align-items: start;
   `,
   fieldsWrapColumns: css`
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(var(--cvicse-search-form-columns), minmax(0, 1fr));
-    gap: var(--cvicse-search-form-row-gap) var(--cvicse-search-form-column-gap);
+    grid-template-columns: repeat(var(--cvicse-search-form-columns, 1), minmax(0, 1fr));
+    gap: ${searchFormRowGap} ${searchFormColumnGap};
     align-items: start;
   `,
   fieldItem: css`
@@ -50,7 +51,7 @@ export const useStyles = createStyles(({ css, token }) => ({
 
     .ant-form-item-row {
       display: grid;
-      grid-template-columns: var(--cvicse-search-form-label-width) minmax(0, 1fr);
+      grid-template-columns: var(--cvicse-search-form-label-width, auto) minmax(0, 1fr);
       align-items: center;
       column-gap: 0;
       width: 100%;
@@ -60,13 +61,13 @@ export const useStyles = createStyles(({ css, token }) => ({
       width: auto;
       min-width: 0;
       padding: 0;
-      text-align: var(--cvicse-search-form-label-align);
+      text-align: var(--cvicse-search-form-label-align, right);
     }
 
     .ant-form-item-label > label {
       width: 100%;
       color: ${token.colorTextSecondary};
-      justify-content: var(--cvicse-search-form-label-justify);
+      justify-content: var(--cvicse-search-form-label-justify, flex-end);
       white-space: nowrap;
       text-align: inherit;
     }
@@ -89,7 +90,7 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   fieldItemFlex: css`
     width: 100%;
-    max-width: var(--cvicse-search-form-field-max-width);
+    max-width: ${searchFormFieldMaxWidth};
   `,
   fieldItemColumns: css`
     width: 100%;
@@ -110,7 +111,7 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   actionsWrapFlex: css`
     grid-column: auto / -1;
-    min-width: var(--cvicse-search-form-actions-min-width);
+    min-width: ${searchFormActionsMinWidth};
   `,
   actionsWrapColumns: css`
     grid-column: auto / -1;
@@ -147,7 +148,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     width: 100%;
 
     && {
-      gap: ${token.marginSM}px;
+      gap: ${searchFormActionSpaceGap};
     }
   `,
   actionSpaceLeft: css`
@@ -158,9 +159,9 @@ export const useStyles = createStyles(({ css, token }) => ({
   `,
   collapseToggle: css`
     && {
-      padding-inline: ${token.paddingXS}px;
+      padding-inline: ${searchFormTogglePaddingInline};
       color: ${token.colorPrimary};
-      font-size: ${token.fontSize}px;
+      font-size: ${searchFormToggleFontSize};
       white-space: nowrap;
 
       &:hover {
@@ -169,4 +170,5 @@ export const useStyles = createStyles(({ css, token }) => ({
       }
     }
   `,
-}));
+  };
+});

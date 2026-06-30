@@ -1262,11 +1262,11 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
     dataTestid?: string;
     defaultCollapsed?: boolean;
     expandText?: React_2.ReactNode;
-    fieldMaxWidth?: number;
-    fieldMinWidth?: number;
+    fieldMaxWidth?: number | string;
+    fieldMinWidth?: number | string;
     fields: SearchFormField[];
     labelAlign?: 'left' | 'center' | 'right';
-    labelWidth?: number | 'auto';
+    labelWidth?: number | string | 'auto';
     loading?: boolean;
     normalizeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
     onCollapsedChange?: (collapsed: boolean) => void;

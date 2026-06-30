@@ -17,11 +17,24 @@ import { useStyles } from './style/index.js';
 
 type SearchFormBuiltinFieldType = 'text' | 'select' | 'date' | 'dateRange';
 type SearchFormFieldType = SearchFormBuiltinFieldType | string;
-const SEARCH_FORM_FIELD_MIN_WIDTH = 160;
-const SEARCH_FORM_FIELD_MAX_WIDTH = 320;
-const SEARCH_FORM_ACTIONS_MIN_WIDTH = 176;
 // 补齐 AntD label 冒号及其右侧留白，保证输入控件起始线稳定对齐。
 const LABEL_SUFFIX_OFFSET = 12;
+
+const normalizeCssLength = (value: number | string | undefined): string | undefined => {
+  if (value === undefined) return undefined;
+  return typeof value === 'number' ? `${value}px` : value;
+};
+
+const setCssLengthVariable = (
+  styleObject: React.CSSProperties,
+  variableName: string,
+  value: number | string | undefined,
+) => {
+  const normalizedValue = normalizeCssLength(value);
+  if (normalizedValue !== undefined) {
+    (styleObject as Record<string, unknown>)[variableName] = normalizedValue;
+  }
+};
 
 export interface SearchFormFieldRenderContext {
   field: SearchFormField;
@@ -89,12 +102,18 @@ export interface SearchFormProps extends Omit<
   resetPageOnReset?: boolean;
   /** 操作按钮区的对齐方式（默认 right） */
   actionsAlign?: 'left' | 'right';
-  /** 弹性模式下字段最小宽度，默认 160 */
-  fieldMinWidth?: number;
-  /** 弹性模式下字段最大宽度，默认 320 */
-  fieldMaxWidth?: number;
-  /** 标签宽度，默认 auto */
-  labelWidth?: number | 'auto';
+  /** 弹性模式下字段最小宽度，未传时由 CSS 变量 --cvicse-search-form-field-min-width 决定 */
+  fieldMinWidth?: number | string;
+  /**
+   * 单个字段的最大宽度（超出后不再伸展）。
+   * 支持纯数字（默认 px）或带单位的字符串（如 '320px', '20rem'）。
+   */
+  fieldMaxWidth?: number | string;
+  /**
+   * 表单项 Label 的固定宽度。当设置为 `'auto'` 时，表单将自动测量同一层级中最长的 Label 宽度并对齐。
+   * 支持纯数字（默认 px）或带单位的字符串（如 '80px', '5em'）。
+   */
+  labelWidth?: number | string | 'auto';
   /** 标签文字对齐方式，默认 right */
   labelAlign?: 'left' | 'center' | 'right';
   /** 固定列模式，每行列数；传入后忽略 fieldMinWidth / fieldMaxWidth */
@@ -228,8 +247,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     resetPageOnSearch = true,
     resetPageOnReset = true,
     actionsAlign = 'right',
-    fieldMinWidth = SEARCH_FORM_FIELD_MIN_WIDTH,
-    fieldMaxWidth = SEARCH_FORM_FIELD_MAX_WIDTH,
+    fieldMinWidth,
+    fieldMaxWidth,
     labelWidth = 'auto',
     labelAlign = 'right',
     columns,
@@ -541,15 +560,23 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   );
   const rootStyle = {
     ...((formProps.style as React.CSSProperties | undefined) ?? {}),
-    ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
-    ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
-    ['--cvicse-search-form-actions-min-width' as string]: `${SEARCH_FORM_ACTIONS_MIN_WIDTH}px`,
-    ['--cvicse-search-form-label-width' as string]:
-      labelWidth === 'auto' ? (autoLabelWidth ? `${autoLabelWidth}px` : 'auto') : `${labelWidth}px`,
     ['--cvicse-search-form-label-align' as string]: labelAlign,
     ['--cvicse-search-form-label-justify' as string]:
       labelAlign === 'left' ? 'flex-start' : labelAlign === 'center' ? 'center' : 'flex-end',
   } as React.CSSProperties;
+
+  setCssLengthVariable(rootStyle, '--cvicse-search-form-field-min-width', fieldMinWidth);
+  setCssLengthVariable(rootStyle, '--cvicse-search-form-field-max-width', fieldMaxWidth);
+
+  if (labelWidth === 'auto') {
+    if (autoLabelWidth) {
+      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] = `${autoLabelWidth}px`;
+    } else {
+      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] = 'auto';
+    }
+  } else {
+    setCssLengthVariable(rootStyle, '--cvicse-search-form-label-width', labelWidth);
+  }
 
   return (
     <div ref={rootRef} className={mergedClassName} data-testid={testId}>
@@ -574,10 +601,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               ? ({
                   ['--cvicse-search-form-columns' as string]: String(normalizedColumns),
                 } as React.CSSProperties)
-              : ({
-                  ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
-                  ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
-                } as React.CSSProperties)
+              : undefined
           }
         >
           {fields

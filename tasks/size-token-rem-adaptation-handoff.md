@@ -103,12 +103,22 @@ Read in this order:
 
 ## 5. Next Implementation Step
 
-Phase 1 (`SideBar`) is complete and validated.
+Phase 1 (`SideBar`) is complete and validated. Phase 3 (`SearchForm`) has a staged
+implementation in review.
 
 Next steps:
 
-1. **Phase 2 (Provider and preset public entry)**: If the host projects need to dynamically switch size presets via React Context (e.g. `ProConfigProvider.sizePreset`), implement the variable injection logic. If CSS import (`@cvicse/react-style-base/presets/adaptive-rem.css`) is sufficient, this can be skipped or deferred.
-2. **Phase 3 (`SearchForm`)**: Begin rem adaptation for `SearchForm` following the exact same strategy (extract dimension defaults, move to CSS fallback/tokens, provide adaptive-rem mapping, write tests and stories).
+1. **Finish Phase 3 (`SearchForm`) review**: confirm staged code passes static
+   diff checks, targeted tests, typecheck, API check, and Storybook build. If
+   possible, validate SearchForm in a real host that uses adaptive root font-size.
+2. **Commit Phase 3 (`SearchForm`)** once review is green.
+3. **Phase 2 (Provider and preset public entry)**: If host projects need to
+   dynamically switch size presets via React Context (e.g.
+   `ProConfigProvider.sizePreset`), implement the variable injection logic. If CSS
+   import (`@cvicse/react-style-base/presets/adaptive-rem.css`) is sufficient, this
+   can remain deferred.
+4. **Phase 4 (`ProForm`)**: Start rem adaptation only after SearchForm is accepted,
+   following the same token/fallback strategy.
 
 ## 6. Acceptance Checklist for SideBar (✅ COMPLETED)
 
