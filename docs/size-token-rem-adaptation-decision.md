@@ -146,6 +146,11 @@ Provider example:
 </ProConfigProvider>
 ```
 
+`sizePreset="adaptive-rem"` uses the same size-token values as
+`@cvicse/react-style-base/presets/adaptive-rem.css`. Hosts that need a custom
+size scale can pass `sizePresets` and still use `cssVariables` for final
+per-variable overrides.
+
 Implementation rule:
 
 1. `ProConfigProvider` currently has no DOM wrapper. It renders `children` directly

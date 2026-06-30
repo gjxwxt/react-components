@@ -10,15 +10,18 @@
   - 新增 `collapsedIcon` / `headerContentRender` API 增强已完成。
   - 测试用例补全已完成（覆盖尺寸 fallback、新 API 等，全部 413 tests 通过）。
   - Storybook 已新增 `CollapsedIconDemo` 场景。
-- **尺寸 token / rem 宿主适配 (Phase 3 - SearchForm) 已进入提交前验证**：
+- **尺寸 token / rem 宿主适配 (Phase 3 - SearchForm) 已完成**：
   - SearchForm 已完成尺寸 token 化：字段最小/最大宽度、actions 最小宽度、padding、row/column gap、操作区 gap、折叠按钮字号/内边距均改为 CSS 变量 fallback。
   - `fieldMinWidth` / `fieldMaxWidth` / `labelWidth` 保持 `number -> px`，并新增字符串 CSS length 透传。
   - `adaptive-rem.css` 已补齐 SearchForm rem 映射，Storybook 已新增 rem preset 模拟示例。
   - 测试已覆盖默认不内联、显式 px、字符串单位、Provider cssVariables 注入和多实例覆盖隔离。
-  - 仍需提交前确认静态门禁、API baseline、Storybook build 与必要的真实宿主视觉验收。
-- **下一步计划 (Phase 2 & beyond)**：
-  - 先收口并提交 Phase 3 SearchForm。
-  - Phase 2: 实现 `ProConfigProvider.sizePreset`（如果需要通过 React Context 注入而非仅 CSS 引入）。
+  - 已提交：`e312f07 feat(search-form): add size token rem preset support`。
+- **尺寸 token / rem 宿主适配 (Phase 2 - Provider 动态注入) 正在收口**：
+  - 新增 `ProConfigProvider.sizePreset="adaptive-rem"`，通过既有 `<style data-cvicse-theme-vars>` 注入尺寸变量。
+  - 新增 `sizePresets` 支持业务追加/覆盖尺寸预设；`cssVariables` 仍保持最高优先级。
+  - Provider 内置 `adaptive-rem` 变量与 `@cvicse/react-style-base/presets/adaptive-rem.css` 对齐。
+  - 提交前需确认 API baseline、Provider 测试、类型检查、Storybook build 与静态 diff。
+- **下一步计划 (Phase 4+)**：
   - Phase 4+: 按照计划逐步推进 `ProForm`、`ProTable` 的 rem 适配。
 
 ## Review Notes

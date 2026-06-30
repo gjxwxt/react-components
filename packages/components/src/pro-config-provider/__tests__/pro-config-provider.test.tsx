@@ -115,4 +115,61 @@ describe('ProConfigProvider', () => {
     const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
     expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #123456;');
   });
+
+  it('injects built-in size preset variables by sizePreset', () => {
+    render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-sidebar-width: 22rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-sidebar-menu-item-height: 4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 16rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-search-form-row-gap: 2.4rem;');
+  });
+
+  it('merges theme preset, size preset, and user cssVariables in priority order', () => {
+    render(
+      <ProConfigProvider
+        themeKey="brand"
+        sizePreset="adaptive-rem"
+        cssVariables={{
+          '--cvicse-color-primary': '#123456',
+          '--cvicse-sidebar-width': '30rem',
+        }}
+      >
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-theme-sidebar-bg: #1171ff;');
+    expect(themeStyle?.textContent).toContain('--cvicse-color-primary: #123456;');
+    expect(themeStyle?.textContent).toContain('--cvicse-sidebar-width: 30rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 16rem;');
+  });
+
+  it('allows custom size presets', () => {
+    render(
+      <ProConfigProvider
+        sizePreset="compact"
+        sizePresets={{
+          compact: {
+            cssVariables: {
+              '--cvicse-sidebar-width': '18rem',
+              '--cvicse-search-form-field-min-width': '12rem',
+            },
+          },
+        }}
+      >
+        <div>provider-content</div>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-sidebar-width: 18rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 12rem;');
+  });
 });

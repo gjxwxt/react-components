@@ -47,6 +47,9 @@ import { useForm } from 'antd/es/form/Form.js';
 import { ValidateStatus } from 'antd/es/form/FormItem/index.js';
 
 // @public (undocumented)
+export type BuiltInProSizePresetKey = keyof typeof proSizePresets;
+
+// @public (undocumented)
 export type BuiltInProThemeKey = keyof typeof proThemePresets;
 
 // @public
@@ -332,6 +335,8 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
     componentRegistry?: ProComponentRegistry;
     cssVariables?: Record<`--${string}`, string | number>;
     locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
+    sizePreset?: ProSizePresetKey;
+    sizePresets?: Record<string, ProSizePreset>;
     styleProviderProps?: Omit<ComponentProps<typeof StyleProvider>, 'children'>;
     themeKey?: ProThemeKey;
     themePresets?: Record<string, ProThemePreset>;
@@ -682,6 +687,17 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
     readonly?: boolean;
     searchDebounce?: number;
 }
+
+// @public (undocumented)
+export interface ProSizePreset {
+    cssVariables: Record<`--${string}`, string | number>;
+}
+
+// @public (undocumented)
+export type ProSizePresetKey = BuiltInProSizePresetKey | (string & {});
+
+// @public (undocumented)
+export const proSizePresets: Record<'adaptive-rem', ProSizePreset>;
 
 // @public
 export interface ProStepItem extends Omit<StepProps, 'content'> {

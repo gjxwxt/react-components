@@ -1,0 +1,77 @@
+export interface ProSizePreset {
+  /** 与组件库约定的尺寸 CSS 变量 */
+  cssVariables: Record<`--${string}`, string | number>;
+}
+
+const adaptiveRemSizeVariables: Record<`--${string}`, string | number> = {
+  '--cvicse-sidebar-width': '22rem',
+  '--cvicse-sidebar-collapsed-width': '8.16rem',
+  '--cvicse-sidebar-border-radius': '0.8rem',
+  '--cvicse-sidebar-header-min-height': '5.2rem',
+  '--cvicse-sidebar-header-padding-block': '0.8rem',
+  '--cvicse-sidebar-header-padding-inline-start': '1rem',
+  '--cvicse-sidebar-header-padding-inline-end': '1rem',
+  '--cvicse-sidebar-header-collapsed-padding-inline-end': '0.8rem',
+  '--cvicse-sidebar-header-content-gap': '0.8rem',
+  '--cvicse-sidebar-header-icon-size': '2rem',
+  '--cvicse-sidebar-header-icon-width': '2rem',
+  '--cvicse-sidebar-header-icon-height': '2rem',
+  '--cvicse-sidebar-header-icon-font-size': '1.6rem',
+  '--cvicse-sidebar-title-font-size': '1.4rem',
+  '--cvicse-sidebar-title-max-width': '15.6rem',
+  '--cvicse-sidebar-menu-padding-block': '0.8rem',
+  '--cvicse-sidebar-menu-item-height': '4rem',
+  '--cvicse-sidebar-menu-sub-item-height': '3.6rem',
+  '--cvicse-sidebar-menu-font-size': '1.4rem',
+  '--cvicse-sidebar-menu-sub-item-font-size': '1.3rem',
+  '--cvicse-sidebar-menu-item-margin-inline': '0.4rem',
+  '--cvicse-sidebar-menu-item-margin-block': '0.4rem',
+  '--cvicse-sidebar-menu-item-border-radius': '0.8rem',
+  '--cvicse-sidebar-menu-icon-size': '1.6rem',
+  '--cvicse-sidebar-menu-icon-font-size': '1.4rem',
+  '--cvicse-sidebar-menu-icon-offset-inline-start': '1.6rem',
+  '--cvicse-sidebar-menu-icon-gap': '1.2rem',
+  '--cvicse-sidebar-submenu-indent': '3.2rem',
+  '--cvicse-sidebar-submenu-arrow-inline-end': '1.6rem',
+  '--cvicse-sidebar-submenu-arrow-width': '1rem',
+  '--cvicse-sidebar-submenu-arrow-line-width': '0.6rem',
+  '--cvicse-sidebar-submenu-arrow-line-height': '0.15rem',
+  '--cvicse-sidebar-submenu-arrow-stroke-width': 2,
+  '--cvicse-sidebar-popup-min-inline-size': '17.6rem',
+  '--cvicse-sidebar-popup-max-inline-size': 'min(22rem, calc(100vw - 3.2rem))',
+  '--cvicse-sidebar-popup-border-radius': '0.8rem',
+  '--cvicse-sidebar-popup-menu-item-border-radius': '0.8rem',
+  '--cvicse-sidebar-popup-padding-block': '0rem',
+  '--cvicse-sidebar-popup-padding-inline': '0rem',
+  '--cvicse-sidebar-popup-menu-icon-offset-inline-start': '1.2rem',
+  '--cvicse-sidebar-popup-menu-icon-gap': '0.8rem',
+  '--cvicse-sidebar-popup-padding-inline-end': '1.2rem',
+  '--cvicse-sidebar-collapsed-tooltip-font-size': '1.4rem',
+  '--cvicse-sidebar-collapsed-tooltip-line-height': '2rem',
+  '--cvicse-sidebar-collapsed-tooltip-padding-block': '0.6rem',
+  '--cvicse-sidebar-collapsed-tooltip-padding-inline': '0.8rem',
+  '--cvicse-sidebar-collapsed-tooltip-max-inline-size': '24rem',
+  '--cvicse-sidebar-footer-min-height': '4.2rem',
+  '--cvicse-sidebar-footer-padding-inline-start': '2.8rem',
+  '--cvicse-sidebar-footer-toggle-size': '2.4rem',
+  '--cvicse-sidebar-footer-toggle-min-height': '2.8rem',
+  '--cvicse-sidebar-footer-toggle-border-radius': '0.4rem',
+  '--cvicse-search-form-field-min-width': '16rem',
+  '--cvicse-search-form-field-max-width': '32rem',
+  '--cvicse-search-form-actions-min-width': '17.6rem',
+  '--cvicse-search-form-row-gap': '2.4rem',
+  '--cvicse-search-form-column-gap': '3.2rem',
+  '--cvicse-search-form-padding': '2.4rem',
+  '--cvicse-search-form-action-space-gap': '1.2rem',
+  '--cvicse-search-form-toggle-padding-inline': '0.8rem',
+  '--cvicse-search-form-toggle-font-size': '1.4rem',
+};
+
+export const proSizePresets: Record<'adaptive-rem', ProSizePreset> = {
+  'adaptive-rem': {
+    cssVariables: adaptiveRemSizeVariables,
+  },
+};
+
+export type BuiltInProSizePresetKey = keyof typeof proSizePresets;
+export type ProSizePresetKey = BuiltInProSizePresetKey | (string & {});

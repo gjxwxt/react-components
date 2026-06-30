@@ -9,6 +9,11 @@ import { zhCN, localeMap, type ProLocaleKey } from '../locale/index.js';
 import { ProComponentsConfigContext, type ProComponentRegistry } from './context.js';
 import { runProviderPreflightChecks } from './preflight.js';
 import { proThemePresets, type ProThemeKey, type ProThemePreset } from './theme-presets.js';
+import {
+  proSizePresets,
+  type ProSizePreset,
+  type ProSizePresetKey,
+} from './size-presets.js';
 
 export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'locale'> {
   /** 透传给 antd-style StyleProvider 的全局样式属性配置 */
@@ -44,6 +49,10 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
   themeKey?: ProThemeKey;
   /** 主题预置表，业务可覆盖或追加主题 */
   themePresets?: Record<string, ProThemePreset>;
+  /** 当前尺寸预设 key，例如 adaptive-rem */
+  sizePreset?: ProSizePresetKey;
+  /** 尺寸预置表，业务可覆盖或追加尺寸变量集合 */
+  sizePresets?: Record<string, ProSizePreset>;
 }
 
 const serializeCssVariables = (cssVariables?: ProConfigProviderProps['cssVariables']) => {
@@ -93,6 +102,8 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   theme,
   themeKey,
   themePresets,
+  sizePreset,
+  sizePresets,
   ...rest
 }) => {
   // 解析 locale，如果是字符串则映射到内置对象，否则保持原样（对象或 undefined）
@@ -114,6 +125,11 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
     [themePresets],
   );
   const activePreset = themeKey ? presetMap[String(themeKey)] : undefined;
+  const sizePresetMap = React.useMemo<Record<string, ProSizePreset>>(
+    () => ({ ...proSizePresets, ...(sizePresets ?? {}) }),
+    [sizePresets],
+  );
+  const activeSizePreset = sizePreset ? sizePresetMap[String(sizePreset)] : undefined;
   const mergedTheme = React.useMemo(
     () => mergeThemeConfig(activePreset?.theme, theme),
     [activePreset?.theme, theme],
@@ -121,9 +137,10 @@ export const ProConfigProvider: React.FC<ProConfigProviderProps> = ({
   const mergedCssVariables = React.useMemo(
     () => ({
       ...(activePreset?.cssVariables ?? {}),
+      ...(activeSizePreset?.cssVariables ?? {}),
       ...(cssVariables ?? {}),
     }),
-    [activePreset?.cssVariables, cssVariables],
+    [activePreset?.cssVariables, activeSizePreset?.cssVariables, cssVariables],
   );
   const globalCssVariablesText = React.useMemo(
     () => serializeCssVariables(mergedCssVariables),

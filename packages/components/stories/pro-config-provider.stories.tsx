@@ -6,6 +6,7 @@ import { ProAlert } from '../src/pro-alert';
 import { ProButton } from '../src/pro-button';
 import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProForm, type ProFormField } from '../src/pro-form';
+import { SearchForm } from '../src/search-form';
 import { createObjectTypeDetail } from './story-type-detail';
 
 const proConfigProviderPropsDetail = createObjectTypeDetail({
@@ -22,6 +23,18 @@ const proConfigProviderPropsDetail = createObjectTypeDetail({
       type: 'Record<string, ProThemePreset>',
       optional: true,
       description: '主题预置表，业务可覆盖或追加自定义主题',
+    },
+    {
+      name: 'sizePreset',
+      type: "'adaptive-rem'",
+      optional: true,
+      description: '当前尺寸预设标识，用于一次性注入组件库尺寸 CSS 变量',
+    },
+    {
+      name: 'sizePresets',
+      type: 'Record<string, ProSizePreset>',
+      optional: true,
+      description: '尺寸预置表，业务可覆盖或追加自定义尺寸变量集合',
     },
     {
       name: 'locale',
@@ -53,7 +66,7 @@ const proConfigProviderPropsDetail = createObjectTypeDetail({
     '局部包裹更适合子应用隔离或 Storybook 演示场景，而不是在页面内分散挂载。',
   ],
   example: [
-    '<ProConfigProvider locale="zh-CN" themeKey="brand">',
+    '<ProConfigProvider locale="zh-CN" themeKey="brand" sizePreset="adaptive-rem">',
     '  <App />',
     '</ProConfigProvider>',
   ],
@@ -120,6 +133,21 @@ const OwnerPickerInput: React.FC<React.ComponentProps<typeof Input>> = (props) =
   return <Input {...props} />;
 };
 
+const sizePresetFields = [
+  { type: 'text', name: 'keyword', label: '任务名称', placeholder: '请输入' },
+  {
+    type: 'select',
+    name: 'status',
+    label: '状态',
+    placeholder: '请选择',
+    options: [
+      { value: 'running', label: '运行中' },
+      { value: 'done', label: '已完成' },
+    ],
+  },
+  { type: 'date', name: 'createdAt', label: '创建时间' },
+];
+
 const rootBootstrapCode = `
 import '@cvicse/react-style-base/index.css';
 
@@ -134,6 +162,7 @@ export function AppRoot() {
     <ProConfigProvider
       locale="zh-CN"
       themeKey="brand"
+      sizePreset="adaptive-rem"
       cssVariables={{ '--cvicse-theme-navigation-bg': '#10243f' }}
       componentRegistry={componentRegistry}
     >
@@ -199,6 +228,15 @@ const meta = {
     },
     theme: { control: false },
     cssVariables: { control: false },
+    sizePreset: {
+      control: 'select',
+      options: ['adaptive-rem'],
+      description: '尺寸预设，用于注入组件库尺寸 CSS 变量',
+    },
+    sizePresets: {
+      control: false,
+      description: '自定义尺寸预设表',
+    },
   },
 } satisfies Meta<typeof ProConfigProvider>;
 
@@ -269,6 +307,7 @@ export const 标准接入骨架: Story = {
       <ProConfigProvider
         locale="zh-CN"
         themeKey="brand"
+        sizePreset="adaptive-rem"
         cssVariables={{ '--cvicse-theme-navigation-bg': '#10243f' }}
         componentRegistry={{ 'owner-picker': OwnerPickerInput }}
       >
@@ -414,6 +453,53 @@ const [theme, setTheme] = useState('light');
 <ProConfigProvider themeKey={theme}>
   {/* 业务建议优先覆写语义层变量 */}
   {/* cssVariables={{ '--cvicse-theme-navigation-bg': '#0f1f35' }} */}
+  <App />
+</ProConfigProvider>`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => {
+    const [enabled, setEnabled] = useState(true);
+
+    return (
+      <div style={{ display: 'grid', gap: 24 }}>
+        <Radio.Group
+          value={enabled ? 'adaptive-rem' : 'default'}
+          onChange={(e) => setEnabled(e.target.value === 'adaptive-rem')}
+        >
+          <Radio.Button value="default">默认 px token</Radio.Button>
+          <Radio.Button value="adaptive-rem">adaptive-rem</Radio.Button>
+        </Radio.Group>
+
+        <ProConfigProvider sizePreset={enabled ? 'adaptive-rem' : undefined}>
+          <CardWrapper title="SearchForm 尺寸预设预览">
+            <SearchForm fields={sizePresetFields} collapsible />
+          </CardWrapper>
+        </ProConfigProvider>
+      </div>
+    );
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`sizePreset="adaptive-rem"` 会通过 Provider 注入与 CSS preset 同源的尺寸变量。它不新增 DOM wrapper，也不修改 `document.documentElement`，用户仍可通过 `cssVariables` 覆盖局部变量。',
+      },
+      source: {
+        code: `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <App />
+</ProConfigProvider>
+
+// 用户变量优先级更高
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{ '--cvicse-sidebar-width': '24rem' }}
+>
   <App />
 </ProConfigProvider>`,
       },
