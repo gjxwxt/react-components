@@ -128,6 +128,8 @@ describe('ProConfigProvider', () => {
     expect(themeStyle?.textContent).toContain('--cvicse-sidebar-menu-item-height: 4rem;');
     expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 16rem;');
     expect(themeStyle?.textContent).toContain('--cvicse-search-form-row-gap: 2.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-form-label-width: 14rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-form-row-gap: 0.8rem;');
   });
 
   it('merges theme preset, size preset, and user cssVariables in priority order', () => {

@@ -155,6 +155,17 @@
   --cvicse-search-form-toggle-padding-inline: 8px;
   --cvicse-search-form-toggle-font-size: 14px;
 
+  /* ProForm size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-pro-form-label-width: 140px;
+  --cvicse-pro-form-footer-offset: var(--cvicse-pro-form-label-width);
+  --cvicse-pro-form-label-tooltip-gap: 4px;
+  --cvicse-pro-form-error-font-size: 12px;
+  --cvicse-pro-form-small-font-size: 12px;
+  --cvicse-pro-form-row-gap: 8px;
+  --cvicse-pro-form-column-gap: 16px;
+  --cvicse-pro-form-readonly-min-height: 32px;
+  --cvicse-pro-form-footer-button-gap: 8px;
+
   /* Semantic theme tokens for composable components. */
   --cvicse-theme-sidebar-bg: var(--cvicse-color-primary, #1171ff);
   --cvicse-theme-sidebar-border-color: var(--cvicse-color-primary, #1171ff);

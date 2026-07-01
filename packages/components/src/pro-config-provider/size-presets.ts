@@ -65,6 +65,15 @@ const adaptiveRemSizeVariables: Record<`--${string}`, string | number> = {
   '--cvicse-search-form-action-space-gap': '1.2rem',
   '--cvicse-search-form-toggle-padding-inline': '0.8rem',
   '--cvicse-search-form-toggle-font-size': '1.4rem',
+  '--cvicse-pro-form-label-width': '14rem',
+  '--cvicse-pro-form-footer-offset': 'var(--cvicse-pro-form-label-width)',
+  '--cvicse-pro-form-label-tooltip-gap': '0.4rem',
+  '--cvicse-pro-form-error-font-size': '1.2rem',
+  '--cvicse-pro-form-small-font-size': '1.2rem',
+  '--cvicse-pro-form-row-gap': '0.8rem',
+  '--cvicse-pro-form-column-gap': '1.6rem',
+  '--cvicse-pro-form-readonly-min-height': '3.2rem',
+  '--cvicse-pro-form-footer-button-gap': '0.8rem',
 };
 
 export const proSizePresets: Record<'adaptive-rem', ProSizePreset> = {

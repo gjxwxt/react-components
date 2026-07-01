@@ -1,6 +1,6 @@
 # Size Token and Rem Adaptation Plan
 
-Updated: 2026-06-30
+Updated: 2026-07-01
 
 ## 1. Objective
 
@@ -132,6 +132,8 @@ Acceptance:
 2. Explicit `labelWidth` and antd form layout props continue to work.
 3. Rem preset scales component-owned layout without changing form semantics.
 4. Popup / portal field controls are validated under the same preset.
+5. Numeric `labelWidth` continues to resolve to px; string CSS lengths such as
+   `14rem` pass through unchanged and are mirrored to footer offset variables.
 
 ### Phase 5: ProTable
 

@@ -12,7 +12,7 @@
  *   import '@cvicse/react-style-base/index.css';
  *   import '@cvicse/react-style-base/presets/adaptive-rem.css';
  *
- * Usage (provider — Phase 2, coming soon):
+ * Usage (provider):
  *   <ProConfigProvider sizePreset="adaptive-rem">
  *     <App />
  *   </ProConfigProvider>
@@ -24,8 +24,8 @@
  *         > default tokens (tokens.css :root)
  *
  * Coverage:
- *   - SideBar, SearchForm: complete
- *   - ProForm, ProTable: pending (Phase 4+)
+ *   - SideBar, SearchForm, ProForm: complete
+ *   - ProTable: pending (Phase 5)
  *
  * Design notes:
  *   - Border width, box-shadow, and SVG stroke-width are intentionally kept in px/unitless.
@@ -128,9 +128,16 @@
   --cvicse-search-form-toggle-padding-inline: 0.8rem;
   --cvicse-search-form-toggle-font-size: 1.4rem;
 
-  /* ─── ProForm (Phase 4 — values TBD) ───────────────────────────────────── */
-  /* --cvicse-pro-form-label-width: TBD; */
-  /* --cvicse-pro-form-footer-offset: TBD; */
+  /* ─── ProForm (Phase 4) ────────────────────────────────────────────────── */
+  --cvicse-pro-form-label-width: 14rem;
+  --cvicse-pro-form-footer-offset: var(--cvicse-pro-form-label-width);
+  --cvicse-pro-form-label-tooltip-gap: 0.4rem;
+  --cvicse-pro-form-error-font-size: 1.2rem;
+  --cvicse-pro-form-small-font-size: 1.2rem;
+  --cvicse-pro-form-row-gap: 0.8rem;
+  --cvicse-pro-form-column-gap: 1.6rem;
+  --cvicse-pro-form-readonly-min-height: 3.2rem;
+  --cvicse-pro-form-footer-button-gap: 0.8rem;
 
   /* ─── ProTable (Phase 5 — values TBD) ──────────────────────────────────── */
   /* --cvicse-pro-table-root-padding-block: TBD; */

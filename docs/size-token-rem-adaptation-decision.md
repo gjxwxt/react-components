@@ -123,6 +123,9 @@ Recommended layers:
    - `--cvicse-sidebar-collapsed-width`
    - `--cvicse-sidebar-menu-item-height`
    - `--cvicse-search-form-field-min-width`
+   - `--cvicse-pro-form-row-gap`
+   - `--cvicse-pro-form-label-width`
+   - `--cvicse-pro-form-footer-button-gap`
 3. Component internal consumption:
    - component styles read variables and provide safe fallback values.
 
@@ -221,6 +224,9 @@ the target structure or when a composite component owns additional layout.
 4. Size presets override default tokens.
 5. Local `style` CSS variables override preset values for one component instance.
 6. Borders, shadows, focus outlines, and hairline values may stay in px for visual stability.
+7. `ProForm.labelWidth` follows the same explicit length rule: numbers stay px, while
+   strings such as `14rem` pass through unchanged. The adaptive preset covers the
+   default variable values, but it must not reinterpret explicit numeric props.
 
 ## 7. Risks and Mitigations
 

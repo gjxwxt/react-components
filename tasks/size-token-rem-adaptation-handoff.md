@@ -103,20 +103,19 @@ Read in this order:
 
 ## 5. Next Implementation Step
 
-Phase 1 (`SideBar`) is complete and validated. Phase 3 (`SearchForm`) is complete
-and committed. Phase 2 (`ProConfigProvider.sizePreset`) has an implementation in
-review.
+Phase 1 (`SideBar`), Phase 2 (`ProConfigProvider.sizePreset`), and Phase 3
+(`SearchForm`) are complete and committed. Phase 4 (`ProForm`) is implemented and
+locally validated.
 
 Next steps:
 
-1. **Finish Phase 2 (`ProConfigProvider.sizePreset`) review**: confirm the built-in
-   Provider `adaptive-rem` map matches `@cvicse/react-style-base/presets/adaptive-rem.css`,
-   user `cssVariables` override preset variables, and no Provider DOM wrapper or
-   `document.documentElement` mutation is introduced.
-2. **Commit Phase 2** once static checks, Provider tests, typecheck, API check, and
-   Storybook build are green.
-3. **Phase 4 (`ProForm`)**: Start rem adaptation only after Provider preset review
-   is accepted, following the same token/fallback strategy.
+1. **Commit Phase 4 (`ProForm`)**: component-owned layout tokens are present in
+   `tokens.css`, `adaptive-rem.css`, and the Provider built-in `adaptive-rem` map.
+   Numeric `labelWidth` still resolves to px, while string CSS lengths pass through
+   unchanged.
+2. **Phase 5 (`ProTable`)**: Start rem adaptation after ProForm is accepted,
+   following the same token/fallback strategy and treating table popovers/dropdowns
+   as separate portal render trees.
 
 ## 6. Acceptance Checklist for SideBar (✅ COMPLETED)
 

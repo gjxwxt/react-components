@@ -759,6 +759,76 @@ return (
   },
 };
 
+export const AdaptiveRemPreset: Story = {
+  name: 'adaptive-rem 尺寸预设',
+  args: { fields: [] },
+  render: () => (
+    <ProConfigProvider sizePreset="adaptive-rem">
+      <div style={{ display: 'grid', gap: '1.2rem' }}>
+        <ProForm
+          labelWidth="14rem"
+          columns={2}
+          initialValues={{
+            name: '流程审批',
+            owner: '陈舟',
+            status: 'processing',
+            readonlySummary: '审批节点已同步',
+          }}
+          fields={[
+            {
+              key: 'name',
+              label: '任务名称',
+              type: 'input',
+              placeholder: '请输入任务名称',
+              tooltip: '用于展示任务主标题',
+            },
+            { key: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+            {
+              key: 'status',
+              label: '任务状态',
+              type: 'select',
+              options: [
+                { label: '待处理', value: 'todo' },
+                { label: '处理中', value: 'processing' },
+                { label: '已完成', value: 'done' },
+              ],
+            },
+            {
+              key: 'readonlySummary',
+              label: '只读摘要',
+              type: 'input',
+              readonly: true,
+            },
+          ]}
+        />
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`sizePreset="adaptive-rem"` 注入 ProForm 默认间距、字号和只读态尺寸变量；显式 `labelWidth` 仍遵循 number -> px，rem 宿主可传字符串长度。',
+      },
+      source: {
+        code: `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <ProForm
+    labelWidth="14rem"
+    columns={2}
+    fields={[
+      { key: 'name', label: '任务名称', type: 'input', tooltip: '说明' },
+      { key: 'owner', label: '负责人', type: 'input' },
+      { key: 'status', label: '任务状态', type: 'select', options: [...] },
+      { key: 'readonlySummary', label: '只读摘要', type: 'input', readonly: true },
+    ]}
+  />
+</ProConfigProvider>`,
+      },
+    },
+  },
+};
+
 export const HorizontalLabelWidth: Story = {
   name: '横向标签宽度统一',
   args: { fields: [] },

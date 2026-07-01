@@ -244,6 +244,9 @@ const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
   return typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
 };
 
+const PRO_FORM_LABEL_WIDTH_VARIABLE = '--cvicse-pro-form-label-width';
+const PRO_FORM_FOOTER_OFFSET_VARIABLE = '--cvicse-pro-form-footer-offset';
+
 type ProFormItemLayoutContextValue = {
   useFixedLabelWidth: boolean;
 };
@@ -636,19 +639,12 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     return {
       ...(style ?? {}),
-      ['--cvicse-pro-form-label-width' as string]: normalizedLabelWidth,
+      [PRO_FORM_LABEL_WIDTH_VARIABLE as string]: normalizedLabelWidth,
+      [PRO_FORM_FOOTER_OFFSET_VARIABLE as string]: normalizedLabelWidth,
     } as React.CSSProperties;
   }, [normalizedLabelWidth, shouldUseFixedLabelWidth, style]);
-  const footerWithFallbackStyle = React.useMemo(() => {
-    if (!normalizedLabelWidth || !shouldUseFixedLabelWidth || operation !== undefined) {
-      return footerStyle;
-    }
-
-    return {
-      marginInlineStart: normalizedLabelWidth,
-      ...(footerStyle ?? {}),
-    } as React.CSSProperties;
-  }, [footerStyle, normalizedLabelWidth, operation, shouldUseFixedLabelWidth]);
+  const shouldUseFooterOffset =
+    Boolean(normalizedLabelWidth) && shouldUseFixedLabelWidth && operation === undefined;
 
   const renderControl = (field: ProFormField, fieldName: NamePath, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
@@ -771,6 +767,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
   const footerClassName = cx(
     styles.footer,
+    shouldUseFooterOffset && 'cvicse-pro-form-footer-offset',
+    shouldUseFooterOffset && styles.footerOffset,
     footerAlign === 'center' && styles.footerCenter,
     footerAlign === 'right' && styles.footerRight,
   );
@@ -793,7 +791,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const footer = mergedShowFootButton ? (
     <div
       className={cx('cvicse-pro-form-footer', footerClassName)}
-      style={footerWithFallbackStyle}
+      style={footerStyle}
       data-testid={createTestId(scope, 'footer')}
     >
       {footerContent}
