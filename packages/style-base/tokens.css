@@ -137,6 +137,22 @@
   --cvicse-pro-empty-description-padding-inline: var(--cvicse-space-sm);
   --cvicse-pro-empty-description-font-size: var(--cvicse-font-size-md);
 
+  --cvicse-pro-dialog-width: calc(100vw - 32px);
+  --cvicse-pro-dialog-max-width: 720px;
+  --cvicse-pro-dialog-top: 100px;
+  --cvicse-pro-dialog-padding-bottom: 24px;
+  --cvicse-pro-dialog-border-radius: 8px;
+  --cvicse-pro-dialog-content-padding-block: 20px;
+  --cvicse-pro-dialog-content-padding-inline: 24px;
+  --cvicse-pro-dialog-title-font-size: var(--cvicse-font-size-lg);
+  --cvicse-pro-dialog-close-button-size: var(--cvicse-control-height-md);
+  --cvicse-pro-dialog-close-icon-size: var(--cvicse-font-size-lg);
+  --cvicse-pro-dialog-close-offset: var(--cvicse-space-md);
+  --cvicse-pro-dialog-close-border-radius: var(--cvicse-space-xs);
+  --cvicse-pro-dialog-body-max-height: 420px;
+  --cvicse-pro-dialog-footer-margin-top: var(--cvicse-space-md);
+  --cvicse-pro-dialog-footer-button-gap: var(--cvicse-space-sm);
+
   /* SideBar size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
   --cvicse-sidebar-width: 220px;
   /* antd inline-collapsed 80px + 1.6px border thickness */

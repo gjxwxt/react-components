@@ -28,10 +28,10 @@
   - Storybook 已新增 `adaptive-rem 尺寸预设` 示例；测试已覆盖 preset 注入、默认不内联和显式字符串长度。
   - 本地验证已通过：ProForm/Provider targeted tests、变量表一致性、lint、typecheck、changeset check、api:check、storybook:build、静态 diff check。
   - 已提交：`3ea82bd feat(pro-form): add size token rem preset support`。
-- **尺寸 token / rem 宿主适配 (Phase 5 - Atomic wrappers) 进行中**：
-  - 当前范围：`ProButton`、`ProSelect`、`ProAlert`、`ProCard`、`ProEmpty`。
+- **尺寸 token / rem 宿主适配 (Phase 5 - Atomic / Overlay wrappers) 进行中**：
+  - 当前范围：`ProButton`、`ProSelect`、`ProAlert`、`ProCard`、`ProEmpty`、`ProDialog`。
   - 原则：只在组件库稳定 `cvicse-*` wrapper / popup class 下消费尺寸变量，不全局覆盖宿主直接使用的 native antd 组件。
-  - 重点风险：`ProCard` 默认 `bodyStyle` 内联 padding 会阻断 preset，`ProSelect` popup 是 portal，需要独立 popup class。
+  - 重点风险：`ProCard` 默认 `bodyStyle` 内联 padding 会阻断 preset；`ProSelect` popup 和 `ProDialog` modal root 都是 portal / overlay，需要独立 scoped class。
 - **下一步计划 (Phase 6+)**：
   - Phase 5 验收通过并提交后，推进 `ProTable` 的 rem 适配。
 

@@ -216,8 +216,9 @@ stable public contract.
 
 Therefore the atomic wrapper rule is:
 
-1. `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and `ProEmpty` may add stable
-   `cvicse-*` classes and consume `--cvicse-*` size variables under those classes.
+1. `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, `ProEmpty`, and `ProDialog`
+   may add stable `cvicse-*` classes and consume `--cvicse-*` size variables under
+   those classes.
 2. Portal content owned by a wrapper, such as `ProSelect` popup options, must add a
    scoped popup class and consume root-level preset variables there.
 3. Direct host usage of native antd components is not affected by the component
@@ -230,8 +231,9 @@ Therefore the atomic wrapper rule is:
    collapse animation, popup menus, header, footer, and strong host-specific needs.
 2. `SearchForm`: field width, label width, actions width, row gap, column gap.
 3. `ProForm`: label width, footer offset, form item spacing, control layout.
-4. Atomic wrappers: `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and
-   `ProEmpty`, because they are simple but widely reused.
+4. Atomic and overlay wrappers: `ProButton`, `ProSelect`, `ProAlert`, `ProCard`,
+   `ProEmpty`, and `ProDialog`, because they are widely reused and expose common
+   rem drift points such as popup/modal geometry.
 5. `ProTable`: root padding, split layout, toolbar, column setting panel, empty state.
 
 ## 6. Compatibility Rules

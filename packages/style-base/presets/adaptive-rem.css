@@ -85,6 +85,22 @@
   --cvicse-pro-empty-description-padding-inline: 0.8rem;
   --cvicse-pro-empty-description-font-size: 1.4rem;
 
+  --cvicse-pro-dialog-width: calc(100vw - 3.2rem);
+  --cvicse-pro-dialog-max-width: 72rem;
+  --cvicse-pro-dialog-top: 10rem;
+  --cvicse-pro-dialog-padding-bottom: 2.4rem;
+  --cvicse-pro-dialog-border-radius: 0.8rem;
+  --cvicse-pro-dialog-content-padding-block: 2rem;
+  --cvicse-pro-dialog-content-padding-inline: 2.4rem;
+  --cvicse-pro-dialog-title-font-size: 1.6rem;
+  --cvicse-pro-dialog-close-button-size: 3.2rem;
+  --cvicse-pro-dialog-close-icon-size: 1.6rem;
+  --cvicse-pro-dialog-close-offset: 1.2rem;
+  --cvicse-pro-dialog-close-border-radius: 0.4rem;
+  --cvicse-pro-dialog-body-max-height: 42rem;
+  --cvicse-pro-dialog-footer-margin-top: 1.2rem;
+  --cvicse-pro-dialog-footer-button-gap: 0.8rem;
+
   /* ─── SideBar ──────────────────────────────────────────────────────────── */
 
   /* Layout: root dimensions */

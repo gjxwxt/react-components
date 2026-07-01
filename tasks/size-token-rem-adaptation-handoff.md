@@ -82,9 +82,10 @@ Impact:
 
 ### 3.3 Atomic wrappers must stay scoped
 
-Thin wrappers such as `ProButton` and `ProSelect` should not globally override
-native antd selectors. The accepted rule is to add stable component-library
-classes such as `.cvicse-pro-button` or `.cvicse-pro-select-popup`, then consume
+Wrappers such as `ProButton`, `ProSelect`, and `ProDialog` should not globally
+override native antd selectors. The accepted rule is to add stable
+component-library classes such as `.cvicse-pro-button`,
+`.cvicse-pro-select-popup`, or `.cvicse-pro-dialog-root`, then consume
 `--cvicse-*` variables only under those classes.
 
 Reason:
@@ -92,8 +93,8 @@ Reason:
 1. Direct host usage of native antd components must remain host-owned.
 2. Antd sizing tokens are mostly numeric and generate px; rem strings are not a
    stable `ThemeConfig` contract.
-3. Portal content, such as Select dropdowns, needs a scoped popup class because it
-   does not reliably inherit component-root styling.
+3. Portal content, such as Select dropdowns and Modal overlays, needs a scoped
+   root/popup class because it does not reliably inherit component-root styling.
 
 ## 4. Files To Read Before Continuing
 
@@ -117,8 +118,9 @@ Phase 1 (`SideBar`), Phase 2 (`ProConfigProvider.sizePreset`), Phase 3
 
 Next steps:
 
-1. **Phase 5 (`Atomic wrappers`)**: finish and verify scoped size tokens for
-   `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and `ProEmpty`.
+1. **Phase 5 (`Atomic and overlay wrappers`)**: finish and verify scoped size
+   tokens for `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, `ProEmpty`, and
+   `ProDialog`.
 2. **Phase 6 (`ProTable`)**: start table rem adaptation after atomic wrappers are
    accepted, following the same token/fallback strategy and treating table
    popovers/dropdowns as separate portal render trees.

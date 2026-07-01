@@ -135,28 +135,31 @@ Acceptance:
 5. Numeric `labelWidth` continues to resolve to px; string CSS lengths such as
    `14rem` pass through unchanged and are mirrored to footer offset variables.
 
-### Phase 5: Atomic wrappers
+### Phase 5: Atomic and overlay wrappers
 
 Tasks:
 
 1. Add scoped size tokens for widely used thin wrappers: `ProButton`,
-   `ProSelect`, `ProAlert`, `ProCard`, and `ProEmpty`.
+   `ProSelect`, `ProAlert`, `ProCard`, `ProEmpty`, and `ProDialog`.
 2. Do not globally override native antd selectors. Only consume variables under
    stable component-library classes such as `.cvicse-pro-button`.
 3. Add scoped popup classes for portal content owned by wrappers, starting with
    `ProSelect` options.
 4. Remove inline default dimensions that block presets, such as ProCard default
    `bodyStyle` padding.
-5. Add preset story coverage and focused tests.
+5. Treat modal geometry as an overlay host: top offset, close button size, width,
+   max-width, and body max-height need default token fallbacks.
+6. Add preset story coverage and focused tests.
 
 Acceptance:
 
 1. Existing antd API pass-through behavior remains compatible.
 2. Direct host usage of native antd components is not affected by the component
    library size preset.
-3. Atomic wrappers scale under `adaptive-rem` through scoped CSS variables.
+3. Atomic and overlay wrappers scale under `adaptive-rem` through scoped CSS variables.
 4. Explicit user inline styles and props keep highest priority.
-5. Portal options, such as `ProSelect` popup items, consume the same preset.
+5. Portal options and overlays, such as `ProSelect` popup items and `ProDialog`,
+   consume the same preset.
 
 ### Phase 6: ProTable
 
