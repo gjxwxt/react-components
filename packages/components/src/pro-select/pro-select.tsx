@@ -245,6 +245,9 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     id,
     hidden,
     title,
+    classNames,
+    popupClassName,
+    dropdownClassName,
     ...restProps
   } = props;
 
@@ -283,7 +286,25 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     }
   }, [clearPendingSearch, onRemoteSearch]);
 
-  const mergedClassName = cx(className, styles.root);
+  const mergedClassName = cx('cvicse-pro-select', styles.root, className);
+  const readonlyClassName = cx(mergedClassName, 'cvicse-pro-select-readonly', styles.readonly);
+  const popupRootClassName = cx(
+    'cvicse-pro-select-popup',
+    styles.popup,
+    classNames?.popup?.root,
+    popupClassName,
+    dropdownClassName,
+  );
+  const mergedClassNames = useMemo(
+    () => ({
+      ...classNames,
+      popup: {
+        ...(classNames?.popup ?? {}),
+        root: popupRootClassName,
+      },
+    }),
+    [classNames, popupRootClassName],
+  );
   const testId = props['data-testid'] ?? createTestId(dataTestid ?? 'pro-select', 'select');
   const mergedGetPopupContainer = getPopupContainer ?? defaultGetPopupContainer;
   const mergedOptions =
@@ -350,7 +371,7 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
         id={id}
         hidden={hidden}
         title={title}
-        className={mergedClassName}
+        className={readonlyClassName}
         style={style}
         data-testid={testId}
         aria-readonly="true"
@@ -366,6 +387,7 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
       id={id}
       title={title}
       className={mergedClassName || undefined}
+      classNames={mergedClassNames}
       style={style}
       data-testid={testId}
       options={mergedOptions}

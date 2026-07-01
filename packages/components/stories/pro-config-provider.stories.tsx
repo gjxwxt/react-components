@@ -4,8 +4,11 @@ import { Divider, Input, Radio, Space } from 'antd';
 
 import { ProAlert } from '../src/pro-alert';
 import { ProButton } from '../src/pro-button';
+import { ProCard } from '../src/pro-card';
 import { ProConfigProvider } from '../src/pro-config-provider';
+import { ProEmpty } from '../src/pro-empty';
 import { ProForm, type ProFormField } from '../src/pro-form';
+import { ProSelect } from '../src/pro-select';
 import { SearchForm } from '../src/search-form';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -476,6 +479,34 @@ export const 尺寸预设: Story = {
         </Radio.Group>
 
         <ProConfigProvider sizePreset={enabled ? 'adaptive-rem' : undefined}>
+          <CardWrapper title="原子组件尺寸预设预览">
+            <div style={{ display: 'grid', gap: 16 }}>
+              <Space wrap>
+                <ProButton size="small">Small</ProButton>
+                <ProButton type="primary">Default</ProButton>
+                <ProButton size="large">Large</ProButton>
+                <ProSelect
+                  style={{ width: 180 }}
+                  placeholder="请选择"
+                  options={[
+                    { value: 'running', label: '运行中' },
+                    { value: 'done', label: '已完成' },
+                  ]}
+                />
+              </Space>
+              <ProAlert
+                type="info"
+                showIcon
+                message="Alert padding、字号、图标尺寸来自 size token"
+              />
+              <div
+                style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 180px', gap: 16 }}
+              >
+                <ProCard header="ProCard">默认 body padding 由 CSS 变量控制。</ProCard>
+                <ProEmpty description="暂无数据" />
+              </div>
+            </div>
+          </CardWrapper>
           <CardWrapper title="SearchForm 尺寸预设预览">
             <SearchForm fields={sizePresetFields} collapsible />
           </CardWrapper>

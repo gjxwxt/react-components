@@ -124,6 +124,11 @@ describe('ProConfigProvider', () => {
     );
 
     const themeStyle = document.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-font-size-md: 1.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-control-height-md: 3.2rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-button-height-md: 3.2rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-select-option-height: 3.2rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-card-body-padding: 1.6rem;');
     expect(themeStyle?.textContent).toContain('--cvicse-sidebar-width: 22rem;');
     expect(themeStyle?.textContent).toContain('--cvicse-sidebar-menu-item-height: 4rem;');
     expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 16rem;');

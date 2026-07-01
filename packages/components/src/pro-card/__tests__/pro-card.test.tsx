@@ -121,5 +121,32 @@ describe('ProCard', () => {
 
     expect(wrapper).not.toHaveClass('custom-card-class');
     expect(antCard).toHaveClass('custom-card-class');
+    expect(antCard).toHaveClass('cvicse-pro-card');
+  });
+
+  it('uses tokenized default body padding instead of inline bodyStyle', () => {
+    render(<ProCard dataTestid="token-card">Body</ProCard>);
+
+    const wrapper = screen.getByTestId('token-card--card');
+    const body = wrapper.querySelector('.ant-card-body');
+    expect(body?.getAttribute('style') ?? '').not.toContain('padding');
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('--cvicse-pro-card-body-padding');
+    expect(styleText).toContain('--cvicse-pro-card-action-offset');
+  });
+
+  it('keeps explicit bodyStyle as an inline override', () => {
+    render(
+      <ProCard dataTestid="body-style-card" bodyStyle={{ padding: 28 }}>
+        Body
+      </ProCard>,
+    );
+
+    const body = screen.getByTestId('body-style-card--card').querySelector('.ant-card-body');
+    expect(body).toHaveStyle({ padding: '28px' });
   });
 });

@@ -1,14 +1,14 @@
 # Size Token and Rem Adaptation Handoff
 
-Updated: 2026-06-30
+Updated: 2026-07-01
 
 ## 1. Current Goal
 
 Build a component-library-level size token and rem adaptation strategy so rem-based
 host projects do not need to ask the component team for many manual overrides.
 
-Implementation starts with `SideBar`. Other common components must wait until
-`SideBar` is accepted.
+Implementation started with `SideBar` and is now moving component by component
+through common layout and atomic wrappers.
 
 ## 2. User-approved Direction
 
@@ -80,11 +80,20 @@ Impact:
 3. A strict `rem-10` name would be misleading unless a host guarantees
    `html { font-size: 10px; }`.
 
-### 3.3 ProButton is not the first sizing target
+### 3.3 Atomic wrappers must stay scoped
 
-`ProButton` is a thin wrapper over antd Button. Button sizing should primarily be
-handled through antd theme tokens in `ProConfigProvider`, not by adding a separate
-ProButton-specific size system.
+Thin wrappers such as `ProButton` and `ProSelect` should not globally override
+native antd selectors. The accepted rule is to add stable component-library
+classes such as `.cvicse-pro-button` or `.cvicse-pro-select-popup`, then consume
+`--cvicse-*` variables only under those classes.
+
+Reason:
+
+1. Direct host usage of native antd components must remain host-owned.
+2. Antd sizing tokens are mostly numeric and generate px; rem strings are not a
+   stable `ThemeConfig` contract.
+3. Portal content, such as Select dropdowns, needs a scoped popup class because it
+   does not reliably inherit component-root styling.
 
 ## 4. Files To Read Before Continuing
 
@@ -103,19 +112,16 @@ Read in this order:
 
 ## 5. Next Implementation Step
 
-Phase 1 (`SideBar`), Phase 2 (`ProConfigProvider.sizePreset`), and Phase 3
-(`SearchForm`) are complete and committed. Phase 4 (`ProForm`) is implemented and
-locally validated.
+Phase 1 (`SideBar`), Phase 2 (`ProConfigProvider.sizePreset`), Phase 3
+(`SearchForm`), and Phase 4 (`ProForm`) are complete and committed.
 
 Next steps:
 
-1. **Commit Phase 4 (`ProForm`)**: component-owned layout tokens are present in
-   `tokens.css`, `adaptive-rem.css`, and the Provider built-in `adaptive-rem` map.
-   Numeric `labelWidth` still resolves to px, while string CSS lengths pass through
-   unchanged.
-2. **Phase 5 (`ProTable`)**: Start rem adaptation after ProForm is accepted,
-   following the same token/fallback strategy and treating table popovers/dropdowns
-   as separate portal render trees.
+1. **Phase 5 (`Atomic wrappers`)**: finish and verify scoped size tokens for
+   `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and `ProEmpty`.
+2. **Phase 6 (`ProTable`)**: start table rem adaptation after atomic wrappers are
+   accepted, following the same token/fallback strategy and treating table
+   popovers/dropdowns as separate portal render trees.
 
 ## 6. Acceptance Checklist for SideBar (✅ COMPLETED)
 
@@ -151,7 +157,8 @@ Relevant known changes from this thread:
 2. Do not change numeric prop semantics.
 3. Do not make `@cvicse/react-components` import `style-base` automatically.
 4. Do not use `rem-10` naming unless strict 10px root font-size is guaranteed.
-5. Do not start `SearchForm`, `ProForm`, or `ProTable` before SideBar is accepted.
+5. Do not globally override native antd selectors from style-base or wrapper
+   styles unless the user explicitly accepts host-wide antd impact.
 6. Do not stage or commit these changes unless the user asks.
 7. Do not add package `exports` to `@cvicse/react-style-base` just for the preset
    CSS path unless compatibility is reviewed; add `presets` to `files` first.

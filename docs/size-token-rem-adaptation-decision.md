@@ -1,6 +1,6 @@
 # Size Token and Rem Adaptation Decision
 
-Updated: 2026-06-29
+Updated: 2026-07-01
 
 ## 1. Background
 
@@ -51,7 +51,7 @@ This is an adaptive rem baseline with a 10px lower bound. It is not a strict
 
 1. Do not bulk replace every px value with rem.
 2. Do not make `@cvicse/react-components` set `html font-size`.
-3. Do not redesign antd sizing from inside thin wrappers such as `ProButton`.
+3. Do not globally redesign native antd sizing from inside the component library.
 4. Do not remove support for numeric props or change their semantics.
 5. Do not force every host to adopt adaptive rem.
 
@@ -126,6 +126,9 @@ Recommended layers:
    - `--cvicse-pro-form-row-gap`
    - `--cvicse-pro-form-label-width`
    - `--cvicse-pro-form-footer-button-gap`
+   - `--cvicse-pro-button-height-md`
+   - `--cvicse-pro-select-option-height`
+   - `--cvicse-pro-card-body-padding`
 3. Component internal consumption:
    - component styles read variables and provide safe fallback values.
 
@@ -199,14 +202,27 @@ Possible preset names:
 2. `rem-100`: for hosts where `html { font-size: 100px; }`.
 3. `rem-16`: optional preset for conventional `1rem = 16px` sizing if needed.
 
-### 4.6 Keep antd sizing at the antd token layer
+### 4.6 Keep native antd sizing host-owned
 
-Thin wrappers such as `ProButton` should not create a separate button size system.
-Button height, padding, and font size should first go through `ProConfigProvider`
-and antd `theme.token` / `components.Button`.
+Native antd components used directly by host projects remain host-owned. The
+component library must not publish a preset that globally targets selectors such
+as `.ant-btn`, `.ant-select`, or `.ant-card`, because that would also resize
+business code that did not opt into the component-library wrapper.
 
-Component-specific CSS variables should be used only when antd tokens cannot reach
-the target structure or when a composite component owns additional layout.
+Antd theme tokens should still be used for color and standard antd configuration
+where they fit. For adaptive rem sizing, however, antd component tokens are mostly
+numeric and generate px CSS. Passing rem strings through `ThemeConfig` is not a
+stable public contract.
+
+Therefore the atomic wrapper rule is:
+
+1. `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and `ProEmpty` may add stable
+   `cvicse-*` classes and consume `--cvicse-*` size variables under those classes.
+2. Portal content owned by a wrapper, such as `ProSelect` popup options, must add a
+   scoped popup class and consume root-level preset variables there.
+3. Direct host usage of native antd components is not affected by the component
+   library size preset. Hosts can still configure native antd through their own
+   `ConfigProvider` or global CSS.
 
 ## 5. Priority Order
 
@@ -214,7 +230,9 @@ the target structure or when a composite component owns additional layout.
    collapse animation, popup menus, header, footer, and strong host-specific needs.
 2. `SearchForm`: field width, label width, actions width, row gap, column gap.
 3. `ProForm`: label width, footer offset, form item spacing, control layout.
-4. `ProTable`: root padding, split layout, toolbar, column setting panel, empty state.
+4. Atomic wrappers: `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, and
+   `ProEmpty`, because they are simple but widely reused.
+5. `ProTable`: root padding, split layout, toolbar, column setting panel, empty state.
 
 ## 6. Compatibility Rules
 
@@ -227,6 +245,8 @@ the target structure or when a composite component owns additional layout.
 7. `ProForm.labelWidth` follows the same explicit length rule: numbers stay px, while
    strings such as `14rem` pass through unchanged. The adaptive preset covers the
    default variable values, but it must not reinterpret explicit numeric props.
+8. Atomic wrapper size tokens must be scoped to component-library classes and must
+   not globally override native antd selectors.
 
 ## 7. Risks and Mitigations
 
@@ -257,5 +277,7 @@ The core design is:
 1. Defaults live in CSS tokens or fallback values.
 2. Explicit props become inline overrides.
 3. Rem hosts use an official preset entry.
-4. `SideBar` is the first implementation sample.
-5. Other common components follow only after `SideBar` is accepted.
+4. Component-library wrappers consume preset variables through stable scoped
+   classes, while native antd usage remains host-owned.
+5. `SideBar` is the first implementation sample.
+6. Other common components follow only after `SideBar` is accepted.

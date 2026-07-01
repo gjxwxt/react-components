@@ -21,15 +21,19 @@
   - 新增 `sizePresets` 支持业务追加/覆盖尺寸预设；`cssVariables` 仍保持最高优先级。
   - Provider 内置 `adaptive-rem` 变量与 `@cvicse/react-style-base/presets/adaptive-rem.css` 对齐。
   - 已提交：`fe5875b feat(provider): add adaptive size preset injection`。
-- **尺寸 token / rem 宿主适配 (Phase 4 - ProForm) 已完成，待提交**：
+- **尺寸 token / rem 宿主适配 (Phase 4 - ProForm) 已完成**：
   - ProForm 已完成组件自有尺寸 token 化：label tooltip gap、错误文案字号、small 字号、grid row/column gap、只读态 min-height、footer button gap。
   - `labelWidth` 仍保持显式 prop 语义：`number -> px`，字符串 CSS length 透传；footer offset 通过 `--cvicse-pro-form-footer-offset` 跟随显式 labelWidth。
   - `tokens.css`、`adaptive-rem.css` 和 Provider 内置 `adaptive-rem` map 已补齐 ProForm 变量。
   - Storybook 已新增 `adaptive-rem 尺寸预设` 示例；测试已覆盖 preset 注入、默认不内联和显式字符串长度。
   - 本地验证已通过：ProForm/Provider targeted tests、变量表一致性、lint、typecheck、changeset check、api:check、storybook:build、静态 diff check。
-- **下一步计划 (Phase 4+)**：
-  - 先提交 ProForm Phase 4。
-  - Phase 5: 推进 `ProTable` 的 rem 适配。
+  - 已提交：`3ea82bd feat(pro-form): add size token rem preset support`。
+- **尺寸 token / rem 宿主适配 (Phase 5 - Atomic wrappers) 进行中**：
+  - 当前范围：`ProButton`、`ProSelect`、`ProAlert`、`ProCard`、`ProEmpty`。
+  - 原则：只在组件库稳定 `cvicse-*` wrapper / popup class 下消费尺寸变量，不全局覆盖宿主直接使用的 native antd 组件。
+  - 重点风险：`ProCard` 默认 `bodyStyle` 内联 padding 会阻断 preset，`ProSelect` popup 是 portal，需要独立 popup class。
+- **下一步计划 (Phase 6+)**：
+  - Phase 5 验收通过并提交后，推进 `ProTable` 的 rem 适配。
 
 ## Review Notes
 

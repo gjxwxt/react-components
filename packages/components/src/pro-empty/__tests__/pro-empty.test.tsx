@@ -11,6 +11,7 @@ describe('ProEmpty', () => {
   it('uses brand illustration by default', () => {
     render(<ProEmpty description="暂无数据" />);
     expect(screen.getByTestId('pro-empty--empty')).toBeInTheDocument();
+    expect(screen.getByTestId('pro-empty--root')).toHaveClass('cvicse-pro-empty');
     expect(screen.getByTestId('pro-empty--illustration-svg')).toBeInTheDocument();
     expect(screen.getByTestId('pro-empty--overlay-description')).toHaveTextContent('暂无数据');
     expect(screen.queryByText('暂无数据')?.closest('.ant-empty-description')).toBeNull();
@@ -115,5 +116,16 @@ describe('ProEmpty', () => {
     render(<ProEmpty simpleImage description="暂无数据" />);
     expect(screen.getByTestId('pro-empty--overlay-description')).toHaveTextContent('暂无数据');
     expect(screen.queryByText('暂无数据')?.closest('.ant-empty-description')).toBeNull();
+  });
+
+  it('consumes scoped image and description size token variables', () => {
+    render(<ProEmpty description="暂无数据" />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('--cvicse-pro-empty-image-height');
+    expect(styleText).toContain('--cvicse-pro-empty-description-font-size');
   });
 });

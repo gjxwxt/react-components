@@ -24,8 +24,8 @@
  *         > default tokens (tokens.css :root)
  *
  * Coverage:
- *   - SideBar, SearchForm, ProForm: complete
- *   - ProTable: pending (Phase 5)
+ *   - Foundation tokens, atomic wrappers, SideBar, SearchForm, ProForm: complete
+ *   - ProTable: pending (Phase 6)
  *
  * Design notes:
  *   - Border width, box-shadow, and SVG stroke-width are intentionally kept in px/unitless.
@@ -34,6 +34,57 @@
  */
 
 :root {
+  /* ─── Foundation tokens ───────────────────────────────────────────────── */
+  --cvicse-font-size-sm: 1.2rem;
+  --cvicse-font-size-md: 1.4rem;
+  --cvicse-font-size-lg: 1.6rem;
+  --cvicse-control-height-sm: 2.4rem;
+  --cvicse-control-height-md: 3.2rem;
+  --cvicse-control-height-lg: 4rem;
+  --cvicse-space-xs: 0.4rem;
+  --cvicse-space-sm: 0.8rem;
+  --cvicse-space-md: 1.2rem;
+  --cvicse-space-lg: 1.6rem;
+
+  /* ─── Atomic wrappers ─────────────────────────────────────────────────── */
+  --cvicse-pro-button-height-sm: 2.4rem;
+  --cvicse-pro-button-height-md: 3.2rem;
+  --cvicse-pro-button-height-lg: 4rem;
+  --cvicse-pro-button-font-size-sm: 1.4rem;
+  --cvicse-pro-button-font-size-md: 1.4rem;
+  --cvicse-pro-button-font-size-lg: 1.6rem;
+  --cvicse-pro-button-padding-inline-sm: 0.7rem;
+  --cvicse-pro-button-padding-inline-md: 1.5rem;
+  --cvicse-pro-button-padding-inline-lg: 1.5rem;
+  --cvicse-pro-button-icon-gap: 0.8rem;
+
+  --cvicse-pro-select-height-sm: 2.4rem;
+  --cvicse-pro-select-height-md: 3.2rem;
+  --cvicse-pro-select-height-lg: 4rem;
+  --cvicse-pro-select-font-size-sm: 1.4rem;
+  --cvicse-pro-select-font-size-md: 1.4rem;
+  --cvicse-pro-select-font-size-lg: 1.6rem;
+  --cvicse-pro-select-padding-inline: 1.1rem;
+  --cvicse-pro-select-option-height: 3.2rem;
+  --cvicse-pro-select-option-padding-block: 0.5rem;
+  --cvicse-pro-select-option-padding-inline: 1.2rem;
+  --cvicse-pro-select-option-font-size: 1.4rem;
+  --cvicse-pro-select-readonly-min-height: 3.2rem;
+
+  --cvicse-pro-alert-padding-block: 0.8rem;
+  --cvicse-pro-alert-padding-inline: 1.2rem;
+  --cvicse-pro-alert-font-size: 1.4rem;
+  --cvicse-pro-alert-icon-size: 1.6rem;
+
+  --cvicse-pro-card-body-padding: 1.6rem;
+  --cvicse-pro-card-action-offset: 1.6rem;
+  --cvicse-pro-card-action-gap: 1rem;
+  --cvicse-pro-card-action-trigger-padding: 0.4rem;
+
+  --cvicse-pro-empty-image-height: 10rem;
+  --cvicse-pro-empty-description-padding-inline: 0.8rem;
+  --cvicse-pro-empty-description-font-size: 1.4rem;
+
   /* ─── SideBar ──────────────────────────────────────────────────────────── */
 
   /* Layout: root dimensions */
@@ -139,7 +190,7 @@
   --cvicse-pro-form-readonly-min-height: 3.2rem;
   --cvicse-pro-form-footer-button-gap: 0.8rem;
 
-  /* ─── ProTable (Phase 5 — values TBD) ──────────────────────────────────── */
+  /* ─── ProTable (Phase 6 — values TBD) ──────────────────────────────────── */
   /* --cvicse-pro-table-root-padding-block: TBD; */
   /* --cvicse-pro-table-root-padding-inline: TBD; */
 }

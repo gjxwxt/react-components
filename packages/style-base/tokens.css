@@ -86,6 +86,57 @@
     'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
 
+  /* Foundation size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-font-size-sm: 12px;
+  --cvicse-font-size-md: 14px;
+  --cvicse-font-size-lg: 16px;
+  --cvicse-control-height-sm: 24px;
+  --cvicse-control-height-md: 32px;
+  --cvicse-control-height-lg: 40px;
+  --cvicse-space-xs: 4px;
+  --cvicse-space-sm: 8px;
+  --cvicse-space-md: 12px;
+  --cvicse-space-lg: 16px;
+
+  /* Atomic component size tokens: scoped wrappers consume these, not global antd selectors. */
+  --cvicse-pro-button-height-sm: var(--cvicse-control-height-sm);
+  --cvicse-pro-button-height-md: var(--cvicse-control-height-md);
+  --cvicse-pro-button-height-lg: var(--cvicse-control-height-lg);
+  --cvicse-pro-button-font-size-sm: var(--cvicse-font-size-md);
+  --cvicse-pro-button-font-size-md: var(--cvicse-font-size-md);
+  --cvicse-pro-button-font-size-lg: var(--cvicse-font-size-lg);
+  --cvicse-pro-button-padding-inline-sm: 7px;
+  --cvicse-pro-button-padding-inline-md: 15px;
+  --cvicse-pro-button-padding-inline-lg: 15px;
+  --cvicse-pro-button-icon-gap: var(--cvicse-space-sm);
+
+  --cvicse-pro-select-height-sm: var(--cvicse-control-height-sm);
+  --cvicse-pro-select-height-md: var(--cvicse-control-height-md);
+  --cvicse-pro-select-height-lg: var(--cvicse-control-height-lg);
+  --cvicse-pro-select-font-size-sm: var(--cvicse-font-size-md);
+  --cvicse-pro-select-font-size-md: var(--cvicse-font-size-md);
+  --cvicse-pro-select-font-size-lg: var(--cvicse-font-size-lg);
+  --cvicse-pro-select-padding-inline: 11px;
+  --cvicse-pro-select-option-height: var(--cvicse-control-height-md);
+  --cvicse-pro-select-option-padding-block: 5px;
+  --cvicse-pro-select-option-padding-inline: 12px;
+  --cvicse-pro-select-option-font-size: var(--cvicse-font-size-md);
+  --cvicse-pro-select-readonly-min-height: var(--cvicse-control-height-md);
+
+  --cvicse-pro-alert-padding-block: var(--cvicse-space-sm);
+  --cvicse-pro-alert-padding-inline: var(--cvicse-space-md);
+  --cvicse-pro-alert-font-size: var(--cvicse-font-size-md);
+  --cvicse-pro-alert-icon-size: var(--cvicse-font-size-lg);
+
+  --cvicse-pro-card-body-padding: var(--cvicse-space-lg);
+  --cvicse-pro-card-action-offset: var(--cvicse-space-lg);
+  --cvicse-pro-card-action-gap: 10px;
+  --cvicse-pro-card-action-trigger-padding: var(--cvicse-space-xs);
+
+  --cvicse-pro-empty-image-height: 100px;
+  --cvicse-pro-empty-description-padding-inline: var(--cvicse-space-sm);
+  --cvicse-pro-empty-description-font-size: var(--cvicse-font-size-md);
+
   /* SideBar size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
   --cvicse-sidebar-width: 220px;
   /* antd inline-collapsed 80px + 1.6px border thickness */

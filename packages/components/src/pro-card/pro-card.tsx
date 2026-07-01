@@ -60,7 +60,7 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
       header,
       dataTestid,
       shadow = 'never',
-      bodyStyle = { padding: '16px' },
+      bodyStyle,
       styles,
       style,
       wrapperStyle,
@@ -71,10 +71,13 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     },
     ref,
   ) => {
-    const { styles: s } = useStyles();
+    const { styles: s, cx } = useStyles();
     const scope = dataTestid ?? 'pro-card';
     const shouldShowActions = showActions && actions.length > 0;
     const resolvedHoverable = hoverable !== undefined ? hoverable : shadow === 'hover';
+    const mergedCardStyles = bodyStyle
+      ? { ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }
+      : styles;
 
     const menu = {
       items: actions.map((action, index) => {
@@ -90,7 +93,7 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     return (
       <div
         ref={ref}
-        className={s.hoverCardWrapper}
+        className={cx('cvicse-pro-card-wrapper', s.hoverCardWrapper)}
         style={wrapperStyle}
         data-testid={createTestId(scope, 'card')}
       >
@@ -111,9 +114,9 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
         <Card
           {...rest}
           title={header}
-          className={className}
+          className={cx('cvicse-pro-card', s.card, className)}
           hoverable={resolvedHoverable}
-          styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
+          styles={mergedCardStyles}
           style={resolveCardStyle(shadow, style)}
         >
           {children}

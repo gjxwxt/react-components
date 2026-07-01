@@ -27,7 +27,12 @@ export const ProButton = React.forwardRef<HTMLButtonElement | HTMLAnchorElement,
     } = rawProps as InternalProButtonProps;
     const { styles, cx } = useStyles();
     // Keep the wrapper visually identical to antd Button while reserving one library-specific style hook.
-    const mergedClassName = cx(className, dashed && styles.dashed);
+    const mergedClassName = cx(
+      'cvicse-pro-button',
+      styles.root,
+      className,
+      dashed && styles.dashed,
+    );
     const testId = rawProps['data-testid'] ?? createTestId(dataTestid ?? 'pro-button', 'button');
 
     return (

@@ -63,13 +63,43 @@ describe('ProSelect', () => {
     expect(screen.getByTestId('my-custom-select--select')).toBeInTheDocument();
   });
 
-  it('keeps external className without hardcoded global class', () => {
+  it('adds scoped root class while keeping external className', () => {
     render(<ProSelect className="custom-pro-select" />);
 
     const root = screen.getByRole('combobox').closest('.ant-select');
     expect(root).not.toBeNull();
     expect(root?.className).toContain('custom-pro-select');
-    expect(root?.className).not.toContain('cvicse-pro-select');
+    expect(root?.className).toContain('cvicse-pro-select');
+  });
+
+  it('merges scoped popup class with user popup classes', () => {
+    render(
+      <ProSelect
+        open
+        classNames={{ popup: { root: 'custom-popup-root' } }}
+        popupClassName="legacy-popup"
+        dropdownClassName="legacy-dropdown"
+        options={[{ label: '运行中', value: 'running' }]}
+      />,
+    );
+
+    const popup = document.querySelector('.cvicse-pro-select-popup');
+    expect(popup).toBeInTheDocument();
+    expect(popup).toHaveClass('custom-popup-root');
+    expect(popup).toHaveClass('legacy-popup');
+    expect(popup).toHaveClass('legacy-dropdown');
+  });
+
+  it('consumes scoped root and popup size token variables', () => {
+    render(<ProSelect open options={[{ label: '运行中', value: 'running' }]} />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('--cvicse-pro-select-height-md');
+    expect(styleText).toContain('--cvicse-pro-select-padding-inline');
+    expect(styleText).toContain('--cvicse-pro-select-option-height');
   });
 
   it('prefers explicit data-testid over dataTestid', () => {
@@ -91,6 +121,7 @@ describe('ProSelect', () => {
     const element = screen.getByText('运行中');
     expect(element).toBeInTheDocument();
     expect(element.tagName).toBe('SPAN');
+    expect(element).toHaveClass('cvicse-pro-select-readonly');
   });
 
   it('handles remote search correctly', async () => {

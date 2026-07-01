@@ -87,7 +87,11 @@ export const ProEmpty = React.forwardRef<HTMLDivElement, ProEmptyProps>((rawProp
   );
 
   return (
-    <div ref={ref} data-testid={createTestId(scope, 'root')} className={cx(emptyStyles.root)}>
+    <div
+      ref={ref}
+      data-testid={createTestId(scope, 'root')}
+      className={cx('cvicse-pro-empty', emptyStyles.root)}
+    >
       <Empty
         {...rest}
         classNames={emptyClassNamesProp}
