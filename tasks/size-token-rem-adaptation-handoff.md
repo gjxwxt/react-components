@@ -1,14 +1,36 @@
 # Size Token and Rem Adaptation Handoff
 
-Updated: 2026-07-01
+Updated: 2026-07-03
 
-## 1. Current Goal
+## 1. Current Status
 
-Build a component-library-level size token and rem adaptation strategy so rem-based
-host projects do not need to ask the component team for many manual overrides.
+The component-library-level size token and rem adaptation work is complete for the
+current migration batch.
 
-Implementation started with `SideBar` and is now moving component by component
-through common layout and atomic wrappers.
+Completed phases:
+
+1. `SideBar`
+2. `ProConfigProvider.sizePreset="adaptive-rem"`
+3. `SearchForm`
+4. `ProForm`
+5. atomic / overlay wrappers:
+   - `ProButton`
+   - `ProSelect`
+   - `ProAlert`
+   - `ProCard`
+   - `ProEmpty`
+   - `ProDialog`
+6. `ProTable`
+7. four-layer size model upgrade:
+   - `foundation -> semantic role -> component alias -> component consumption`
+8. unified Storybook + host acceptance for the current batch
+
+The task is no longer in "keep implementing the same batch" mode. Future work
+should be treated as either:
+
+1. a new component audit;
+2. a host-specific ownership clarification;
+3. a follow-up semantic-role expansion with a clear reuse case.
 
 ## 2. User-approved Direction
 
@@ -111,21 +133,55 @@ Read in this order:
 9. `packages/style-base/normalize.css`
 10. `docs/api-compatibility-boundaries.md`
 
-## 5. Next Implementation Step
+## 5. Accepted End State For This Batch
 
-Phase 1 (`SideBar`), Phase 2 (`ProConfigProvider.sizePreset`), Phase 3
-(`SearchForm`), and Phase 4 (`ProForm`) are complete and committed.
+The current batch is accepted with these boundaries:
 
-Next steps:
+1. Component-library-owned geometry is handled through scoped `cvicse-*`
+   wrapper / popup classes plus `--cvicse-*` size variables.
+2. Native antd components used directly by hosts remain host-owned.
+3. `native antd table` cell padding and `pagination` internals remain host-owned
+   even when rendered inside `ProTable`.
+4. The preferred override chain is now:
+   - foundation token
+   - semantic role token
+   - component alias token
+   - local instance override
+5. Existing explicit prop semantics remain unchanged:
+   - `number -> px`
+   - string CSS length passes through unchanged
+6. Storybook must continue to prove two patterns separately:
+   - semantic role override changes a group of related components
+   - component alias override changes only one component
 
-1. **Phase 5 (`Atomic and overlay wrappers`)**: finish and verify scoped size
-   tokens for `ProButton`, `ProSelect`, `ProAlert`, `ProCard`, `ProEmpty`, and
-   `ProDialog`.
-2. **Phase 6 (`ProTable`)**: start table rem adaptation after atomic wrappers are
-   accepted, following the same token/fallback strategy and treating table
-   popovers/dropdowns as separate portal render trees.
+## 6. Current Verification Summary
 
-## 6. Acceptance Checklist for SideBar (✅ COMPLETED)
+Verified in the current batch:
+
+1. focused component tests
+2. package lint / typecheck / test
+3. `pnpm api:check`
+4. `pnpm build:packages`
+5. `pnpm storybook:build`
+6. `pnpm changeset:check`
+7. `pnpm release:check`
+
+Host-side ownership conclusions are recorded in:
+
+1. `tasks/search-host-antd-override-mapping.md`
+
+Primary regression stories now exist for:
+
+1. `ProButton`
+2. `ProSelect`
+3. `ProAlert`
+4. `ProCard`
+5. `ProDialog`
+6. `SearchForm`
+7. `ProForm`
+8. `ProTable`
+
+## 7. Acceptance Checklist for SideBar (✅ COMPLETED)
 
 - [x] Existing default visual output is stable.
 - [x] Default render does not inline all dimension defaults.
@@ -141,7 +197,7 @@ Next steps:
 - [x] Storybook has default and preset examples (added `CollapsedIconDemo`).
 - [x] If the change was validated in a real host project, package output was rebuilt first.
 
-## 7. Known Dirty Worktree Notes
+## 8. Known Dirty Worktree Notes
 
 At the time this handoff was written, the worktree already had unrelated dirty or
 untracked files. Do not revert them unless the user explicitly asks.
@@ -153,7 +209,7 @@ Relevant known changes from this thread:
 2. The size-token/rem adaptation docs were added after the user requested durable
    handoff documents.
 
-## 8. What Not To Do
+## 9. What Not To Do
 
 1. Do not bulk replace px with rem across the repo.
 2. Do not change numeric prop semantics.
@@ -161,8 +217,11 @@ Relevant known changes from this thread:
 4. Do not use `rem-10` naming unless strict 10px root font-size is guaranteed.
 5. Do not globally override native antd selectors from style-base or wrapper
    styles unless the user explicitly accepts host-wide antd impact.
-6. Do not stage or commit these changes unless the user asks.
-7. Do not add package `exports` to `@cvicse/react-style-base` just for the preset
+6. Do not reopen the completed Phase 6 / Phase 7 batch just to mechanically
+   replace more px literals. New work must be justified by clear ownership or
+   real cross-component reuse.
+7. Do not stage or commit these changes unless the user asks.
+8. Do not add package `exports` to `@cvicse/react-style-base` just for the preset
    CSS path unless compatibility is reviewed; add `presets` to `files` first.
-8. Do not assume popup, tooltip, dropdown, modal, or drawer content inherits
+9. Do not assume popup, tooltip, dropdown, modal, or drawer content inherits
    component-root variables. Treat portal content as a separate host during review.

@@ -1,11 +1,32 @@
 # Size Token and Rem Adaptation Plan
 
-Updated: 2026-07-01
+Updated: 2026-07-03
 
 ## 1. Objective
 
 Make rem-based host projects work through an official size preset instead of
 manual per-component overrides, while preserving existing px-based host behavior.
+
+## 1A. Current Status
+
+As of 2026-07-03, the current planned migration batch is complete:
+
+1. `SideBar`
+2. `ProConfigProvider.sizePreset="adaptive-rem"`
+3. `SearchForm`
+4. `ProForm`
+5. atomic / overlay wrappers
+6. `ProTable`
+7. four-layer size model upgrade
+8. unified Storybook and host acceptance
+
+This document remains the design and replay reference, but it should no longer
+be read as "resume Phase 6/7 implementation immediately". Future work should
+start only when one of these is true:
+
+1. a new component enters the audit scope;
+2. a host project exposes a new ownership gap;
+3. a new semantic-role family has a clear real reuse case.
 
 This plan is global, but implementation starts with `SideBar`. Other components
 must wait until the `SideBar` sample is reviewed and accepted.
@@ -23,6 +44,116 @@ SideBar phase debugging notes:
 - `tasks/side-bar-size-token-rem-debugging-summary.md`
 
 ## 2. Global Execution Phases
+
+## 2A. Current Execution Mode
+
+The execution mode is no longer "one phase, then pause and wait".
+
+From 2026-07-03 onward, this task should be executed in larger continuous blocks:
+
+1. finish as much of the component-library-side size-token work as can be decided
+   without host ambiguity;
+2. update tests, Storybook, and task documents in the same run;
+3. only then switch to a unified acceptance pass in Storybook and real hosts.
+
+This task is time-consuming mainly because of consistency and verification breadth,
+not because the individual code changes are conceptually hard. Repeated "small batch"
+execution creates unnecessary context switching and duplicate acceptance work.
+
+### Current holistic execution sequence
+
+1. inventory remaining size aliases and consumers;
+2. complete semantic-role -> component-alias migration for all high-value
+   component-library-owned geometry;
+3. add or update regression stories that can visibly prove:
+   - semantic-role linkage
+   - component-alias single-component override
+4. complete targeted tests for provider injection and component consumption;
+5. perform a single unified acceptance run in:
+   - Storybook
+   - the `search` host project
+
+### Current coverage checkpoint
+
+As of 2026-07-03, explicit `adaptive-rem` regression stories or targeted preset
+tests already exist for the main high-frequency components in the current
+migration batch:
+
+1. `ProButton`
+2. `ProSelect`
+3. `ProAlert`
+4. `ProCard`
+5. `ProDialog`
+6. `SearchForm`
+7. `ProForm`
+8. `ProTable`
+
+As of the latest follow-up wrapper batch, this explicit coverage has been
+extended to another set of library-owned wrapper components:
+
+9. `DynamicForm`
+10. `HeaderTags`
+11. `ProPageHeader`
+12. `ProSteps`
+13. `ProTreeSelect`
+
+That means the remaining work is now biased toward:
+
+1. inventorying leftover alias direct values;
+2. deciding which ones belong to the current semantic-role families versus
+   which ones should intentionally stay component-specific;
+3. running one unified acceptance pass instead of continuing to add scattered
+   one-off examples.
+
+### Latest unified acceptance result
+
+The current batch has already been validated end-to-end in this order:
+
+1. Storybook regression stories:
+   - `ProTable`
+   - `ProSelect`
+   - `ProButton`
+   - `ProAlert`
+   - `ProDialog`
+   - `ProCard`
+   - `ProForm`
+2. verify two override patterns separately:
+   - semantic-role override changes multiple related components together;
+   - component-alias override only changes one component
+3. `search` host verification:
+   - confirm host no longer duplicates component-library-owned button/select
+     sizing
+   - confirm `ProTable` owned geometry no longer depends on host global antd
+     fallbacks
+   - keep documented host-owned branches unchanged, especially native antd table
+     and pagination internals
+4. record anything that still needs host ownership instead of forcing another
+   tokenization pass
+
+Result:
+
+1. the component-library-owned geometry is now covered by scoped tokens / preset
+   paths;
+2. the remaining host-owned branch is explicit and documented, especially native
+   antd table / pagination internals and direct primitive usage;
+3. future work should extend the system only when there is clear ownership and
+   reuse, not by mechanically flattening every remaining px literal.
+
+### Scope rule for the current run
+
+Do:
+
+1. component-library-owned geometry and spacing;
+2. stable wrapper / popup class based sizing;
+3. provider preset maps and token chain consistency;
+4. Storybook regression harnesses for recently changed components.
+
+Do not:
+
+1. globally take over native antd table / pagination internals;
+2. force every remaining px literal into a semantic role when it is not clearly
+   shared;
+3. add semantic token families that do not yet have at least one real reuse case.
 
 ### Phase 0: Documentation and contract
 
@@ -167,19 +298,90 @@ Tasks:
 
 1. Tokenize root padding, split padding, layout gap, toolbar gap, column setting
    popover dimensions, empty image dimensions, and scrollbar dimensions where needed.
-2. Keep antd table structural sizing in antd tokens where possible.
-3. Audit column setting popover, dropdown menus, pagination, action buttons, empty
-   state, fixed-column shadows, and scrollbars separately.
-4. Add preset story and tests.
+2. Keep native antd table structural sizing host-owned in this phase; do not
+   introduce `--cvicse-*` coverage for `.ant-table` cell padding or `.ant-pagination`
+   internals.
+3. Audit column setting popover, action buttons, selection alert, empty state,
+   fixed-column shadows, and scrollbars separately.
+4. Add a clearer preset/regression story and host verification notes.
 
 Acceptance:
 
 1. Existing table layout stays stable.
-2. Search area, toolbar, table body, empty state, and column setting panel scale
-   coherently under the preset.
+2. Search area, toolbar, selection alert, empty state, fullscreen container, and
+   column setting panel scale coherently under the preset.
 3. Existing table request, pagination, selection, and column visibility behavior
    are unchanged.
 4. Portal-based panels use the same size token strategy as the table root.
+5. Direct host overrides only remain for native antd table / pagination branches,
+   not for ProTable-owned geometry.
+
+### Phase 7: Four-layer size model upgrade
+
+Tasks:
+
+1. upgrade the size system from:
+   - `foundation -> component alias -> component consumption`
+   to:
+   - `foundation -> semantic role -> component alias -> component consumption`
+2. introduce the first semantic-role families:
+   - `action-*`
+   - `field-*`
+   - `surface-*`
+   - `list-*`
+3. migrate high-frequency components first:
+   - `ProButton`
+   - `ProSelect`
+   - `SearchForm`
+   - `ProForm`
+   - `ProTable`
+   - `ProDialog`
+   - `ProCard`
+   - `ProEmpty`
+4. only migrate additional components if one of the following is true:
+   - the component already exposes stable size aliases;
+   - the geometry is clearly component-library-owned;
+   - the geometry belongs to a shared semantic role already in use.
+5. do not force-fit components into the current semantic-role families if the
+   mapping is weak. In those cases:
+   - keep the existing alias layer;
+   - document why no semantic-role migration was done yet.
+
+Acceptance:
+
+1. a semantic-role variable can visibly move a group of related components together;
+2. a component alias variable can still override only that single component;
+3. provider preset maps, CSS preset files, and default tokens remain consistent;
+4. Storybook contains explicit regression examples for semantic linkage and
+   alias-only override;
+5. host verification no longer depends on large duplicate `.ant-*` overrides for
+   component-library-owned geometry.
+
+### Phase 8: Unified acceptance
+
+Tasks:
+
+1. run Storybook acceptance against the regression stories added in Phases 6-7;
+2. verify root font-size switching scenarios such as:
+   - `10px`
+   - `12px`
+   - `13.333px`
+3. verify real host pages after the component-library-side migration is complete,
+   starting with `search`;
+4. classify each remaining host override:
+   - should be deleted
+   - should remain host-owned
+   - should be converted into a semantic-role or alias override
+
+Acceptance:
+
+1. component-library regression stories are sufficient to validate the majority
+   of rem / token behavior before entering host pages;
+2. host pages only keep minimal intentional overrides;
+3. the final acceptance summary can clearly distinguish:
+   - component-library-owned behavior
+   - host-owned behavior
+   - intentionally deferred behavior
 
 ## 3. Reusable Debugging Checklist
 

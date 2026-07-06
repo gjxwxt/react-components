@@ -21,6 +21,14 @@
 
 ## 运行命令
 
+- 运行任何 `pnpm` 命令前，先检查根 `package.json` 的 `packageManager`；本仓库当前锁定为 `pnpm@10.32.1`。
+- 如果全局 `pnpm --version` 与仓库声明版本不一致，优先使用 `corepack pnpm <command>`，不要先入为主把它判成代码问题；当前机器已验证 `corepack pnpm --version` 可落到 `10.32.1`。
+- 只有在 `corepack pnpm` 不可用、或 `corepack pnpm --version` 仍无法落到仓库声明版本时，才把它视为环境阻塞。
+- 如果出现 `ERR_PNPM_IGNORED_BUILDS`、验证命令触发意外 `pnpm install`、或被 `approve-builds` 门禁拦截，先记为环境阻塞，不要把它当作代码失败结论。
+- 遇到上述阻塞时：
+  - 先在回复中明确记录 `packageManager` 期望版本、当前全局 `pnpm --version`、`corepack pnpm --version`、以及具体报错。
+  - 优先尝试 `corepack pnpm <command>`；如果仍被环境门禁阻断，再改用仓库内直接二进制做最小验证，例如 `./node_modules/.bin/tsc`、`./node_modules/.bin/eslint`、`./node_modules/.bin/vitest`。
+  - 不要擅自运行 `pnpm approve-builds`、升级全局 `pnpm`、或改锁文件；除非用户明确要求处理本机环境。
 - 安装依赖：`pnpm install`
 - Storybook 开发：`pnpm storybook` 或 `pnpm dev`
 - Demo 开发：`pnpm demo:dev`
@@ -56,6 +64,21 @@
 - 源码中文案走 `locale`：同步更新 `packages/components/src/locale/zh-CN.ts` 和 `en-US.ts`；文案类 props 优先于 locale 默认值。
 - Storybook 的 `title` 使用 `分类/组件名`；复杂 `render` 必须补 `parameters.docs.source.code`，保证 Docs 代码面板可用。
 - 公共 API、props、事件、默认行为变更时，同步更新测试、Storybook、相关 docs 和必要的 changeset。
+
+## CSS Token 同步规则
+
+`--cvicse-*` 尺寸 token 存在四个平行位置，**改任意一处必须同步其余三处**，否则不同接入路径会出现不一致：
+
+| 文件 | 单位 | 接入方式 |
+|---|---|---|
+| `packages/style-base/tokens.css` | `px` | `@import` 默认层，所有场景的基准 |
+| `packages/style-base/presets/adaptive-rem.css` | `rem` | `@import` 覆盖层，纯 CSS rem 接入 |
+| `packages/components/src/pro-config-provider/size-presets.ts` | `rem` | `<ProConfigProvider sizePreset="adaptive-rem">` React 组件接入 |
+| `packages/components/src/<component>/style/index.ts` | `px`（CSS 变量 fallback） | 组件自身 fallback，变量不存在时的最终兜底 |
+
+**换算规则**：adaptive-rem 设计基准为 `1rem = 10px`，所以 `260px = 26rem`、`160px = 16rem`，以此类推。
+
+**操作顺序**：先改 `tokens.css`（确定 px 语义），再同步 `adaptive-rem.css` 和 `size-presets.ts`（等比换算为 rem），最后更新组件 `style/index.ts` 的 fallback 值与 `tokens.css` 保持一致。
 
 ## 禁止事项
 

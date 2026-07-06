@@ -1,6 +1,6 @@
 # Size Token and Rem Adaptation Decision
 
-Updated: 2026-07-01
+Updated: 2026-07-02
 
 ## 1. Background
 
@@ -107,9 +107,14 @@ Correct pattern:
 
 Only explicit user props should become inline overrides.
 
-### 4.3 Introduce a size-token layer
+### 4.3 Formalize a four-layer size-token model
 
 Add public size tokens to `@cvicse/react-style-base/tokens.css`.
+
+The size system should no longer stop at "foundation token -> component token".
+It should formally use four layers, similar in spirit to antd's "seed ->
+alias -> component token" chain, but adapted to our wrapper-owned architecture
+and host-owned native antd rule.
 
 Recommended layers:
 
@@ -118,21 +123,151 @@ Recommended layers:
    - `--cvicse-font-size-md`
    - `--cvicse-control-height-md`
    - `--cvicse-space-md`
-2. Component semantic size tokens:
+2. Semantic role size tokens:
+   - `--cvicse-action-height-md`
+   - `--cvicse-action-padding-inline-md`
+   - `--cvicse-field-height-md`
+   - `--cvicse-field-padding-inline-md`
+   - `--cvicse-surface-padding-md`
+   - `--cvicse-overlay-radius-md`
+   - `--cvicse-list-toolbar-gap`
+   - `--cvicse-list-search-row-gap`
+3. Component alias size tokens:
    - `--cvicse-sidebar-width`
    - `--cvicse-sidebar-collapsed-width`
    - `--cvicse-sidebar-menu-item-height`
    - `--cvicse-search-form-field-min-width`
    - `--cvicse-pro-form-row-gap`
-   - `--cvicse-pro-form-label-width`
-   - `--cvicse-pro-form-footer-button-gap`
    - `--cvicse-pro-button-height-md`
    - `--cvicse-pro-select-option-height`
    - `--cvicse-pro-card-body-padding`
-3. Component internal consumption:
+4. Component internal consumption:
    - component styles read variables and provide safe fallback values.
 
-### 4.4 Provide official rem presets
+Definition of each layer:
+
+1. Foundation
+   - cross-component raw primitives
+   - stable naming
+   - safe default px values for legacy hosts
+2. Semantic role
+   - reusable layout roles shared by multiple components
+   - one semantic change can affect a related family together
+   - this is the main layer hosts should prefer for broad visual tuning
+3. Component alias
+   - maps one component's public size hook to a semantic role
+   - preserves per-component override capability
+   - keeps existing `--cvicse-pro-*` and `--cvicse-sidebar-*` contracts stable
+4. Component consumption
+   - final `var(--token, fallback)` usage inside component styles
+   - explicit props and inline CSS variables still override everything
+
+This gives us the same ergonomic win antd gets from alias tokens:
+
+1. change one high-level token to move a whole family together
+2. still override one component leaf token when needed
+3. keep the override chain predictable and debuggable
+
+### 4.4 Naming and override rules
+
+Naming should reflect layer ownership clearly.
+
+Foundation layer:
+
+1. keep current stable names such as:
+   - `--cvicse-font-size-md`
+   - `--cvicse-control-height-md`
+   - `--cvicse-space-md`
+   - `--cvicse-control-border-radius-md`
+2. foundation tokens must stay generic and cross-component
+
+Semantic role layer:
+
+1. use role-oriented names, not component names:
+   - `--cvicse-action-height-md`
+   - `--cvicse-action-font-size-md`
+   - `--cvicse-field-height-md`
+   - `--cvicse-field-option-height`
+   - `--cvicse-surface-padding-md`
+   - `--cvicse-list-toolbar-gap`
+   - `--cvicse-list-search-row-gap`
+2. a semantic token may reference foundation tokens by default
+
+Component alias layer:
+
+1. keep component-prefixed public hooks:
+   - `--cvicse-pro-button-height-md`
+   - `--cvicse-pro-select-height-md`
+   - `--cvicse-pro-dialog-close-button-size`
+   - `--cvicse-pro-table-selection-alert-font-size`
+2. each alias token should default to a semantic role token when one exists
+3. do not remove existing public component tokens just because a semantic role is added
+
+Component consumption layer:
+
+1. styles read alias tokens first
+2. safe px fallback remains at the final consumption point
+3. explicit prop-derived inline variables still win over alias and semantic tokens
+
+Recommended override order:
+
+```text
+foundation token
+  -> semantic role token
+  -> component alias token
+  -> explicit prop / local cssVariables / inline style
+```
+
+This means:
+
+1. changing `--cvicse-action-height-md` can update `ProButton`,
+   `ProDialog` close button, and any other action-like control together
+2. setting `--cvicse-pro-button-height-md` still only changes `ProButton`
+3. setting a local inline CSS variable on one instance still has the highest priority
+
+### 4.5 Reference-chain examples
+
+Examples inspired by antd's alias-token pattern:
+
+```css
+:root {
+  --cvicse-control-height-md: 32px;
+  --cvicse-action-height-md: var(--cvicse-control-height-md);
+  --cvicse-field-height-md: var(--cvicse-control-height-md);
+
+  --cvicse-pro-button-height-md: var(--cvicse-action-height-md);
+  --cvicse-pro-select-height-md: var(--cvicse-field-height-md);
+  --cvicse-pro-dialog-close-button-size: var(--cvicse-action-height-md);
+}
+
+.cvicse-pro-button {
+  height: var(--cvicse-pro-button-height-md, 32px);
+}
+```
+
+Another example for list pages:
+
+```css
+:root {
+  --cvicse-space-sm: 8px;
+  --cvicse-space-md: 12px;
+  --cvicse-space-lg: 16px;
+
+  --cvicse-list-toolbar-gap: var(--cvicse-space-sm);
+  --cvicse-list-search-row-gap: 24px;
+
+  --cvicse-pro-table-toolbar-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-search-form-row-gap: var(--cvicse-list-search-row-gap);
+}
+```
+
+This is the key design target:
+
+1. if a host changes `--cvicse-list-search-row-gap`, all list-page search layouts can move together
+2. if one host only wants `SearchForm` tighter, it can still set `--cvicse-search-form-row-gap`
+3. if one table wants a local exception, it can still override on that instance
+
+### 4.6 Provide official rem presets
 
 Host projects should be able to choose a preset instead of overriding component
 variables manually.
@@ -191,7 +326,14 @@ Reason:
 2. It reuses the provider's current CSS variable injection mechanism.
 3. It keeps CSS-only adoption possible for hosts that do not want provider changes.
 
-### 4.5 Name presets by behavior, not by misleading math
+Implementation rule for preset content:
+
+1. presets should primarily set foundation and semantic role tokens
+2. component alias tokens may still exist in the preset for backward compatibility
+3. over time, aliases that exactly mirror semantic role defaults should reference
+   semantic role tokens instead of duplicating values
+
+### 4.7 Name presets by behavior, not by misleading math
 
 Because current `normalize.css` uses `max(calc(100vw / 144), 10px)`, the primary
 preset should be named `adaptive-rem`, not `rem-10`.
@@ -202,7 +344,7 @@ Possible preset names:
 2. `rem-100`: for hosts where `html { font-size: 100px; }`.
 3. `rem-16`: optional preset for conventional `1rem = 16px` sizing if needed.
 
-### 4.6 Keep native antd sizing host-owned
+### 4.8 Keep native antd sizing host-owned
 
 Native antd components used directly by host projects remain host-owned. The
 component library must not publish a preset that globally targets selectors such
@@ -225,6 +367,20 @@ Therefore the atomic wrapper rule is:
    library size preset. Hosts can still configure native antd through their own
    `ConfigProvider` or global CSS.
 
+This is also why we should not copy antd's full token surface mechanically.
+
+What to learn from antd:
+
+1. layered token dependency
+2. alias-like indirection
+3. high-level override ergonomics
+
+What not to copy directly:
+
+1. global ownership of native `.ant-*` component sizing
+2. exploding every component state into a public token before we have stable ownership
+3. assuming all portal content inherits a single global token context automatically
+
 ## 5. Priority Order
 
 1. `SideBar`: first sample component because it already has dimension props,
@@ -235,6 +391,18 @@ Therefore the atomic wrapper rule is:
    `ProEmpty`, and `ProDialog`, because they are widely reused and expose common
    rem drift points such as popup/modal geometry.
 5. `ProTable`: root padding, split layout, toolbar, column setting panel, empty state.
+
+### 5.1 First semantic-role batches
+
+The first upgrade wave should not try to redesign every token at once.
+It should introduce three reusable semantic families first:
+
+1. `action-*`
+   - shared by `ProButton`, dialog close buttons, table action buttons, and other action controls
+2. `field-*`
+   - shared by `ProSelect`, SearchForm / ProForm controls, popup option height, picker panel sizes
+3. `list-*` / `surface-*`
+   - shared by `SearchForm`, `ProTable`, list toolbar gaps, list search spacing, split card padding
 
 ## 6. Compatibility Rules
 
@@ -249,6 +417,10 @@ Therefore the atomic wrapper rule is:
    default variable values, but it must not reinterpret explicit numeric props.
 8. Atomic wrapper size tokens must be scoped to component-library classes and must
    not globally override native antd selectors.
+9. New semantic role tokens must be additive and backward-compatible. Existing
+   component alias tokens remain valid public hooks.
+10. Do not force every component to consume semantic role tokens immediately.
+   Components without stable ownership can stay on component alias tokens until audited.
 
 ## 7. Risks and Mitigations
 
@@ -271,6 +443,39 @@ Risk: Over-tokenizing every value increases maintenance cost.
 
 Mitigation: Tokenize component-scale dimensions first. Keep purely visual constants
 such as `1px` borders and focus outlines in px unless a real host problem appears.
+
+Risk: A four-layer model may create naming sprawl and make overrides harder to trace.
+
+Mitigation:
+
+1. keep foundation tokens small and stable
+2. introduce semantic role tokens only for real cross-component reuse
+3. preserve component alias tokens as the main debugging anchor
+4. document the dependency chain in `tokens.css` and decision docs
+
+## 8. Execution Plan for the Four-layer Upgrade
+
+After Phase 6 (`ProTable`) host verification is accepted, the next execution step is:
+
+1. introduce semantic role tokens into `tokens.css`
+2. mirror them in `presets/adaptive-rem.css`
+3. mirror them in `ProConfigProvider` built-in `adaptive-rem` preset map
+4. refactor existing component alias tokens to reference semantic role tokens where appropriate
+5. verify the first migration batch on:
+   - `ProButton`
+   - `ProSelect`
+   - `ProDialog`
+   - `SearchForm`
+   - `ProTable` search / toolbar / selection alert
+6. add tests that prove:
+   - changing a semantic role token updates multiple related aliases
+   - changing one component alias token still only affects that component
+   - explicit `number -> px` semantics are unchanged
+7. add Storybook stories that demonstrate:
+   - foundation-only override
+   - semantic-role override
+   - component-alias-only override
+   - local instance override
 
 ## 8. Handoff Summary
 
