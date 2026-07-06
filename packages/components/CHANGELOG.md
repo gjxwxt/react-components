@@ -4,6 +4,99 @@
 
 ### Minor Changes
 
+- dc5882f: Add scoped size token support for atomic wrappers including ProButton, ProSelect, ProAlert, ProCard, and ProEmpty.
+- 90aeeab: Add scoped ProDialog size tokens for modal position, close button geometry, default width, and body max height.
+- 3ea82bd: Add ProForm size tokens and adaptive-rem preset values for component-owned layout
+  spacing, helper text size, readonly display height, footer button gap, and fixed
+  label/footer offset variables. Numeric `labelWidth` values keep px semantics, and
+  string CSS lengths such as `14rem` pass through unchanged.
+- 44b26a7: Complete the current rem / size-token migration batch for `ProTable` and the
+  shared four-layer size model.
+
+  ### `@cvicse/react-components`
+  - add scoped rem/token control coverage for `SearchForm`, `ProForm`, and
+    `ProTable.search` native antd controls under stable `cvicse-*` wrapper /
+    popup classes
+  - move `ProTable` owned geometry to scoped size variables, including root/search
+    split layout, toolbar spacing, selection alert, column setting panel, empty
+    state, and fullscreen container
+  - add regression stories and focused tests that prove both:
+    - semantic-role overrides can move related components together
+    - component alias overrides still affect only one component
+
+  ### `@cvicse/react-style-base`
+  - add the first stable semantic role size families:
+    - `action-*`
+    - `field-*`
+    - `surface-*`
+    - `list-*`
+  - make component alias tokens reference semantic role defaults where ownership is
+    stable, while keeping existing alias hooks public and backward-compatible
+  - extend the built-in `adaptive-rem` preset coverage for picker panel, choice /
+    switch geometry, and `ProTable` size tokens
+
+  Compatibility:
+  - explicit numeric props still keep `number -> px` semantics
+  - string CSS lengths still pass through unchanged
+  - direct host usage of native antd remains host-owned and is not globally resized
+    by the component library preset
+
+- fe5875b: Add `ProConfigProvider.sizePreset` and `sizePresets` so hosts can inject built-in
+  or custom component size token presets through the existing global CSS variable
+  path. The built-in `adaptive-rem` preset matches
+  `@cvicse/react-style-base/presets/adaptive-rem.css`, and user `cssVariables`
+  continue to override preset values.
+- e312f07: ## 🎨 Design System
+  - **`@cvicse/react-style-base`**: Added `SearchForm` dimension tokens to `tokens.css` (defaults in px) and configured `adaptive-rem.css` mappings for rem-based responsive scaling.
+  - **`@cvicse/react-components`**: `SearchForm` dimension props (`fieldMinWidth`, `fieldMaxWidth`, `labelWidth`) now support string CSS length values in addition to numbers. Removed default hardcoded pixel values; component now delegates to CSS variable fallbacks by default, ensuring layout aligns with global responsive presets.
+
+- 317d4c6: Move `SideBar` default size values into shared CSS tokens and style fallbacks so
+  rem/adaptive hosts can override the component through `--cvicse-sidebar-*`
+  variables without losing existing `number -> px` prop semantics.
+
+  Also scope collapsed submenu popups and collapsed leaf-item tooltips to the same
+  SideBar variable layer so rem/adaptive hosts can keep popup text and spacing in
+  sync with the inline menu.
+
+  Collapsed submenu popup item geometry now overrides antd's default px height and
+  line-height, and collapsed icon/title slots are normalized so hidden title text
+  and antd icon defaults do not change item height under zoom.
+
+  Collapsed top-level menu items now also consume SideBar item size tokens for
+  margin, width, height, and line-height. The collapsed icon target offset is
+  computed from the final collapsed width token instead of the animated item width,
+  so expand/collapse keeps the existing one-way icon animation.
+
+  SideBar radius values are also exposed as size tokens. Defaults stay px-based,
+  while rem/adaptive hosts can override container, menu-item, popup, popup-item,
+  and footer-toggle radius variables together with the rest of the size preset.
+
+  Compatibility:
+  - existing numeric `width`, `collapsedWidth`, and `dimensions` props still resolve
+    to `px`
+  - explicit props and local CSS variables still override default size tokens
+  - collapsed submenu hover popups are no longer blocked by controlled inline
+    `openKeys`
+
+  Upgrade:
+  - no host change is required for current px-based usage
+  - rem/adaptive hosts can start overriding `--cvicse-sidebar-*` tokens instead of
+    passing per-instance default dimension overrides
+
+### Patch Changes
+
+- Updated dependencies [dc5882f]
+- Updated dependencies [90aeeab]
+- Updated dependencies [3ea82bd]
+- Updated dependencies [44b26a7]
+- Updated dependencies [e312f07]
+- Updated dependencies [317d4c6]
+  - @cvicse/react-style-base@0.2.0
+
+## 0.3.0
+
+### Minor Changes
+
 - 补充 `SideBar` 折叠态 popup 子菜单的尺寸与间距配置能力：
   - `dimensions` 新增 `popupMinInlineSize`、`popupMaxInlineSize`、`popupMenuIconOffsetInlineStart`、`popupMenuIconGap`、`popupPaddingInlineEnd`。
   - 允许统一控制折叠态弹出菜单的宽度、图标间距、尾部留白和文本省略行为。
