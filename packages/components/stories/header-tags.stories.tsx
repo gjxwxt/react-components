@@ -4,6 +4,7 @@ import { HomeOutlined, SettingOutlined, ApiOutlined } from '@ant-design/icons';
 import { Alert, Space, Tag } from 'antd';
 
 import { HeaderTags } from '../src/header-tags';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import type { HeaderTagRoute, HeaderTagsProps } from '../src/header-tags';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -383,4 +384,56 @@ import { Space, Tag } from 'antd';
       />
     </Space>
   ),
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-header-tags-tab-max-width': '18rem',
+      }}
+    >
+      <Space direction="vertical" style={{ width: '100%' }}>
+        <Tag color="cyan">观察 hover 时关闭按钮预留宽度、标题位移和默认最大宽度是否随 rem 缩放</Tag>
+        <HeaderTags
+          routes={[
+            { path: '/home', title: '首页', affix: true, icon: HomeOutlined },
+            { path: '/assets', title: '这是一个比较长的资产管理业务页面标题', icon: ApiOutlined },
+            { path: '/detail', title: '详情页配置中心', icon: SettingOutlined },
+          ]}
+          activePath="/assets"
+          showCloseButtonAlways
+        />
+      </Space>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 HeaderTags 的整体 gap、标题最大宽度、关闭按钮预留宽度与标题位移动画都能随 token 缩放；这里额外覆盖了默认最大宽度，便于观察 alias 单点覆盖。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-header-tags-tab-max-width': '18rem',
+  }}
+>
+  <HeaderTags
+    routes={[
+      { path: '/home', title: '首页', affix: true },
+      { path: '/assets', title: '这是一个比较长的资产管理业务页面标题' },
+      { path: '/detail', title: '详情页配置中心' },
+    ]}
+    activePath="/assets"
+    showCloseButtonAlways
+  />
+</ProConfigProvider>`,
+      },
+    },
+  },
 };

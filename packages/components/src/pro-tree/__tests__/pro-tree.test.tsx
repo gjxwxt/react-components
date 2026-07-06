@@ -178,4 +178,25 @@ describe('ProTree', () => {
 
     expect(screen.getByText('平台工程')).toBeInTheDocument();
   });
+
+  it('applies adaptive-rem tree variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProTree title="业务域树" treeData={treeData} showSearch defaultExpandAll />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-tree-empty-min-height: 16rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-tree-title-action-reserved-width: 2rem;',
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-tree-node-min-height');
+    expect(styleText).toContain('var(--cvicse-pro-tree-title-font-size');
+  });
 });

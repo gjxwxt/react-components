@@ -352,4 +352,29 @@ describe('ProUpload', () => {
       expect(screen.getByText('locale.csv：Upload failed')).toBeInTheDocument();
     });
   });
+
+  it('applies adaptive-rem upload variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProUpload
+          defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'error' }]}
+          showSummary
+          showUploadButton
+        />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-upload-illustration-size: 4.8rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-upload-title-font-size: var(--cvicse-font-size-md);',
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-upload-illustration-size');
+    expect(styleText).toContain('var(--cvicse-pro-upload-summary-font-size');
+  });
 });

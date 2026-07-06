@@ -260,6 +260,32 @@ describe('ProSteps', () => {
     });
   });
 
+  it('consumes size token variables for panel and footer spacing', () => {
+    render(<ProSteps items={defaultItems} onFinish={vi.fn()} />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-steps-panel-margin-top');
+    expect(styleText).toContain('var(--cvicse-pro-steps-footer-margin-top');
+    expect(styleText).toContain('var(--cvicse-pro-steps-footer-gap');
+  });
+
+  it('applies adaptive-rem steps variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProSteps items={defaultItems} onFinish={vi.fn()} />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-steps-panel-margin-top: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-steps-footer-gap: var(--cvicse-list-action-gap);');
+  });
+
   it('respects beforeLeave async interceptor', async () => {
     const beforeLeave = vi.fn().mockResolvedValue(false);
 

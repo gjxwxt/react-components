@@ -182,7 +182,7 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
     ...stepsProps
   } = props;
 
-  const { styles } = useStyles();
+  const { styles, cx } = useStyles();
   const locale = useLocale('ProSteps');
   const scope = dataTestid ?? 'pro-steps';
   const isControlled = controlledCurrent !== undefined;
@@ -335,7 +335,7 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
 
   return (
     <ProStepsContext.Provider value={ctx}>
-      <div ref={ref} className={className} data-testid={`${scope}-root`}>
+      <div ref={ref} className={cx(styles.root, className)} data-testid={`${scope}-root`}>
         <Steps
           {...stepsProps}
           responsive={responsive}
@@ -351,7 +351,7 @@ export const ProSteps = React.forwardRef<HTMLDivElement, ProStepsProps>((props, 
         />
 
         {currentItem?.panel != null && (
-          <div key={current} style={{ marginTop: 24 }} data-testid={`${scope}-panel-container`}>
+          <div key={current} className={styles.panel} data-testid={`${scope}-panel-container`}>
             {currentItem.panel}
           </div>
         )}

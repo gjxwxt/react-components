@@ -141,7 +141,7 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       defaultRoutes,
       activePath,
       defaultActivePath,
-      tabMaxWidth = 220,
+      tabMaxWidth,
       overflowMode = 'native',
       overflowStep,
       dataTestid,
@@ -176,7 +176,10 @@ export const HeaderTags = React.forwardRef<HTMLDivElement, HeaderTagsProps>(
       y: number;
     } | null>(null);
     const contextMenuOverlayClassName = `${scope.replace(/[^a-zA-Z0-9_-]/g, '-')}-context-menu`;
-    const tabTitleMaxWidth = useMemo(() => toCssSize(tabMaxWidth), [tabMaxWidth]);
+    const tabTitleMaxWidth = useMemo(
+      () => toCssSize(tabMaxWidth) ?? 'var(--cvicse-header-tags-tab-max-width, 220px)',
+      [tabMaxWidth],
+    );
 
     const tabKeyEntries = useMemo(
       () => mergedRoutes.map((item) => ({ path: item.path, key: createSafeTabKey(item.path) })),

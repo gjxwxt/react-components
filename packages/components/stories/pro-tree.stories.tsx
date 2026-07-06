@@ -13,6 +13,7 @@ import type { TreeDataNode } from 'antd';
 import { ProTree } from '../src/pro-tree';
 import { ProCard } from '../src/pro-card';
 import { ProButton } from '../src/pro-button';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { createObjectTypeDetail } from './story-type-detail';
 
 const proTreeNodeDetail = createObjectTypeDetail({
@@ -742,6 +743,59 @@ return (
     treeHeight={400} // 必须指定高度以启用虚拟滚动
   />
 );`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-tree-empty-min-height': '18rem',
+        '--cvicse-pro-tree-title-font-size': '1.8rem',
+      }}
+    >
+      <div style={{ width: '32rem', display: 'grid', gap: '1.2rem' }}>
+        <ProCard header="业务域筛选" shadow="never" bodyStyle={{ padding: 0 }}>
+          <ProTree
+            title="资产树"
+            treeData={basicTreeData}
+            showSearch={{ placeholder: '搜索业务域' }}
+            toolbar={
+              <Space size={8}>
+                <ProButton type="text" size="small" icon={<ReloadOutlined />} />
+                <ProButton type="text" size="small" icon={<PlusOutlined />} />
+              </Space>
+            }
+            defaultExpandAll
+            panel={false}
+            style={{ padding: '0.8rem' }}
+            treeHeight={40 * 10}
+          />
+        </ProCard>
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProTree 的节点最小高度、标题字号、头部间距、空态区尺寸以及搜索输入框会一起进入 rem 缩放链路；这里额外覆盖了空态最小高度和标题字号，便于观察 alias 单点覆盖。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-tree-empty-min-height': '18rem',
+    '--cvicse-pro-tree-title-font-size': '1.8rem',
+  }}
+>
+  <ProTree title="资产树" treeData={treeData} showSearch defaultExpandAll />
+</ProConfigProvider>`,
       },
     },
   },

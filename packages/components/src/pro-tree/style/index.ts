@@ -1,22 +1,37 @@
 import { createStyles } from 'antd-style';
+import { createScopedAntdControlStyles } from '../../shared/scoped-antd-control-styles.js';
 
 export const useStyles = createStyles(({ css, token }) => {
+  const nodeMinHeight = 'var(--cvicse-pro-tree-node-min-height, var(--cvicse-field-height-sm, 24px))';
+  const inlineGap = 'var(--cvicse-pro-tree-inline-gap, var(--cvicse-space-xs, 4px))';
+  const actionGap = 'var(--cvicse-pro-tree-action-gap, var(--cvicse-space-xs, 4px))';
+  const actionOffset = 'var(--cvicse-pro-tree-action-offset, var(--cvicse-space-xs, 4px))';
+  const panelPadding = `var(--cvicse-pro-tree-panel-padding, ${token.paddingSM}px)`;
+  const headerGap = `var(--cvicse-pro-tree-header-gap, ${token.marginXS}px)`;
+  const headerMarginBottom = `var(--cvicse-pro-tree-header-margin-bottom, ${token.marginXS}px)`;
+  const headerPaddingInline = `var(--cvicse-pro-tree-header-padding-inline, ${token.paddingXXS}px)`;
+  const titleFontSize = `var(--cvicse-pro-tree-title-font-size, ${token.fontSizeLG}px)`;
+  const emptyMinHeight = 'var(--cvicse-pro-tree-empty-min-height, 160px)';
+  const emptyPaddingBlock = `var(--cvicse-pro-tree-empty-padding-block, ${token.paddingLG}px)`;
+  const emptyPaddingInline = `var(--cvicse-pro-tree-empty-padding-inline, ${token.paddingSM}px)`;
+  const titleActionReservedWidth = 'var(--cvicse-pro-tree-title-action-reserved-width, 20px)';
+  const nodeIconFontSize = `var(--cvicse-pro-tree-node-icon-font-size, ${token.fontSize}px)`;
+
   return {
     root: css`
-      --cvicse-pro-tree-node-min-height: ${token.controlHeightSM}px;
-      --cvicse-pro-tree-inline-gap: ${token.marginXS}px;
-      --cvicse-pro-tree-action-gap: ${token.marginXXS}px;
-      --cvicse-pro-tree-action-offset: ${token.paddingXS}px;
-
       display: flex;
       flex-direction: column;
       height: 100%;
       overflow: hidden;
+      ${createScopedAntdControlStyles({
+        helperTextColor: token.colorTextSecondary,
+        labelColor: token.colorText,
+      })}
 
       .ant-tree .ant-tree-node-content-wrapper {
         display: inline-flex;
         align-items: center;
-        min-height: var(--cvicse-pro-tree-node-min-height);
+        min-height: ${nodeMinHeight};
       }
 
       .ant-tree .ant-tree-title {
@@ -29,9 +44,9 @@ export const useStyles = createStyles(({ css, token }) => {
     panel: css`
       background: ${token.colorBgContainer};
       border: 1px solid ${token.colorBorderSecondary};
-      border-radius: ${token.borderRadiusLG}px;
+      border-radius: var(--cvicse-control-border-radius-lg, ${token.borderRadiusLG}px);
       box-shadow: ${token.boxShadowTertiary};
-      padding: ${token.paddingSM}px;
+      padding: ${panelPadding};
     `,
     plain: css`
       background: transparent;
@@ -44,15 +59,15 @@ export const useStyles = createStyles(({ css, token }) => {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: ${token.marginXS}px;
-      margin-bottom: ${token.marginXS}px;
-      padding: 0 ${token.paddingXXS}px;
+      gap: ${headerGap};
+      margin-bottom: ${headerMarginBottom};
+      padding: 0 ${headerPaddingInline};
     `,
     title: css`
-      margin-bottom: ${token.marginXS}px;
-      padding: 0 ${token.paddingXXS}px;
+      margin-bottom: ${headerMarginBottom};
+      padding: 0 ${headerPaddingInline};
       color: ${token.colorTextHeading};
-      font-size: ${token.fontSizeLG}px;
+      font-size: ${titleFontSize};
       font-weight: ${token.fontWeightStrong};
       line-height: ${token.lineHeightLG};
     `,
@@ -80,9 +95,10 @@ export const useStyles = createStyles(({ css, token }) => {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 160px;
-      padding: ${token.paddingLG}px ${token.paddingSM}px;
-      border-radius: ${token.borderRadius}px;
+      min-height: ${emptyMinHeight};
+      padding-block: ${emptyPaddingBlock};
+      padding-inline: ${emptyPaddingInline};
+      border-radius: var(--cvicse-control-border-radius-md, ${token.borderRadius}px);
       background: ${token.colorBgContainer};
     `,
     highlight: css`
@@ -98,7 +114,7 @@ export const useStyles = createStyles(({ css, token }) => {
       justify-content: space-between;
       width: 100%;
       position: relative;
-      min-height: var(--cvicse-pro-tree-node-min-height);
+      min-height: ${nodeMinHeight};
     `,
     customTitle: css`
       flex: 1;
@@ -106,14 +122,14 @@ export const useStyles = createStyles(({ css, token }) => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      padding-right: calc(var(--cvicse-pro-tree-action-offset) + 20px);
+      padding-right: calc(${actionOffset} + ${titleActionReservedWidth});
       display: flex;
       align-items: center;
       line-height: normal;
 
       .anticon {
-        margin-right: var(--cvicse-pro-tree-inline-gap);
-        font-size: ${token.fontSize}px;
+        margin-right: ${inlineGap};
+        font-size: ${nodeIconFontSize};
         display: flex;
         align-items: center;
       }
@@ -126,9 +142,9 @@ export const useStyles = createStyles(({ css, token }) => {
       transform: translateY(-50%);
       display: none;
       align-items: center;
-      gap: var(--cvicse-pro-tree-action-gap);
+      gap: ${actionGap};
       background: ${token.colorBgContainer};
-      padding-left: var(--cvicse-pro-tree-action-gap);
+      padding-left: ${actionGap};
 
       .ant-tree-treenode:hover &,
       &:focus-within {

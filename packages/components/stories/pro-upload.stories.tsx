@@ -6,6 +6,7 @@ import type { UploadFile } from 'antd/es/upload/interface';
 import { ProUpload } from '../src/pro-upload';
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProDialog } from '../src/pro-dialog';
 import { ProPageHeader } from '../src/pro-page-header';
 import { createObjectTypeDetail } from './story-type-detail';
@@ -444,6 +445,75 @@ export const PartialFailureWithRetry: Story = {
     console.log('成功:', summary.successCount, '失败:', summary.errorCount);
   }}
 />`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-upload-illustration-size': '5.6rem',
+        '--cvicse-pro-upload-content-padding-block': '2rem',
+      }}
+    >
+      <div style={{ display: 'grid', gap: '1.6rem' }}>
+        <div style={{ display: 'grid', gap: '0.8rem' }}>
+          <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--ant-color-text)' }}>
+            已选文件与操作区
+          </div>
+          <ProUpload
+            defaultFileList={[{ uid: '1', name: 'asset.csv', status: 'done' }]}
+            showUploadButton
+            showClearButton
+          />
+        </div>
+
+        <div style={{ display: 'grid', gap: '0.8rem' }}>
+          <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--ant-color-text)' }}>
+            错误汇总区
+          </div>
+          <ProUpload
+            defaultFileList={[{ uid: '2', name: 'failed.xlsx', status: 'error', response: '字段缺失' }]}
+            showSummary
+            showUploadList={false}
+          />
+        </div>
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProUpload 的拖拽区 padding、插画尺寸、标题/提示字号、操作按钮和错误汇总区都会随组件预设同步缩放；示例拆成“文件列表/按钮”和“错误汇总”两个独立场景，避免把多种状态叠在同一个实例里影响观感判断。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-upload-illustration-size': '5.6rem',
+    '--cvicse-pro-upload-content-padding-block': '2rem',
+  }}
+>
+  <div style={{ display: 'grid', gap: '1.6rem' }}>
+    <ProUpload
+      defaultFileList={[{ uid: '1', name: 'asset.csv', status: 'done' }]}
+      showUploadButton
+      showClearButton
+    />
+
+    <ProUpload
+      defaultFileList={[{ uid: '2', name: 'failed.xlsx', status: 'error', response: '字段缺失' }]}
+      showSummary
+      showUploadList={false}
+    />
+  </div>
+</ProConfigProvider>`,
       },
     },
   },

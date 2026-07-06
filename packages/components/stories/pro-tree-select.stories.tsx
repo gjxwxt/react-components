@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
 
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProTreeSelect } from '../src/pro-tree-select';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -123,5 +124,41 @@ return (
         style={{ width: 280 }}
       />
     );
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  args: {
+    treeData,
+  },
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-tree-select-min-width': '24rem',
+      }}
+    >
+      <ProTreeSelect placeholder="请选择业务域" treeData={treeData} style={{ width: '28rem' }} />
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProTreeSelect 的默认最小宽度、输入框高度和弹层树节点行高都会通过 scoped field role 同步缩放；这里额外覆盖了默认最小宽度，便于观察 alias 单点覆盖。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-tree-select-min-width': '24rem',
+  }}
+>
+  <ProTreeSelect placeholder="请选择业务域" treeData={treeData} style={{ width: '28rem' }} />
+</ProConfigProvider>`,
+      },
+    },
   },
 };

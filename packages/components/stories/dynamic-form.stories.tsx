@@ -4,6 +4,7 @@ import { Alert, Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { DynamicForm, type DynamicFormRef } from '../src/dynamic-form';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -673,6 +674,68 @@ export const NestedFieldNameAndReadonly: Story = {
   ]}
   onSubmit={(rows) => console.log(rows)}
 />`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  args: {
+    fields: [],
+  },
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-dynamic-form-row-padding-inline': '2rem',
+      }}
+    >
+      <DynamicForm
+        defaultValue={[
+          { name: '流程审批任务', owner: '陈舟', priority: 'P1' },
+          { name: '数据清理任务', owner: '李欣', priority: 'P2' },
+        ]}
+        fields={[
+          { name: 'name', label: '任务名称', type: 'input', placeholder: '请输入任务名称' },
+          { name: 'owner', label: '负责人', type: 'input', placeholder: '请输入负责人' },
+          {
+            name: 'priority',
+            label: '优先级',
+            type: 'select',
+            options: [
+              { label: 'P0', value: 'P0' },
+              { label: 'P1', value: 'P1' },
+              { label: 'P2', value: 'P2' },
+            ],
+          },
+        ]}
+      />
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 DynamicForm 的行间距、行内 padding、只读高度以及内部 Input / Select 等控件都会跟随 scoped field role 同步缩放；这里额外覆盖了行内左右 padding，便于观察 alias 单点覆盖。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-dynamic-form-row-padding-inline': '2rem',
+  }}
+>
+  <DynamicForm
+    defaultValue={[{ name: '流程审批任务', owner: '陈舟', priority: 'P1' }]}
+    fields={[
+      { name: 'name', label: '任务名称', type: 'input' },
+      { name: 'owner', label: '负责人', type: 'input' },
+      { name: 'priority', label: '优先级', type: 'select', options: [...] },
+    ]}
+  />
+</ProConfigProvider>`,
       },
     },
   },

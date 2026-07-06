@@ -513,4 +513,45 @@ describe('DynamicForm', () => {
       );
     });
   });
+
+  it('consumes scoped size token variables for layout and field controls', () => {
+    render(
+      <DynamicForm
+        readonly
+        defaultValue={[{ name: '只读任务A' }]}
+        fields={[{ name: 'name', label: '任务名称', type: 'input' }]}
+      />,
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-dynamic-form-gap');
+    expect(styleText).toContain('var(--cvicse-dynamic-form-row-padding-inline');
+    expect(styleText).toContain('var(--cvicse-dynamic-form-readonly-min-height');
+    expect(styleText).toContain('var(--cvicse-control-height-md');
+  });
+
+  it('applies adaptive-rem dynamic-form variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <DynamicForm
+          defaultValue={[{ name: '流程审批任务', owner: '陈舟' }]}
+          fields={[
+            { name: 'name', label: '任务名称', type: 'input' },
+            { name: 'owner', label: '负责人', type: 'input' },
+          ]}
+        />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-dynamic-form-row-padding-inline: var(--cvicse-surface-padding-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-dynamic-form-readonly-min-height: var(--cvicse-field-readonly-min-height);',
+    );
+  });
 });

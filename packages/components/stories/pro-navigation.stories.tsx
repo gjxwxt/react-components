@@ -914,3 +914,54 @@ export const 左侧图标与右侧动作区: Story = {
   },
   render: () => <LeftIconActionsDemo />,
 };
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-navigation-min-height': '6rem',
+        '--cvicse-pro-navigation-font-size': '1.6rem',
+      }}
+    >
+      <div style={{ display: 'grid', gap: '1.2rem' }}>
+        <ProNavigation
+          data={defaultMenus}
+          actions={[
+            { key: 'search', type: 'search' },
+            { key: 'refresh', type: 'refresh' },
+            { key: 'theme', type: 'theme' },
+          ]}
+          user={{
+            name: '管理员',
+            menuItems: [
+              { key: 'profile', label: '个人设置' },
+              { key: 'logout', label: '退出登录', danger: true },
+            ],
+          }}
+        />
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProNavigation 的容器高度、整体字号、左右内边距与动作区间距通过组件 alias 统一受控；这里额外覆盖了导航高度和字号，便于观察 Menu 与动作区同步缩放。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-navigation-min-height': '6rem',
+    '--cvicse-pro-navigation-font-size': '1.6rem',
+  }}
+>
+  <ProNavigation data={menus} actions={[{ key: 'search', type: 'search' }]} />
+</ProConfigProvider>`,
+      },
+    },
+  },
+};

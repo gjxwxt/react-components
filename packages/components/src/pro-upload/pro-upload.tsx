@@ -432,8 +432,10 @@ export const ProUpload: React.FC<ProUploadProps> = ({
 
       {showSummary && summary ? (
         <div className={styles.summary}>
-          <span>{locale.successCount(summary.successCount)}</span>
-          <span>{locale.errorCount(summary.errorCount)}</span>
+          <div className={styles.summaryMeta}>
+            <span>{locale.successCount(summary.successCount)}</span>
+            <span>{locale.errorCount(summary.errorCount)}</span>
+          </div>
           {summary.errors.length ? (
             <Alert
               type="error"
