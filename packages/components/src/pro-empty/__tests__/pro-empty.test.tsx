@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { ProEmpty } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProEmpty', () => {
   afterEach(cleanup);
@@ -127,5 +128,19 @@ describe('ProEmpty', () => {
 
     expect(styleText).toContain('--cvicse-pro-empty-image-height');
     expect(styleText).toContain('--cvicse-pro-empty-description-font-size');
+  });
+
+  it('applies adaptive-rem empty variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProEmpty description="暂无数据" />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-empty-description-padding-inline: var(--cvicse-surface-padding-xs);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-empty-description-font-size: 1.4rem;');
   });
 });

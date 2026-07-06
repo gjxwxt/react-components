@@ -336,8 +336,8 @@ export const 尺寸预设: Story = {
           title="adaptive-rem 弹窗"
           showFootButton={false}
         >
-          <p>关闭按钮、弹窗顶部偏移、默认宽度、内容最大高度都来自 ProDialog 尺寸变量。</p>
-          <p>缩放时重点观察右上角关闭按钮和弹窗相对顶部的位置。</p>
+          <p>关闭按钮、弹窗顶部偏移、内容区 padding、footer 间距、默认宽度、内容最大高度都来自 ProDialog 尺寸变量。</p>
+          <p>缩放时重点观察右上角关闭按钮、footer 上边距和内容区左右留白。</p>
         </ProDialog>
       </div>
     </ProConfigProvider>
@@ -346,7 +346,7 @@ export const 尺寸预设: Story = {
     docs: {
       description: {
         story:
-          '验证 `sizePreset="adaptive-rem"` 下 ProDialog 的 top、close button、width、max-width 与 body max-height 都走 CSS 变量。',
+          '验证 `sizePreset="adaptive-rem"` 下 ProDialog 的 top、close button、content padding、footer spacing、width、max-width 与 body max-height 都走 CSS 变量。',
       },
       source: {
         code: `

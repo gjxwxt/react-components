@@ -19,6 +19,7 @@ type SearchFormBuiltinFieldType = 'text' | 'select' | 'date' | 'dateRange';
 type SearchFormFieldType = SearchFormBuiltinFieldType | string;
 // 补齐 AntD label 冒号及其右侧留白，保证输入控件起始线稳定对齐。
 const LABEL_SUFFIX_OFFSET = 12;
+const SEARCH_FORM_PICKER_POPUP_CLASS = 'cvicse-search-form-picker-popup';
 
 const normalizeCssLength = (value: number | string | undefined): string | undefined => {
   if (value === undefined) return undefined;
@@ -34,6 +35,43 @@ const setCssLengthVariable = (
   if (normalizedValue !== undefined) {
     (styleObject as Record<string, unknown>)[variableName] = normalizedValue;
   }
+};
+
+const mergePickerPopupProps = (
+  componentProps: Record<string, unknown> | undefined,
+  scopedPopupClassName: string,
+) => {
+  const {
+    popupClassName: legacyPopupClassName,
+    classNames: rawClassNames,
+    ...restComponentProps
+  } = (componentProps ?? {}) as Record<string, unknown> & {
+    popupClassName?: string;
+    classNames?: Record<string, unknown>;
+  };
+  const resolvedClassNames: Record<string, unknown> =
+    typeof rawClassNames === 'object' && rawClassNames !== null ? rawClassNames : {};
+  const resolvedPopupClassNames: Record<string, unknown> =
+    typeof resolvedClassNames['popup'] === 'object' && resolvedClassNames['popup'] !== null
+      ? (resolvedClassNames['popup'] as Record<string, unknown>)
+      : {};
+  const existingPopupRootClassName =
+    typeof resolvedPopupClassNames['root'] === 'string'
+      ? resolvedPopupClassNames['root']
+      : undefined;
+
+  return {
+    ...restComponentProps,
+    classNames: {
+      ...resolvedClassNames,
+      popup: {
+        ...resolvedPopupClassNames,
+        root: [scopedPopupClassName, existingPopupRootClassName, legacyPopupClassName]
+          .filter(Boolean)
+          .join(' '),
+      },
+    },
+  };
 };
 
 export interface SearchFormFieldRenderContext {
@@ -372,6 +410,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       ...restConfig
     } = field;
     const componentClassName = getComponentClassName(componentProps);
+    const mergedPickerPopupClassName = cx(SEARCH_FORM_PICKER_POPUP_CLASS, styles.pickerPopup);
 
     if (render) return render({ field, values, form });
 
@@ -397,12 +436,14 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     }
 
     if (type === 'date') {
+      const pickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
+
       return (
         <DatePicker
           placeholder={placeholder}
           aria-label={label}
           {...restConfig}
-          {...componentProps}
+          {...pickerProps}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
@@ -414,13 +455,14 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         : placeholder
           ? ([placeholder, placeholder] as [string, string])
           : undefined;
+      const rangePickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
 
       return (
         <DatePicker.RangePicker
           placeholder={rangePlaceholder}
           aria-label={label}
           {...restConfig}
-          {...componentProps}
+          {...rangePickerProps}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
@@ -570,7 +612,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   if (labelWidth === 'auto') {
     if (autoLabelWidth) {
-      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] = `${autoLabelWidth}px`;
+      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] =
+        `${autoLabelWidth}px`;
     } else {
       (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] = 'auto';
     }

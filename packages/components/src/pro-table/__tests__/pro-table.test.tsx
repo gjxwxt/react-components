@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import type { SearchFormField } from '../../search-form';
 import { ProTable, type ProTableActionRef } from '..';
 
@@ -292,6 +293,64 @@ describe('ProTable', () => {
       '--cvicse-pro-table-scrollbar-thumb-hover-color': '#8c8c8c',
       '--cvicse-pro-table-scrollbar-track-color': '#f5f5f5',
     });
+  });
+
+  it('applies adaptive-rem ProTable variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProTable<DemoRow> columns={columns} dataSource={dataSource} />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-list-header-gap: 1.2rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-header-gap: var(--cvicse-list-header-gap);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-selection-alert-padding-inline: var(--cvicse-surface-padding-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-selection-alert-font-size: var(--cvicse-action-font-size-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-root-padding: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-search-split-padding: var(--cvicse-surface-padding-md);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-table-setting-panel-min-width: 22rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-setting-panel-padding: var(--cvicse-surface-padding-xs);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-setting-fixed-button-font-size: var(--cvicse-font-size-sm);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-table-empty-text-font-size: 1.4rem;');
+
+    const rootStyle = screen.getByTestId('pro-table--table').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-header-gap')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-setting-panel-min-width')).toBe('');
+  });
+
+  it('uses CSS variables for ProTable-owned layout and overlay styles', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} />);
+
+    const rootStyle = screen.getByTestId('pro-table--table').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-header-gap')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-selection-alert-padding-inline')).toBe(
+      '',
+    );
+
+    const styleText = document.head.textContent ?? '';
+    expect(styleText).toContain('--cvicse-pro-table-header-gap');
+    expect(styleText).toContain('--cvicse-pro-table-selection-alert-padding-inline');
+    expect(styleText).toContain('--cvicse-pro-table-search-split-padding');
+    expect(styleText).toContain('--cvicse-pro-table-setting-panel-min-width');
+    expect(styleText).toContain('--cvicse-pro-table-setting-panel-padding');
+    expect(styleText).toContain('--cvicse-pro-table-empty-text-font-size');
+    expect(styleText).toContain('var(--cvicse-pro-table-selection-alert-font-size');
+    expect(styleText).toContain('var(--cvicse-pro-table-empty-padding-block');
   });
 
   it('supports batch actions and resolves disabled state from context', () => {
@@ -1239,6 +1298,20 @@ describe('ProTable', () => {
         rowSelection={{ selectedRowKeys: ['1'] }}
         tableAlertRender={false}
         tableAlertOptionRender={false}
+      />,
+    );
+
+    expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+  });
+
+  it('hides selection alert area when showSelectionAlert is false', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        showSelectionAlert={false}
       />,
     );
 

@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProAlert } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProAlert', () => {
   afterEach(cleanup);
@@ -35,5 +36,19 @@ describe('ProAlert', () => {
 
     expect(styleText).toContain('--cvicse-pro-alert-padding-block');
     expect(styleText).toContain('--cvicse-pro-alert-font-size');
+  });
+
+  it('applies adaptive-rem alert variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProAlert message="提示" showIcon />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-alert-padding-block: 0.8rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-alert-padding-inline: 1.2rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-alert-font-size: 1.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-alert-icon-size: 1.6rem;');
   });
 });

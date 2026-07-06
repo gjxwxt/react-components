@@ -125,6 +125,44 @@ export const Default: Story = {
   },
 };
 
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-surface-padding-md': '2rem',
+      }}
+    >
+      <div style={{ display: 'grid', gap: 24, padding: 24 }}>
+        <ProCard header="adaptive-rem 卡片" showActions actions={[{ label: '编辑' }, { label: '导出' }]}>
+          <p>body padding 和右上角 action offset 现在都默认引用 surface 语义角色层。</p>
+          <p>这里额外把 `--cvicse-surface-padding-md` 改成 2rem，用来观察卡片内容区与 action 锚点是否联动。</p>
+        </ProCard>
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProCard 的 body padding 与 action offset 同时挂在 `surface-*` 语义角色层上。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{ '--cvicse-surface-padding-md': '2rem' }}
+>
+  <ProCard header="adaptive-rem 卡片" showActions actions={[{ label: '编辑' }]}>
+    内容...
+  </ProCard>
+</ProConfigProvider>`,
+      },
+    },
+  },
+};
+
 export const WithActions: Story = {
   name: '带操作菜单',
   render: () => {

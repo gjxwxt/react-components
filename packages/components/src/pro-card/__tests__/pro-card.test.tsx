@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
 import { ProCard } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProCard', () => {
   afterEach(() => {
@@ -148,5 +149,21 @@ describe('ProCard', () => {
 
     const body = screen.getByTestId('body-style-card--card').querySelector('.ant-card-body');
     expect(body).toHaveStyle({ padding: '28px' });
+  });
+
+  it('applies adaptive-rem card variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProCard dataTestid="preset-card">Body</ProCard>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-card-body-padding: var(--cvicse-surface-padding-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-card-action-offset: var(--cvicse-surface-padding-md);',
+    );
   });
 });

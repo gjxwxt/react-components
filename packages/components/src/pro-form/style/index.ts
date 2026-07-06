@@ -1,4 +1,8 @@
 import { createStyles } from 'antd-style';
+import {
+  createScopedAntdControlStyles,
+  createScopedAntdPickerPopupStyles,
+} from '../../shared/scoped-antd-control-styles.js';
 
 export const useStyles = createStyles(({ css, token }) => {
   const proFormLabelWidth = 'var(--cvicse-pro-form-label-width, 140px)';
@@ -11,9 +15,17 @@ export const useStyles = createStyles(({ css, token }) => {
   const proFormColumnGap = `var(--cvicse-pro-form-column-gap, ${token.margin}px)`;
   const proFormReadonlyMinHeight = `var(--cvicse-pro-form-readonly-min-height, ${token.controlHeight}px)`;
   const proFormFooterButtonGap = `var(--cvicse-pro-form-footer-button-gap, ${token.marginSM}px)`;
+  const proFormItemMarginBottom = `var(--cvicse-pro-form-item-margin-bottom, ${token.marginLG}px)`;
 
   return {
     root: css`
+      ${createScopedAntdControlStyles({
+        helperTextColor: token.colorTextDescription || token.colorTextSecondary,
+        helperTextFontSize: proFormSmallFontSize,
+        labelColor: token.colorTextSecondary,
+        formItemMarginBottom: proFormItemMarginBottom,
+      })}
+
       .ant-form-item-label > label {
         color: ${token.colorTextSecondary};
       }
@@ -63,6 +75,9 @@ export const useStyles = createStyles(({ css, token }) => {
     `,
     fullWidthControl: css`
       width: 100%;
+    `,
+    pickerPopup: css`
+      ${createScopedAntdPickerPopupStyles()}
     `,
     grid: css`
       display: grid;

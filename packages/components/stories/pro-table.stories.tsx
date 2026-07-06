@@ -10,7 +10,7 @@ import { ProForm, type ProFormRef } from '../src/pro-form';
 import noDataIllustration from '../src/assets/illustrations/pro-table/no-data.svg';
 import { ProTable, type ProTableActionRef, type ProTableColumn } from '../src/pro-table';
 import { createObjectTypeDetail, createTypeDetail } from './story-type-detail';
-import { ProCard } from '../src';
+import { ProCard, ProConfigProvider } from '../src';
 
 type Row = {
   id: string;
@@ -2494,4 +2494,533 @@ export const 编辑弹窗联动: Story = {
     },
   },
   render: () => <DialogEditingDemo />,
+};
+
+const adaptiveRemRegressionColumns: ProTableColumn<Row>[] = [
+  {
+    key: 'name',
+    title: '任务名称',
+    dataIndex: 'name',
+    width: '18rem',
+    fixed: 'left',
+    ellipsis: { showTitle: true },
+    search: {
+      type: 'text',
+      placeholder: '任务名称 / 说明',
+      order: 1,
+      name: 'keyword',
+      label: '关键词',
+    },
+    render: (value, record) => (
+      <div style={{ display: 'grid', gap: 4 }}>
+        <Typography.Text strong ellipsis={{ tooltip: String(value ?? '') }}>
+          {String(value ?? '')}
+        </Typography.Text>
+        <Typography.Text type="secondary" style={{ fontSize: '1.2rem' }}>
+          {record.category}
+        </Typography.Text>
+      </div>
+    ),
+  },
+  {
+    key: 'status',
+    title: '状态',
+    dataIndex: 'status',
+    width: '10rem',
+    align: 'center',
+    search: {
+      type: 'select',
+      placeholder: '请选择状态',
+      order: 2,
+      options: [
+        { value: 'processing', label: '进行中' },
+        { value: 'pending', label: '待处理' },
+        { value: 'done', label: '已完成' },
+      ],
+    },
+    render: (value) => {
+      const status = value as Row['status'];
+      return <Tag color={statusColorMap[status]}>{statusTextMap[status]}</Tag>;
+    },
+  },
+  {
+    key: 'owner',
+    title: '负责人',
+    dataIndex: 'owner',
+    width: '10rem',
+    align: 'center',
+    search: {
+      type: 'select',
+      placeholder: '请选择负责人',
+      order: 3,
+      options: Array.from(new Set(allRows.map((item) => item.owner))).map((owner) => ({
+        value: owner,
+        label: owner,
+      })),
+    },
+  },
+  {
+    key: 'priority',
+    title: '优先级',
+    dataIndex: 'priority',
+    width: '8rem',
+    align: 'center',
+    render: (value) => {
+      const priority = value as Row['priority'];
+      return <Tag color={priorityColorMap[priority]}>{priorityTextMap[priority]}</Tag>;
+    },
+  },
+  {
+    key: 'budget',
+    title: '预算',
+    dataIndex: 'budget',
+    width: '12rem',
+    align: 'right',
+    render: (value) => formatBudget(Number(value ?? 0)),
+  },
+  {
+    key: 'updatedAt',
+    title: '最近更新',
+    dataIndex: 'updatedAt',
+    width: '14rem',
+    align: 'center',
+    search: {
+      type: 'dateRange',
+      order: 4,
+      name: 'updatedAtRange',
+      label: '更新时间',
+    },
+  },
+  {
+    key: 'description',
+    title: '说明',
+    dataIndex: 'description',
+    width: '28rem',
+    ellipsis: { showTitle: true },
+  },
+  {
+    key: 'actions',
+    title: '操作',
+    width: '14rem',
+    fixed: 'right',
+    align: 'center',
+    render: (_, row) => (
+      <Space size={4}>
+        <ProButton type="link">查看</ProButton>
+        <Dropdown menu={{ items: createOperationMenu(row) }} trigger={['click']}>
+          <ProButton type="link" icon={<DownOutlined />}>
+            更多
+          </ProButton>
+        </Dropdown>
+      </Space>
+    ),
+  },
+];
+
+const adaptiveRemWideColumns: ProTableColumn<Row>[] = [
+  adaptiveRemRegressionColumns[0],
+  adaptiveRemRegressionColumns[2],
+  adaptiveRemRegressionColumns[1],
+  adaptiveRemRegressionColumns[3],
+  { key: 'category', title: '分类', dataIndex: 'category', width: '10rem' },
+  { key: 'progress', title: '进度', dataIndex: 'progress', width: '8rem', align: 'center' },
+  adaptiveRemRegressionColumns[4],
+  adaptiveRemRegressionColumns[5],
+  adaptiveRemRegressionColumns[6],
+  adaptiveRemRegressionColumns[7],
+];
+
+const adaptiveRemCompactColumns: ProTableColumn<Row>[] = adaptiveRemRegressionColumns
+  .filter(
+    (column) =>
+      column.key !== undefined &&
+      ['name', 'status', 'owner', 'updatedAt', 'actions'].includes(String(column.key)),
+  )
+  .map((column) =>
+    column.key === 'actions'
+      ? {
+          ...column,
+          fixed: undefined,
+        }
+      : column,
+  );
+
+const adaptiveRemRegressionCode = `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <ProTable
+    columns={adaptiveRemRegressionColumns}
+    searchForm={{ columns: 3, labelWidth: '10rem' }}
+    searchSeparator="split"
+    rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }}
+    showSelectionAlert={false}
+    options={{ reload: true, density: true, fullScreen: true, setting: true }}
+    scroll={{ x: 'max-content' }}
+  />
+</ProConfigProvider>
+`.trim();
+
+const adaptiveRemStoryRootStyle: React.CSSProperties = {
+  display: 'grid',
+  gap: 24,
+  width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
+};
+
+const adaptiveRemSectionContentStyle: React.CSSProperties = {
+  display: 'grid',
+  gap: 12,
+  minWidth: 0,
+};
+
+const adaptiveRemTableViewportStyle: React.CSSProperties = {
+  width: '100%',
+  maxWidth: '100%',
+  minWidth: 0,
+  overflowX: 'auto',
+  overflowY: 'hidden',
+};
+
+type AdaptiveRemSectionProps = {
+  title: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
+};
+
+const AdaptiveRemSection = ({ title, description, children }: AdaptiveRemSectionProps) => (
+  <ProCard>
+    <div style={adaptiveRemSectionContentStyle}>
+      <strong>{title}</strong>
+      <Typography.Text type="secondary">{description}</Typography.Text>
+      <div style={adaptiveRemTableViewportStyle}>{children}</div>
+    </div>
+  </ProCard>
+);
+
+const AdaptiveRemPresetDemo = () => {
+  const [selectionKeysVisible, setSelectionKeysVisible] = React.useState<React.Key[]>(['1']);
+  const [selectionKeysHidden, setSelectionKeysHidden] = React.useState<React.Key[]>(['2']);
+  const [rootFontSizeText, setRootFontSizeText] = React.useState('');
+  const [selectionAlertFontSizeText, setSelectionAlertFontSizeText] = React.useState('');
+  const [selectionAlertTokenText, setSelectionAlertTokenText] = React.useState('');
+  const [regressionNote, setRegressionNote] = React.useState(
+    '优先验收 selection alert 字号、多行 search row gap、toolbar 与 column setting 面板。',
+  );
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
+  const initialRootFontSizeRef = React.useRef<string | null>(null);
+
+  const syncDiagnostics = React.useCallback(() => {
+    setRootFontSizeText(window.getComputedStyle(document.documentElement).fontSize);
+
+    const selectionAlertText = hostRef.current?.querySelector(
+      '[data-testid="pro-table--selection-alert"] span',
+    ) as HTMLSpanElement | null;
+
+    if (!selectionAlertText) {
+      setSelectionAlertFontSizeText('--');
+      setSelectionAlertTokenText('--');
+      return;
+    }
+
+    const styles = window.getComputedStyle(selectionAlertText);
+    setSelectionAlertFontSizeText(styles.fontSize);
+    setSelectionAlertTokenText(
+      styles.getPropertyValue('--cvicse-pro-table-selection-alert-font-size').trim() || '--',
+    );
+  }, []);
+
+  React.useEffect(() => {
+    initialRootFontSizeRef.current = document.documentElement.style.fontSize || null;
+    syncDiagnostics();
+    window.addEventListener('resize', syncDiagnostics);
+
+    return () => {
+      window.removeEventListener('resize', syncDiagnostics);
+      if (initialRootFontSizeRef.current) {
+        document.documentElement.style.fontSize = initialRootFontSizeRef.current;
+      } else {
+        document.documentElement.style.removeProperty('font-size');
+      }
+    };
+  }, [syncDiagnostics]);
+
+  React.useEffect(() => {
+    const rafId = window.requestAnimationFrame(syncDiagnostics);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [selectionKeysVisible, selectionKeysHidden, syncDiagnostics]);
+
+  const applyRootFontSize = (value?: string) => {
+    if (value) {
+      document.documentElement.style.fontSize = value;
+    } else {
+      document.documentElement.style.removeProperty('font-size');
+    }
+    syncDiagnostics();
+  };
+
+  const batchActions = React.useMemo(
+    () => [
+      {
+        key: 'mark-sync',
+        label: '批量同步',
+        type: 'primary' as const,
+        onClick: ({ selectedRowKeys }: { selectedRowKeys: React.Key[] }) => {
+          setRegressionNote(`批量操作触发：已选择 ${selectedRowKeys.length} 项。`);
+        },
+      },
+      {
+        key: 'clear-selection',
+        label: '清空选择',
+        onClick: ({ clearSelection }: { clearSelection: () => void }) => {
+          clearSelection();
+          setRegressionNote('已清空勾选，继续检查 selection alert 与 toolbar 间距。');
+        },
+      },
+    ],
+    [],
+  );
+
+  return (
+    <ProConfigProvider sizePreset="adaptive-rem">
+      <div ref={hostRef} style={adaptiveRemStoryRootStyle}>
+        <Alert
+          type="info"
+          showIcon
+          message="adaptive-rem 回归验收"
+          description="这一页集中看 ProTable 自有几何：selection alert、search split、toolbar、scroll、column setting 与 empty。native antd table cell / pagination 内部尺寸不在本轮 token 化范围。"
+        />
+
+        <div
+          style={{
+            display: 'grid',
+            gap: 12,
+            padding: 16,
+            borderRadius: 12,
+            border: '1px solid #dbe3ec',
+            background: '#f8fafc',
+          }}
+        >
+          <Space wrap size={16}>
+            <Typography.Text type="secondary">
+              当前 html font-size：{rootFontSizeText || '--'}
+            </Typography.Text>
+            <Typography.Text type="secondary">
+              selection alert token / computed：{selectionAlertTokenText || '--'} /{' '}
+              {selectionAlertFontSizeText || '--'}
+            </Typography.Text>
+          </Space>
+          <Space wrap>
+            <ProButton onClick={() => applyRootFontSize('10px')}>10px</ProButton>
+            <ProButton onClick={() => applyRootFontSize('12px')}>12px</ProButton>
+            <ProButton onClick={() => applyRootFontSize('13.333px')}>13.333px</ProButton>
+            <ProButton onClick={() => applyRootFontSize()}>恢复宿主默认</ProButton>
+          </Space>
+          <Typography.Text>{regressionNote}</Typography.Text>
+        </div>
+
+        <AdaptiveRemSection
+          title="showSelectionAlert = true"
+          description="这里专门保留默认 selection alert，用来验收“已选择 1 项”的字体与间距是否跟随 token。这个场景改成紧凑列集，避免 story 自己把页面横向撑开。"
+        >
+          <ProTable<Row>
+            rowKey="id"
+            columns={adaptiveRemCompactColumns}
+            dataSource={allRows.slice(0, 4)}
+            headerExtra={<strong>默认已选提示区</strong>}
+            rowSelection={{
+              selectedRowKeys: selectionKeysVisible,
+              onChange: (keys) => setSelectionKeysVisible(keys),
+              columnWidth: '5rem',
+            }}
+            selectionPayloadKeys={['name', 'status']}
+            batchActions={batchActions}
+            options={false}
+            pagination={false}
+          />
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="showSelectionAlert = false"
+          description="常规业务页建议关闭重复的 selection alert，主要看 toolbar 与表格首行之间的纵向节奏。这里同样保持单列、紧凑列集。"
+        >
+          <ProTable<Row>
+            rowKey="id"
+            columns={adaptiveRemCompactColumns}
+            dataSource={allRows.slice(2, 6)}
+            headerExtra={<strong>隐藏已选提示区</strong>}
+            rowSelection={{
+              selectedRowKeys: selectionKeysHidden,
+              onChange: (keys) => setSelectionKeysHidden(keys),
+              columnWidth: '5rem',
+            }}
+            showSelectionAlert={false}
+            selectionPayloadKeys={['name', 'status']}
+            batchActions={batchActions}
+            options={false}
+            variant="embedded"
+            pagination={false}
+          />
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="多行 Search + Toolbar + Column Setting"
+          description={
+            '这里固定成 3 列 searchForm，确保进入多行布局，重点验 `searchSeparator="split"`、行间距、工具栏按钮和列设置面板。表格本体使用能落入常规 Storybook 视口的紧凑列集。'
+          }
+        >
+          <ProTable<Row>
+            rowKey="id"
+            columns={adaptiveRemCompactColumns}
+            dataSource={allRows.slice(0, 6)}
+            headerExtra={<strong>adaptive-rem 列表</strong>}
+            toolbarLeft={
+              <Space>
+                <ProButton type="primary">新建任务</ProButton>
+                <ProButton>导出选中</ProButton>
+              </Space>
+            }
+            searchForm={{
+              columns: 3,
+              labelWidth: '10rem',
+            }}
+            searchSeparator="split"
+            rowSelection={{
+              selectedRowKeys: selectionKeysHidden,
+              onChange: (keys) => setSelectionKeysHidden(keys),
+            }}
+            showSelectionAlert={false}
+            pagination={{
+              current: 1,
+              pageSize: 4,
+              total: allRows.length,
+              showTotal: (total) => `共 ${total} 条`,
+              showSizeChanger: true,
+            }}
+            options={{ reload: true, density: true, fullScreen: true, setting: true }}
+          />
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="语义角色联动"
+          description="这里直接改 `--cvicse-action-font-size-md` 与 `--cvicse-list-search-row-gap`，应该同时影响按钮、selection alert 与多行 search 的节奏。展示结构改成单列，避免并排对比本身干扰布局。"
+        >
+          <ProConfigProvider
+            cssVariables={{
+              '--cvicse-action-font-size-md': '1.6rem',
+              '--cvicse-list-search-row-gap': '1.6rem',
+            }}
+          >
+            <ProTable<Row>
+              rowKey="id"
+              columns={adaptiveRemCompactColumns}
+              dataSource={allRows.slice(0, 4)}
+              headerExtra={<strong>semantic role override</strong>}
+              toolbarLeft={
+                <Space>
+                  <ProButton type="primary">新建任务</ProButton>
+                  <ProButton>导出选中</ProButton>
+                </Space>
+              }
+              searchForm={{ columns: 2, labelWidth: '10rem' }}
+              rowSelection={{
+                selectedRowKeys: ['1'],
+                onChange: () => undefined,
+              }}
+              batchActions={batchActions}
+              pagination={false}
+              options={false}
+            />
+          </ProConfigProvider>
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="组件 Alias 单点覆盖"
+          description="这里只改 `--cvicse-pro-table-selection-alert-font-size`，应只影响当前表格的已选提示区，不带动按钮字号。"
+        >
+          <ProConfigProvider
+            cssVariables={{
+              '--cvicse-pro-table-selection-alert-font-size': '1.8rem',
+            }}
+          >
+            <ProTable<Row>
+              rowKey="id"
+              columns={adaptiveRemCompactColumns}
+              dataSource={allRows.slice(1, 5)}
+              headerExtra={<strong>component alias override</strong>}
+              toolbarLeft={
+                <Space>
+                  <ProButton type="primary">新建任务</ProButton>
+                  <ProButton>导出选中</ProButton>
+                </Space>
+              }
+              searchForm={{ columns: 2, labelWidth: '10rem' }}
+              rowSelection={{
+                selectedRowKeys: ['2'],
+                onChange: () => undefined,
+              }}
+              batchActions={batchActions}
+              pagination={false}
+              options={false}
+            />
+          </ProConfigProvider>
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="宽表滚动"
+          description={
+            '只有这一段保留宽表，用来验 fixed 列、`scroll.x="max-content"`、`scroll.y` 与缩放后 header/body 对齐。横向滚动应该只发生在这个局部视口，不该再把整页宽度撑出去。'
+          }
+        >
+          <ProTable<Row>
+            rowKey="id"
+            columns={adaptiveRemWideColumns}
+            dataSource={allRows}
+            headerExtra={<strong>宽表滚动</strong>}
+            options={false}
+            pagination={false}
+            variant="embedded"
+            scroll={{ x: 'max-content', y: '24rem' }}
+          />
+        </AdaptiveRemSection>
+
+        <AdaptiveRemSection
+          title="Empty"
+          description="空状态主要看容器内边距、最小高度和描述字号，不看 native pagination 内部尺寸。"
+        >
+          <ProTable<Row>
+            rowKey="id"
+            columns={adaptiveRemCompactColumns.filter(
+              (column) =>
+                column.key !== undefined &&
+                ['name', 'owner', 'status', 'updatedAt'].includes(String(column.key)),
+            )}
+            dataSource={[]}
+            headerExtra={<strong>adaptive-rem 空状态</strong>}
+            options={false}
+            pagination={false}
+          />
+        </AdaptiveRemSection>
+      </div>
+    </ProConfigProvider>
+  );
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  args: {
+    columns: searchEnabledColumns,
+    dataSource: allRows,
+  },
+  render: () => <AdaptiveRemPresetDemo />,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '这是 Phase 6 / Phase 7 的 ProTable rem 回归示例。集中验收 selection alert、showSelectionAlert=false、多行 search row gap、toolbar、column setting、scroll、empty，以及“语义角色联动 / 组件 alias 单点覆盖”的四层模型效果；native antd table cell / pagination 内部尺寸仍按宿主策略处理。',
+      },
+      source: {
+        code: adaptiveRemRegressionCode,
+      },
+    },
+  },
 };

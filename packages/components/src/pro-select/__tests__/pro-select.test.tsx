@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
+import { ProConfigProvider } from '../../pro-config-provider';
 import { ProSelect } from '..';
 
 function createDeferred<T>() {
@@ -242,5 +243,25 @@ describe('ProSelect', () => {
       textOverflow: 'ellipsis',
       whiteSpace: 'nowrap',
     });
+  });
+
+  it('applies adaptive-rem select variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProSelect options={[{ label: '运行中', value: 'running' }]} />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-field-height-md: 3.2rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-select-height-md: var(--cvicse-field-height-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-select-option-height: var(--cvicse-field-option-height);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-select-readonly-min-height: var(--cvicse-field-readonly-min-height);',
+    );
   });
 });

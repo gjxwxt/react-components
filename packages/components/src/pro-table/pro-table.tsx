@@ -1663,12 +1663,17 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       return normalizeAlertNode(tableAlertRender(alertRenderContext));
     }
 
-    return <span>{locale.selectedCountText(mergedSelectedRowKeys.length)}</span>;
+    return (
+      <span className={styles.selectionAlertText}>
+        {locale.selectedCountText(mergedSelectedRowKeys.length)}
+      </span>
+    );
   }, [
     alertRenderContext,
     locale,
     mergedSelectedRowKeys.length,
     normalizeAlertNode,
+    styles.selectionAlertText,
     tableAlertRender,
   ]);
 

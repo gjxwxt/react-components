@@ -740,21 +740,10 @@ return (
 };
 
 /**
- * 演示在注入 \`adaptive-rem\` preset（由宿主项目提供 CSS 变量）时，
- * 弹性的 \`fieldMinWidth\`、\`fieldMaxWidth\` 等变量如何随 \`html\` 的 \`font-size\` 缩放。
- * 此处用本地内联样式模拟 preset 注入的效果。
+ * 演示完整的 `adaptive-rem` 预设链路如何随 `html` 的 `font-size` 缩放。
+ * 这里不再只注入局部 `search-form-*` 变量，而是直接走 `sizePreset="adaptive-rem"`，
+ * 避免字段宽度在 rem、输入框/按钮高度却还停留在 px fallback 的混合坐标系。
  */
-const adaptiveRemSearchFormPreviewCssVariables = {
-  '--cvicse-search-form-field-min-width': '16rem',
-  '--cvicse-search-form-field-max-width': '32rem',
-  '--cvicse-search-form-actions-min-width': '17.6rem',
-  '--cvicse-search-form-row-gap': '2.4rem',
-  '--cvicse-search-form-column-gap': '3.2rem',
-  '--cvicse-search-form-padding': '2.4rem',
-  '--cvicse-search-form-action-space-gap': '1.2rem',
-  '--cvicse-search-form-toggle-padding-inline': '0.8rem',
-  '--cvicse-search-form-toggle-font-size': '1.4rem',
-};
 
 const AdaptiveRemPresetStory: React.FC = () => {
   const [scale, setScale] = React.useState(10);
@@ -778,7 +767,7 @@ const AdaptiveRemPresetStory: React.FC = () => {
   }, [scale]);
 
   return (
-    <ProConfigProvider cssVariables={adaptiveRemSearchFormPreviewCssVariables}>
+    <ProConfigProvider sizePreset="adaptive-rem">
       <div>
         <div style={{ marginBottom: 16 }}>
           <label>模拟根节点 font-size (1rem = {scale}px): </label>
@@ -793,7 +782,7 @@ const AdaptiveRemPresetStory: React.FC = () => {
         </div>
         <div style={{ border: '1px solid #d4dce7', borderRadius: 8 }}>
           <SearchForm
-            // 不传任何尺寸配置，让内部使用 CSS Fallback
+            // 不传任何尺寸配置，让完整 adaptive-rem preset 驱动内部布局与控件几何
             collapsible
             fields={[
               { type: 'text', name: 'keyword', label: '任务名称', placeholder: '请输入' },
@@ -822,20 +811,14 @@ export const AdaptiveRemPresetSimulation: Story = {
     docs: {
       source: {
         code: `
-// 1. 宿主通过 css / Provider 注入了基于 rem 的 tokens：
-// :root {
-//   --cvicse-search-form-field-min-width: 16rem;
-//   --cvicse-search-form-row-gap: 2.4rem;
-//   ...
-// }
-
-// 2. SearchForm 什么宽度都不传，就会完美应用 rem 缩放
-<SearchForm
-  fields={[
-    { type: 'text', name: 'keyword', label: '任务名称' },
-    { type: 'select', name: 'status', label: '状态' },
-  ]}
-/>`,
+<ProConfigProvider sizePreset="adaptive-rem">
+  <SearchForm
+    fields={[
+      { type: 'text', name: 'keyword', label: '任务名称' },
+      { type: 'select', name: 'status', label: '状态' },
+    ]}
+  />
+</ProConfigProvider>`,
       },
     },
   },

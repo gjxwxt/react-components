@@ -246,6 +246,44 @@ const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
 
 const PRO_FORM_LABEL_WIDTH_VARIABLE = '--cvicse-pro-form-label-width';
 const PRO_FORM_FOOTER_OFFSET_VARIABLE = '--cvicse-pro-form-footer-offset';
+const PRO_FORM_PICKER_POPUP_CLASS = 'cvicse-pro-form-picker-popup';
+
+const mergePickerPopupProps = (
+  componentProps: Record<string, unknown>,
+  scopedPopupClassName: string,
+) => {
+  const {
+    popupClassName: legacyPopupClassName,
+    classNames: rawClassNames,
+    ...restComponentProps
+  } = componentProps as Record<string, unknown> & {
+    popupClassName?: string;
+    classNames?: Record<string, unknown>;
+  };
+  const resolvedClassNames: Record<string, unknown> =
+    typeof rawClassNames === 'object' && rawClassNames !== null ? rawClassNames : {};
+  const resolvedPopupClassNames: Record<string, unknown> =
+    typeof resolvedClassNames['popup'] === 'object' && resolvedClassNames['popup'] !== null
+      ? (resolvedClassNames['popup'] as Record<string, unknown>)
+      : {};
+  const existingPopupRootClassName =
+    typeof resolvedPopupClassNames['root'] === 'string'
+      ? resolvedPopupClassNames['root']
+      : undefined;
+
+  return {
+    ...restComponentProps,
+    classNames: {
+      ...resolvedClassNames,
+      popup: {
+        ...resolvedPopupClassNames,
+        root: [scopedPopupClassName, existingPopupRootClassName, legacyPopupClassName]
+          .filter(Boolean)
+          .join(' '),
+      },
+    },
+  };
+};
 
 type ProFormItemLayoutContextValue = {
   useFixedLabelWidth: boolean;
@@ -650,6 +688,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     const componentProps = field.componentProps ?? {};
     const componentClassName =
       typeof componentProps.className === 'string' ? componentProps.className : undefined;
+    const mergedPickerPopupClassName = cx(PRO_FORM_PICKER_POPUP_CLASS, styles.pickerPopup);
     const dependencyOptions = dependencyResult.optionsMap.get(serializeNamePath(fieldName));
     const options = dependencyOptions ?? field.options;
 
@@ -724,20 +763,18 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (field.type === 'date') {
+      const pickerProps = mergePickerPopupProps(inputLikeProps, mergedPickerPopupClassName);
+
       return (
-        <DatePicker
-          {...inputLikeProps}
-          className={cx(styles.fullWidthControl, componentClassName)}
-        />
+        <DatePicker {...pickerProps} className={cx(styles.fullWidthControl, componentClassName)} />
       );
     }
 
     if (field.type === 'time') {
+      const pickerProps = mergePickerPopupProps(inputLikeProps, mergedPickerPopupClassName);
+
       return (
-        <TimePicker
-          {...inputLikeProps}
-          className={cx(styles.fullWidthControl, componentClassName)}
-        />
+        <TimePicker {...pickerProps} className={cx(styles.fullWidthControl, componentClassName)} />
       );
     }
 
@@ -748,10 +785,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         field.placeholder && !hasExplicitPlaceholder
           ? { placeholder: [field.placeholder, field.placeholder] as [string, string] }
           : {};
+      const rangePickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
 
       return (
         <DatePicker.RangePicker
-          {...componentProps}
+          {...rangePickerProps}
           {...rangePlaceholder}
           className={cx(styles.fullWidthControl, componentClassName)}
         />

@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProDialog } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProDialog', () => {
   afterEach(() => {
@@ -216,6 +217,36 @@ describe('ProDialog', () => {
     expect(screen.getByText('确认提交')).toBeInTheDocument();
     expect(screen.getByText('稍后再说')).toBeInTheDocument();
     expect(screen.getByText('close-me')).toBeInTheDocument();
+  });
+
+  it('applies adaptive-rem dialog variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProDialog open appendToBody={false} showFootButton={false} title="Preset Dialog">
+          Body
+        </ProDialog>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-padding-bottom: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-content-padding-inline: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-border-radius: var(--cvicse-control-border-radius-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-close-offset: var(--cvicse-surface-padding-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-close-border-radius: var(--cvicse-control-border-radius-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-footer-margin-top: var(--cvicse-surface-padding-sm);',
+    );
   });
 
   it('ignores legacy dialogVisible prop when injected at runtime', () => {

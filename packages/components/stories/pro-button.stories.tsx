@@ -4,6 +4,7 @@ import { EditOutlined, ExportOutlined } from '@ant-design/icons';
 import { Space } from 'antd';
 
 import { ProButton } from '../src/pro-button';
+import { ProConfigProvider } from '../src/pro-config-provider';
 
 const meta: Meta<typeof ProButton> = {
   title: '通用/ProButton-按钮',
@@ -217,4 +218,46 @@ export const 带图标快捷动作: Story = {
       <ProButton icon={<ExportOutlined />}>导出数据</ProButton>
     </Space>
   ),
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-action-height-md': '3.6rem',
+        '--cvicse-action-padding-inline-md': '1.8rem',
+      }}
+    >
+      <Space wrap size={16}>
+        <ProButton type="primary" icon={<EditOutlined />}>
+          主操作
+        </ProButton>
+        <ProButton icon={<ExportOutlined />}>次操作</ProButton>
+        <ProButton dashed>虚线动作</ProButton>
+      </Space>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProButton 通过 `action-*` 语义角色层统一驱动高度、字号和左右内边距；这里额外覆盖了 `--cvicse-action-height-md` 与 `--cvicse-action-padding-inline-md`，方便观察联动。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-action-height-md': '3.6rem',
+    '--cvicse-action-padding-inline-md': '1.8rem',
+  }}
+>
+  <ProButton type="primary">主操作</ProButton>
+  <ProButton>次操作</ProButton>
+</ProConfigProvider>`,
+      },
+    },
+  },
 };

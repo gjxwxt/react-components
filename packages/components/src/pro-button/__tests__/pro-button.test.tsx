@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProButton } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProButton', () => {
   afterEach(() => {
@@ -86,5 +87,22 @@ describe('ProButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies adaptive-rem button variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProButton icon={<span aria-hidden="true">+</span>}>Submit</ProButton>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-action-height-md: 3.2rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-action-padding-inline-md: 1.5rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-button-height-md: var(--cvicse-action-height-md);');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-button-padding-inline-md: var(--cvicse-action-padding-inline-md);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-button-icon-gap: var(--cvicse-action-icon-gap);');
   });
 });

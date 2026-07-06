@@ -293,6 +293,28 @@ describe('SearchForm', () => {
     expect(container.querySelectorAll('.ant-picker').length).toBe(2);
   });
 
+  it('merges scoped picker popup class for built-in picker fields', () => {
+    render(
+      <SearchForm
+        fields={[
+          {
+            type: 'date',
+            name: 'startDate',
+            label: '开始日期',
+            componentProps: {
+              open: true,
+              popupClassName: 'custom-search-form-picker-popup',
+            },
+          },
+        ]}
+      />,
+    );
+
+    const popup = document.querySelector('.cvicse-search-form-picker-popup');
+    expect(popup).toBeInTheDocument();
+    expect(popup).toHaveClass('custom-search-form-picker-popup');
+  });
+
   it('supports custom registry component and render escape hatch', () => {
     const CustomInput: React.FC<{
       value?: string;
@@ -735,6 +757,31 @@ describe('SearchForm', () => {
       const presetForm = screen.getByTestId('preset-form');
       const presetStyle = presetForm.querySelector('form')?.style;
       expect(presetStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('');
+    });
+
+    it('uses CSS variables for SearchForm-owned layout and scoped native controls', () => {
+      render(
+        <SearchForm
+          fields={[
+            { type: 'text', name: 'keyword', label: '关键字' },
+            {
+              type: 'date',
+              name: 'createdAt',
+              label: '创建时间',
+            },
+          ]}
+        />,
+      );
+
+      const styleText = Array.from(document.querySelectorAll('style'))
+        .map((styleElement) => styleElement.textContent ?? '')
+        .join('\n');
+
+      expect(styleText).toContain('var(--cvicse-search-form-row-gap');
+      expect(styleText).toContain('var(--cvicse-search-form-column-gap');
+      expect(styleText).toContain('var(--cvicse-pro-select-height-md');
+      expect(styleText).toContain('var(--cvicse-pro-select-padding-inline');
+      expect(styleText).toContain('var(--cvicse-picker-panel-font-size');
     });
   });
 });
