@@ -1,7 +1,15 @@
 import { createStyles } from 'antd-style';
 
-export const useStyles = createStyles(({ css, token }) => ({
-  root: css`
+export const useStyles = createStyles(({ css, token }) => {
+  const navigationFontSize = `var(--cvicse-pro-navigation-font-size, ${token.fontSize}px)`;
+  const navigationGap = `var(--cvicse-pro-navigation-gap, ${token.marginMD}px)`;
+  const navigationMinHeight = 'var(--cvicse-pro-navigation-min-height, 56px)';
+  const navigationPaddingInline = `var(--cvicse-pro-navigation-padding-inline, ${token.paddingSM}px)`;
+  const navigationActionsGap = `var(--cvicse-pro-navigation-actions-gap, ${token.marginSM}px)`;
+  const navigationUserNameGap = `var(--cvicse-pro-navigation-user-name-gap, ${token.marginXXS}px)`;
+
+  return {
+    root: css`
     --cvicse-pro-navigation-bg: var(--cvicse-theme-navigation-bg, ${token.colorBgContainer});
     --cvicse-pro-navigation-text: var(--cvicse-theme-navigation-text, ${token.colorText});
     --cvicse-pro-navigation-icon: var(--cvicse-theme-navigation-icon, ${token.colorText});
@@ -93,13 +101,14 @@ export const useStyles = createStyles(({ css, token }) => ({
 
     display: flex;
     align-items: center;
-    gap: ${token.marginMD}px;
+    gap: ${navigationGap};
     width: 100%;
-    min-height: 56px;
-    padding-inline: ${token.paddingSM}px;
+    min-height: ${navigationMinHeight};
+    padding-inline: ${navigationPaddingInline};
     box-sizing: border-box;
     background-color: var(--cvicse-pro-navigation-bg, ${token.colorBgContainer});
     color: var(--cvicse-pro-navigation-text);
+    font-size: ${navigationFontSize};
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
   `,
   leftContent: css`
@@ -124,6 +133,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     && .ant-menu-submenu-title {
       background: transparent !important;
       color: var(--cvicse-pro-navigation-menu-text) !important;
+      font-size: ${navigationFontSize};
       transition:
         color 150ms ease,
         background-color 150ms ease !important;
@@ -195,8 +205,23 @@ export const useStyles = createStyles(({ css, token }) => ({
     }
 
     .ant-menu.ant-menu-horizontal > .ant-menu-item,
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu,
+    .ant-menu.ant-menu-horizontal > .ant-menu-overflow-item {
+      min-height: ${navigationMinHeight};
+      line-height: ${navigationMinHeight};
+      font-size: ${navigationFontSize};
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title {
+      min-height: ${navigationMinHeight};
+      line-height: ${navigationMinHeight};
+      font-size: ${navigationFontSize};
+    }
+
+    .ant-menu.ant-menu-horizontal > .ant-menu-item,
     .ant-menu.ant-menu-horizontal > .ant-menu-submenu > .ant-menu-submenu-title {
       color: var(--cvicse-pro-navigation-menu-text);
+      font-size: ${navigationFontSize};
       transition:
         color 150ms ease,
         background-color 150ms ease;
@@ -260,7 +285,7 @@ export const useStyles = createStyles(({ css, token }) => ({
   actions: css`
     display: inline-flex;
     align-items: center;
-    gap: ${token.marginSM}px;
+    gap: ${navigationActionsGap};
     white-space: nowrap;
 
     && .ant-btn.ant-btn-text {
@@ -296,6 +321,7 @@ export const useStyles = createStyles(({ css, token }) => ({
     color: var(--cvicse-pro-navigation-divider);
   `,
   userName: css`
-    margin-left: ${token.marginXXS}px;
+    margin-left: ${navigationUserNameGap};
   `,
-}));
+  };
+});

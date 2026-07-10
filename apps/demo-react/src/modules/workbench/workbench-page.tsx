@@ -31,6 +31,7 @@ import {
   moduleLabel,
   nextStatus,
   statusLabel,
+  type TaskModule,
   type TaskPriority,
   type TaskRecord,
   type TaskStatus,
@@ -77,6 +78,28 @@ const LazyProECharts = React.lazy(async () => {
   return { default: module.ProECharts };
 });
 
+const taskModules: TaskModule[] = ['ops', 'security', 'data', 'workflow'];
+const taskStatuses: TaskStatus[] = ['draft', 'review', 'running', 'blocked', 'done'];
+
+const isTaskModuleFilter = (value: unknown): value is 'all' | TaskModule =>
+  value === 'all' || (typeof value === 'string' && taskModules.includes(value as TaskModule));
+
+const getTaskModuleLabel = (value: unknown) =>
+  typeof value === 'string' && taskModules.includes(value as TaskModule)
+    ? moduleLabel(value as TaskModule)
+    : '-';
+
+const getTaskStatusLabel = (value: unknown) =>
+  typeof value === 'string' && taskStatuses.includes(value as TaskStatus)
+    ? statusLabel(value as TaskStatus)
+    : '-';
+
+const toDescriptionData = (record: TaskRecord): Record<string, unknown> =>
+  Object.entries(record).reduce<Record<string, unknown>>((result, [key, value]) => {
+    result[key] = value;
+    return result;
+  }, {});
+
 const WorkbenchPage: React.FC = () => {
   const searchInitialValues = useMemo(
     () => ({ keyword: '', status: 'all' as const, priority: 'all' as const }),
@@ -91,6 +114,7 @@ const WorkbenchPage: React.FC = () => {
   const [priorityFilter, setPriorityFilter] = useState<'all' | TaskPriority>('all');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [tablePageable, setTablePageable] = useState({ current: 1, pageSize: 3 });
+  const { current: tableCurrent, pageSize: tablePageSize } = tablePageable;
   const [visibleTaskColumnKeys, setVisibleTaskColumnKeys] = useState<string[]>([
     'title',
     'owner',
@@ -198,16 +222,16 @@ const WorkbenchPage: React.FC = () => {
   }, [filteredTasks]);
 
   const currentPageTasks = useMemo(() => {
-    const start = (tablePageable.current - 1) * tablePageable.pageSize;
-    return filteredTasks.slice(start, start + tablePageable.pageSize);
-  }, [filteredTasks, tablePageable.current, tablePageable.pageSize]);
+    const start = (tableCurrent - 1) * tablePageSize;
+    return filteredTasks.slice(start, start + tablePageSize);
+  }, [filteredTasks, tableCurrent, tablePageSize]);
 
   useEffect(() => {
-    const maxPage = Math.max(1, Math.ceil(filteredTasks.length / tablePageable.pageSize));
-    if (tablePageable.current > maxPage) {
+    const maxPage = Math.max(1, Math.ceil(filteredTasks.length / tablePageSize));
+    if (tableCurrent > maxPage) {
       setTablePageable((prev) => ({ ...prev, current: maxPage }));
     }
-  }, [filteredTasks.length, tablePageable.current, tablePageable.pageSize]);
+  }, [filteredTasks.length, tableCurrent, tablePageSize]);
 
   const withAsyncGuard = (label: string, mutate: () => void) => {
     setPendingAction(label);
@@ -304,13 +328,13 @@ const WorkbenchPage: React.FC = () => {
         key: 'module',
         title: '业务域',
         dataIndex: 'module',
-        render: (value) => moduleLabel(value as TaskRecord['module']),
+        render: (value) => getTaskModuleLabel(value),
       },
       {
         key: 'status',
         title: '状态',
         dataIndex: 'status',
-        render: (value) => statusLabel(value as TaskStatus),
+        render: (value) => getTaskStatusLabel(value),
       },
       { key: 'priority', title: '优先级', dataIndex: 'priority' },
       { key: 'updatedAt', title: '更新时间', dataIndex: 'updatedAt' },
@@ -358,12 +382,12 @@ const WorkbenchPage: React.FC = () => {
         {
           label: '状态',
           prop: 'status',
-          render: (value: unknown) => statusLabel(value as TaskStatus),
+          render: (value: unknown) => getTaskStatusLabel(value),
         },
         {
           label: '业务域',
           prop: 'module',
-          render: (value: unknown) => moduleLabel(value as TaskRecord['module']),
+          render: (value: unknown) => getTaskModuleLabel(value),
         },
         { label: '更新时间', prop: 'updatedAt' },
       ]
@@ -594,7 +618,7 @@ const WorkbenchPage: React.FC = () => {
             treeData={moduleTreeData}
             placeholder="树形筛选业务域"
             onChange={(value) => {
-              setTreeModuleFilter((value as unknown as 'all' | TaskRecord['module']) ?? 'all');
+              setTreeModuleFilter(isTaskModuleFilter(value) ? value : 'all');
               setTablePageable((prev) => ({ ...prev, current: 1 }));
             }}
             style={{ width: 220 }}
@@ -730,7 +754,7 @@ const WorkbenchPage: React.FC = () => {
         {activeTask ? (
           <div className="drawer-content">
             <ProDescription
-              data={activeTask as unknown as Record<string, unknown>}
+              data={toDescriptionData(activeTask)}
               schema={taskDescriptionSchema}
               column={2}
             />

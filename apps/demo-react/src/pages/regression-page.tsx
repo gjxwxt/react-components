@@ -34,6 +34,19 @@ const statusText: Record<RegressionStatus, string> = {
   done: '已完成',
 };
 
+const regressionStatuses: RegressionStatus[] = ['ready', 'running', 'done'];
+
+const getRegressionStatusText = (value: unknown) =>
+  typeof value === 'string' && regressionStatuses.includes(value as RegressionStatus)
+    ? statusText[value as RegressionStatus]
+    : '-';
+
+const toDescriptionData = (row: RegressionRow): Record<string, unknown> =>
+  Object.entries(row).reduce<Record<string, unknown>>((result, [key, value]) => {
+    result[key] = value;
+    return result;
+  }, {});
+
 const initialRows: RegressionRow[] = [
   {
     id: 'RG-01',
@@ -123,7 +136,7 @@ const RegressionPage: React.FC = () => {
     {
       label: '状态',
       prop: 'status',
-      render: (value: unknown) => statusText[value as RegressionStatus],
+      render: (value: unknown) => getRegressionStatusText(value),
     },
     { label: '更新时间', prop: 'updatedAt' },
     {
@@ -144,7 +157,7 @@ const RegressionPage: React.FC = () => {
         key: 'status',
         title: '状态',
         dataIndex: 'status',
-        render: (value: unknown) => statusText[value as RegressionStatus],
+        render: (value: unknown) => getRegressionStatusText(value),
       },
       { key: 'updatedAt', title: '更新时间', dataIndex: 'updatedAt' },
       {
@@ -274,7 +287,7 @@ const RegressionPage: React.FC = () => {
         {viewRow ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <ProDescription
-              data={viewRow as unknown as Record<string, unknown>}
+              data={toDescriptionData(viewRow)}
               schema={descriptionSchema}
               column={2}
             />

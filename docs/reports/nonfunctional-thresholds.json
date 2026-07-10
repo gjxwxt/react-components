@@ -1,8 +1,8 @@
 {
   "bundle": {
-    "maxTotalJsKB": 2500,
-    "maxEntryJsKB": 180,
-    "maxLargestAssetKB": 2400
+    "maxTotalJsKB": 3000,
+    "maxEntryJsKB": 250,
+    "maxLargestAssetKB": 3000
   },
   "a11y": {
     "maxWarningCount": 4

@@ -5,14 +5,19 @@ export const useStyles = createStyles(({ token, css }) => {
     hoverCardWrapper: css`
       position: relative;
     `,
+    card: css`
+      && .ant-card-body {
+        padding: var(--cvicse-pro-card-body-padding, 16px);
+      }
+    `,
     cardActions: css`
       display: flex;
       justify-content: flex-end;
-      margin-bottom: 10px;
-      margin-right: 10px;
+      margin-bottom: var(--cvicse-pro-card-action-gap, 10px);
+      margin-right: var(--cvicse-pro-card-action-gap, 10px);
       position: absolute;
-      top: 16px;
-      right: 16px;
+      top: var(--cvicse-pro-card-action-offset, 16px);
+      right: var(--cvicse-pro-card-action-offset, 16px);
       z-index: 10;
     `,
     actionTrigger: css`
@@ -21,7 +26,7 @@ export const useStyles = createStyles(({ token, css }) => {
       background: ${token.colorBgContainer};
       border: none;
       border-radius: 50%;
-      padding: 4px;
+      padding: var(--cvicse-pro-card-action-trigger-padding, 4px);
       box-shadow: ${token.boxShadowTertiary};
       transition: all 0.3s;
 

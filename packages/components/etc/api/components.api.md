@@ -47,6 +47,9 @@ import { useForm } from 'antd/es/form/Form.js';
 import { ValidateStatus } from 'antd/es/form/FormItem/index.js';
 
 // @public (undocumented)
+export type BuiltInProSizePresetKey = keyof typeof proSizePresets;
+
+// @public (undocumented)
 export type BuiltInProThemeKey = keyof typeof proThemePresets;
 
 // @public
@@ -55,6 +58,9 @@ export interface CardAction {
     onClick?: () => void;
     render?: (action: CardAction) => React_2.ReactNode;
 }
+
+// @public (undocumented)
+export type CssLength = number | string;
 
 // @public (undocumented)
 export const DefaultEmptyIllustration: React_2.ForwardRefExoticComponent<Pick<DefaultEmptyIllustrationProps, "string" | "alignmentBaseline" | "baselineShift" | "clipPath" | "clipRule" | "color" | "colorInterpolationFilters" | "cursor" | "cx" | "cy" | "d" | "direction" | "display" | "dominantBaseline" | "fill" | "fillOpacity" | "fillRule" | "filter" | "floodColor" | "floodOpacity" | "fontFamily" | "fontSize" | "fontSizeAdjust" | "fontStyle" | "fontVariant" | "fontWeight" | "height" | "imageRendering" | "letterSpacing" | "lightingColor" | "markerEnd" | "markerMid" | "markerStart" | "opacity" | "order" | "paintOrder" | "pointerEvents" | "r" | "rotate" | "rx" | "ry" | "scale" | "shapeRendering" | "stopColor" | "stopOpacity" | "stroke" | "strokeDasharray" | "strokeDashoffset" | "strokeLinecap" | "strokeLinejoin" | "strokeMiterlimit" | "strokeOpacity" | "strokeWidth" | "textAnchor" | "textRendering" | "transform" | "unicodeBidi" | "vectorEffect" | "visibility" | "width" | "wordSpacing" | "writingMode" | "x" | "y" | "mask" | "offset" | "overflow" | "textDecoration" | "clip" | "fontStretch" | "colorInterpolation" | "colorRendering" | "glyphOrientationVertical" | "end" | "alphabetic" | "ideographic" | "mathematical" | "accumulate" | "local" | "style" | "hanging" | "unicode" | "name" | "type" | "className" | "id" | "lang" | "tabIndex" | "role" | "aria-activedescendant" | "aria-atomic" | "aria-autocomplete" | "aria-busy" | "aria-checked" | "aria-colcount" | "aria-colindex" | "aria-colspan" | "aria-controls" | "aria-current" | "aria-describedby" | "aria-details" | "aria-disabled" | "aria-dropeffect" | "aria-errormessage" | "aria-expanded" | "aria-flowto" | "aria-grabbed" | "aria-haspopup" | "aria-hidden" | "aria-invalid" | "aria-keyshortcuts" | "aria-label" | "aria-labelledby" | "aria-level" | "aria-live" | "aria-modal" | "aria-multiline" | "aria-multiselectable" | "aria-orientation" | "aria-owns" | "aria-placeholder" | "aria-posinset" | "aria-pressed" | "aria-readonly" | "aria-relevant" | "aria-required" | "aria-roledescription" | "aria-rowcount" | "aria-rowindex" | "aria-rowspan" | "aria-selected" | "aria-setsize" | "aria-sort" | "aria-valuemax" | "aria-valuemin" | "aria-valuenow" | "aria-valuetext" | "children" | "dangerouslySetInnerHTML" | "onCopy" | "onCopyCapture" | "onCut" | "onCutCapture" | "onPaste" | "onPasteCapture" | "onCompositionEnd" | "onCompositionEndCapture" | "onCompositionStart" | "onCompositionStartCapture" | "onCompositionUpdate" | "onCompositionUpdateCapture" | "onFocus" | "onFocusCapture" | "onBlur" | "onBlurCapture" | "onChange" | "onChangeCapture" | "onBeforeInput" | "onBeforeInputCapture" | "onInput" | "onInputCapture" | "onReset" | "onResetCapture" | "onSubmit" | "onSubmitCapture" | "onInvalid" | "onInvalidCapture" | "onLoad" | "onLoadCapture" | "onError" | "onErrorCapture" | "onKeyDown" | "onKeyDownCapture" | "onKeyPress" | "onKeyPressCapture" | "onKeyUp" | "onKeyUpCapture" | "onAbort" | "onAbortCapture" | "onCanPlay" | "onCanPlayCapture" | "onCanPlayThrough" | "onCanPlayThroughCapture" | "onDurationChange" | "onDurationChangeCapture" | "onEmptied" | "onEmptiedCapture" | "onEncrypted" | "onEncryptedCapture" | "onEnded" | "onEndedCapture" | "onLoadedData" | "onLoadedDataCapture" | "onLoadedMetadata" | "onLoadedMetadataCapture" | "onLoadStart" | "onLoadStartCapture" | "onPause" | "onPauseCapture" | "onPlay" | "onPlayCapture" | "onPlaying" | "onPlayingCapture" | "onProgress" | "onProgressCapture" | "onRateChange" | "onRateChangeCapture" | "onSeeked" | "onSeekedCapture" | "onSeeking" | "onSeekingCapture" | "onStalled" | "onStalledCapture" | "onSuspend" | "onSuspendCapture" | "onTimeUpdate" | "onTimeUpdateCapture" | "onVolumeChange" | "onVolumeChangeCapture" | "onWaiting" | "onWaitingCapture" | "onAuxClick" | "onAuxClickCapture" | "onClick" | "onClickCapture" | "onContextMenu" | "onContextMenuCapture" | "onDoubleClick" | "onDoubleClickCapture" | "onDrag" | "onDragCapture" | "onDragEnd" | "onDragEndCapture" | "onDragEnter" | "onDragEnterCapture" | "onDragExit" | "onDragExitCapture" | "onDragLeave" | "onDragLeaveCapture" | "onDragOver" | "onDragOverCapture" | "onDragStart" | "onDragStartCapture" | "onDrop" | "onDropCapture" | "onMouseDown" | "onMouseDownCapture" | "onMouseEnter" | "onMouseLeave" | "onMouseMove" | "onMouseMoveCapture" | "onMouseOut" | "onMouseOutCapture" | "onMouseOver" | "onMouseOverCapture" | "onMouseUp" | "onMouseUpCapture" | "onSelect" | "onSelectCapture" | "onTouchCancel" | "onTouchCancelCapture" | "onTouchEnd" | "onTouchEndCapture" | "onTouchMove" | "onTouchMoveCapture" | "onTouchStart" | "onTouchStartCapture" | "onPointerDown" | "onPointerDownCapture" | "onPointerMove" | "onPointerMoveCapture" | "onPointerUp" | "onPointerUpCapture" | "onPointerCancel" | "onPointerCancelCapture" | "onPointerEnter" | "onPointerEnterCapture" | "onPointerLeave" | "onPointerLeaveCapture" | "onPointerOver" | "onPointerOverCapture" | "onPointerOut" | "onPointerOutCapture" | "onGotPointerCapture" | "onGotPointerCaptureCapture" | "onLostPointerCapture" | "onLostPointerCaptureCapture" | "onScroll" | "onScrollCapture" | "onWheel" | "onWheelCapture" | "onAnimationStart" | "onAnimationStartCapture" | "onAnimationEnd" | "onAnimationEndCapture" | "onAnimationIteration" | "onAnimationIterationCapture" | "onTransitionEnd" | "onTransitionEndCapture" | "href" | "media" | "target" | "origin" | "path" | "values" | "mode" | "key" | "crossOrigin" | "max" | "method" | "min" | "version" | "accentHeight" | "additive" | "allowReorder" | "amplitude" | "arabicForm" | "ascent" | "attributeName" | "attributeType" | "autoReverse" | "azimuth" | "baseFrequency" | "baseProfile" | "bbox" | "begin" | "bias" | "by" | "calcMode" | "capHeight" | "clipPathUnits" | "colorProfile" | "contentScriptType" | "contentStyleType" | "decelerate" | "descent" | "diffuseConstant" | "divisor" | "dur" | "dx" | "dy" | "edgeMode" | "elevation" | "enableBackground" | "exponent" | "externalResourcesRequired" | "filterRes" | "filterUnits" | "focusable" | "format" | "fr" | "from" | "fx" | "fy" | "g1" | "g2" | "glyphName" | "glyphOrientationHorizontal" | "glyphRef" | "gradientTransform" | "gradientUnits" | "horizAdvX" | "horizOriginX" | "in2" | "in" | "intercept" | "k1" | "k2" | "k3" | "k4" | "k" | "kernelMatrix" | "kernelUnitLength" | "kerning" | "keyPoints" | "keySplines" | "keyTimes" | "lengthAdjust" | "limitingConeAngle" | "markerHeight" | "markerUnits" | "markerWidth" | "maskContentUnits" | "maskUnits" | "numOctaves" | "operator" | "orient" | "orientation" | "overlinePosition" | "overlineThickness" | "panose1" | "pathLength" | "patternContentUnits" | "patternTransform" | "patternUnits" | "points" | "pointsAtX" | "pointsAtY" | "pointsAtZ" | "preserveAlpha" | "preserveAspectRatio" | "primitiveUnits" | "radius" | "refX" | "refY" | "renderingIntent" | "repeatCount" | "repeatDur" | "requiredExtensions" | "requiredFeatures" | "restart" | "result" | "seed" | "slope" | "spacing" | "specularConstant" | "specularExponent" | "speed" | "spreadMethod" | "startOffset" | "stdDeviation" | "stemh" | "stemv" | "stitchTiles" | "strikethroughPosition" | "strikethroughThickness" | "surfaceScale" | "systemLanguage" | "tableValues" | "targetX" | "targetY" | "textLength" | "to" | "u1" | "u2" | "underlinePosition" | "underlineThickness" | "unicodeRange" | "unitsPerEm" | "vAlphabetic" | "vertAdvY" | "vertOriginX" | "vertOriginY" | "vHanging" | "vIdeographic" | "viewBox" | "viewTarget" | "vMathematical" | "widths" | "x1" | "x2" | "xChannelSelector" | "xHeight" | "xlinkActuate" | "xlinkArcrole" | "xlinkHref" | "xlinkRole" | "xlinkShow" | "xlinkTitle" | "xlinkType" | "xmlBase" | "xmlLang" | "xmlns" | "xmlnsXlink" | "xmlSpace" | "y1" | "y2" | "yChannelSelector" | "z" | "zoomAndPan"> & React_2.RefAttributes<SVGSVGElement>>;
@@ -260,6 +266,7 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
     header?: React_2.ReactNode;
     shadow?: 'always' | 'hover' | 'never';
     showActions?: boolean;
+    wrapperStyle?: React_2.CSSProperties;
 }
 
 // @public (undocumented)
@@ -328,6 +335,8 @@ export interface ProConfigProviderProps extends Omit<ConfigProviderProps, 'local
     componentRegistry?: ProComponentRegistry;
     cssVariables?: Record<`--${string}`, string | number>;
     locale?: ProLocaleKey | DeepPartial<ProComponentsLocale>;
+    sizePreset?: ProSizePresetKey;
+    sizePresets?: Record<string, ProSizePreset>;
     styleProviderProps?: Omit<ComponentProps<typeof StyleProvider>, 'children'>;
     themeKey?: ProThemeKey;
     themePresets?: Record<string, ProThemePreset>;
@@ -419,15 +428,19 @@ export interface ProEllipsisProps extends Omit<TooltipProps, 'title'> {
 export const ProEmpty: React_2.ForwardRefExoticComponent<ProEmptyProps & React_2.RefAttributes<HTMLDivElement>>;
 
 // @public (undocumented)
-export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid'> {
+export interface ProEmptyProps extends Omit<EmptyProps, 'data-testid' | 'style' | 'styles'> {
     'data-testid'?: string;
     dataTestid?: string;
+    descriptionStyle?: React_2.CSSProperties;
+    imageStyle?: React_2.CSSProperties;
+    overlayDescription?: boolean;
+    rootStyle?: React_2.CSSProperties;
     simpleImage?: boolean;
 }
 
 // @public (undocumented)
 export const ProForm: React_2.ForwardRefExoticComponent<ProFormProps & React_2.RefAttributes<ProFormRef>> & {
-    Item: (<Values = any>(props: FormItemProps<Values>) => React_2.ReactElement) & {
+    Item: React_2.FC<FormItemProps<any>> & {
         useStatus: () => {
             status?: ValidateStatus;
             errors: React_2.ReactNode[];
@@ -675,6 +688,17 @@ export interface ProSelectProps extends Omit<SelectProps, 'mode' | 'data-testid'
     searchDebounce?: number;
 }
 
+// @public (undocumented)
+export interface ProSizePreset {
+    cssVariables: Record<`--${string}`, string | number>;
+}
+
+// @public (undocumented)
+export type ProSizePresetKey = BuiltInProSizePresetKey | (string & {});
+
+// @public (undocumented)
+export const proSizePresets: Record<'adaptive-rem', ProSizePreset>;
+
 // @public
 export interface ProStepItem extends Omit<StepProps, 'content'> {
     beforeLeave?: ProStepsGuard;
@@ -767,19 +791,14 @@ export interface ProTableAlertRenderContext<T extends object = Record<string, un
 
 // @public (undocumented)
 export interface ProTableBatchAction {
-    // (undocumented)
     danger?: boolean;
     // (undocumented)
     disabled?: boolean | ((context: ProTableBatchActionContext) => boolean);
-    // (undocumented)
     key: string;
-    // (undocumented)
     label: React_2.ReactNode;
-    // (undocumented)
     loading?: boolean;
     // (undocumented)
     onClick: (context: ProTableBatchActionContext) => void;
-    // (undocumented)
     type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
 }
 
@@ -835,13 +854,9 @@ export interface ProTableColumnPersistenceStorage {
 
 // @public (undocumented)
 export interface ProTableColumnSearchConfig extends Omit<Partial<SearchFormField>, 'name' | 'label'> {
-    // (undocumented)
     label?: string;
-    // (undocumented)
     name?: string;
-    // (undocumented)
     order?: number;
-    // (undocumented)
     transform?: (value: unknown, values: Record<string, unknown>) => Record<string, unknown>;
 }
 
@@ -962,8 +977,10 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     params?: Record<string, unknown>;
     refreshText?: React_2.ReactNode;
     request?: ProTableRequest<T>;
+    scrollbar?: ProTableScrollbarConfig;
     search?: React_2.ReactNode;
     searchForm?: false | ProTableSearchFormConfig;
+    searchSeparator?: ProTableSearchSeparatorMode | ProTableSearchDividerConfig;
     selectionPayloadKeys?: Array<Extract<keyof T, string>>;
     showColumnSetting?: boolean;
     showRefresh?: boolean;
@@ -971,6 +988,8 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
     tableAlertOptionRender?: false | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
     tableAlertRender?: false | ((context: ProTableAlertRenderContext<T>) => React_2.ReactNode | null | undefined);
     toolbar?: React_2.ReactNode;
+    toolbarLeft?: React_2.ReactNode;
+    variant?: ProTableVariant;
     visibleColumnKeys?: string[];
 }
 
@@ -982,12 +1001,36 @@ export type ProTableRequest<T extends object = Record<string, unknown>> = (param
 
 // @public (undocumented)
 export interface ProTableRequestResult<T extends object = Record<string, unknown>> {
-    // (undocumented)
     data: T[];
-    // (undocumented)
     success?: boolean;
-    // (undocumented)
     total?: number;
+}
+
+// @public (undocumented)
+export interface ProTableScrollbarConfig {
+    borderRadius?: number | string;
+    size?: number | string;
+    thumbColor?: string;
+    thumbHoverColor?: string;
+    trackColor?: string;
+}
+
+// @public (undocumented)
+export interface ProTableSearchDividerConfig {
+    // (undocumented)
+    color?: string;
+    // (undocumented)
+    gap?: number | string;
+    // (undocumented)
+    mode?: ProTableSearchSeparatorMode;
+    // (undocumented)
+    splitBackground?: string;
+    // (undocumented)
+    splitBorderColor?: string;
+    // (undocumented)
+    splitBorderRadius?: number | string;
+    // (undocumented)
+    splitPadding?: number | string;
 }
 
 // @public (undocumented)
@@ -1004,6 +1047,9 @@ export interface ProTableSearchFormConfig extends Omit<SearchFormProps, 'fields'
 export type ProTableSearchFormField = {
     name: string;
 } & Partial<Omit<SearchFormField, 'name'>>;
+
+// @public (undocumented)
+export type ProTableSearchSeparatorMode = 'default' | 'divider' | 'split';
 
 // @public (undocumented)
 export type ProTableSelectionPayload = {
@@ -1025,6 +1071,9 @@ export interface ProTableToolbarOptions {
     // (undocumented)
     setting?: boolean;
 }
+
+// @public (undocumented)
+export type ProTableVariant = 'default' | 'embedded';
 
 // @public (undocumented)
 export type ProThemeKey = BuiltInProThemeKey | (string & {});
@@ -1114,6 +1163,8 @@ export interface ProUploadProps extends Omit<UploadProps, 'onChange' | 'fileList
     onSubmitUpload?: (context: ProUploadSubmitContext) => Promise<ProUploadResultItem[] | void>;
     onUploadingChange?: (uploading: boolean) => void;
     retryText?: React_2.ReactNode;
+    showCancelButton?: boolean;
+    showClearButton?: boolean;
     showSummary?: boolean;
     showUploadButton?: boolean;
     uploading?: boolean;
@@ -1227,11 +1278,11 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
     dataTestid?: string;
     defaultCollapsed?: boolean;
     expandText?: React_2.ReactNode;
-    fieldMaxWidth?: number;
-    fieldMinWidth?: number;
+    fieldMaxWidth?: number | string;
+    fieldMinWidth?: number | string;
     fields: SearchFormField[];
     labelAlign?: 'left' | 'center' | 'right';
-    labelWidth?: number | 'auto';
+    labelWidth?: number | string | 'auto';
     loading?: boolean;
     normalizeValues?: (values: Record<string, unknown>) => Record<string, unknown>;
     onCollapsedChange?: (collapsed: boolean) => void;
@@ -1271,14 +1322,69 @@ export interface SideBarProps {
     'data-testid'?: string;
     className?: string;
     collapsed?: boolean;
-    collapsedWidth?: number;
+    collapsedIcon?: React_2.ReactNode;
+    collapsedWidth?: CssLength;
     dataTestid?: string;
     defaultCollapsed?: boolean;
     defaultOpenKeys?: string[];
     defaultSelectedKey?: string;
+    dimensions?: {
+        headerMinHeight?: CssLength;
+        footerMinHeight?: CssLength;
+        headerPaddingBlock?: CssLength;
+        headerPaddingInlineStart?: CssLength;
+        headerPaddingInlineEnd?: CssLength;
+        headerCollapsedPaddingInlineEnd?: CssLength;
+        headerContentGap?: CssLength;
+        borderRadius?: CssLength;
+        menuPaddingBlock?: CssLength;
+        menuItemHeight?: CssLength;
+        subMenuItemHeight?: CssLength;
+        menuFontSize?: CssLength;
+        subMenuFontSize?: CssLength;
+        menuItemBorderRadius?: CssLength;
+        menuIconSize?: CssLength;
+        menuIconFontSize?: CssLength;
+        menuIconOffsetInlineStart?: CssLength;
+        menuIconGap?: CssLength;
+        popupMinInlineSize?: CssLength;
+        popupMaxInlineSize?: CssLength;
+        popupBorderRadius?: CssLength;
+        popupMenuItemBorderRadius?: CssLength;
+        popupPaddingBlock?: CssLength;
+        popupPaddingInline?: CssLength;
+        popupMenuIconOffsetInlineStart?: CssLength;
+        popupMenuIconGap?: CssLength;
+        popupPaddingInlineEnd?: CssLength;
+        collapsedTooltipFontSize?: CssLength;
+        collapsedTooltipLineHeight?: CssLength;
+        collapsedTooltipPaddingBlock?: CssLength;
+        collapsedTooltipPaddingInline?: CssLength;
+        collapsedTooltipMaxInlineSize?: CssLength;
+        submenuIndent?: CssLength;
+        submenuArrowInlineEnd?: CssLength;
+        submenuArrowWidth?: CssLength;
+        submenuArrowLineWidth?: CssLength;
+        submenuArrowLineHeight?: CssLength;
+        headerIconSize?: CssLength;
+        headerIconWidth?: CssLength;
+        headerIconHeight?: CssLength;
+        headerIconFontSize?: CssLength;
+        collapsedIconWidth?: CssLength;
+        collapsedIconHeight?: CssLength;
+        titleFontSize?: CssLength;
+        titleMaxWidth?: CssLength;
+        footerPaddingInlineStart?: CssLength;
+        footerToggleSize?: CssLength;
+        footerToggleMinHeight?: CssLength;
+        footerToggleBorderRadius?: CssLength;
+    };
     footerRender?: (params: {
         collapsed: boolean;
         toggle: () => void;
+    }) => React_2.ReactNode;
+    headerContentRender?: (params: {
+        collapsed: boolean;
     }) => React_2.ReactNode;
     headerRender?: ((params: {
         collapsed: boolean;
@@ -1293,8 +1399,9 @@ export interface SideBarProps {
     selectedKey?: string;
     showHeader?: boolean;
     style?: React_2.CSSProperties;
+    submenuPopupOffset?: [number, number];
     title?: React_2.ReactNode;
-    width?: number;
+    width?: CssLength;
 }
 
 // Warning: (ae-forgotten-export) The symbol "LocaleComponentName" needs to be exported by the entry point index.d.ts

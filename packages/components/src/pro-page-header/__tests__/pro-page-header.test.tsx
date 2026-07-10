@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProPageHeader } from '..';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 
 describe('ProPageHeader', () => {
   afterEach(cleanup);
@@ -68,5 +69,29 @@ describe('ProPageHeader', () => {
     expect(titleNode).toHaveStyle({ color: 'rgb(255, 0, 0)' });
     expect(subTitleNode).toHaveClass('custom-sub-title');
     expect(subTitleNode).toHaveStyle({ fontSize: '18px' });
+  });
+
+  it('consumes size token variables for header geometry', () => {
+    render(<ProPageHeader title="资产中心" subTitle="总览页面" />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-page-header-min-height');
+    expect(styleText).toContain('var(--cvicse-pro-page-header-gap');
+    expect(styleText).toContain('var(--cvicse-pro-page-header-sub-title-font-size');
+  });
+
+  it('applies adaptive-rem page-header variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProPageHeader title="资产中心" subTitle="总览页面" />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-page-header-min-height: 4.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-page-header-gap: 1rem;');
   });
 });

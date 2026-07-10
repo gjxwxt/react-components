@@ -49,10 +49,17 @@ const proCardPropsDetail = createObjectTypeDetail({
       description: '鼠标移过时是否浮起（默认随 shadow 状态变化）',
     },
     { name: 'bordered', type: 'boolean', optional: true, description: '是否有边框' },
+    {
+      name: 'wrapperStyle',
+      type: 'CSSProperties',
+      optional: true,
+      description: '外层定位容器样式；style 会透传到底层 Card',
+    },
   ],
   notes: [
     '卡片组件是布局的基础单元，通常配合 Grid 使用以实现响应式排版。',
     'shadow 默认为 "hover"，在复杂背景下建议使用 "always" 以增加层次感。',
+    'style 和 className 会作用到底层 antd Card；如需定制外层定位容器，请使用 wrapperStyle。',
   ],
   example: [
     '<ProCard header="项目概览" shadow="always">',
@@ -115,6 +122,44 @@ export const Default: Story = {
     header: '基础卡片',
     children:
       '基础卡片的主体内容区域，ProCard 默认附带合适的内边距。如果需要阴影，根据需要设置 shadow 属性即可。例如 shadow="hover"、shadow="always"、shadow="never"。',
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-surface-padding-md': '2rem',
+      }}
+    >
+      <div style={{ display: 'grid', gap: 24, padding: 24 }}>
+        <ProCard header="adaptive-rem 卡片" showActions actions={[{ label: '编辑' }, { label: '导出' }]}>
+          <p>body padding 和右上角 action offset 现在都默认引用 surface 语义角色层。</p>
+          <p>这里额外把 `--cvicse-surface-padding-md` 改成 2rem，用来观察卡片内容区与 action 锚点是否联动。</p>
+        </ProCard>
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProCard 的 body padding 与 action offset 同时挂在 `surface-*` 语义角色层上。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{ '--cvicse-surface-padding-md': '2rem' }}
+>
+  <ProCard header="adaptive-rem 卡片" showActions actions={[{ label: '编辑' }]}>
+    内容...
+  </ProCard>
+</ProConfigProvider>`,
+      },
+    },
   },
 };
 

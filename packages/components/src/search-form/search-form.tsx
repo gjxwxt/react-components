@@ -17,17 +17,74 @@ import { useStyles } from './style/index.js';
 
 type SearchFormBuiltinFieldType = 'text' | 'select' | 'date' | 'dateRange';
 type SearchFormFieldType = SearchFormBuiltinFieldType | string;
-const SEARCH_FORM_FIELD_MIN_WIDTH = 160;
-const SEARCH_FORM_FIELD_MAX_WIDTH = 320;
-const SEARCH_FORM_ACTIONS_MIN_WIDTH = 176;
 // 补齐 AntD label 冒号及其右侧留白，保证输入控件起始线稳定对齐。
 const LABEL_SUFFIX_OFFSET = 12;
+const SEARCH_FORM_PICKER_POPUP_CLASS = 'cvicse-search-form-picker-popup';
+
+const normalizeCssLength = (value: number | string | undefined): string | undefined => {
+  if (value === undefined) return undefined;
+  return typeof value === 'number' ? `${value}px` : value;
+};
+
+const setCssLengthVariable = (
+  styleObject: React.CSSProperties,
+  variableName: string,
+  value: number | string | undefined,
+) => {
+  const normalizedValue = normalizeCssLength(value);
+  if (normalizedValue !== undefined) {
+    (styleObject as Record<string, unknown>)[variableName] = normalizedValue;
+  }
+};
+
+const mergePickerPopupProps = (
+  componentProps: Record<string, unknown> | undefined,
+  scopedPopupClassName: string,
+) => {
+  const {
+    popupClassName: legacyPopupClassName,
+    classNames: rawClassNames,
+    ...restComponentProps
+  } = (componentProps ?? {}) as Record<string, unknown> & {
+    popupClassName?: string;
+    classNames?: Record<string, unknown>;
+  };
+  const resolvedClassNames: Record<string, unknown> =
+    typeof rawClassNames === 'object' && rawClassNames !== null ? rawClassNames : {};
+  const resolvedPopupClassNames: Record<string, unknown> =
+    typeof resolvedClassNames['popup'] === 'object' && resolvedClassNames['popup'] !== null
+      ? (resolvedClassNames['popup'] as Record<string, unknown>)
+      : {};
+  const existingPopupRootClassName =
+    typeof resolvedPopupClassNames['root'] === 'string'
+      ? resolvedPopupClassNames['root']
+      : undefined;
+
+  return {
+    ...restComponentProps,
+    classNames: {
+      ...resolvedClassNames,
+      popup: {
+        ...resolvedPopupClassNames,
+        root: [scopedPopupClassName, existingPopupRootClassName, legacyPopupClassName]
+          .filter(Boolean)
+          .join(' '),
+      },
+    },
+  };
+};
 
 export interface SearchFormFieldRenderContext {
   field: SearchFormField;
   values: Record<string, unknown>;
   form: FormInstance;
 }
+
+// 动态 componentProps 的内部读取辅助结构，用于安全提取常见 UI 字段。
+type SearchFormComponentPropsLike = Record<string, unknown> & {
+  className?: string;
+  placeholder?: string | [string, string];
+};
 
 export type SearchFormField = {
   name: string;
@@ -83,12 +140,18 @@ export interface SearchFormProps extends Omit<
   resetPageOnReset?: boolean;
   /** 操作按钮区的对齐方式（默认 right） */
   actionsAlign?: 'left' | 'right';
-  /** 弹性模式下字段最小宽度，默认 160 */
-  fieldMinWidth?: number;
-  /** 弹性模式下字段最大宽度，默认 320 */
-  fieldMaxWidth?: number;
-  /** 标签宽度，默认 auto */
-  labelWidth?: number | 'auto';
+  /** 弹性模式下字段最小宽度，未传时由 CSS 变量 --cvicse-search-form-field-min-width 决定 */
+  fieldMinWidth?: number | string;
+  /**
+   * 单个字段的最大宽度（超出后不再伸展）。
+   * 支持纯数字（默认 px）或带单位的字符串（如 '320px', '20rem'）。
+   */
+  fieldMaxWidth?: number | string;
+  /**
+   * 表单项 Label 的固定宽度。当设置为 `'auto'` 时，表单将自动测量同一层级中最长的 Label 宽度并对齐。
+   * 支持纯数字（默认 px）或带单位的字符串（如 '80px', '5em'）。
+   */
+  labelWidth?: number | string | 'auto';
   /** 标签文字对齐方式，默认 right */
   labelAlign?: 'left' | 'center' | 'right';
   /** 固定列模式，每行列数；传入后忽略 fieldMinWidth / fieldMaxWidth */
@@ -123,6 +186,23 @@ const removeEmptyValues = (values: Record<string, unknown>) =>
       ([, value]) => value !== undefined && value !== null && value !== '',
     ),
   );
+
+const getComponentClassName = (componentProps?: Record<string, unknown>): string | undefined =>
+  typeof (componentProps as SearchFormComponentPropsLike | undefined)?.className === 'string'
+    ? (componentProps as SearchFormComponentPropsLike).className
+    : undefined;
+
+const getComponentPlaceholder = (componentProps?: Record<string, unknown>): string | undefined =>
+  typeof (componentProps as SearchFormComponentPropsLike | undefined)?.placeholder === 'string'
+    ? ((componentProps as SearchFormComponentPropsLike).placeholder as string)
+    : undefined;
+
+const getRangePlaceholder = (
+  componentProps?: Record<string, unknown>,
+): [string, string] | undefined => {
+  const placeholder = (componentProps as SearchFormComponentPropsLike | undefined)?.placeholder;
+  return Array.isArray(placeholder) ? (placeholder as [string, string]) : undefined;
+};
 
 const toggleCollapsedState = ({
   mergedCollapsed,
@@ -205,8 +285,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     resetPageOnSearch = true,
     resetPageOnReset = true,
     actionsAlign = 'right',
-    fieldMinWidth = SEARCH_FORM_FIELD_MIN_WIDTH,
-    fieldMaxWidth = SEARCH_FORM_FIELD_MAX_WIDTH,
+    fieldMinWidth,
+    fieldMaxWidth,
     labelWidth = 'auto',
     labelAlign = 'right',
     columns,
@@ -329,10 +409,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       placeholder,
       ...restConfig
     } = field;
-    const componentClassName =
-      typeof (componentProps as { className?: unknown } | undefined)?.className === 'string'
-        ? (componentProps as { className: string }).className
-        : undefined;
+    const componentClassName = getComponentClassName(componentProps);
+    const mergedPickerPopupClassName = cx(SEARCH_FORM_PICKER_POPUP_CLASS, styles.pickerPopup);
 
     if (render) return render({ field, values, form });
 
@@ -343,9 +421,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
     if (type === 'select') {
       const selectPlaceholder =
-        placeholder !== undefined
-          ? placeholder
-          : (componentProps as { placeholder?: string } | undefined)?.placeholder;
+        placeholder !== undefined ? placeholder : getComponentPlaceholder(componentProps);
 
       return (
         <ProSelect
@@ -360,32 +436,33 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     }
 
     if (type === 'date') {
+      const pickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
+
       return (
         <DatePicker
           placeholder={placeholder}
           aria-label={label}
           {...restConfig}
-          {...componentProps}
+          {...pickerProps}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
     }
 
     if (type === 'dateRange') {
-      const rangePlaceholder = Array.isArray(
-        (componentProps as { placeholder?: unknown } | undefined)?.placeholder,
-      )
-        ? (componentProps as { placeholder?: [string, string] }).placeholder
+      const rangePlaceholder = getRangePlaceholder(componentProps)
+        ? getRangePlaceholder(componentProps)
         : placeholder
           ? ([placeholder, placeholder] as [string, string])
           : undefined;
+      const rangePickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
 
       return (
         <DatePicker.RangePicker
           placeholder={rangePlaceholder}
           aria-label={label}
           {...restConfig}
-          {...componentProps}
+          {...rangePickerProps}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
@@ -404,6 +481,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   // 统一与组件库其余组件的约定：显式传入 data-testid 时优先级最高。
   const testId = explicitDataTestid ?? dataTestid ?? 'search-form';
+  // 将 scope 前缀统一派生到内部子节点，避免多实例时 testid 碰撞。
+  const createScopedTestId = (suffix: string) => `${testId}-${suffix}`;
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
   const renderedFields = React.useMemo(() => fields.filter((field) => !field.hidden), [fields]);
@@ -473,18 +552,22 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     actionsAlign === 'right' ? styles.actionSpaceRight : styles.actionSpaceLeft,
   );
   const actionsNode = (
-    <Form.Item className={actionItemClassName} data-testid="search-form-actions">
+    <Form.Item className={actionItemClassName} data-testid={createScopedTestId('actions')}>
       <Space className={actionSpaceClassName}>
         <ProButton
           type="primary"
           htmlType="submit"
           icon={<SearchOutlined />}
           loading={loading}
-          dataTestid="search-form-submit"
+          dataTestid={createScopedTestId('submit')}
         >
           {locale.searchText}
         </ProButton>
-        <ProButton onClick={handleReset} icon={<ReloadOutlined />} dataTestid="search-form-reset">
+        <ProButton
+          onClick={handleReset}
+          icon={<ReloadOutlined />}
+          dataTestid={createScopedTestId('reset')}
+        >
           {locale.resetText}
         </ProButton>
         {canToggleCollapse ? (
@@ -509,7 +592,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               />
             }
             iconPosition="end"
-            dataTestid="search-form-collapse-toggle"
+            dataTestid={createScopedTestId('collapse-toggle')}
           >
             {mergedCollapsed ? mergedExpandText : mergedCollapseText}
           </ProButton>
@@ -519,15 +602,24 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   );
   const rootStyle = {
     ...((formProps.style as React.CSSProperties | undefined) ?? {}),
-    ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
-    ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
-    ['--cvicse-search-form-actions-min-width' as string]: `${SEARCH_FORM_ACTIONS_MIN_WIDTH}px`,
-    ['--cvicse-search-form-label-width' as string]:
-      labelWidth === 'auto' ? (autoLabelWidth ? `${autoLabelWidth}px` : 'auto') : `${labelWidth}px`,
     ['--cvicse-search-form-label-align' as string]: labelAlign,
     ['--cvicse-search-form-label-justify' as string]:
       labelAlign === 'left' ? 'flex-start' : labelAlign === 'center' ? 'center' : 'flex-end',
   } as React.CSSProperties;
+
+  setCssLengthVariable(rootStyle, '--cvicse-search-form-field-min-width', fieldMinWidth);
+  setCssLengthVariable(rootStyle, '--cvicse-search-form-field-max-width', fieldMaxWidth);
+
+  if (labelWidth === 'auto') {
+    if (autoLabelWidth) {
+      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] =
+        `${autoLabelWidth}px`;
+    } else {
+      (rootStyle as Record<string, unknown>)['--cvicse-search-form-label-width'] = 'auto';
+    }
+  } else {
+    setCssLengthVariable(rootStyle, '--cvicse-search-form-label-width', labelWidth);
+  }
 
   return (
     <div ref={rootRef} className={mergedClassName} data-testid={testId}>
@@ -538,24 +630,21 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         onKeyDown={handleKeyDown}
         {...formProps}
         style={rootStyle}
-        data-testid="search-form-form"
+        data-testid={createScopedTestId('form')}
       >
         <div
           className={cx(
             styles.fieldsWrap,
             isColumnsMode ? styles.fieldsWrapColumns : styles.fieldsWrapFlex,
           )}
-          data-testid="search-form-fields"
+          data-testid={createScopedTestId('fields')}
           data-layout-mode={isColumnsMode ? 'columns' : 'flex'}
           style={
             isColumnsMode
               ? ({
                   ['--cvicse-search-form-columns' as string]: String(normalizedColumns),
                 } as React.CSSProperties)
-              : ({
-                  ['--cvicse-search-form-field-min-width' as string]: `${fieldMinWidth}px`,
-                  ['--cvicse-search-form-field-max-width' as string]: `${fieldMaxWidth}px`,
-                } as React.CSSProperties)
+              : undefined
           }
         >
           {fields
@@ -584,7 +673,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
               isColumnsMode ? styles.actionsWrapColumns : styles.actionsWrapFlex,
               actionsAlign === 'right' ? styles.actionsWrapRight : styles.actionsWrapLeft,
             )}
-            data-testid="search-form-actions-wrap"
+            data-testid={createScopedTestId('actions-wrap')}
             data-layout-role="actions"
           >
             {actionsNode}

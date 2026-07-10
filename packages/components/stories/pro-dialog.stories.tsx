@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import React, { useMemo, useState } from 'react';
 
 import { ProButton } from '../src/pro-button';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProDialog } from '../src/pro-dialog';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -318,6 +319,42 @@ export const 自定义属性配置: Story = {
 >
   内容...
 </ProDialog>`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider sizePreset="adaptive-rem">
+      <div style={{ minHeight: 420, padding: 24 }}>
+        <ProDialog
+          open
+          appendToBody={false}
+          mask={false}
+          title="adaptive-rem 弹窗"
+          showFootButton={false}
+        >
+          <p>关闭按钮、弹窗顶部偏移、内容区 padding、footer 间距、默认宽度、内容最大高度都来自 ProDialog 尺寸变量。</p>
+          <p>缩放时重点观察右上角关闭按钮、footer 上边距和内容区左右留白。</p>
+        </ProDialog>
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProDialog 的 top、close button、content padding、footer spacing、width、max-width 与 body max-height 都走 CSS 变量。',
+      },
+      source: {
+        code: `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <ProDialog open title="adaptive-rem 弹窗">
+    内容...
+  </ProDialog>
+</ProConfigProvider>`,
       },
     },
   },

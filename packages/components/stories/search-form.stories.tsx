@@ -5,6 +5,7 @@ import { Alert, Space, Tag } from 'antd';
 import { ProButton } from '../src/pro-button';
 import { ProCard } from '../src/pro-card';
 import { ProTable } from '../src/pro-table';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { SearchForm, type SearchFormRef } from '../src/search-form';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -735,5 +736,90 @@ return (
         ]}
       />
     );
+  },
+};
+
+/**
+ * 演示完整的 `adaptive-rem` 预设链路如何随 `html` 的 `font-size` 缩放。
+ * 这里不再只注入局部 `search-form-*` 变量，而是直接走 `sizePreset="adaptive-rem"`，
+ * 避免字段宽度在 rem、输入框/按钮高度却还停留在 px fallback 的混合坐标系。
+ */
+
+const AdaptiveRemPresetStory: React.FC = () => {
+  const [scale, setScale] = React.useState(10);
+
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const previousFontSize = root.style.fontSize;
+    const previousMarker = root.getAttribute('data-cvicse-adaptive-rem-preview');
+
+    root.style.fontSize = `${scale}px`;
+    root.setAttribute('data-cvicse-adaptive-rem-preview', 'true');
+
+    return () => {
+      root.style.fontSize = previousFontSize;
+      if (previousMarker === null) {
+        root.removeAttribute('data-cvicse-adaptive-rem-preview');
+      } else {
+        root.setAttribute('data-cvicse-adaptive-rem-preview', previousMarker);
+      }
+    };
+  }, [scale]);
+
+  return (
+    <ProConfigProvider sizePreset="adaptive-rem">
+      <div>
+        <div style={{ marginBottom: 16 }}>
+          <label>模拟根节点 font-size (1rem = {scale}px): </label>
+          <input
+            type="range"
+            min="8"
+            max="16"
+            value={scale}
+            onChange={(e) => setScale(Number(e.target.value))}
+            style={{ verticalAlign: 'middle', marginLeft: 8 }}
+          />
+        </div>
+        <div style={{ border: '1px solid #d4dce7', borderRadius: 8 }}>
+          <SearchForm
+            // 不传任何尺寸配置，让完整 adaptive-rem preset 驱动内部布局与控件几何
+            collapsible
+            fields={[
+              { type: 'text', name: 'keyword', label: '任务名称', placeholder: '请输入' },
+              {
+                type: 'select',
+                name: 'status',
+                label: '状态',
+                placeholder: '请选择',
+                options: [{ value: '1', label: '运行中' }],
+              },
+              { type: 'text', name: 'owner', label: '负责人', placeholder: '请输入' },
+              { type: 'date', name: 'date', label: '创建时间' },
+            ]}
+          />
+        </div>
+      </div>
+    </ProConfigProvider>
+  );
+};
+
+export const AdaptiveRemPresetSimulation: Story = {
+  name: 'REM 缩放模拟 (Preset 注入)',
+  args: { fields: [] },
+  render: () => <AdaptiveRemPresetStory />,
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <SearchForm
+    fields={[
+      { type: 'text', name: 'keyword', label: '任务名称' },
+      { type: 'select', name: 'status', label: '状态' },
+    ]}
+  />
+</ProConfigProvider>`,
+      },
+    },
   },
 };

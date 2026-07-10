@@ -70,10 +70,25 @@ export interface ProTableAlertRenderContext<
 }
 
 export interface ProTableBatchAction {
+  /**
+   * 批处理操作唯一标识。
+   */
   key: string;
+  /**
+   * 批处理操作标签。
+   */
   label: React.ReactNode;
+  /**
+   * 批处理操作类型。
+   */
   type?: 'primary' | 'dashed' | 'link' | 'text' | 'default';
+  /**
+   * 是否危险操作。
+   */
   danger?: boolean;
+  /**
+   * 是否加载中。
+   */
   loading?: boolean;
   disabled?: boolean | ((context: ProTableBatchActionContext) => boolean);
   onClick: (context: ProTableBatchActionContext) => void;
@@ -82,8 +97,17 @@ export interface ProTableBatchAction {
 export type ProTableSize = 'small' | 'middle' | 'large';
 
 export interface ProTableRequestResult<T extends object = Record<string, unknown>> {
+  /**
+   * 数据列表。
+   */
   data: T[];
+  /**
+   * 总数。
+   */
   total?: number;
+  /**
+   * 是否成功。
+   */
   success?: boolean;
 }
 
@@ -158,6 +182,13 @@ type ProTablePersistedColumnSettings = {
   fixedStates?: Record<string, ProTableColumnFixedState>;
 };
 
+// 解析本地持久化数据时使用的宽松包裹类型，便于运行时逐步收窄旧格式。
+type ProTablePersistedColumnSettingsRecord = Record<string, unknown> & {
+  visibleKeys?: unknown;
+  fixedStates?: unknown;
+  fixedMap?: unknown;
+};
+
 export interface ProTableActionRef {
   reload: () => Promise<void>;
   reset: () => Promise<void>;
@@ -175,13 +206,61 @@ export interface ProTableSearchFormConfig extends Omit<
 
 export type ProTableSearchFormField = { name: string } & Partial<Omit<SearchFormField, 'name'>>;
 
+export type ProTableSearchSeparatorMode = 'default' | 'divider' | 'split';
+export type ProTableVariant = 'default' | 'embedded';
+
+export interface ProTableSearchDividerConfig {
+  mode?: ProTableSearchSeparatorMode;
+  gap?: number | string;
+  color?: string;
+  splitBackground?: string;
+  splitBorderColor?: string;
+  splitBorderRadius?: number | string;
+  splitPadding?: number | string;
+}
+
+export interface ProTableScrollbarConfig {
+  /**
+   * 滚动条尺寸。
+   */
+  size?: number | string;
+  /**
+   * 滚动条圆角。
+   */
+  borderRadius?: number | string;
+  /**
+   * 滚动条滑块颜色。
+   */
+  thumbColor?: string;
+  /**
+   * 滚动条滑块悬停颜色。
+   */
+  thumbHoverColor?: string;
+  /**
+   * 滚动条轨道颜色。
+   */
+  trackColor?: string;
+}
+
 export interface ProTableColumnSearchConfig extends Omit<
   Partial<SearchFormField>,
   'name' | 'label'
 > {
+  /**
+   * 搜索字段名称。
+   */
   name?: string;
+  /**
+   * 搜索字段标签。
+   */
   label?: string;
+  /**
+   * 搜索字段顺序。
+   */
   order?: number;
+  /**
+   * 搜索字段转换函数。
+   */
   transform?: (value: unknown, values: Record<string, unknown>) => Record<string, unknown>;
 }
 
@@ -205,6 +284,8 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   pagination?: false | ProTablePagination;
   /** 左侧搜索/筛选区域的 React 节点 */
   search?: React.ReactNode;
+  /** 表格容器形态：default 保持独立卡片容器；embedded 适合嵌入表单/卡片内容区 */
+  variant?: ProTableVariant;
   /**
    * 内置 SearchForm 快捷配置。
    *
@@ -217,8 +298,12 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
    * 参考：`docs/template/search-form-pro-table-template.md`
    */
   searchForm?: false | ProTableSearchFormConfig;
+  /** 搜索区与表格区分隔模式：default（默认）、divider（分割线）、split（分块） */
+  searchSeparator?: ProTableSearchSeparatorMode | ProTableSearchDividerConfig;
   /** 标题右侧的额外内容区 */
   headerExtra?: React.ReactNode;
+  /** 标题左侧工具栏区域的自定义 React 节点 */
+  toolbarLeft?: React.ReactNode;
   /** 右侧工具栏区域的自定义 React 节点 */
   toolbar?: React.ReactNode;
   /** 工具栏默认能力配置（刷新/列设置/密度/全屏） */
@@ -275,11 +360,20 @@ export interface ProTableProps<T extends object = Record<string, unknown>> exten
   onPageChange?: (page: number, pageSize: number) => void;
   /** 每页条数发生变化时的回调 */
   onPageSizeChange?: (page: number, pageSize: number) => void;
+  /** 底部滚动条样式配置（推荐在 scroll.x 场景使用） */
+  scrollbar?: ProTableScrollbarConfig;
   /** 测试钩子 ID */
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
   'data-testid'?: string;
 }
+
+const toCssSize = (value?: number | string) => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  return typeof value === 'number' ? `${value}px` : value;
+};
 
 const flattenColumns = <Column extends { children?: Column[] }>(items: Column[]): Column[] =>
   items.flatMap((item) => [item, ...(item.children ? flattenColumns(item.children) : [])]);
@@ -383,6 +477,10 @@ const normalizeColumnFixedState = (value: unknown): ProTableColumnFixedState | u
   return undefined;
 };
 
+const isPersistedColumnSettingsRecord = (
+  value: unknown,
+): value is ProTablePersistedColumnSettingsRecord => value !== null && typeof value === 'object';
+
 const getDefaultColumnFixedState = <T extends object = Record<string, unknown>>(
   column: ProTableColumn<T>,
 ): ProTableColumnFixedState => {
@@ -426,6 +524,33 @@ const sortColumnsByFixed = <T extends object = Record<string, unknown>>(
   return [...left, ...normal, ...right];
 };
 
+const resolveSearchSeparator = (
+  searchSeparator: ProTableProps['searchSeparator'] | undefined,
+): {
+  mode: ProTableSearchSeparatorMode;
+  config: ProTableSearchDividerConfig | undefined;
+} => {
+  if (typeof searchSeparator === 'string') {
+    return {
+      mode: searchSeparator,
+      config: undefined,
+    };
+  }
+
+  if (searchSeparator && typeof searchSeparator === 'object') {
+    const mode = searchSeparator.mode ?? 'divider';
+    return {
+      mode,
+      config: searchSeparator,
+    };
+  }
+
+  return {
+    mode: 'default',
+    config: undefined,
+  };
+};
+
 export const ProTable = <T extends object = Record<string, unknown>>({
   columns,
   dataSource = [],
@@ -435,8 +560,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   onVisibleColumnKeysChange,
   pagination = false,
   search,
+  variant = 'default',
   searchForm = false,
+  searchSeparator,
   headerExtra,
+  toolbarLeft,
   toolbar,
   options,
   showRefresh = true,
@@ -459,6 +587,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   onTableSizeChange,
   onPageChange,
   onPageSizeChange,
+  scrollbar,
   rowKey = 'id',
   locale: tableLocale,
   loading = false,
@@ -474,7 +603,17 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const mergedRefreshText = refreshText ?? locale.refreshText;
   const mergedColumnSettingText = columnSettingText ?? locale.columnSettingText;
   const scope = dataTestid ?? 'pro-table';
+  const isEmbeddedVariant = variant === 'embedded';
   const resolvedSearchForm = searchForm || undefined;
+  const resolvedSearchSeparator = React.useMemo(
+    () => resolveSearchSeparator(searchSeparator),
+    [searchSeparator],
+  );
+  const searchSeparatorMode = resolvedSearchSeparator.mode;
+  const searchSeparatorConfig = resolvedSearchSeparator.config;
+  const searchDividerEnabled = searchSeparatorMode === 'divider';
+  const searchSplitEnabled = searchSeparatorMode === 'split';
+  const searchAreaDecorated = searchDividerEnabled || searchSplitEnabled;
   const mergedOptions = React.useMemo(
     () =>
       options === false
@@ -489,6 +628,101 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   );
   // 对齐组件库统一约定：显式 data-testid 优先，其次才是 dataTestid scope 派生值。
   const testId = explicitDataTestid ?? createTestId(scope, 'table');
+  const tableCustomStyle = React.useMemo<React.CSSProperties>(() => {
+    const cssVars: React.CSSProperties = {};
+
+    if (isEmbeddedVariant) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-padding'] = '0px';
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-bg'] = 'transparent';
+      (cssVars as Record<string, string>)['--cvicse-pro-table-root-radius'] = '0px';
+    }
+
+    if (searchAreaDecorated) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-search-form-margin-bottom'] = '0px';
+    }
+    if (searchDividerEnabled && searchSeparatorConfig?.gap !== undefined) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-search-divider-gap'] = toCssSize(
+        searchSeparatorConfig.gap,
+      ) as string;
+    }
+    if (searchDividerEnabled && searchSeparatorConfig?.color) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-search-divider-color'] =
+        searchSeparatorConfig.color;
+    }
+    if (searchSplitEnabled) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-layout-gap'] = toCssSize(
+        searchSeparatorConfig?.gap ?? 16,
+      ) as string;
+      if (searchSeparatorConfig?.splitBackground) {
+        (cssVars as Record<string, string>)['--cvicse-pro-table-search-split-bg'] =
+          searchSeparatorConfig.splitBackground;
+        (cssVars as Record<string, string>)['--cvicse-pro-table-table-split-bg'] =
+          searchSeparatorConfig.splitBackground;
+      }
+      if (searchSeparatorConfig?.splitBorderColor) {
+        (cssVars as Record<string, string>)['--cvicse-pro-table-search-split-border-color'] =
+          searchSeparatorConfig.splitBorderColor;
+        (cssVars as Record<string, string>)['--cvicse-pro-table-table-split-border-color'] =
+          searchSeparatorConfig.splitBorderColor;
+      }
+      if (searchSeparatorConfig?.splitBorderRadius !== undefined) {
+        (cssVars as Record<string, string>)['--cvicse-pro-table-search-split-radius'] = toCssSize(
+          searchSeparatorConfig.splitBorderRadius,
+        ) as string;
+        (cssVars as Record<string, string>)['--cvicse-pro-table-table-split-radius'] = toCssSize(
+          searchSeparatorConfig.splitBorderRadius,
+        ) as string;
+      }
+      if (searchSeparatorConfig?.splitPadding !== undefined) {
+        (cssVars as Record<string, string>)['--cvicse-pro-table-search-split-padding'] = toCssSize(
+          searchSeparatorConfig.splitPadding,
+        ) as string;
+        (cssVars as Record<string, string>)['--cvicse-pro-table-table-split-padding'] = toCssSize(
+          searchSeparatorConfig.splitPadding,
+        ) as string;
+      }
+    }
+    if (scrollbar?.size !== undefined) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-scrollbar-size'] = toCssSize(
+        scrollbar.size,
+      ) as string;
+    }
+    if (scrollbar?.borderRadius !== undefined) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-scrollbar-radius'] = toCssSize(
+        scrollbar.borderRadius,
+      ) as string;
+    }
+    if (scrollbar?.thumbColor) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-scrollbar-thumb-color'] =
+        scrollbar.thumbColor;
+    }
+    if (scrollbar?.thumbHoverColor) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-scrollbar-thumb-hover-color'] =
+        scrollbar.thumbHoverColor;
+    }
+    if (scrollbar?.trackColor) {
+      (cssVars as Record<string, string>)['--cvicse-pro-table-scrollbar-track-color'] =
+        scrollbar.trackColor;
+    }
+
+    return cssVars;
+  }, [
+    isEmbeddedVariant,
+    scrollbar?.borderRadius,
+    scrollbar?.size,
+    scrollbar?.thumbColor,
+    scrollbar?.thumbHoverColor,
+    scrollbar?.trackColor,
+    searchAreaDecorated,
+    searchDividerEnabled,
+    searchSeparatorConfig?.color,
+    searchSeparatorConfig?.gap,
+    searchSeparatorConfig?.splitBackground,
+    searchSeparatorConfig?.splitBorderColor,
+    searchSeparatorConfig?.splitBorderRadius,
+    searchSeparatorConfig?.splitPadding,
+    searchSplitEnabled,
+  ]);
   const [current, setCurrent] = React.useState(
     pagination && pagination.current ? pagination.current : 1,
   );
@@ -510,6 +744,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   const requestIdRef = React.useRef(0);
   const localDataProcessIdRef = React.useRef(0);
   const nextRequestReasonRef = React.useRef<ProTableDataLoadReason>('mount');
+  const skipNextEffectRequestRef = React.useRef(false);
   const hasLoadedLocalDataRef = React.useRef(false);
   const requestSelectionPayloadCacheRef = React.useRef(
     new Map<React.Key, ProTableSelectionPayload>(),
@@ -635,7 +870,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     try {
       const raw = resolvedColumnPersistenceStorage.getItem?.(resolvedColumnPersistenceKey);
       if (!raw) return undefined;
-      const parsed = JSON.parse(raw);
+      const parsed = JSON.parse(raw) as unknown;
 
       if (Array.isArray(parsed)) {
         return {
@@ -647,7 +882,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
         };
       }
 
-      if (!parsed || typeof parsed !== 'object') {
+      if (!isPersistedColumnSettingsRecord(parsed)) {
         return undefined;
       }
 
@@ -658,12 +893,11 @@ export const ProTable = <T extends object = Record<string, unknown>>({
             ),
           )
         : undefined;
-      const fixedStates =
-        parsed.fixedStates && typeof parsed.fixedStates === 'object'
-          ? normalizeColumnFixedStates(parsed.fixedStates as Record<string, unknown>)
-          : parsed.fixedMap && typeof parsed.fixedMap === 'object'
-            ? normalizeColumnFixedStates(parsed.fixedMap as Record<string, unknown>)
-            : undefined;
+      const fixedStates = isPersistedColumnSettingsRecord(parsed.fixedStates)
+        ? normalizeColumnFixedStates(parsed.fixedStates)
+        : isPersistedColumnSettingsRecord(parsed.fixedMap)
+          ? normalizeColumnFixedStates(parsed.fixedMap)
+          : undefined;
 
       return {
         visibleKeys: nextVisibleKeys,
@@ -954,8 +1188,12 @@ export const ProTable = <T extends object = Record<string, unknown>>({
   React.useEffect(() => {
     if (!request) return;
     if (manualRequest && !hasManualTriggeredRef.current) return;
+    if (skipNextEffectRequestRef.current) {
+      skipNextEffectRequestRef.current = false;
+      return;
+    }
     void runRequest(current, pageSize, nextRequestReasonRef.current);
-  }, [manualRequest, request, requestParamKey, runRequest]);
+  }, [current, manualRequest, pageSize, request, requestParamKey, runRequest]);
 
   React.useEffect(() => {
     if (request) return;
@@ -1084,18 +1322,34 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     shouldCollectSelectionPayloads,
   ]);
   const visibleColumns = React.useMemo<TableColumnsType<T>>(() => {
+    // 将 ProTableResolvedColumn 递归转为 antd TableColumn，但不做可见性过滤。
+    // 用于处理分组列（children）：子列不受 mergedVisibleKeys 控制，跟随父列整体显隐。
+    const convertChildren = (items: ProTableResolvedColumn<T>[]): TableColumnsType<T> =>
+      items
+        .filter((item) => !item.hidden)
+        .map((item) => {
+          const { hidden: _hidden, ...tableColumn } = item;
+          return {
+            ...tableColumn,
+            key: item.key,
+            fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
+            children: item.children ? convertChildren(item.children) : undefined,
+            render: item.render as TableColumnsType<T>[number]['render'],
+          };
+        });
+
+    // 顶层列根据 mergedVisibleKeys 过滤；子列通过 convertChildren 整体转换，不再二次过滤。
     const mapColumns = (items: ProTableResolvedColumn<T>[]): TableColumnsType<T> =>
       sortColumnsByFixed(
         items
           .filter((item) => mergedVisibleKeys.includes(item.key))
           .map((item) => {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const { hidden: _hidden, ...tableColumn } = item;
             return {
               ...tableColumn,
               key: item.key,
               fixed: toTableColumnFixed(innerColumnFixedStates[item.key]),
-              children: item.children ? mapColumns(item.children) : undefined,
+              children: item.children ? convertChildren(item.children) : undefined,
               render: item.render as TableColumnsType<T>[number]['render'],
             };
           }),
@@ -1232,9 +1486,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                         : locale.columnSettingFixedNoneText;
 
                   return (
-                    <button
+                    <ProButton
                       key={fixedState}
-                      type="button"
                       className={cx(
                         styles.settingFixedButton,
                         columnFixedState === fixedState && styles.settingFixedButtonActive,
@@ -1248,7 +1501,7 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                       onClick={() => handleColumnFixedStateChange(column.key, fixedState)}
                     >
                       {label}
-                    </button>
+                    </ProButton>
                   );
                 })}
               </div>
@@ -1307,8 +1560,15 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       reset: async () => {
         hasManualTriggeredRef.current = true;
         nextRequestReasonRef.current = 'reset';
-        setCurrent(1);
-        await runRequest(1, pageSize, 'reset');
+        if (current === 1) {
+          // current 不变，setCurrent(1) 不会触发 effect，需要直接发请求。
+          await runRequest(1, pageSize, 'reset');
+        } else {
+          // 请求由 reset 直接等待，下一轮 current effect 只负责同步状态，避免双请求。
+          skipNextEffectRequestRef.current = true;
+          setCurrent(1);
+          await runRequest(1, pageSize, 'reset');
+        }
       },
       clearSelected: clearSelection,
     };
@@ -1403,12 +1663,17 @@ export const ProTable = <T extends object = Record<string, unknown>>({
       return normalizeAlertNode(tableAlertRender(alertRenderContext));
     }
 
-    return <span>{locale.selectedCountText(mergedSelectedRowKeys.length)}</span>;
+    return (
+      <span className={styles.selectionAlertText}>
+        {locale.selectedCountText(mergedSelectedRowKeys.length)}
+      </span>
+    );
   }, [
     alertRenderContext,
     locale,
     mergedSelectedRowKeys.length,
     normalizeAlertNode,
+    styles.selectionAlertText,
     tableAlertRender,
   ]);
 
@@ -1543,116 +1808,112 @@ export const ProTable = <T extends object = Record<string, unknown>>({
     }),
     [defaultEmptyContent, tableLocale],
   );
-
-  return (
-    <section
-      className={cx('cvicse-pro-table', styles.root, isFullScreen && styles.fullScreen, className)}
-      data-testid={testId}
-    >
-      {resolvedBuiltInSearchForm ? (
-        <div className={styles.search}>
-          <SearchForm
-            {...resolvedBuiltInSearchForm}
-            onSearch={handleSearchFormSubmit}
-            onReset={handleSearchFormReset}
-            loading={Boolean(mergedLoading)}
-            dataTestid={createTestId(scope, 'search-form')}
-            className={styles.searchForm}
-          />
-          {search}
-        </div>
-      ) : search ? (
-        <div className={styles.search}>{search}</div>
+  const hasHeaderLeft = Boolean(headerExtra) || Boolean(toolbarLeft);
+  const hasHeaderRight =
+    Boolean(batchActions?.length) ||
+    Boolean(toolbar) ||
+    mergedOptions.reload ||
+    mergedOptions.density ||
+    mergedOptions.fullScreen ||
+    mergedOptions.setting;
+  const showHeader = hasHeaderLeft || hasHeaderRight;
+  const tableMainContent = (
+    <>
+      {showHeader ? (
+        <header className={styles.header}>
+          <div className={styles.headerLeft}>
+            {headerExtra ? <div className={styles.headerExtra}>{headerExtra}</div> : null}
+            {toolbarLeft}
+          </div>
+          {hasHeaderRight ? (
+            <div className={styles.tools} role="group" aria-label={locale.toolbarLabel}>
+              {batchActions?.map((action) => {
+                const disabled =
+                  typeof action.disabled === 'function'
+                    ? action.disabled(batchActionContext)
+                    : Boolean(action.disabled);
+                return (
+                  <ProButton
+                    key={action.key}
+                    type={action.type}
+                    danger={action.danger}
+                    loading={action.loading}
+                    disabled={disabled}
+                    onClick={() => action.onClick(batchActionContext)}
+                    dataTestid={createTestId(scope, `batch-action-${action.key}`)}
+                  >
+                    {action.label}
+                  </ProButton>
+                );
+              })}
+              {toolbar}
+              {mergedOptions.reload ? (
+                <ProButton
+                  icon={<ReloadOutlined />}
+                  aria-label={
+                    typeof mergedRefreshText === 'string' ? mergedRefreshText : locale.refreshText
+                  }
+                  onClick={handleRefresh}
+                  dataTestid={createTestId(scope, 'refresh')}
+                >
+                  {mergedRefreshText}
+                </ProButton>
+              ) : null}
+              {mergedOptions.density ? (
+                <Dropdown
+                  trigger={['click']}
+                  menu={{
+                    items: densityItems,
+                    selectedKeys: [mergedTableSize],
+                    onClick: handleDensityChange,
+                  }}
+                >
+                  <ProButton
+                    icon={<ColumnHeightOutlined />}
+                    aria-label={locale.densityText}
+                    dataTestid={createTestId(scope, 'density')}
+                  >
+                    {locale.densityText}
+                  </ProButton>
+                </Dropdown>
+              ) : null}
+              {mergedOptions.fullScreen ? (
+                <ProButton
+                  icon={isFullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
+                  aria-label={isFullScreen ? locale.fullScreenExitText : locale.fullScreenEnterText}
+                  onClick={() => setIsFullScreen((prev) => !prev)}
+                  dataTestid={createTestId(scope, 'fullscreen')}
+                >
+                  {isFullScreen ? locale.fullScreenExitText : locale.fullScreenEnterText}
+                </ProButton>
+              ) : null}
+              {mergedOptions.setting ? (
+                <Dropdown
+                  open={columnSettingOpen}
+                  onOpenChange={setColumnSettingOpen}
+                  trigger={['click']}
+                  popupRender={() => settingOverlay}
+                >
+                  <ProButton
+                    icon={<SettingOutlined />}
+                    aria-haspopup="dialog"
+                    aria-controls={settingPanelId}
+                    aria-expanded={columnSettingOpen}
+                    aria-label={
+                      typeof mergedColumnSettingText === 'string'
+                        ? mergedColumnSettingText
+                        : locale.columnSettingText
+                    }
+                    dataTestid={createTestId(scope, 'column-setting-trigger')}
+                  >
+                    {mergedColumnSettingText}
+                  </ProButton>
+                </Dropdown>
+              ) : null}
+            </div>
+          ) : null}
+        </header>
       ) : null}
-
-      <header className={styles.header}>
-        <div>{headerExtra}</div>
-        <div className={styles.tools} role="group" aria-label={locale.toolbarLabel}>
-          {batchActions?.map((action) => {
-            const disabled =
-              typeof action.disabled === 'function'
-                ? action.disabled(batchActionContext)
-                : Boolean(action.disabled);
-            return (
-              <ProButton
-                key={action.key}
-                type={action.type}
-                danger={action.danger}
-                loading={action.loading}
-                disabled={disabled}
-                onClick={() => action.onClick(batchActionContext)}
-                dataTestid={createTestId(scope, `batch-action-${action.key}`)}
-              >
-                {action.label}
-              </ProButton>
-            );
-          })}
-          {toolbar}
-          {mergedOptions.reload ? (
-            <ProButton
-              icon={<ReloadOutlined />}
-              aria-label={
-                typeof mergedRefreshText === 'string' ? mergedRefreshText : locale.refreshText
-              }
-              onClick={handleRefresh}
-              dataTestid={createTestId(scope, 'refresh')}
-            >
-              {mergedRefreshText}
-            </ProButton>
-          ) : null}
-          {mergedOptions.density ? (
-            <Dropdown
-              trigger={['click']}
-              menu={{
-                items: densityItems,
-                selectedKeys: [mergedTableSize],
-                onClick: handleDensityChange,
-              }}
-            >
-              <ProButton
-                icon={<ColumnHeightOutlined />}
-                aria-label={locale.densityText}
-                dataTestid={createTestId(scope, 'density')}
-              >
-                {locale.densityText}
-              </ProButton>
-            </Dropdown>
-          ) : null}
-          {mergedOptions.fullScreen ? (
-            <ProButton
-              icon={isFullScreen ? <FullscreenExitOutlined /> : <FullscreenOutlined />}
-              aria-label={isFullScreen ? locale.fullScreenExitText : locale.fullScreenEnterText}
-              onClick={() => setIsFullScreen((prev) => !prev)}
-              dataTestid={createTestId(scope, 'fullscreen')}
-            >
-              {isFullScreen ? locale.fullScreenExitText : locale.fullScreenEnterText}
-            </ProButton>
-          ) : null}
-          {mergedOptions.setting ? (
-            <Dropdown
-              open={columnSettingOpen}
-              onOpenChange={setColumnSettingOpen}
-              trigger={['click']}
-              popupRender={() => settingOverlay}
-            >
-              <ProButton
-                icon={<SettingOutlined />}
-                aria-haspopup="dialog"
-                aria-controls={settingPanelId}
-                aria-expanded={columnSettingOpen}
-                aria-label={
-                  typeof mergedColumnSettingText === 'string'
-                    ? mergedColumnSettingText
-                    : locale.columnSettingText
-                }
-                dataTestid={createTestId(scope, 'column-setting-trigger')}
-              >
-                {mergedColumnSettingText}
-              </ProButton>
-            </Dropdown>
-          ) : null}
-        </div>
-      </header>
 
       {shouldRenderSelectionAlert ? (
         <div className={styles.selectionAlert} data-testid={createTestId(scope, 'selection-alert')}>
@@ -1688,6 +1949,62 @@ export const ProTable = <T extends object = Record<string, unknown>>({
           />
         </div>
       ) : null}
+    </>
+  );
+
+  return (
+    <section
+      className={cx(
+        'cvicse-pro-table',
+        styles.root,
+        searchSplitEnabled && styles.rootSplit,
+        isFullScreen && styles.fullScreen,
+        className,
+      )}
+      data-testid={testId}
+      style={tableCustomStyle}
+    >
+      {resolvedBuiltInSearchForm ? (
+        <div
+          className={cx(
+            styles.search,
+            searchDividerEnabled && styles.searchWithDivider,
+            searchSplitEnabled && styles.searchSplit,
+          )}
+          data-search-divider={searchDividerEnabled ? 'true' : undefined}
+          data-search-separator={searchAreaDecorated ? searchSeparatorMode : undefined}
+        >
+          <SearchForm
+            {...resolvedBuiltInSearchForm}
+            onSearch={handleSearchFormSubmit}
+            onReset={handleSearchFormReset}
+            loading={Boolean(mergedLoading)}
+            dataTestid={createTestId(scope, 'search-form')}
+            className={styles.searchForm}
+          />
+          {search}
+        </div>
+      ) : search ? (
+        <div
+          className={cx(
+            styles.search,
+            searchDividerEnabled && styles.searchWithDivider,
+            searchSplitEnabled && styles.searchSplit,
+          )}
+          data-search-divider={searchDividerEnabled ? 'true' : undefined}
+          data-search-separator={searchAreaDecorated ? searchSeparatorMode : undefined}
+        >
+          {search}
+        </div>
+      ) : null}
+
+      {searchSplitEnabled ? (
+        <div className={styles.splitMainCard} data-search-separator="split-main">
+          {tableMainContent}
+        </div>
+      ) : (
+        tableMainContent
+      )}
     </section>
   );
 };

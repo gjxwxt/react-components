@@ -14,6 +14,7 @@ type ResolvedFieldNames = {
   value: string;
   options: string;
 };
+type SelectOptionRecord = Record<string, unknown>;
 type InternalProps = ProSelectProps & { 'data-testid'?: string };
 
 const EMPTY_OPTIONS: SelectOptions = [];
@@ -118,26 +119,30 @@ function isLabeledValue(value: unknown): value is LabeledValue {
   return value !== null && value !== undefined && typeof value === 'object' && 'value' in value;
 }
 
+function getOptionRecord(option: SelectOption): SelectOptionRecord {
+  return option as SelectOptionRecord;
+}
+
 function isOptionGroup(option: SelectOption, fieldNames: ResolvedFieldNames): boolean {
-  const optionRecord = option as Record<string, unknown>;
+  const optionRecord = getOptionRecord(option);
   return Array.isArray(optionRecord[fieldNames.options]);
 }
 
 function getOptionChildren(option: SelectOption, fieldNames: ResolvedFieldNames): SelectOption[] {
-  const optionRecord = option as Record<string, unknown>;
+  const optionRecord = getOptionRecord(option);
   const children = optionRecord[fieldNames.options];
   return Array.isArray(children) ? (children as SelectOption[]) : EMPTY_OPTIONS;
 }
 
 function getOptionValue(option: SelectOption, fieldNames: ResolvedFieldNames): unknown {
-  return (option as Record<string, unknown>)[fieldNames.value];
+  return getOptionRecord(option)[fieldNames.value];
 }
 
 function getOptionLabel(
   option: SelectOption,
   fieldNames: ResolvedFieldNames,
 ): React.ReactNode | undefined {
-  return (option as Record<string, unknown>)[fieldNames.label] as React.ReactNode | undefined;
+  return getOptionRecord(option)[fieldNames.label] as React.ReactNode | undefined;
 }
 
 function findOptionLabel(
@@ -240,6 +245,9 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     id,
     hidden,
     title,
+    classNames,
+    popupClassName,
+    dropdownClassName,
     ...restProps
   } = props;
 
@@ -278,7 +286,25 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
     }
   }, [clearPendingSearch, onRemoteSearch]);
 
-  const mergedClassName = cx(className, styles.root);
+  const mergedClassName = cx('cvicse-pro-select', styles.root, className);
+  const readonlyClassName = cx(mergedClassName, 'cvicse-pro-select-readonly', styles.readonly);
+  const popupRootClassName = cx(
+    'cvicse-pro-select-popup',
+    styles.popup,
+    classNames?.popup?.root,
+    popupClassName,
+    dropdownClassName,
+  );
+  const mergedClassNames = useMemo(
+    () => ({
+      ...classNames,
+      popup: {
+        ...(classNames?.popup ?? {}),
+        root: popupRootClassName,
+      },
+    }),
+    [classNames, popupRootClassName],
+  );
   const testId = props['data-testid'] ?? createTestId(dataTestid ?? 'pro-select', 'select');
   const mergedGetPopupContainer = getPopupContainer ?? defaultGetPopupContainer;
   const mergedOptions =
@@ -345,7 +371,7 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
         id={id}
         hidden={hidden}
         title={title}
-        className={mergedClassName}
+        className={readonlyClassName}
         style={style}
         data-testid={testId}
         aria-readonly="true"
@@ -361,6 +387,7 @@ export const ProSelect = forwardRef<ProSelectRef, ProSelectProps>((rawProps, ref
       id={id}
       title={title}
       className={mergedClassName || undefined}
+      classNames={mergedClassNames}
       style={style}
       data-testid={testId}
       options={mergedOptions}

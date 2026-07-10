@@ -4,6 +4,24 @@ export interface WorkspaceAliasOptions {
   workspaceRoot: string;
 }
 
+// Vite/Storybook 在 resolve.alias 数组模式下统一使用的别名条目结构。
+type WorkspaceAliasEntry = {
+  find: string | RegExp;
+  replacement: string;
+};
+
+// Vite 的 alias 同时支持数组条目和键值对象两种写法。
+type WorkspaceAliasRecord = Record<string, string>;
+type WorkspaceAliasLike = WorkspaceAliasEntry[] | WorkspaceAliasRecord;
+type WorkspaceResolveLike = {
+  alias?: WorkspaceAliasLike;
+};
+
+// 仅声明当前逻辑真实会读取到的最小配置子集，避免扩散 any 断言。
+type WorkspaceConfigLike = Record<string, unknown> & {
+  resolve?: WorkspaceResolveLike;
+};
+
 export function createWorkspaceAliases(options: WorkspaceAliasOptions): Record<string, string> {
   const { workspaceRoot } = options;
   return {
@@ -12,9 +30,7 @@ export function createWorkspaceAliases(options: WorkspaceAliasOptions): Record<s
   };
 }
 
-function createWorkspaceRegexAliases(
-  options: WorkspaceAliasOptions,
-): Array<{ find: RegExp; replacement: string }> {
+function createWorkspaceRegexAliases(options: WorkspaceAliasOptions): WorkspaceAliasEntry[] {
   const { workspaceRoot } = options;
   return [
     {
@@ -28,12 +44,13 @@ export function withWorkspaceAliasesForVite(
   options: WorkspaceAliasOptions,
   baseConfig: Record<string, unknown> = {},
 ): Record<string, unknown> {
+  const baseConfigLike = baseConfig as WorkspaceConfigLike;
   const workspaceAliases = createWorkspaceAliases(options);
   const workspaceRegexAliases = createWorkspaceRegexAliases(options);
-  const baseResolve = (baseConfig.resolve as Record<string, unknown>) ?? {};
-  const baseAlias = (baseResolve.alias ?? null) as unknown;
+  const baseResolve = baseConfigLike.resolve ?? {};
+  const baseAlias = baseResolve.alias;
 
-  const aliasEntries = [
+  const aliasEntries: WorkspaceAliasEntry[] = [
     ...workspaceRegexAliases,
     ...Object.entries(workspaceAliases).map(([find, replacement]) => ({ find, replacement })),
   ];
@@ -41,8 +58,8 @@ export function withWorkspaceAliasesForVite(
   const mergedAlias = Array.isArray(baseAlias)
     ? [...baseAlias, ...aliasEntries]
     : [
-        ...(typeof baseAlias === 'object' && baseAlias !== null
-          ? Object.entries(baseAlias as Record<string, string>).map(([find, replacement]) => ({
+        ...(baseAlias && !Array.isArray(baseAlias)
+          ? Object.entries(baseAlias).map(([find, replacement]) => ({
               find,
               replacement,
             }))

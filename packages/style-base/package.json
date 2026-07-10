@@ -1,6 +1,6 @@
 {
   "name": "@cvicse/react-style-base",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "main": "index.css",
   "style": "index.css",
   "files": [
@@ -10,7 +10,8 @@
     "normalize.css",
     "fonts.css",
     "fonts",
-    "scss"
+    "scss",
+    "presets"
   ],
   "publishConfig": {
     "access": "restricted",

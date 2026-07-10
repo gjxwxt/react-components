@@ -23,13 +23,26 @@ export const ProTreeSelect: React.FC<ProTreeSelectProps> = ({
   treeDefaultExpandAll = true,
   style,
   getPopupContainer,
+  classNames,
+  popupClassName,
   ...restProps
 }) => {
   const { styles, cx } = useStyles();
   const mergedClassName = cx(styles.defaultMinWidth, className, styles.root);
+  const mergedPopupClassName = cx(styles.popup, popupClassName);
   const testId = explicitDataTestid ?? createTestId(dataTestid ?? 'pro-tree-select', 'select');
   const mergedGetPopupContainer =
     getPopupContainer ?? ((triggerNode: HTMLElement) => triggerNode.parentElement ?? document.body);
+  const resolvedClassNames: Record<string, unknown> =
+    typeof classNames === 'object' && classNames !== null ? classNames : {};
+  const resolvedPopupClassNames: Record<string, unknown> =
+    typeof resolvedClassNames['popup'] === 'object' && resolvedClassNames['popup'] !== null
+      ? (resolvedClassNames['popup'] as Record<string, unknown>)
+      : {};
+  const existingPopupRootClassName =
+    typeof resolvedPopupClassNames['root'] === 'string'
+      ? resolvedPopupClassNames['root']
+      : undefined;
 
   return (
     <TreeSelect
@@ -40,6 +53,13 @@ export const ProTreeSelect: React.FC<ProTreeSelectProps> = ({
       treeDefaultExpandAll={treeDefaultExpandAll}
       style={style}
       getPopupContainer={mergedGetPopupContainer}
+      classNames={{
+        ...resolvedClassNames,
+        popup: {
+          ...resolvedPopupClassNames,
+          root: [mergedPopupClassName, existingPopupRootClassName].filter(Boolean).join(' '),
+        },
+      }}
       {...restProps}
     />
   );

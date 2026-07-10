@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
 import { SearchForm, type SearchFormRef } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('SearchForm', () => {
   afterEach(cleanup);
@@ -177,6 +178,7 @@ describe('SearchForm', () => {
 
     await waitFor(() => {
       expect(screen.getByText('模块')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /收\s*起/ })).toBeInTheDocument();
     });
   });
 
@@ -289,6 +291,28 @@ describe('SearchForm', () => {
     );
 
     expect(container.querySelectorAll('.ant-picker').length).toBe(2);
+  });
+
+  it('merges scoped picker popup class for built-in picker fields', () => {
+    render(
+      <SearchForm
+        fields={[
+          {
+            type: 'date',
+            name: 'startDate',
+            label: '开始日期',
+            componentProps: {
+              open: true,
+              popupClassName: 'custom-search-form-picker-popup',
+            },
+          },
+        ]}
+      />,
+    );
+
+    const popup = document.querySelector('.cvicse-search-form-picker-popup');
+    expect(popup).toBeInTheDocument();
+    expect(popup).toHaveClass('custom-search-form-picker-popup');
   });
 
   it('supports custom registry component and render escape hatch', () => {
@@ -421,10 +445,6 @@ describe('SearchForm', () => {
     );
 
     expect(screen.getByTestId('search-form-fields')).toHaveAttribute('data-layout-mode', 'flex');
-    expect(screen.getByTestId('search-form-fields')).toHaveStyle({
-      '--cvicse-search-form-field-min-width': '160px',
-      '--cvicse-search-form-field-max-width': '320px',
-    });
   });
 
   it('renders actions inside a dedicated grid cell', () => {
@@ -647,5 +667,121 @@ describe('SearchForm', () => {
     // It might not have the 'disabled' attribute in all environments (like jsdom),
     // but the presence of the loading class confirms prop propagation.
     expect(submitButton).toHaveClass('ant-btn-loading');
+  });
+
+  describe('Dimension props', () => {
+    it('does not inject inline CSS variables when dimension props are omitted (uses fallback)', () => {
+      render(
+        <SearchForm
+          fields={[{ type: 'text', name: 'keyword', label: '关键字' }]}
+          dataTestid="test-form"
+        />,
+      );
+
+      const formRoot = screen.getByTestId('test-form');
+      const rootStyle = formRoot.querySelector('form')?.style;
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('');
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-max-width')).toBe('');
+      // labelWidth 内部会计算实际像素，默认不会是空的。如果是 undefined 传入但其实内部 labelWidth 默认为 auto，
+      // 测试环境计算宽度后会写入 12px 这样的值。所以这里只验证 min/max-width 没有注入。
+    });
+
+    it('injects inline px variables when numeric dimension props are provided', () => {
+      render(
+        <SearchForm
+          fieldMinWidth={200}
+          fieldMaxWidth={400}
+          labelWidth={100}
+          fields={[{ type: 'text', name: 'keyword', label: '关键字' }]}
+          dataTestid="test-form"
+        />,
+      );
+
+      const formRoot = screen.getByTestId('test-form');
+      const rootStyle = formRoot.querySelector('form')?.style;
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('200px');
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-max-width')).toBe('400px');
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-label-width')).toBe('100px');
+    });
+
+    it('injects inline variables directly when string dimension props are provided', () => {
+      render(
+        <SearchForm
+          fieldMinWidth="20rem"
+          fieldMaxWidth="100%"
+          labelWidth="8em"
+          fields={[{ type: 'text', name: 'keyword', label: '关键字' }]}
+          dataTestid="test-form"
+        />,
+      );
+
+      const formRoot = screen.getByTestId('test-form');
+      const rootStyle = formRoot.querySelector('form')?.style;
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('20rem');
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-field-max-width')).toBe('100%');
+      expect(rootStyle?.getPropertyValue('--cvicse-search-form-label-width')).toBe('8em');
+    });
+  });
+
+  describe('Adaptive REM & Multi-instance Isolation', () => {
+    it('applies preset css variables via ProConfigProvider and isolates instances', () => {
+      const CustomPreset = {
+        '--cvicse-search-form-field-min-width': '20rem',
+        '--cvicse-search-form-row-gap': '3rem',
+      };
+
+      const { container } = render(
+        <ProConfigProvider cssVariables={CustomPreset}>
+          <SearchForm
+            dataTestid="preset-form"
+            fields={[{ type: 'text', name: 'presetField', label: 'Preset Field' }]}
+          />
+          <SearchForm
+            dataTestid="inline-form"
+            fieldMinWidth="400px"
+            fields={[{ type: 'text', name: 'inlineField', label: 'Inline Field' }]}
+          />
+        </ProConfigProvider>,
+      );
+
+      // 验证 Provider 预设变量通过全局 style 标签注入。
+      const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+      expect(themeStyle?.textContent).toContain('--cvicse-search-form-field-min-width: 20rem;');
+      expect(themeStyle?.textContent).toContain('--cvicse-search-form-row-gap: 3rem;');
+
+      // 验证内联的实例配置可以在自身范围内覆盖，不受 preset 或者其他实例影响
+      const inlineForm = screen.getByTestId('inline-form');
+      const inlineStyle = inlineForm.querySelector('form')?.style;
+      expect(inlineStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('400px');
+
+      const presetForm = screen.getByTestId('preset-form');
+      const presetStyle = presetForm.querySelector('form')?.style;
+      expect(presetStyle?.getPropertyValue('--cvicse-search-form-field-min-width')).toBe('');
+    });
+
+    it('uses CSS variables for SearchForm-owned layout and scoped native controls', () => {
+      render(
+        <SearchForm
+          fields={[
+            { type: 'text', name: 'keyword', label: '关键字' },
+            {
+              type: 'date',
+              name: 'createdAt',
+              label: '创建时间',
+            },
+          ]}
+        />,
+      );
+
+      const styleText = Array.from(document.querySelectorAll('style'))
+        .map((styleElement) => styleElement.textContent ?? '')
+        .join('\n');
+
+      expect(styleText).toContain('var(--cvicse-search-form-row-gap');
+      expect(styleText).toContain('var(--cvicse-search-form-column-gap');
+      expect(styleText).toContain('var(--cvicse-pro-select-height-md');
+      expect(styleText).toContain('var(--cvicse-pro-select-padding-inline');
+      expect(styleText).toContain('var(--cvicse-picker-panel-font-size');
+    });
   });
 });

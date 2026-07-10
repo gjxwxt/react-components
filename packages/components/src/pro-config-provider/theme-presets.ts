@@ -109,8 +109,8 @@ const darkSemanticVariables: Record<`--${string}`, string> = {
   '--cvicse-theme-sidebar-menu-disabled-bg': '#2a3447',
   '--cvicse-theme-sidebar-menu-disabled-text': '#c5cacf',
   '--cvicse-theme-sidebar-footer-toggle-text': '#d9e2f2',
-  '--cvicse-theme-sidebar-footer-toggle-hover-bg': '#2a3447',
-  '--cvicse-theme-sidebar-footer-toggle-hover-text': '#d9e2f2',
+  '--cvicse-theme-sidebar-footer-toggle-hover-bg': 'rgba(255, 255, 255, 0.16)',
+  '--cvicse-theme-sidebar-footer-toggle-hover-text': '#ffffff',
 
   '--cvicse-theme-navigation-bg': '#1d2129',
   '--cvicse-theme-navigation-text': '#ffffff',

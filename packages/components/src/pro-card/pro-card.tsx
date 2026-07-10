@@ -33,6 +33,8 @@ export interface ProCardProps extends Omit<CardProps, 'actions' | 'title'> {
    * 默认值：`'never'`
    */
   shadow?: 'always' | 'hover' | 'never';
+  /** 外层定位容器样式，仅作用于 ProCard wrapper */
+  wrapperStyle?: React.CSSProperties;
 }
 
 function resolveCardStyle(
@@ -58,9 +60,10 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
       header,
       dataTestid,
       shadow = 'never',
-      bodyStyle = { padding: '16px' },
+      bodyStyle,
       styles,
       style,
+      wrapperStyle,
       className,
       children,
       hoverable,
@@ -68,10 +71,13 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     },
     ref,
   ) => {
-    const { styles: s } = useStyles();
+    const { styles: s, cx } = useStyles();
     const scope = dataTestid ?? 'pro-card';
     const shouldShowActions = showActions && actions.length > 0;
     const resolvedHoverable = hoverable !== undefined ? hoverable : shadow === 'hover';
+    const mergedCardStyles = bodyStyle
+      ? { ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }
+      : styles;
 
     const menu = {
       items: actions.map((action, index) => {
@@ -87,8 +93,8 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
     return (
       <div
         ref={ref}
-        className={className ? `${s.hoverCardWrapper} ${className}` : s.hoverCardWrapper}
-        style={style}
+        className={cx('cvicse-pro-card-wrapper', s.hoverCardWrapper)}
+        style={wrapperStyle}
         data-testid={createTestId(scope, 'card')}
       >
         {shouldShowActions ? (
@@ -108,13 +114,10 @@ export const ProCard = React.forwardRef<HTMLDivElement, ProCardProps>(
         <Card
           {...rest}
           title={header}
+          className={cx('cvicse-pro-card', s.card, className)}
           hoverable={resolvedHoverable}
-          styles={{ ...styles, body: { ...(styles?.body ?? {}), ...bodyStyle } }}
-          style={
-            style?.height
-              ? { height: '100%', ...resolveCardStyle(shadow) }
-              : resolveCardStyle(shadow)
-          }
+          styles={mergedCardStyles}
+          style={resolveCardStyle(shadow, style)}
         >
           {children}
         </Card>

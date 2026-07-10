@@ -17,18 +17,24 @@
     "gen:component": "pnpm --filter @cvicse/react-components gen:component",
     "demo:dev": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/react-components build && pnpm --filter @cvicse/demo-react dev",
     "demo:build": "pnpm --filter @cvicse/icons build && pnpm --filter @cvicse/react-components build && pnpm --filter @cvicse/demo-react build",
-    "lint": "pnpm -r lint",
+    "lint": "pnpm lint:root && pnpm -r lint",
+    "lint:packages": "pnpm lint:root && pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r lint",
+    "lint:root": "eslint \"*.{js,mjs,cjs}\" \"scripts/**/*.{js,mjs,cjs}\" \"apps/**/*.{js,mjs,cjs}\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
+    "test:packages": "pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r test",
     "typecheck": "pnpm -r typecheck",
+    "typecheck:packages": "pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r typecheck",
     "gate:static": "pnpm lint && pnpm typecheck && pnpm test",
+    "gate:static:packages": "pnpm lint:packages && pnpm typecheck:packages && pnpm test:packages",
     "check": "pnpm gate:static",
-    "release:check": "pnpm gate:static && pnpm api:check && pnpm build && pnpm storybook:build && pnpm changeset:check",
+    "build:packages": "pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r build",
+    "release:check": "pnpm gate:static:packages && pnpm api:check && pnpm build:packages && pnpm storybook:build && pnpm changeset:check",
     "release:version": "pnpm changeset:version",
     "release:publish": "node ./scripts/ensure-internal-registry.mjs && pnpm changeset:publish",
     "publish:internal": "pnpm release:publish",
-    "pack:all": "node -e \"const fs=require('fs'); const path=require('path'); const target=path.resolve('.pack-artifacts'); fs.rmSync(target,{recursive:true,force:true}); fs.mkdirSync(target,{recursive:true});\" && pnpm --filter @cvicse/react-components pack --pack-destination ./.pack-artifacts && pnpm --filter @cvicse/react-style-base pack --pack-destination ./.pack-artifacts && pnpm --filter @cvicse/icons pack --pack-destination ./.pack-artifacts && pnpm --filter @cvicse/react-utils pack --pack-destination ./.pack-artifacts && pnpm --filter @cvicse/config-react pack --pack-destination ./.pack-artifacts",
+    "pack:all": "node ./scripts/pack-all.mjs",
     "release": "pnpm release:check && pnpm release:version && pnpm release:publish",
     "ci": "pnpm gate:static && pnpm build",
     "api:check": "pnpm --filter @cvicse/react-components api:check",
@@ -47,6 +53,8 @@
     "@typescript-eslint/eslint-plugin": "^8.28.0",
     "@typescript-eslint/parser": "^8.28.0",
     "eslint": "^9.22.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "husky": "^9.1.7",
     "lint-staged": "^16.1.5",
     "prettier": "^3.5.3",
@@ -54,7 +62,11 @@
     "vitest": "^3.0.8"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml}": [
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
       "prettier --write"
     ]
   }

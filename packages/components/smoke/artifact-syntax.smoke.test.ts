@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 const FORBIDDEN_PATTERNS = [
   { label: 'optional chaining', pattern: /\?\./ },
   { label: 'nullish coalescing', pattern: /\?\?/ },
+  { label: 'require.extensions hook', pattern: /require\.extensions/ },
 ];
 
 const collectJsFiles = (dir: string): string[] => {

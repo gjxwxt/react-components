@@ -1,12 +1,26 @@
 variables:
+  CI_NODE_IMAGE: 'node:22'
+  NODE_VERSION: '22.22.0'
   PNPM_STORE_PATH: '$CI_PROJECT_DIR/.pnpm-store'
+  SONAR_HOST_URL:
+    value: 'http://192.168.55.250:32650'
+    description: 'SonarQube server URL (can be overridden when running pipeline manually)'
+  SONAR_PROJECT_KEY:
+    value: 'cvicse-react-components_AZ5tsfD6p3GKq5xKOP8X'
+    description: 'SonarQube project key (can be overridden when running pipeline manually)'
+  SONAR_TOKEN:
+    value: 'sqp_1ef096ac5fd8c4eb06c3e09ce347c9264b592382'
+    description: 'SonarQube token (can be overridden when running pipeline manually)'
+  SONAR_SCANNER_BIN:
+    value: '/home/mquser/tools/sonar-scanner/bin/sonar-scanner'
+    description: 'Absolute path of sonar-scanner binary on runner host'
 
 stages:
   - verify
   - release
 
 default:
-  image: node:20
+  image: $CI_NODE_IMAGE
 
 cache:
   key:
@@ -19,19 +33,41 @@ cache:
 before_script:
   - export NVM_DIR="$HOME/.nvm"
   - |
-    if [ -s "$NVM_DIR/nvm.sh" ]; then
-      . "$NVM_DIR/nvm.sh"
-      nvm use 20
+    if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+      echo "nvm not found for runner user. Install nvm for the gitlab-runner account first."
+      exit 1
+    fi
+    . "$NVM_DIR/nvm.sh"
+    if ! nvm use "$NODE_VERSION"; then
+      echo "Node $NODE_VERSION is not installed on this shell runner."
+      echo "Runner: ${CI_RUNNER_DESCRIPTION:-unknown} (${CI_RUNNER_ID:-unknown-id})"
+      nvm ls
+      exit 1
     fi
   - export NPM_DEFAULT_INSTALL_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj-group/"
   - export NPM_DEFAULT_PUBLISH_REGISTRY_URL="http://192.168.55.3:8081/repository/npm-zjj/"
   - export NPM_EFFECTIVE_INSTALL_REGISTRY_URL="${NPM_INSTALL_REGISTRY_URL:-$NPM_DEFAULT_INSTALL_REGISTRY_URL}"
   - export NPM_EFFECTIVE_PUBLISH_REGISTRY_URL="${NPM_PUBLISH_REGISTRY_URL:-${NPM_REGISTRY_URL:-$NPM_DEFAULT_PUBLISH_REGISTRY_URL}}"
+  - export NPM_EFFECTIVE_INSTALL_USERNAME="${NPM_INSTALL_USERNAME:-${NPM_USERNAME:-}}"
+  - export NPM_EFFECTIVE_INSTALL_PASSWORD="${NPM_INSTALL_PASSWORD:-${NPM_PASSWORD:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_USERNAME="${NPM_PUBLISH_USERNAME:-${NPM_USERNAME:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_PASSWORD="${NPM_PUBLISH_PASSWORD:-${NPM_PASSWORD:-}}"
+  - export NPM_EFFECTIVE_PUBLISH_EMAIL="${NPM_PUBLISH_EMAIL:-${NPM_EMAIL:-ci@inforbus.com}}"
+  - export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+  - export COREPACK_NPM_REGISTRY="${NPM_EFFECTIVE_INSTALL_REGISTRY_URL%/}"
+  - if [ -n "${NPM_INSTALL_TOKEN:-}" ]; then export COREPACK_NPM_TOKEN="$NPM_INSTALL_TOKEN"; elif [ -n "${NPM_TOKEN:-}" ]; then export COREPACK_NPM_TOKEN="$NPM_TOKEN"; fi
+  - if [ -n "${NPM_EFFECTIVE_INSTALL_USERNAME:-}" ] && [ -n "${NPM_EFFECTIVE_INSTALL_PASSWORD:-}" ]; then export COREPACK_NPM_USERNAME="$NPM_EFFECTIVE_INSTALL_USERNAME"; export COREPACK_NPM_PASSWORD="$NPM_EFFECTIVE_INSTALL_PASSWORD"; fi
+  - |
+    if [ -n "${NPM_EFFECTIVE_INSTALL_USERNAME:-}" ] && [ -n "${NPM_EFFECTIVE_INSTALL_PASSWORD:-}" ]; then
+      node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_EFFECTIVE_INSTALL_REGISTRY_URL); let registryPath=registry.host + registry.pathname; if (!registryPath.endsWith('/')) registryPath += '/'; const npmrcPath=path.join(os.homedir(), '.npmrc'); const username=process.env.NPM_EFFECTIVE_INSTALL_USERNAME; const password=process.env.NPM_EFFECTIVE_INSTALL_PASSWORD; const lines=['//' + registryPath + ':username=' + username, '//' + registryPath + ':_password=' + Buffer.from(password,'utf8').toString('base64'), '//' + registryPath + ':always-auth=true']; fs.appendFileSync(npmrcPath, '\\n' + lines.join('\\n') + '\\n');"
+    fi
+  - echo "CI_JOB_IMAGE=${CI_JOB_IMAGE:-<shell-runner-no-image>}"
   - node -v
   - corepack enable
   - corepack prepare pnpm@10.32.1 --activate
   - pnpm config set store-dir "$PNPM_STORE_PATH"
   - pnpm config set registry "$NPM_EFFECTIVE_INSTALL_REGISTRY_URL"
+  - pnpm config set @cvicse:registry "$NPM_EFFECTIVE_INSTALL_REGISTRY_URL"
   - pnpm install --frozen-lockfile
 
 workflow:
@@ -54,12 +90,87 @@ verify:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+sonar:
+  stage: verify
+  variables:
+    GIT_DEPTH: '0'
+  script:
+    - |
+      echo "Runner=${CI_RUNNER_DESCRIPTION:-unknown} Host=$(hostname) User=$(whoami)"
+      echo "PATH=$PATH"
+      test -n "${SONAR_HOST_URL:-}" || { echo "SONAR_HOST_URL is required"; exit 1; }
+      test -n "${SONAR_TOKEN:-}" || { echo "SONAR_TOKEN is required"; exit 1; }
+      test -n "${SONAR_PROJECT_KEY:-}" || { echo "SONAR_PROJECT_KEY is required"; exit 1; }
+      test -n "${SONAR_SCANNER_BIN:-}" || { echo "SONAR_SCANNER_BIN is required"; exit 1; }
+      test -x "${SONAR_SCANNER_BIN}" || {
+        echo "sonar-scanner not executable: ${SONAR_SCANNER_BIN}"
+        ls -l "${SONAR_SCANNER_BIN}" || true
+        exit 1
+      }
+      command -v sonar-scanner || true
+      "${SONAR_SCANNER_BIN}" -v
+      curl -sS --connect-timeout 5 "${SONAR_HOST_URL}/api/server/version" || true
+    - pnpm --filter @cvicse/react-utils exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov tests
+    - pnpm --filter @cvicse/react-utils build
+    - pnpm --filter @cvicse/react-components exec vitest run --environment jsdom --coverage.enabled true --coverage.provider=v8 --coverage.reporter=lcov src
+    - >
+      "${SONAR_SCANNER_BIN}"
+      -Dsonar.host.url="${SONAR_HOST_URL}"
+      -Dsonar.login="${SONAR_TOKEN}"
+      -Dsonar.projectKey="${SONAR_PROJECT_KEY}"
+      -Dsonar.qualitygate.wait=true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH == "develop"
+      when: manual
+      allow_failure: false
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+      allow_failure: false
+
 release:
   stage: release
   script:
-    - if [ -z "$NPM_TOKEN" ]; then echo "NPM_TOKEN is required for internal release."; exit 1; fi
+    - if [ -z "${NPM_TOKEN:-}" ] && { [ -z "${NPM_EFFECTIVE_PUBLISH_USERNAME:-}" ] || [ -z "${NPM_EFFECTIVE_PUBLISH_PASSWORD:-}" ]; }; then echo "Either NPM_TOKEN or publish username/password is required for internal release."; exit 1; fi
+    - export NPM_PUBLISH_REGISTRY_URL="$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
     - pnpm config set registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
-    - node -e "const fs=require('fs'); const os=require('os'); const path=require('path'); const registry=new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL); const registryPath=`${registry.host}${registry.pathname}`.replace(/\/?$/, '/'); const npmrcPath=path.join(os.homedir(), '.npmrc'); fs.appendFileSync(npmrcPath, `\n//${registryPath}:_authToken=${process.env.NPM_TOKEN}\nalways-auth=true\n`);"
+    - pnpm config set @cvicse:registry "$NPM_EFFECTIVE_PUBLISH_REGISTRY_URL"
+    - |
+      node <<'NODE'
+      const fs = require('fs');
+      const os = require('os');
+      const path = require('path');
+
+      const projectNpmrcPath = path.join(process.cwd(), '.npmrc');
+      if (fs.existsSync(projectNpmrcPath)) {
+        let content = fs.readFileSync(projectNpmrcPath, 'utf8');
+        content = content.replace(/registry=.*/g, 'registry=' + process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL);
+        fs.writeFileSync(projectNpmrcPath, content);
+      }
+
+      const registry = new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL);
+      let registryPath = registry.host + registry.pathname;
+      if (!registryPath.endsWith('/')) registryPath += '/';
+      const npmrcPath = path.join(os.homedir(), '.npmrc');
+      const token = process.env.NPM_TOKEN;
+      const username = process.env.NPM_EFFECTIVE_PUBLISH_USERNAME;
+      const password = process.env.NPM_EFFECTIVE_PUBLISH_PASSWORD;
+      const email = process.env.NPM_EFFECTIVE_PUBLISH_EMAIL || 'ci@inforbus.com';
+      const lines = [];
+
+      if (token) {
+        lines.push('//' + registryPath + ':_authToken=' + token);
+      } else if (username && password) {
+        lines.push('//' + registryPath + ':username=' + username);
+        lines.push('//' + registryPath + ':_password=' + Buffer.from(password, 'utf8').toString('base64'));
+        lines.push('//' + registryPath + ':email=' + email);
+      } else {
+        throw new Error('Missing publish credentials: provide NPM_TOKEN or publish username/password.');
+      }
+
+      lines.push('//' + registryPath + ':always-auth=true');
+      fs.appendFileSync(npmrcPath, '\n' + lines.join('\n') + '\n');
+      NODE
     - pnpm release:check
     - pnpm --filter @cvicse/react-components smoke:consumer
     - pnpm observe:nonfunctional:check

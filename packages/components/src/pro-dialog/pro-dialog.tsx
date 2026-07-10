@@ -6,9 +6,10 @@ import { createTestId } from '@cvicse/react-utils';
 import { useLocale } from '../locale/useLocale.js';
 import { useStyles } from './style/index.js';
 
-const DEFAULT_DIALOG_MAX_WIDTH = 720;
-const DEFAULT_DIALOG_WIDTH = 'calc(100vw - 32px)';
+const DEFAULT_DIALOG_MAX_WIDTH = 'var(--cvicse-pro-dialog-max-width, 720px)';
+const DEFAULT_DIALOG_WIDTH = 'var(--cvicse-pro-dialog-width, calc(100vw - 32px))';
 const DEFAULT_DIALOG_MAX_HEIGHT = 420;
+const DEFAULT_DIALOG_BODY_MAX_HEIGHT = 'var(--cvicse-pro-dialog-body-max-height, 420px)';
 const DIALOG_MAX_HEIGHT_LIMIT = 600;
 
 type InternalProDialogProps = ProDialogProps & {
@@ -86,7 +87,7 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
     title,
     width,
     showFootButton = true,
-    maxHeight = DEFAULT_DIALOG_MAX_HEIGHT,
+    maxHeight,
     appendToBody = true,
     dataTestid,
     operation,
@@ -99,17 +100,20 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
     cancelText,
     confirmLoading,
     closeIcon,
+    className,
+    rootClassName,
     ...rest
   } = props;
-  const { styles } = useStyles();
+  const { styles, cx } = useStyles();
   const scope = dataTestid ?? 'pro-dialog';
-  const bodyMaxHeight = resolveMaxHeight(maxHeight);
+  const bodyMaxHeight =
+    maxHeight === undefined ? DEFAULT_DIALOG_BODY_MAX_HEIGHT : resolveMaxHeight(maxHeight);
   const rootTestId = explicitTestId ?? createTestId(scope, 'dialog');
   const cancelHandler = onCancel ?? onClose;
 
   const resolvedWidth = width ?? DEFAULT_DIALOG_WIDTH;
   const resolvedStyle =
-    width === undefined ? { ...(style ?? {}), maxWidth: `${DEFAULT_DIALOG_MAX_WIDTH}px` } : style;
+    width === undefined ? { maxWidth: DEFAULT_DIALOG_MAX_WIDTH, ...(style ?? {}) } : style;
 
   // 解决异步提交后，弹窗关闭，但 loading 状态仍然存在的问题
   const mounted = React.useRef(true);
@@ -161,6 +165,8 @@ const InternalProDialog: React.FC<ProDialogProps> = (rawProps) => {
       title={title}
       width={resolvedWidth}
       style={resolvedStyle}
+      className={cx('cvicse-pro-dialog', className)}
+      rootClassName={cx('cvicse-pro-dialog-root', styles.root, rootClassName)}
       footer={footer}
       onCancel={onClose}
       getContainer={appendToBody ? () => document.body : false}

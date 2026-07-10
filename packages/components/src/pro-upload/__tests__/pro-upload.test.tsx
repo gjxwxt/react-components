@@ -51,7 +51,9 @@ describe('ProUpload', () => {
       status: 'done',
     };
 
-    render(<ProUpload defaultFileList={[file]} onFileListChange={onFileListChange} />);
+    render(
+      <ProUpload defaultFileList={[file]} onFileListChange={onFileListChange} showClearButton />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: '清空列表' }));
     expect(onFileListChange).toHaveBeenCalledWith([]);
@@ -67,7 +69,14 @@ describe('ProUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'done' },
     ];
 
-    render(<ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
+    render(
+      <ProUpload
+        defaultFileList={files}
+        onSubmitUpload={onSubmitUpload}
+        showUploadButton
+        showSummary
+      />,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
@@ -85,7 +94,7 @@ describe('ProUpload', () => {
       { uid: '2', name: 'bad.xlsx', status: 'error', error: { message: '错误' } as Error },
     ];
 
-    render(<ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} />);
+    render(<ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} showUploadButton />);
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
     await waitFor(() => expect(onSubmitUpload).toHaveBeenCalledTimes(1));
@@ -120,7 +129,12 @@ describe('ProUpload', () => {
     ];
 
     render(
-      <ProUpload defaultFileList={files} onSubmitUpload={onSubmitUpload} onComplete={onComplete} />,
+      <ProUpload
+        defaultFileList={files}
+        onSubmitUpload={onSubmitUpload}
+        onComplete={onComplete}
+        showUploadButton
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: '开始上传' }));
 
@@ -147,6 +161,8 @@ describe('ProUpload', () => {
         defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'uploading' }]}
         onSubmitUpload={onSubmitUpload}
         onComplete={onComplete}
+        showUploadButton
+        showCancelButton
       />,
     );
 
@@ -171,6 +187,7 @@ describe('ProUpload', () => {
         defaultFileList={files}
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
+        showUploadButton
       />,
     );
 
@@ -192,6 +209,7 @@ describe('ProUpload', () => {
         <ProUpload
           uploading={uploading}
           defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'done' }]}
+          showUploadButton
           onSubmitUpload={async ({ files }) => {
             setUploading(true);
             await onSubmitUpload(files);
@@ -223,6 +241,8 @@ describe('ProUpload', () => {
         onSubmitUpload={onSubmitUpload}
         onUploadingChange={onUploadingChange}
         onComplete={onComplete}
+        showUploadButton
+        showCancelButton
       />,
     );
 
@@ -257,6 +277,7 @@ describe('ProUpload', () => {
         ]}
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
+        showUploadButton
       />,
     );
 
@@ -292,6 +313,8 @@ describe('ProUpload', () => {
         onSubmitUpload={onSubmitUpload}
         onFileListChange={onFileListChange}
         onComplete={onComplete}
+        showUploadButton
+        showCancelButton
       />,
     );
 
@@ -313,7 +336,7 @@ describe('ProUpload', () => {
     const fileList: UploadFile[] = [{ uid: '1', name: 'locale.csv', status: 'error' }];
     const { rerender } = render(
       <ProConfigProvider locale="zh-CN">
-        <ProUpload defaultFileList={fileList} />
+        <ProUpload defaultFileList={fileList} showSummary />
       </ProConfigProvider>,
     );
 
@@ -321,12 +344,37 @@ describe('ProUpload', () => {
 
     rerender(
       <ProConfigProvider locale="en-US">
-        <ProUpload defaultFileList={fileList} />
+        <ProUpload defaultFileList={fileList} showSummary />
       </ProConfigProvider>,
     );
 
     await waitFor(() => {
       expect(screen.getByText('locale.csv：Upload failed')).toBeInTheDocument();
     });
+  });
+
+  it('applies adaptive-rem upload variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProUpload
+          defaultFileList={[{ uid: '1', name: 'demo.csv', status: 'error' }]}
+          showSummary
+          showUploadButton
+        />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-upload-illustration-size: 4.8rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-upload-title-font-size: var(--cvicse-font-size-md);',
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-upload-illustration-size');
+    expect(styleText).toContain('var(--cvicse-pro-upload-summary-font-size');
   });
 });

@@ -103,6 +103,7 @@ const ProTableLabPage: React.FC = () => {
   const [rows, setRows] = React.useState<TableRow[]>(seedRows);
   const [selectedKeys, setSelectedKeys] = React.useState<React.Key[]>([]);
   const [tablePage, setTablePage] = React.useState({ current: 1, pageSize: 4 });
+  const { current: currentPage, pageSize: currentPageSize } = tablePage;
   const [visibleColumnKeys, setVisibleColumnKeys] = React.useState<string[]>([
     'id',
     'name',
@@ -200,9 +201,9 @@ const ProTableLabPage: React.FC = () => {
   }, [filters, rows]);
 
   const pagedRows = React.useMemo(() => {
-    const start = (tablePage.current - 1) * tablePage.pageSize;
-    return filteredRows.slice(start, start + tablePage.pageSize);
-  }, [filteredRows, tablePage.current, tablePage.pageSize]);
+    const start = (currentPage - 1) * currentPageSize;
+    return filteredRows.slice(start, start + currentPageSize);
+  }, [currentPage, currentPageSize, filteredRows]);
 
   const summary = React.useMemo(
     () => ({

@@ -7,7 +7,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
   DefaultEmptyIllustrationProps
 >(({ style, ...rest }, ref) => (
   <svg
-    shape-rendering="geometricPrecision"
+    shapeRendering="geometricPrecision"
     ref={ref}
     viewBox="0 0 256 256"
     xmlns="http://www.w3.org/2000/svg"
@@ -17,8 +17,8 @@ export const DefaultEmptyIllustration = React.forwardRef<
     {...rest}
   >
     <g>
-      <g clip-path="url(#clip-AA26CCC4-9338-4074-B148-FCC5DF6A22A7)"></g>
-      <g clip-path="url(#clip-AA26CCC4-9338-4074-B148-FCC5DF6A22A7)">
+      <g clipPath="url(#clip-AA26CCC4-9338-4074-B148-FCC5DF6A22A7)"></g>
+      <g clipPath="url(#clip-AA26CCC4-9338-4074-B148-FCC5DF6A22A7)">
         <g>
           <defs>
             <radialGradient
@@ -30,20 +30,20 @@ export const DefaultEmptyIllustration = React.forwardRef<
               r="1.0661283988453947"
               gradientTransform="translate(0.5000000596046448, 0.024678006768226624), scale(0.6634005864461263,1), rotate(0), scale(1, 1), translate(-0.5000000596046448, -0.024678006768226624)"
             >
-              <stop offset="0" stop-color="#BCCEED" stop-opacity="0.15156181156635284"></stop>
-              <stop offset="1" stop-color="#A7B5CB" stop-opacity="0"></stop>
+              <stop offset="0" stopColor="#BCCEED" stopOpacity="0.15156181156635284"></stop>
+              <stop offset="1" stopColor="#A7B5CB" stopOpacity="0"></stop>
             </radialGradient>
           </defs>
           <path
             d="M240 79.6081L239.934 82.2446L239.738 84.8639L239.415 87.4662L238.964 90.057L238.385 92.6393L237.675 95.2101L236.671 98.2289L235.492 101.222L234.137 104.19L232.597 107.14L230.865 110.073L229.019 112.878L226.999 115.649L224.8 118.388L222.415 121.096L219.839 123.775L217.2 126.297L214.387 128.768L211.397 131.194L208.222 133.57L204.853 135.899L201.449 138.07L197.923 140.147L194.271 142.136L190.491 144.036L186.577 145.84L182.646 147.506L178.618 149.073L174.49 150.536L170.259 151.897L165.923 153.156L161.586 154.283L157.181 155.299L152.702 156.203L148.149 156.993L143.519 157.672L138.903 158.223L134.242 158.654L129.54 158.965L124.793 159.151L120 159.216L115.207 159.151L110.46 158.965L105.759 158.654L101.097 158.223L96.481 157.672L91.8508 156.993L87.2976 156.203L82.8186 155.299L78.4138 154.283L74.0775 153.156L69.7411 151.897L65.5103 150.536L61.3822 149.073L57.354 147.506L53.4227 145.84L49.5086 144.036L45.7285 142.136L42.0769 140.147L38.5507 138.07L35.1473 135.899L31.778 133.57L28.6028 131.194L25.613 128.768L22.8001 126.297L20.1612 123.775L17.5851 121.096L15.2001 118.388L13.0005 115.649L10.9807 112.878L9.13487 110.073L7.40318 107.14L5.86263 104.19L4.50752 101.222L3.32929 98.2289L2.32508 95.2101L1.61472 92.6393L1.03559 90.057L0.584837 87.4662L0.262463 84.8639L0.0656159 82.2446L0 79.6081L0.0656159 76.9716L0.262463 74.3522L0.584837 71.75L1.03559 69.1592L1.61472 66.5769L2.32508 64.006L3.32929 60.9872L4.50752 57.9941L5.86263 55.0266L7.40318 52.0762L9.13487 49.143L10.9807 46.3382L13.0005 43.5676L15.2001 40.8284L17.5851 38.1206L20.1612 35.4413L22.8001 32.9189L25.613 30.4479L28.6028 28.0226L31.778 25.6458L35.1473 23.3175L38.5507 21.1461L42.0769 19.0688L45.7285 17.0801L49.5086 15.1797L53.4227 13.3764L57.354 11.7101L61.3822 10.1436L65.5103 8.67985L69.7411 7.31881L74.0775 6.06049L78.4138 4.93342L82.8186 3.91763L87.2976 3.01312L91.8508 2.22275L96.481 1.54365L101.097 0.992961L105.759 0.562107L110.46 0.251094L115.207 0.0656267L120 0L124.793 0.0656267L129.54 0.251094L134.242 0.562107L138.903 0.992961L143.519 1.54365L148.149 2.22275L152.702 3.01312L157.181 3.91763L161.586 4.93342L165.923 6.06049L170.259 7.31881L174.49 8.67985L178.618 10.1436L182.646 11.7101L186.577 13.3764L190.491 15.1797L194.271 17.0801L197.923 19.0688L201.449 21.1461L204.853 23.3175L208.222 25.6458L211.397 28.0226L214.387 30.4479L217.2 32.9189L219.839 35.4413L222.415 38.1206L224.8 40.8284L226.999 43.5676L229.019 46.3382L230.865 49.143L232.597 52.0762L234.137 55.0266L235.492 57.9941L236.671 60.9872L237.675 64.006L238.385 66.5769L238.964 69.1592L239.415 71.75L239.738 74.3522L239.934 76.9716L240 79.6081Z"
-            shape-rendering="geometricPrecision"
+            shapeRendering="geometricPrecision"
             fill="url(#fill-1310199E-2ACD-4375-A529-403DE348B2EE-q7Jt-g6o)"
             transform="matrix(1 0 0 1 8 105.78385925292969)"
           ></path>
           <g>
             <path
               d="M0 0L2.96127 0L2.96127 15.5992L2.90422 16.0129L2.76157 16.3667L2.52764 16.6749L2.22809 16.9146L1.88289 17.0629L1.48064 17.12L1.07838 17.0629L0.736039 16.9146L0.433635 16.6749L0.202553 16.3667L0.0570573 16.0129L0 15.5992L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#B2BDCD"
               transform="matrix(1 0 0 1 47.48363256454468 133.4612159729004)"
             ></path>
@@ -55,13 +55,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="0.99"
               >
-                <stop offset="0.009227832779288292" stop-color="#CAD4E4" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#B4C1D5" stop-opacity="1"></stop>
+                <stop offset="0.009227832779288292" stopColor="#CAD4E4" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#B4C1D5" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M0 0L6.91249 18.0702L0 22.8267L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-9C56D1E5-9E1C-445F-B5C3-DDDF999A10AE-q7Jt-g6q)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 47.48363256454468 124.90120887756348)"
@@ -74,13 +74,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="1"
               >
-                <stop offset="0" stop-color="#C1CEE2" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#C9D8EF" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#C1CEE2" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#C9D8EF" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M5.9254 0L0 19.9734L5.9254 22.8267L5.9254 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-B321EB40-142E-4B66-A2AF-B2064A5D6A0D-q7Jt-g6r)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 41.55823516845703 124.90120887756348)"
@@ -89,7 +89,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
           <g>
             <path
               d="M0 0L2.28229 0L2.28229 12.218L2.191 12.6859L1.94851 13.0626L1.58619 13.3165L1.14115 13.4107L0.696099 13.3165L0.333785 13.0626L0.0912916 12.6859L0 12.218L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#B2BDCD"
               transform="matrix(1 0 0 1 212.1594762802124 121.47720623016357)"
             ></path>
@@ -101,13 +101,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="0.99"
               >
-                <stop offset="0.009227832779288292" stop-color="#CAD4E4" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#B4C1D5" stop-opacity="1"></stop>
+                <stop offset="0.009227832779288292" stopColor="#CAD4E4" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#B4C1D5" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M0 0L5.42044 14.0042L0 17.6907L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-97A27EE2-A557-4707-8319-3B0DF95B266F-q7Jt-g6t)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 212.1594762802124 114.9145336151123)"
@@ -120,13 +120,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="1"
               >
-                <stop offset="0" stop-color="#C1CEE2" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#C9D8EF" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#C1CEE2" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#C9D8EF" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M4.56458 0L0 15.4793L4.56458 17.6907L4.56458 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-0871A80F-0272-49F7-9389-22004C3AE2F6-q7Jt-g6u)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 207.5948944091797 114.9145336151123)"
@@ -135,7 +135,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
           <g>
             <path
               d="M0 0L2.28229 0L2.28229 11.6987L2.191 12.1467L1.94851 12.5062L1.58905 12.7487L1.14115 12.84L0.693246 12.7487L0.333785 12.5062L0.0912916 12.1467L0 11.6987L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#B2BDCD"
               transform="matrix(1 0 0 1 62.09885311126709 112.34653186798096)"
             ></path>
@@ -147,13 +147,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="0.99"
               >
-                <stop offset="0" stop-color="#CAD4E4" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#B4C1D5" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#CAD4E4" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#B4C1D5" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M0 0L5.13515 13.5533L0 17.12L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-904B27A4-4188-45A5-85F0-EB53BC83BB2E-q7Jt-g6w)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 62.09885311126709 105.78385925292969)"
@@ -166,13 +166,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.5"
                 y2="1"
               >
-                <stop offset="0" stop-color="#C1CEE2" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#C9D8EF" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#C1CEE2" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#C9D8EF" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M4.56458 0L0 14.98L4.56458 17.12L4.56458 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-455C4DC1-1E8E-406D-ADB3-C107817F58EC-q7Jt-g6x)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 57.534271240234375 105.78385925292969)"
@@ -183,7 +183,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
           <g>
             <path
               d="M9.22901 0C3.11247 0 0 5.0076 0 11.1851L0 13.9813L15.6907 13.9813L15.6907 13.0483C15.6907 0.813201 9.22901 0 9.22901 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#5577F0"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 89.8771844804287 53)"
@@ -197,13 +197,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                   x2="0"
                   y2="0"
                 >
-                  <stop offset="0" stop-color="#7492FF" stop-opacity="1"></stop>
-                  <stop offset="1" stop-color="#496AE0" stop-opacity="1"></stop>
+                  <stop offset="0" stopColor="#7492FF" stopOpacity="1"></stop>
+                  <stop offset="1" stopColor="#496AE0" stopOpacity="1"></stop>
                 </linearGradient>
               </defs>
               <path
                 d="M9.22901 0C3.11247 0 0 5.0076 0 11.1851L0 13.9813L15.6907 13.9813L15.6907 13.0483C15.6907 0.813201 9.22901 0 9.22901 0Z"
-                shape-rendering="geometricPrecision"
+                shapeRendering="geometricPrecision"
                 fill="url(#fill-7C319A33-33AE-4CE7-B8CD-F63605F05FE3-q7Jt-g6z)"
                 transform="matrix(1 0 0 1 89.8771844804287 53)"
               ></path>
@@ -215,13 +215,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
                   x2="0.53"
                   y2="0.23"
                 >
-                  <stop offset="0" stop-color="#D3E0F4" stop-opacity="1"></stop>
-                  <stop offset="1" stop-color="#B4C1D5" stop-opacity="1"></stop>
+                  <stop offset="0" stopColor="#D3E0F4" stopOpacity="1"></stop>
+                  <stop offset="1" stopColor="#B4C1D5" stopOpacity="1"></stop>
                 </linearGradient>
               </defs>
               <path
                 d="M9.22901 0C3.11247 0 0 5.0076 0 11.1851L0 13.9813L15.6907 13.9813L15.6907 13.0483C15.6907 0.813201 9.22901 0 9.22901 0Z"
-                shape-rendering="geometricPrecision"
+                shapeRendering="geometricPrecision"
                 fill="url(#fill-E87C1FB9-FB40-4D72-BCD8-8963C237E752-q7Jt-g70)"
                 fillRule="evenodd"
                 transform="matrix(1 0 0 1 89.8771844804287 53)"
@@ -229,7 +229,7 @@ export const DefaultEmptyIllustration = React.forwardRef<
             </g>
             <path
               d="M63.6189 74.7574L63.6189 11.1223C63.6189 4.97907 58.6549 0 52.5326 0L0 0C6.12225 0 7.40033 4.97907 7.40033 11.1223L7.40033 67.3758C7.40033 67.3758 8.33321 74.7574 17.0887 74.7574C32.6824 74.7574 63.6189 74.7574 63.6189 74.7574Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#FFE2D7"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 95.29762506484985 53)"
@@ -242,20 +242,20 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="0.13"
                 y2="-0.16"
               >
-                <stop offset="0" stop-color="#B6C8E4" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#D8E4F7" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#B6C8E4" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#D8E4F7" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M63.6189 74.7574L63.6189 11.1223C63.6189 4.97907 58.6549 0 52.5326 0L0 0C6.12225 0 7.40033 4.97907 7.40033 11.1223L7.40033 67.3758C7.40033 67.3758 8.33321 74.7574 17.0887 74.7574C32.6824 74.7574 63.6189 74.7574 63.6189 74.7574Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-2F6E56C8-CE65-4201-A330-3A603B5B59E6-q7Jt-g72)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 95.29762506484985 53)"
             ></path>
             <path
               d="M6.52661 0L58.1977 0C58.1977 0 58.1977 11.984 52.6603 11.984C49.893 11.984 -8.23696 11.984 0.992057 11.984C6.52661 11.984 6.52661 0 6.52661 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#5577F0"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 109.84796905517578 115.77338790893555)"
@@ -268,27 +268,27 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="3.37"
                 y2="-0.45"
               >
-                <stop offset="0" stop-color="#B4C1D5" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#D3E0F4" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#B4C1D5" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#D3E0F4" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M6.52661 0L58.1977 0C58.1977 0 58.1977 11.984 52.6603 11.984C49.893 11.984 -8.23696 11.984 0.992057 11.984C6.52661 11.984 6.52661 0 6.52661 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-0319B613-75DC-4BA2-9F69-0314F673FC4E-q7Jt-g74)"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 109.84796905517578 115.77338790893555)"
             ></path>
             <path
               d="M0.042795 13.8444L0.967123 13.8444C0.967123 13.8444 0.542046 0.921627 7.42886 0.921627C12.0648 0.921627 12.9691 9.50446 12.9691 11.9983C12.9691 14.4921 12.9691 65.3985 12.9691 67.373C12.9691 69.3503 14.9119 74.7574 20.3552 74.7574C25.7984 74.7574 26.8169 67.4186 26.8169 62.7591L25.8926 61.8375C25.8926 61.8375 25.7585 73.8358 20.3552 73.8358C14.949 73.8358 13.8906 68.3402 13.8906 65.5269C13.8906 62.7163 13.8906 14.3608 13.8906 11.9983C13.8906 9.63572 13.6224 0 7.42886 0C-1.01847 0 0.042795 13.8444 0.042795 13.8444Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#FFFFFF"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 89.5918960571289 53)"
             ></path>
             <path
               d="M0 0L51.5712 0L52.4927 0.856001L0.921475 0.856001L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="#FFFFFF"
               fillRule="evenodd"
               transform="matrix(1 0 0 1 115.5529556274414 114.91738891601562)"
@@ -301,20 +301,20 @@ export const DefaultEmptyIllustration = React.forwardRef<
                 x2="1"
                 y2="0"
               >
-                <stop offset="0" stop-color="#C6D2FF" stop-opacity="1"></stop>
-                <stop offset="1" stop-color="#F1F4FF" stop-opacity="1"></stop>
+                <stop offset="0" stopColor="#C6D2FF" stopOpacity="1"></stop>
+                <stop offset="1" stopColor="#F1F4FF" stopOpacity="1"></stop>
               </linearGradient>
             </defs>
             <path
               d="M0 0L51.5712 0L52.4927 0.856001L0.921475 0.856001L0 0Z"
-              shape-rendering="geometricPrecision"
+              shapeRendering="geometricPrecision"
               fill="url(#fill-5F2A456D-6DD1-4572-9458-28FA43921E22-q7Jt-g77)"
               transform="matrix(1 0 0 1 115.5529556274414 114.91738891601562)"
             ></path>
           </g>
           <path
             d="M41.1212 3.95472L11.7481 3.95472C10.6669 3.95472 9.79103 3.07019 9.79103 1.97736C9.79103 0.884534 10.6669 0 11.7481 0L41.1212 0C42.2024 0 43.0782 0.884534 43.0782 1.97736C43.0782 3.07019 42.2024 3.95472 41.1212 3.95472ZM11.7481 25.7057L19.5821 25.7057C20.6633 25.7057 21.5391 26.5902 21.5391 27.6831C21.5391 28.7759 20.6633 29.6604 19.5821 29.6604L11.7481 29.6604C10.6669 29.6604 9.79103 28.7759 9.79103 27.6831C9.79103 26.5902 10.6669 25.7057 11.7481 25.7057ZM4.89551 42.5147L1.95706 42.5147C0.875829 42.5147 0 41.6302 0 40.5373C0 39.4445 0.875829 38.56 1.95706 38.56L4.89551 38.56C5.97675 38.56 6.85258 39.4445 6.85258 40.5373C6.85258 41.6302 5.97675 42.5147 4.89551 42.5147ZM4.89551 29.6604L1.95706 29.6604C0.875829 29.6604 0 28.7759 0 27.6831C0 26.5902 0.875829 25.7057 1.95706 25.7057L4.89551 25.7057C5.97675 25.7057 6.85258 26.5902 6.85258 27.6831C6.85258 28.7759 5.97675 29.6604 4.89551 29.6604ZM4.89551 16.809L1.95706 16.809C0.875829 16.809 0 15.9245 0 14.8316C0 13.7388 0.875829 12.8543 1.95706 12.8543L4.89551 12.8543C5.97675 12.8543 6.85258 13.7388 6.85258 14.8316C6.85258 15.9245 5.97675 16.809 4.89551 16.809ZM4.89551 3.95472L1.95706 3.95472C0.875829 3.95472 0 3.07019 0 1.97736C0 0.884534 0.875829 0 1.95706 0L4.89551 0C5.97675 0 6.85258 0.884534 6.85258 1.97736C6.85258 3.07019 5.97675 3.95472 4.89551 3.95472ZM11.7481 38.56L19.5821 38.56C20.6633 38.56 21.5391 39.4445 21.5391 40.5373C21.5391 41.6302 20.6633 42.5147 19.5821 42.5147L11.7481 42.5147C10.6669 42.5147 9.79103 41.6302 9.79103 40.5373C9.79103 39.4445 10.6669 38.56 11.7481 38.56ZM9.79103 14.8316C9.79103 13.7388 10.6669 12.8543 11.7481 12.8543L40.1398 12.8543C41.2239 12.8543 42.0997 13.7388 42.0997 14.8316C42.0997 15.9245 41.2239 16.809 40.1398 16.809L11.7481 16.809C10.6669 16.809 9.79103 15.9245 9.79103 14.8316Z"
-            shape-rendering="geometricPrecision"
+            shapeRendering="geometricPrecision"
             fill="#F9FAFF"
             fillRule="evenodd"
             transform="matrix(1 0 0 1 111.84423446655273 67.26667881011963)"
@@ -327,13 +327,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
               x2="0"
               y2="0"
             >
-              <stop offset="0" stop-color="#DFE6FF" stop-opacity="1"></stop>
-              <stop offset="1" stop-color="#FAFBFF" stop-opacity="1"></stop>
+              <stop offset="0" stopColor="#DFE6FF" stopOpacity="1"></stop>
+              <stop offset="1" stopColor="#FAFBFF" stopOpacity="1"></stop>
             </linearGradient>
           </defs>
           <path
             d="M41.1212 3.95472L11.7481 3.95472C10.6669 3.95472 9.79103 3.07019 9.79103 1.97736C9.79103 0.884534 10.6669 0 11.7481 0L41.1212 0C42.2024 0 43.0782 0.884534 43.0782 1.97736C43.0782 3.07019 42.2024 3.95472 41.1212 3.95472ZM11.7481 25.7057L19.5821 25.7057C20.6633 25.7057 21.5391 26.5902 21.5391 27.6831C21.5391 28.7759 20.6633 29.6604 19.5821 29.6604L11.7481 29.6604C10.6669 29.6604 9.79103 28.7759 9.79103 27.6831C9.79103 26.5902 10.6669 25.7057 11.7481 25.7057ZM4.89551 42.5147L1.95706 42.5147C0.875829 42.5147 0 41.6302 0 40.5373C0 39.4445 0.875829 38.56 1.95706 38.56L4.89551 38.56C5.97675 38.56 6.85258 39.4445 6.85258 40.5373C6.85258 41.6302 5.97675 42.5147 4.89551 42.5147ZM4.89551 29.6604L1.95706 29.6604C0.875829 29.6604 0 28.7759 0 27.6831C0 26.5902 0.875829 25.7057 1.95706 25.7057L4.89551 25.7057C5.97675 25.7057 6.85258 26.5902 6.85258 27.6831C6.85258 28.7759 5.97675 29.6604 4.89551 29.6604ZM4.89551 16.809L1.95706 16.809C0.875829 16.809 0 15.9245 0 14.8316C0 13.7388 0.875829 12.8543 1.95706 12.8543L4.89551 12.8543C5.97675 12.8543 6.85258 13.7388 6.85258 14.8316C6.85258 15.9245 5.97675 16.809 4.89551 16.809ZM4.89551 3.95472L1.95706 3.95472C0.875829 3.95472 0 3.07019 0 1.97736C0 0.884534 0.875829 0 1.95706 0L4.89551 0C5.97675 0 6.85258 0.884534 6.85258 1.97736C6.85258 3.07019 5.97675 3.95472 4.89551 3.95472ZM11.7481 38.56L19.5821 38.56C20.6633 38.56 21.5391 39.4445 21.5391 40.5373C21.5391 41.6302 20.6633 42.5147 19.5821 42.5147L11.7481 42.5147C10.6669 42.5147 9.79103 41.6302 9.79103 40.5373C9.79103 39.4445 10.6669 38.56 11.7481 38.56ZM9.79103 14.8316C9.79103 13.7388 10.6669 12.8543 11.7481 12.8543L40.1398 12.8543C41.2239 12.8543 42.0997 13.7388 42.0997 14.8316C42.0997 15.9245 41.2239 16.809 40.1398 16.809L11.7481 16.809C10.6669 16.809 9.79103 15.9245 9.79103 14.8316Z"
-            shape-rendering="geometricPrecision"
+            shapeRendering="geometricPrecision"
             fill="url(#fill-DA76AFE0-0299-4462-B1F5-17AF9CBE4998-q7Jt-g79)"
             fillRule="evenodd"
             transform="matrix(1 0 0 1 111.84423446655273 67.26667881011963)"
@@ -349,13 +349,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
             r="0.6616944819688797"
             gradientTransform="translate(0.2404230684041977, 0.5), scale(1,0.999834484862379), rotate(0), scale(1, 1), translate(-0.2404230684041977, -0.5)"
           >
-            <stop offset="0" stop-color="#F2F7FF" stop-opacity="1"></stop>
-            <stop offset="1" stop-color="#B7C9E5" stop-opacity="1"></stop>
+            <stop offset="0" stopColor="#F2F7FF" stopOpacity="1"></stop>
+            <stop offset="1" stopColor="#B7C9E5" stopOpacity="1"></stop>
           </radialGradient>
         </defs>
         <path
           d="M20.2553 10.1293L20.1583 11.5218L19.893 12.8315L19.4594 14.0727L18.8688 15.2482L18.1471 16.3182L17.2884 17.2912L16.3155 18.1501L15.2457 18.872L14.0703 19.4626L12.8293 19.8963L11.5199 20.1617L10.1277 20.2587L8.73547 20.1617L7.426 19.8963L6.18501 19.4626L5.00963 18.872L3.9398 18.1501L2.96698 17.2912L2.10827 16.3182L1.38649 15.2482L0.795949 14.0727L0.362314 12.8315L0.0969974 11.5218L0 10.1293L0.0969974 8.73691L0.362314 7.42723L0.795949 6.18603L1.38649 5.01046L2.10827 3.94046L2.96698 2.96747L3.9398 2.10862L5.00963 1.38672L6.18501 0.796081L7.426 0.362374L8.73547 0.0970134L10.1277 0L11.5199 0.0970134L12.8293 0.362374L14.0703 0.796081L15.2457 1.38672L16.3155 2.10862L17.2884 2.96747L18.1471 3.94046L18.8688 5.01046L19.4594 6.18603L19.893 7.42723L20.1583 8.73691L20.2553 10.1293Z"
-          shape-rendering="geometricPrecision"
+          shapeRendering="geometricPrecision"
           fill="url(#fill-CF8FCA93-3C61-4247-8C88-4552247B39D9-q7Jt-g7a)"
           transform="matrix(1 0 0 1 167.94009399414062 60.70115327835083)"
         ></path>
@@ -369,13 +369,13 @@ export const DefaultEmptyIllustration = React.forwardRef<
             r="0.6616944819688797"
             gradientTransform="translate(0.2404230684041977, 0.5), scale(1,0.9998345126272608), rotate(0), scale(1, 1), translate(-0.2404230684041977, -0.5)"
           >
-            <stop offset="0" stop-color="#F2F7FF" stop-opacity="1"></stop>
-            <stop offset="1" stop-color="#B7C9E5" stop-opacity="1"></stop>
+            <stop offset="0" stopColor="#F2F7FF" stopOpacity="1"></stop>
+            <stop offset="1" stopColor="#B7C9E5" stopOpacity="1"></stop>
           </radialGradient>
         </defs>
         <path
           d="M11.1262 5.564L11.032 6.57979L10.7781 7.50998L10.3673 8.37169L9.81385 9.1535L9.15199 9.81548L8.3703 10.369L7.50874 10.7799L6.5787 11.0338L5.56308 11.128L4.54746 11.0338L3.61743 10.7799L2.75587 10.369L1.97418 9.81548L1.31232 9.1535L0.758862 8.37169L0.348049 7.50998L0.0941445 6.57979L0 5.564L0.0941445 4.54822L0.348049 3.61803L0.758862 2.75632L1.31232 1.97451L1.97418 1.31253L2.75587 0.758987L3.61743 0.348107L4.54746 0.0941601L5.56308 0L6.5787 0.0941601L7.50874 0.348107L8.3703 0.758987L9.15199 1.31253L9.81385 1.97451L10.3673 2.75632L10.7781 3.61803L11.032 4.54822L11.1262 5.564Z"
-          shape-rendering="geometricPrecision"
+          shapeRendering="geometricPrecision"
           fill="url(#fill-76534BB8-B0E4-4EA6-9FCD-262A8739A342-q7Jt-g7b)"
           transform="matrix(1 0 0 1 84.06590270996094 90.37584686279297)"
         ></path>

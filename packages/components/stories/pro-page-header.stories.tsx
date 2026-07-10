@@ -1,65 +1,26 @@
 import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
-import { Space, Tag } from 'antd';
 
 import { ProButton } from '../src/pro-button';
-import { ProBreadCrumb } from '../src/pro-breadcrumb';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProPageHeader } from '../src/pro-page-header';
-import { createObjectTypeDetail } from './story-type-detail';
-
-const proPageHeaderPropsDetail = createObjectTypeDetail({
-  name: 'ProPageHeaderProps',
-  fields: [
-    {
-      name: 'onBack',
-      type: '() => void',
-      optional: true,
-      description: '返回按钮回调。传入后会自动显示左侧返回箭头。',
-    },
-  ],
-  notes: [
-    '页头组件标准放置于内容区顶部，通常包含面包屑、标题、副标题及其右上角的操作按钮。',
-    '标题区支持嵌入 Tag 或其他 ReactNode 以展示状态信息。',
-  ],
-  example: [
-    '<ProPageHeader',
-    "  title='用户详情'",
-    "  subTitle='管理系统内所有注册用户的基本信息'",
-    "  extra={<ProButton type='primary'>编辑</ProButton>}",
-    '  onBack={() => history.back()}',
-    '/>',
-  ],
-});
 
 const meta = {
-  title: '布局/ProPageHeader-页头',
+  title: '导航/ProPageHeader-页头',
   component: ProPageHeader,
   tags: ['autodocs'],
-  argTypes: {
-    title: {
-      control: 'text',
-      description: '页头主要标题。',
-      table: {
-        type: {
-          summary: 'ReactNode',
-          detail: proPageHeaderPropsDetail,
-        },
-      },
-    },
-    subTitle: { control: 'text' },
-    extra: { control: false },
+  args: {
+    title: '资产中心',
+    subTitle: '统一查看资产清单、归属人和状态分布',
   },
 } satisfies Meta<typeof ProPageHeader>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const 基础示例: Story = {
-  name: '基础页头',
+export const 基础用法: Story = {
   args: {
-    title: '资产中心',
-    subTitle: '资源总览与统计信息',
-    onBack: () => console.log('back clicked'),
+    extra: <ProButton type="primary">新建资产</ProButton>,
   },
   parameters: {
     docs: {
@@ -67,96 +28,52 @@ export const 基础示例: Story = {
         code: `
 <ProPageHeader
   title="资产中心"
-  subTitle="资源总览与统计信息"
-  onBack={() => console.log('back')}
+  subTitle="统一查看资产清单、归属人和状态分布"
+  extra={<ProButton type="primary">新建资产</ProButton>}
 />`,
       },
     },
   },
 };
 
-export const 业务场景集成: Story = {
-  name: '业务场景集成',
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
   render: () => (
-    <div style={{ background: '#f5f7fa', padding: 24, minHeight: 200 }}>
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-page-header-gap': '1.2rem',
+      }}
+    >
       <ProPageHeader
-        title="审批流程引擎改造"
-        subTitle="编号：ORD-2026-001"
-        onBack={() => {}}
-        extra={
-          <Space>
-            <Tag color="blue">进行中</Tag>
-            <ProButton>取消</ProButton>
-            <ProButton type="primary">保存修改</ProButton>
-          </Space>
-        }
+        title="资产中心"
+        subTitle="统一查看资产清单、归属人和状态分布"
+        onBack={() => undefined}
+        extra={<ProButton type="primary">新建资产</ProButton>}
       />
-      <div style={{ marginTop: 16, padding: 24, background: '#fff', borderRadius: 8 }}>
-        此处是主内容区域，顶部的 ProPageHeader 提供了清晰的上下文。
-      </div>
-    </div>
+    </ProConfigProvider>
   ),
   parameters: {
     docs: {
-      source: {
-        code: `
-<ProPageHeader
-  title="订单详情"
-  subTitle="ORD-2026-001"
-  onBack={() => {}}
-  extra={
-    <Space>
-      <Tag color="blue">进行中</Tag>
-      <ProButton>取消</ProButton>
-      <ProButton type="primary">提交</ProButton>
-    </Space>
-  }
-/>`,
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProPageHeader 的最小高度、返回按钮与标题区间距、副标题字号都会跟随组件 alias 缩放；这里额外覆盖了左右间距，便于观察 alias 单点覆盖。',
       },
-    },
-  },
-};
-
-export const 配合面包屑使用: Story = {
-  name: '配合面包屑使用',
-  render: () => (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <ProBreadCrumb
-        data={[
-          { path: '/', name: '首页' },
-          { path: '/assets', name: '资产管理' },
-          { path: '/assets/detail', name: '资源详情' },
-        ]}
-      />
-      <ProPageHeader
-        title="云服务器 ECS-01"
-        subTitle="所属实例：ins-8x2cc"
-        extra={
-          <ProButton type="primary" danger>
-            释放资源
-          </ProButton>
-        }
-      />
-    </div>
-  ),
-  parameters: {
-    docs: {
       source: {
         code: `
-<>
-  <ProBreadCrumb
-    data={[
-      { path: '/', name: '首页' },
-      { path: '/assets', name: '资产管理' },
-      { path: '/assets/detail', name: '资源详情' },
-    ]}
-  />
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-page-header-gap': '1.2rem',
+  }}
+>
   <ProPageHeader
-    title="资源详情"
-    subTitle="ID: 12345"
-    extra={<ProButton type="primary">操作</ProButton>}
+    title="资产中心"
+    subTitle="统一查看资产清单、归属人和状态分布"
+    onBack={() => undefined}
+    extra={<ProButton type="primary">新建资产</ProButton>}
   />
-</>`,
+</ProConfigProvider>`,
       },
     },
   },

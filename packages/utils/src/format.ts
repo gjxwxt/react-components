@@ -1,6 +1,10 @@
-export function safeParseJson<T = unknown>(data: string, defaultValue: T = null as unknown as T): T {
+// 未传 defaultValue：解析成功返回 T，失败回退为 null。
+export function safeParseJson<T = unknown>(data: string): T | null;
+// 传入 defaultValue：解析失败时保持调用方提供的兜底类型。
+export function safeParseJson<T>(data: string, defaultValue: T): T;
+export function safeParseJson<T = unknown>(data: string, defaultValue: T | null = null): T | null {
   try {
-    return JSON.parse(data);
+    return JSON.parse(data) as T;
   } catch (error) {
     console.error('safeParseJson: parse failed', error);
     return defaultValue;
@@ -11,10 +15,17 @@ const removeHash = (hex: string): string => (hex.charAt(0) === '#' ? hex.slice(1
 
 const parseHex = (nakedHex: string): { r: string; g: string; b: string; a: string } => {
   const isShort = nakedHex.length === 3 || nakedHex.length === 4;
-  const twoDigitHexR = isShort ? `${nakedHex.slice(0, 1)}${nakedHex.slice(0, 1)}` : nakedHex.slice(0, 2);
-  const twoDigitHexG = isShort ? `${nakedHex.slice(1, 2)}${nakedHex.slice(1, 2)}` : nakedHex.slice(2, 4);
-  const twoDigitHexB = isShort ? `${nakedHex.slice(2, 3)}${nakedHex.slice(2, 3)}` : nakedHex.slice(4, 6);
-  const twoDigitHexA = ((isShort ? `${nakedHex.slice(3, 4)}${nakedHex.slice(3, 4)}` : nakedHex.slice(6, 8)) || 'ff');
+  const twoDigitHexR = isShort
+    ? `${nakedHex.slice(0, 1)}${nakedHex.slice(0, 1)}`
+    : nakedHex.slice(0, 2);
+  const twoDigitHexG = isShort
+    ? `${nakedHex.slice(1, 2)}${nakedHex.slice(1, 2)}`
+    : nakedHex.slice(2, 4);
+  const twoDigitHexB = isShort
+    ? `${nakedHex.slice(2, 3)}${nakedHex.slice(2, 3)}`
+    : nakedHex.slice(4, 6);
+  const twoDigitHexA =
+    (isShort ? `${nakedHex.slice(3, 4)}${nakedHex.slice(3, 4)}` : nakedHex.slice(6, 8)) || 'ff';
 
   return { r: twoDigitHexR, g: twoDigitHexG, b: twoDigitHexB, a: twoDigitHexA };
 };
@@ -35,7 +46,7 @@ const hexesToDecimals = ({
   r: hexToDecimal(r),
   g: hexToDecimal(g),
   b: hexToDecimal(b),
-  a: +((hexToDecimal(a) / 255).toFixed(2)),
+  a: +(hexToDecimal(a) / 255).toFixed(2),
 });
 
 const isNumeric = (n: unknown): boolean => typeof n === 'number' && !isNaN(n) && isFinite(n);

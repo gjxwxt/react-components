@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
 import { HeaderTags } from '..';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 
 describe('HeaderTags', () => {
   afterEach(cleanup);
@@ -172,6 +173,22 @@ describe('HeaderTags', () => {
     expect(screen.getByTestId('header-tags--tab-title-1')).toHaveStyle({ maxWidth: '120px' });
   });
 
+  it('uses token-driven default tab max width when tabMaxWidth is omitted', () => {
+    render(
+      <HeaderTags
+        routes={[
+          { path: '/normal', title: '普通页签' },
+          { path: '/long', title: '这是一个非常非常非常长的页签标题用于验证默认最大宽度' },
+        ]}
+        activePath="/normal"
+      />,
+    );
+
+    expect(screen.getByTestId('header-tags--tab-title-1')).toHaveStyle({
+      maxWidth: 'var(--cvicse-header-tags-tab-max-width, 220px)',
+    });
+  });
+
   it('renders scroll operation buttons in buttons mode', () => {
     const manyRoutes = Array.from({ length: 12 }, (_, index) => ({
       path: `/route-${index}`,
@@ -247,11 +264,25 @@ describe('HeaderTags', () => {
     expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-remove{');
     expect(styleText).toContain('opacity:0!important');
     expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-with-remove:hover');
-    expect(styleText).toContain('padding-inline-end:24px');
+    expect(styleText).toContain(
+      'padding-inline-end:var(--cvicse-header-tags-close-reveal-padding-inline-end',
+    );
     expect(styleText).toContain('.ant-tabs-tab:hover.ant-tabs-tab-remove');
     expect(styleText).toContain('opacity:1!important');
     expect(styleText).toContain('cvicse-header-tags-tab-label-closable');
-    expect(styleText).toContain('translateX(-10px)');
+    expect(styleText).toContain('translateX(calc(var(--cvicse-header-tags-title-shift,10px)*-1))');
     expect(styleText).toContain('.ant-tabs-tab.ant-tabs-tab-active{background:#eaf3ff');
+  });
+
+  it('applies adaptive-rem header-tags variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <HeaderTags routes={routes} activePath="/assets" showCloseButtonAlways />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-header-tags-tab-max-width: 22rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-header-tags-title-shift: 1rem;');
   });
 });

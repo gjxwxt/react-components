@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
 import { ProCard } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProCard', () => {
   afterEach(() => {
@@ -84,6 +85,85 @@ describe('ProCard', () => {
     const antCard = screen.getByTestId('asset-card--card').querySelector('.ant-card');
     expect(antCard?.getAttribute('style')).toContain(
       'box-shadow: var(--cvicse-card-shadow, 0 2px 8px rgba(0, 0, 0, 0.15));',
+    );
+  });
+
+  it('forwards style to the inner Card instead of the wrapper', () => {
+    render(
+      <ProCard
+        dataTestid="styled-card"
+        style={{ border: '2px solid rgb(255, 77, 79)', borderRadius: 12 }}
+        wrapperStyle={{ padding: 8 }}
+      >
+        Body
+      </ProCard>,
+    );
+
+    const wrapper = screen.getByTestId('styled-card--card');
+    const antCard = wrapper.querySelector('.ant-card');
+
+    expect(wrapper).toHaveStyle({ padding: '8px' });
+    expect(wrapper).not.toHaveStyle({ border: '2px solid rgb(255, 77, 79)' });
+    expect(antCard).toHaveStyle({
+      border: '2px solid rgb(255, 77, 79)',
+      borderRadius: '12px',
+    });
+  });
+
+  it('forwards className to the inner Card instead of the wrapper', () => {
+    render(
+      <ProCard dataTestid="classed-card" className="custom-card-class">
+        Body
+      </ProCard>,
+    );
+
+    const wrapper = screen.getByTestId('classed-card--card');
+    const antCard = wrapper.querySelector('.ant-card');
+
+    expect(wrapper).not.toHaveClass('custom-card-class');
+    expect(antCard).toHaveClass('custom-card-class');
+    expect(antCard).toHaveClass('cvicse-pro-card');
+  });
+
+  it('uses tokenized default body padding instead of inline bodyStyle', () => {
+    render(<ProCard dataTestid="token-card">Body</ProCard>);
+
+    const wrapper = screen.getByTestId('token-card--card');
+    const body = wrapper.querySelector('.ant-card-body');
+    expect(body?.getAttribute('style') ?? '').not.toContain('padding');
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('--cvicse-pro-card-body-padding');
+    expect(styleText).toContain('--cvicse-pro-card-action-offset');
+  });
+
+  it('keeps explicit bodyStyle as an inline override', () => {
+    render(
+      <ProCard dataTestid="body-style-card" bodyStyle={{ padding: 28 }}>
+        Body
+      </ProCard>,
+    );
+
+    const body = screen.getByTestId('body-style-card--card').querySelector('.ant-card-body');
+    expect(body).toHaveStyle({ padding: '28px' });
+  });
+
+  it('applies adaptive-rem card variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProCard dataTestid="preset-card">Body</ProCard>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-card-body-padding: var(--cvicse-surface-padding-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-card-action-offset: var(--cvicse-surface-padding-md);',
     );
   });
 });

@@ -146,9 +146,7 @@ const ProEChartsInner: React.ForwardRefRenderFunction<ProEChartsRef, ProEChartsP
           <ProEmpty
             description={<span className={styles.emptyText}>{locale.emptyText}</span>}
             dataTestid={createTestId(scope, 'empty')}
-            styles={{
-              image: emptyImageStyle,
-            }}
+            imageStyle={emptyImageStyle}
           />
         )}
       </div>

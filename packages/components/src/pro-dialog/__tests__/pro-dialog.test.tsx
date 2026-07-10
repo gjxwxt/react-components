@@ -4,6 +4,7 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ProDialog } from '..';
+import { ProConfigProvider } from '../../pro-config-provider';
 
 describe('ProDialog', () => {
   afterEach(() => {
@@ -71,7 +72,6 @@ describe('ProDialog', () => {
 
     const body = screen.getByTestId('pro-dialog--body');
     expect(body).toHaveStyle({ maxHeight: '600px' });
-    expect(body.className).not.toContain('pro-dialog-body');
 
     fireEvent.click(screen.getByTestId('pro-dialog--submit-button'));
     fireEvent.click(screen.getByTestId('pro-dialog--cancel-button'));
@@ -87,7 +87,9 @@ describe('ProDialog', () => {
       </ProDialog>,
     );
 
-    expect(screen.getByTestId('pro-dialog--body')).toHaveStyle({ maxHeight: '420px' });
+    expect(screen.getByTestId('pro-dialog--body').getAttribute('style')).toContain(
+      'max-height: var(--cvicse-pro-dialog-body-max-height, 420px);',
+    );
   });
 
   it('generates test ids from dataTestid', () => {
@@ -114,7 +116,7 @@ describe('ProDialog', () => {
     expect(screen.getByTestId('explicit-dialog')).toBeInTheDocument();
   });
 
-  it('applies default responsive width with max width when width is not provided', () => {
+  it('applies tokenized default responsive width with max width when width is not provided', () => {
     const { container } = render(
       <ProDialog open appendToBody={false} title="Width Guard">
         Body
@@ -123,7 +125,40 @@ describe('ProDialog', () => {
 
     const modal = container.querySelector('.ant-modal');
     expect(modal).not.toBeNull();
-    expect(modal).toHaveStyle({ maxWidth: '720px' });
+    expect(modal).toHaveClass('cvicse-pro-dialog');
+    expect(modal?.getAttribute('style')).toContain(
+      'width: var(--cvicse-pro-dialog-width, calc(100vw - 32px));',
+    );
+    expect(modal?.getAttribute('style')).toContain(
+      'max-width: var(--cvicse-pro-dialog-max-width, 720px);',
+    );
+  });
+
+  it('keeps custom modal classes and consumes scoped size tokens', () => {
+    const { container } = render(
+      <ProDialog
+        open
+        appendToBody={false}
+        title="Class Guard"
+        className="custom-dialog"
+        rootClassName="custom-root"
+      >
+        Body
+      </ProDialog>,
+    );
+
+    const root = container.querySelector('.cvicse-pro-dialog-root');
+    const modal = container.querySelector('.ant-modal');
+    expect(root).toHaveClass('custom-root');
+    expect(modal).toHaveClass('custom-dialog');
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((style) => style.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('--cvicse-pro-dialog-top');
+    expect(styleText).toContain('--cvicse-pro-dialog-close-button-size');
+    expect(styleText).toContain('--cvicse-pro-dialog-close-icon-size');
   });
 
   it('respects string maxHeight values without coercing them to pixels', () => {
@@ -182,6 +217,36 @@ describe('ProDialog', () => {
     expect(screen.getByText('确认提交')).toBeInTheDocument();
     expect(screen.getByText('稍后再说')).toBeInTheDocument();
     expect(screen.getByText('close-me')).toBeInTheDocument();
+  });
+
+  it('applies adaptive-rem dialog variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProDialog open appendToBody={false} showFootButton={false} title="Preset Dialog">
+          Body
+        </ProDialog>
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-padding-bottom: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-content-padding-inline: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-border-radius: var(--cvicse-control-border-radius-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-close-offset: var(--cvicse-surface-padding-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-close-border-radius: var(--cvicse-control-border-radius-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-dialog-footer-margin-top: var(--cvicse-surface-padding-sm);',
+    );
   });
 
   it('ignores legacy dialogVisible prop when injected at runtime', () => {

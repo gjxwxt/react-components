@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../__tests__/setup';
 
 import { ProTreeSelect } from '..';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 
 const treeData = [
   {
@@ -55,5 +56,31 @@ describe('ProTreeSelect', () => {
 
     expect(screen.getByTestId('explicit-tree-select')).toBeInTheDocument();
     expect(screen.queryByTestId('legacy-tree-select--select')).not.toBeInTheDocument();
+  });
+
+  it('consumes token-driven min width and scoped field control styles', () => {
+    render(<ProTreeSelect treeData={treeData} placeholder="请选择业务域" />);
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-tree-select-min-width');
+    expect(styleText).toContain('var(--cvicse-control-height-md');
+    expect(styleText).toContain('var(--cvicse-pro-tree-node-min-height');
+  });
+
+  it('applies adaptive-rem tree-select variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProTreeSelect treeData={treeData} placeholder="请选择业务域" />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-tree-select-min-width: 22rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-tree-node-min-height: var(--cvicse-field-height-sm);',
+    );
   });
 });

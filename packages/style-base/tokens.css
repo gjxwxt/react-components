@@ -43,7 +43,7 @@
   --cvicse-text-color-primary: #33383d;
   --cvicse-text-color-regular: #64696e;
   --cvicse-text-color-secondary: #94999e;
-  --cvicse-text-color-placeholder: #dadfe4;
+  --cvicse-text-color-placeholder: #bfbfbf;
   --cvicse-text-color-disabled: #c5cacf;
 
   --cvicse-border-color: #d4dce7;
@@ -67,6 +67,9 @@
   --cvicse-pro-form-disabled-bg: #f0f5fa;
   --cvicse-pro-form-disabled-border: #d4dce7;
   --cvicse-pro-form-disabled-text: #c5cacf;
+  --cvicse-pro-form-disabled-indicator: #c5cacf;
+  --cvicse-pro-form-disabled-placeholder: var(--cvicse-text-color-placeholder, #dadfe4);
+  --cvicse-pro-form-disabled-tag-bg: #f0f0f0;
   --cvicse-popup-item-hover-bg: #f0f5fa;
   --cvicse-popup-item-hover-text: #33383d;
   --cvicse-popup-item-selected-bg: #eaf3ff;
@@ -82,6 +85,350 @@
   --cvicse-font-family:
     'SourceHanSansCN', 'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB',
     'Microsoft YaHei', Arial, sans-serif;
+
+  /* Foundation size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-font-size-sm: 12px;
+  --cvicse-font-size-md: 14px;
+  --cvicse-font-size-lg: 16px;
+  --cvicse-control-height-sm: 24px;
+  --cvicse-control-height-md: 32px;
+  --cvicse-control-height-lg: 40px;
+  --cvicse-control-padding-block-sm: 1px;
+  --cvicse-control-padding-block-md: 4px;
+  --cvicse-control-padding-block-lg: 7px;
+  --cvicse-control-padding-inline-sm: 7px;
+  --cvicse-control-padding-inline-md: 11px;
+  --cvicse-control-padding-inline-lg: 15px;
+  --cvicse-control-border-radius-sm: 4px;
+  --cvicse-control-border-radius-md: 6px;
+  --cvicse-control-border-radius-lg: 8px;
+  --cvicse-control-icon-size-sm: 10px;
+  --cvicse-control-icon-size-md: 11px;
+  --cvicse-control-icon-size-lg: 13px;
+  --cvicse-space-xs: 4px;
+  --cvicse-space-sm: 8px;
+  --cvicse-space-md: 12px;
+  --cvicse-space-lg: 16px;
+
+  /* Semantic role size tokens: foundation values are composed here first. */
+  --cvicse-action-height-sm: var(--cvicse-control-height-sm);
+  --cvicse-action-height-md: var(--cvicse-control-height-md);
+  --cvicse-action-height-lg: var(--cvicse-control-height-lg);
+  --cvicse-action-font-size-sm: var(--cvicse-font-size-md);
+  --cvicse-action-font-size-md: var(--cvicse-font-size-md);
+  --cvicse-action-font-size-lg: var(--cvicse-font-size-lg);
+  --cvicse-action-padding-inline-sm: 7px;
+  --cvicse-action-padding-inline-md: 15px;
+  --cvicse-action-padding-inline-lg: 15px;
+  --cvicse-action-icon-gap: var(--cvicse-space-sm);
+
+  --cvicse-field-height-sm: var(--cvicse-control-height-sm);
+  --cvicse-field-height-md: var(--cvicse-control-height-md);
+  --cvicse-field-height-lg: var(--cvicse-control-height-lg);
+  --cvicse-field-font-size-sm: var(--cvicse-font-size-md);
+  --cvicse-field-font-size-md: var(--cvicse-font-size-md);
+  --cvicse-field-font-size-lg: var(--cvicse-font-size-lg);
+  --cvicse-field-padding-inline: 11px;
+  --cvicse-field-option-height: var(--cvicse-field-height-md);
+  --cvicse-field-option-padding-block: 5px;
+  --cvicse-field-option-padding-inline: 12px;
+  --cvicse-field-option-font-size: var(--cvicse-field-font-size-md);
+  --cvicse-field-readonly-min-height: var(--cvicse-field-height-md);
+
+  --cvicse-surface-padding-xs: var(--cvicse-space-sm);
+  --cvicse-surface-padding-sm: var(--cvicse-space-md);
+  --cvicse-surface-padding-md: var(--cvicse-space-lg);
+  --cvicse-surface-padding-lg: 24px;
+
+  --cvicse-list-header-gap: var(--cvicse-space-md);
+  --cvicse-list-search-gap: var(--cvicse-space-sm);
+  --cvicse-list-toolbar-gap: var(--cvicse-space-sm);
+  --cvicse-list-selection-gap: var(--cvicse-space-md);
+  --cvicse-list-search-row-gap: 24px;
+  --cvicse-list-search-column-gap: 32px;
+  --cvicse-list-action-gap: var(--cvicse-space-md);
+
+  /* Component alias size tokens: scoped wrappers consume these, not global antd selectors. */
+  --cvicse-pro-button-height-sm: var(--cvicse-action-height-sm);
+  --cvicse-pro-button-height-md: var(--cvicse-action-height-md);
+  --cvicse-pro-button-height-lg: var(--cvicse-action-height-lg);
+  --cvicse-pro-button-font-size-sm: var(--cvicse-action-font-size-sm);
+  --cvicse-pro-button-font-size-md: var(--cvicse-action-font-size-md);
+  --cvicse-pro-button-font-size-lg: var(--cvicse-action-font-size-lg);
+  --cvicse-pro-button-padding-inline-sm: var(--cvicse-action-padding-inline-sm);
+  --cvicse-pro-button-padding-inline-md: var(--cvicse-action-padding-inline-md);
+  --cvicse-pro-button-padding-inline-lg: var(--cvicse-action-padding-inline-lg);
+  --cvicse-pro-button-icon-gap: var(--cvicse-action-icon-gap);
+
+  --cvicse-pro-select-height-sm: var(--cvicse-field-height-sm);
+  --cvicse-pro-select-height-md: var(--cvicse-field-height-md);
+  --cvicse-pro-select-height-lg: var(--cvicse-field-height-lg);
+  --cvicse-pro-select-font-size-sm: var(--cvicse-field-font-size-sm);
+  --cvicse-pro-select-font-size-md: var(--cvicse-field-font-size-md);
+  --cvicse-pro-select-font-size-lg: var(--cvicse-field-font-size-lg);
+  --cvicse-pro-select-padding-inline: var(--cvicse-field-padding-inline);
+  --cvicse-pro-select-option-height: var(--cvicse-field-option-height);
+  --cvicse-pro-select-option-padding-block: var(--cvicse-field-option-padding-block);
+  --cvicse-pro-select-option-padding-inline: var(--cvicse-field-option-padding-inline);
+  --cvicse-pro-select-option-font-size: var(--cvicse-field-option-font-size);
+  --cvicse-pro-select-readonly-min-height: var(--cvicse-field-readonly-min-height);
+
+  --cvicse-pro-alert-padding-block: var(--cvicse-space-sm);
+  --cvicse-pro-alert-padding-inline: var(--cvicse-space-md);
+  --cvicse-pro-alert-font-size: var(--cvicse-font-size-md);
+  --cvicse-pro-alert-icon-size: var(--cvicse-font-size-lg);
+
+  --cvicse-pro-card-body-padding: var(--cvicse-surface-padding-md);
+  --cvicse-pro-card-action-offset: var(--cvicse-surface-padding-md);
+  --cvicse-pro-card-action-gap: 10px;
+  --cvicse-pro-card-action-trigger-padding: var(--cvicse-space-xs);
+
+  --cvicse-pro-empty-image-height: 100px;
+  --cvicse-pro-empty-description-padding-inline: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-empty-description-font-size: var(--cvicse-font-size-md);
+
+  --cvicse-pro-dialog-width: calc(100vw - 32px);
+  --cvicse-pro-dialog-max-width: 720px;
+  --cvicse-pro-dialog-top: 100px;
+  --cvicse-pro-dialog-padding-bottom: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-dialog-border-radius: var(--cvicse-control-border-radius-lg);
+  --cvicse-pro-dialog-content-padding-block: 20px;
+  --cvicse-pro-dialog-content-padding-inline: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-dialog-title-font-size: var(--cvicse-font-size-lg);
+  --cvicse-pro-dialog-close-button-size: var(--cvicse-action-height-md);
+  --cvicse-pro-dialog-close-icon-size: var(--cvicse-font-size-lg);
+  --cvicse-pro-dialog-close-offset: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-dialog-close-border-radius: var(--cvicse-control-border-radius-sm);
+  --cvicse-pro-dialog-body-max-height: 420px;
+  --cvicse-pro-dialog-footer-margin-top: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-dialog-footer-button-gap: var(--cvicse-space-sm);
+
+  /* ProUpload size tokens */
+  --cvicse-pro-upload-content-gap: var(--cvicse-space-xs);
+  --cvicse-pro-upload-content-padding-block: var(--cvicse-surface-padding-md);
+  --cvicse-pro-upload-content-padding-inline: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-upload-illustration-size: 48px;
+  --cvicse-pro-upload-title-font-size: var(--cvicse-font-size-md);
+  --cvicse-pro-upload-hint-font-size: var(--cvicse-font-size-sm);
+  --cvicse-pro-upload-actions-gap: var(--cvicse-space-xs);
+  --cvicse-pro-upload-actions-margin-top: var(--cvicse-space-xs);
+  --cvicse-pro-upload-summary-gap: var(--cvicse-space-xs);
+  --cvicse-pro-upload-summary-margin-top: var(--cvicse-space-xs);
+  --cvicse-pro-upload-summary-font-size: var(--cvicse-font-size-sm);
+
+  /* DynamicForm size tokens */
+  --cvicse-dynamic-form-gap: var(--cvicse-list-header-gap);
+  --cvicse-dynamic-form-row-gap: var(--cvicse-list-search-gap);
+  --cvicse-dynamic-form-row-column-gap: var(--cvicse-list-header-gap);
+  --cvicse-dynamic-form-field-gap: var(--cvicse-space-xs);
+  --cvicse-dynamic-form-row-padding-block: var(--cvicse-surface-padding-sm);
+  --cvicse-dynamic-form-row-padding-inline: var(--cvicse-surface-padding-md);
+  --cvicse-dynamic-form-row-border-radius: var(--cvicse-control-border-radius-lg);
+  --cvicse-dynamic-form-readonly-min-height: var(--cvicse-field-readonly-min-height);
+
+  /* HeaderTags size tokens */
+  --cvicse-header-tags-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-header-tags-inline-gap: 2px;
+  --cvicse-header-tags-tab-max-width: 220px;
+  --cvicse-header-tags-close-reveal-padding-inline-end: var(--cvicse-action-height-sm);
+  --cvicse-header-tags-close-enter-offset: 6px;
+  --cvicse-header-tags-title-shift: 10px;
+
+  /* ProPageHeader size tokens */
+  --cvicse-pro-page-header-min-height: 44px;
+  --cvicse-pro-page-header-gap: 10px;
+  --cvicse-pro-page-header-sub-title-font-size: var(--cvicse-font-size-sm);
+
+  /* ProSteps size tokens */
+  --cvicse-pro-steps-panel-margin-top: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-steps-footer-margin-top: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-steps-footer-gap: var(--cvicse-list-action-gap);
+
+  /* ProTreeSelect size tokens */
+  --cvicse-pro-tree-select-min-width: 220px;
+
+  /* ProNavigation size tokens */
+  --cvicse-pro-navigation-font-size: var(--cvicse-font-size-md);
+  --cvicse-pro-navigation-gap: var(--cvicse-space-lg);
+  --cvicse-pro-navigation-min-height: 56px;
+  --cvicse-pro-navigation-padding-inline: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-navigation-actions-gap: var(--cvicse-space-sm);
+  --cvicse-pro-navigation-user-name-gap: var(--cvicse-space-xs);
+
+  /* SideBar size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-sidebar-width: 220px;
+  /* antd inline-collapsed 80px + 1.6px border thickness */
+  --cvicse-sidebar-collapsed-width: 81.6px;
+  --cvicse-sidebar-border-radius: 8px;
+  --cvicse-sidebar-header-min-height: 52px;
+  --cvicse-sidebar-footer-min-height: 42px;
+  --cvicse-sidebar-header-padding-block: 8px;
+  --cvicse-sidebar-header-padding-inline-start: 10px;
+  --cvicse-sidebar-header-padding-inline-end: 10px;
+  --cvicse-sidebar-header-collapsed-padding-inline-end: 8px;
+  --cvicse-sidebar-header-content-gap: 8px;
+  --cvicse-sidebar-menu-padding-block: 8px;
+  --cvicse-sidebar-menu-item-height: 40px;
+  --cvicse-sidebar-menu-sub-item-height: 36px;
+  --cvicse-sidebar-menu-font-size: 14px;
+  --cvicse-sidebar-menu-sub-item-font-size: 13px;
+  --cvicse-sidebar-menu-item-margin-inline: 4px;
+  --cvicse-sidebar-menu-item-margin-block: 4px;
+  --cvicse-sidebar-menu-item-border-radius: 8px;
+  --cvicse-sidebar-menu-icon-size: 16px;
+  --cvicse-sidebar-menu-icon-font-size: 14px;
+  --cvicse-sidebar-menu-icon-offset-inline-start: 16px;
+  --cvicse-sidebar-menu-icon-gap: 12px;
+  --cvicse-sidebar-popup-min-inline-size: 176px;
+  --cvicse-sidebar-popup-max-inline-size: min(22rem, 240px, calc(100vw - 32px));
+  --cvicse-sidebar-popup-border-radius: 8px;
+  --cvicse-sidebar-popup-menu-item-border-radius: var(--cvicse-sidebar-menu-item-border-radius);
+  --cvicse-sidebar-popup-padding-block: 0px;
+  --cvicse-sidebar-popup-padding-inline: 0px;
+  --cvicse-sidebar-popup-menu-icon-offset-inline-start: 12px;
+  --cvicse-sidebar-popup-menu-icon-gap: 8px;
+  --cvicse-sidebar-popup-padding-inline-end: 12px;
+  --cvicse-sidebar-collapsed-tooltip-font-size: var(--cvicse-sidebar-menu-font-size);
+  --cvicse-sidebar-collapsed-tooltip-line-height: 20px;
+  --cvicse-sidebar-collapsed-tooltip-padding-block: 6px;
+  --cvicse-sidebar-collapsed-tooltip-padding-inline: 8px;
+  --cvicse-sidebar-collapsed-tooltip-max-inline-size: 240px;
+  --cvicse-sidebar-submenu-indent: 32px;
+  --cvicse-sidebar-submenu-arrow-inline-end: 16px;
+  --cvicse-sidebar-submenu-arrow-width: 10px;
+  --cvicse-sidebar-submenu-arrow-line-width: 6px;
+  --cvicse-sidebar-submenu-arrow-line-height: 1.5px;
+  --cvicse-sidebar-submenu-arrow-stroke-width: 2;
+  --cvicse-sidebar-header-icon-size: 20px;
+  --cvicse-sidebar-header-icon-width: var(--cvicse-sidebar-header-icon-size);
+  --cvicse-sidebar-header-icon-height: var(--cvicse-sidebar-header-icon-size);
+  --cvicse-sidebar-header-icon-font-size: 16px;
+  /* Collapsed-state icon dimensions; fall back to expanded icon size by default. */
+  --cvicse-sidebar-collapsed-icon-width: var(--cvicse-sidebar-header-icon-width, 20px);
+  --cvicse-sidebar-collapsed-icon-height: var(--cvicse-sidebar-header-icon-height, 20px);
+  --cvicse-sidebar-title-font-size: 14px;
+  --cvicse-sidebar-title-max-width: 156px;
+  --cvicse-sidebar-footer-padding-inline-start: 28px;
+  --cvicse-sidebar-footer-toggle-size: 24px;
+  --cvicse-sidebar-footer-toggle-min-height: 28px;
+  --cvicse-sidebar-footer-toggle-border-radius: 4px;
+
+  /* SearchForm size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-search-form-field-min-width: 160px;
+  --cvicse-search-form-field-max-width: 320px;
+  --cvicse-search-form-actions-min-width: 260px;
+  --cvicse-search-form-row-gap: var(--cvicse-list-search-row-gap);
+  --cvicse-search-form-column-gap: var(--cvicse-list-search-column-gap);
+  --cvicse-search-form-padding: var(--cvicse-surface-padding-lg);
+  --cvicse-search-form-action-space-gap: var(--cvicse-list-action-gap);
+  --cvicse-search-form-toggle-padding-inline: var(--cvicse-action-padding-inline-sm);
+  --cvicse-search-form-toggle-font-size: var(--cvicse-action-font-size-md);
+
+  /* ProForm size tokens: keep px hosts stable, allow rem/adaptive presets to override. */
+  --cvicse-pro-form-label-width: 140px;
+  --cvicse-pro-form-footer-offset: var(--cvicse-pro-form-label-width);
+  --cvicse-pro-form-label-tooltip-gap: var(--cvicse-space-xs);
+  --cvicse-pro-form-error-font-size: var(--cvicse-font-size-sm);
+  --cvicse-pro-form-small-font-size: var(--cvicse-font-size-sm);
+  --cvicse-pro-form-row-gap: var(--cvicse-space-sm);
+  --cvicse-pro-form-column-gap: var(--cvicse-space-lg);
+  --cvicse-pro-form-readonly-min-height: var(--cvicse-field-readonly-min-height);
+  --cvicse-pro-form-footer-button-gap: var(--cvicse-space-sm);
+  --cvicse-pro-form-item-margin-bottom: var(--cvicse-surface-padding-lg);
+
+  /* ProTree size tokens */
+  --cvicse-pro-tree-node-min-height: var(--cvicse-field-height-sm);
+  --cvicse-pro-tree-inline-gap: var(--cvicse-space-xs);
+  --cvicse-pro-tree-action-gap: var(--cvicse-space-xs);
+  --cvicse-pro-tree-action-offset: var(--cvicse-space-xs);
+  --cvicse-pro-tree-panel-padding: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-tree-header-gap: var(--cvicse-space-xs);
+  --cvicse-pro-tree-header-margin-bottom: var(--cvicse-space-xs);
+  --cvicse-pro-tree-header-padding-inline: var(--cvicse-space-xs);
+  --cvicse-pro-tree-title-font-size: var(--cvicse-font-size-lg);
+  --cvicse-pro-tree-empty-min-height: 160px;
+  --cvicse-pro-tree-empty-padding-block: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-tree-empty-padding-inline: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-tree-title-action-reserved-width: 20px;
+  --cvicse-pro-tree-node-icon-font-size: var(--cvicse-font-size-md);
+
+  /* Shared antd control tokens consumed under scoped cvicse wrappers. */
+  --cvicse-picker-panel-font-size: var(--cvicse-font-size-md);
+  --cvicse-picker-panel-week-font-size: var(--cvicse-font-size-sm);
+  --cvicse-picker-panel-cell-size: 24px;
+  --cvicse-picker-panel-time-option-height: 28px;
+  --cvicse-choice-size-sm: 14px;
+  --cvicse-choice-size-md: 16px;
+  --cvicse-choice-size-lg: 18px;
+  --cvicse-choice-gap-sm: 6px;
+  --cvicse-choice-gap-md: 8px;
+  --cvicse-choice-gap-lg: 10px;
+  --cvicse-choice-dot-size-sm: 6px;
+  --cvicse-choice-dot-size-md: 8px;
+  --cvicse-choice-dot-size-lg: 10px;
+  --cvicse-checkbox-tick-width-sm: 4px;
+  --cvicse-checkbox-tick-width-md: 5px;
+  --cvicse-checkbox-tick-width-lg: 6px;
+  --cvicse-checkbox-tick-height-sm: 7px;
+  --cvicse-checkbox-tick-height-md: 9px;
+  --cvicse-checkbox-tick-height-lg: 10px;
+  --cvicse-switch-height: 22px;
+  --cvicse-switch-height-sm: 16px;
+  --cvicse-switch-min-width: 44px;
+  --cvicse-switch-min-width-sm: 28px;
+  --cvicse-switch-padding: 2px;
+  --cvicse-switch-handle-size: 18px;
+  --cvicse-switch-handle-size-sm: 12px;
+  --cvicse-switch-inner-font-size: 12px;
+  --cvicse-switch-inner-font-size-sm: 10px;
+  --cvicse-switch-inner-min-margin: 9px;
+  --cvicse-switch-inner-max-margin: 24px;
+  --cvicse-switch-inner-min-margin-sm: 6px;
+  --cvicse-switch-inner-max-margin-sm: 16px;
+
+  /* ProTable size tokens: Phase 6 first batch covers wrapper-owned layout and overlay geometry. */
+  --cvicse-pro-table-layout-gap: var(--cvicse-list-header-gap);
+  --cvicse-pro-table-root-padding: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-table-root-radius: var(--cvicse-control-border-radius-lg);
+  --cvicse-pro-table-fullscreen-padding: var(--cvicse-surface-padding-md);
+  --cvicse-pro-table-header-gap: var(--cvicse-list-header-gap);
+  --cvicse-pro-table-header-left-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-pro-table-search-gap: var(--cvicse-list-search-gap);
+  --cvicse-pro-table-search-divider-gap: var(--cvicse-list-header-gap);
+  --cvicse-pro-table-search-split-padding: var(--cvicse-surface-padding-md);
+  --cvicse-pro-table-search-split-radius: var(--cvicse-control-border-radius-lg);
+  --cvicse-pro-table-main-gap: var(--cvicse-list-header-gap);
+  --cvicse-pro-table-table-split-padding: var(--cvicse-surface-padding-md);
+  --cvicse-pro-table-table-split-radius: var(--cvicse-control-border-radius-lg);
+  --cvicse-pro-table-toolbar-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-pro-table-selection-alert-gap: var(--cvicse-list-selection-gap);
+  --cvicse-pro-table-selection-alert-padding-block: var(--cvicse-space-xs);
+  --cvicse-pro-table-selection-alert-padding-inline: var(--cvicse-surface-padding-sm);
+  --cvicse-pro-table-selection-alert-radius: var(--cvicse-control-border-radius-md);
+  --cvicse-pro-table-selection-alert-font-size: var(--cvicse-action-font-size-md);
+  --cvicse-pro-table-setting-panel-min-width: 220px;
+  --cvicse-pro-table-setting-panel-max-height: 320px;
+  --cvicse-pro-table-setting-panel-padding: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-table-setting-panel-radius: var(--cvicse-control-border-radius-md);
+  --cvicse-pro-table-setting-header-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-pro-table-setting-header-padding-block-start: var(--cvicse-space-xs);
+  --cvicse-pro-table-setting-header-padding-inline: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-table-setting-header-padding-block-end: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-table-setting-title-font-size: var(--cvicse-font-size-sm);
+  --cvicse-pro-table-setting-list-gap: var(--cvicse-space-xs);
+  --cvicse-pro-table-setting-item-gap: var(--cvicse-list-toolbar-gap);
+  --cvicse-pro-table-setting-item-padding-block: 6px;
+  --cvicse-pro-table-setting-item-padding-inline: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-table-setting-actions-gap: var(--cvicse-space-xs);
+  --cvicse-pro-table-setting-fixed-button-min-width: 40px;
+  --cvicse-pro-table-setting-fixed-button-height: 28px;
+  --cvicse-pro-table-setting-fixed-button-padding-inline: var(--cvicse-surface-padding-xs);
+  --cvicse-pro-table-setting-fixed-button-radius: var(--cvicse-control-border-radius-sm);
+  --cvicse-pro-table-setting-fixed-button-font-size: var(--cvicse-font-size-sm);
+  --cvicse-pro-table-empty-gap: var(--cvicse-list-selection-gap);
+  --cvicse-pro-table-empty-padding-block: var(--cvicse-surface-padding-lg);
+  --cvicse-pro-table-empty-min-height: 168px;
+  --cvicse-pro-table-empty-text-font-size: var(--cvicse-font-size-md);
 
   /* Semantic theme tokens for composable components. */
   --cvicse-theme-sidebar-bg: var(--cvicse-color-primary, #1171ff);
@@ -309,6 +656,19 @@ html body .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled .ant-input {
   color: var(--cvicse-pro-form-disabled-text, #c5cacf);
 }
 
+html body .ant-input[disabled]::placeholder,
+html body .ant-input-disabled::placeholder,
+html body .ant-input-affix-wrapper.ant-input-affix-wrapper-disabled .ant-input::placeholder,
+html body .ant-input-number-disabled .ant-input-number-input::placeholder,
+html body .ant-picker.ant-picker-disabled .ant-picker-input > input[disabled]::placeholder {
+  -webkit-text-fill-color: var(
+    --cvicse-pro-form-disabled-placeholder,
+    var(--cvicse-text-color-placeholder, #dadfe4)
+  );
+  color: var(--cvicse-pro-form-disabled-placeholder, var(--cvicse-text-color-placeholder, #dadfe4));
+  opacity: 1;
+}
+
 html body .ant-input-number-disabled,
 html body .ant-input-number-disabled:hover,
 html body .ant-input-number-disabled.ant-input-number-focused {
@@ -384,7 +744,6 @@ html
 }
 
 html body .ant-select-disabled .ant-select-selection-item,
-html body .ant-select-disabled .ant-select-selection-placeholder,
 html body .ant-select-disabled .ant-select-selection-search-input,
 html body .ant-select-disabled .ant-select-arrow {
   -webkit-text-fill-color: var(--cvicse-pro-form-disabled-text, #c5cacf);
@@ -392,8 +751,10 @@ html body .ant-select-disabled .ant-select-arrow {
 }
 
 html body .ant-select-disabled.ant-select-multiple .ant-select-selection-item {
-  background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
+  background: var(--cvicse-pro-form-disabled-tag-bg, var(--cvicse-pro-form-disabled-bg, #f0f5fa));
   border-color: var(--cvicse-pro-form-disabled-border, #d4dce7);
+  -webkit-text-fill-color: var(--cvicse-pro-form-disabled-text, #c5cacf);
+  color: var(--cvicse-pro-form-disabled-text, #c5cacf);
 }
 
 html body .ant-checkbox-wrapper-disabled,
@@ -418,12 +779,29 @@ html body .ant-radio-wrapper-disabled:hover .ant-radio-inner {
 
 html body .ant-radio-input[disabled] + .ant-radio-inner::after,
 html body .ant-radio-disabled.ant-radio-checked .ant-radio-inner::after {
-  background-color: var(--cvicse-pro-form-disabled-text, #c5cacf);
+  background-color: var(--cvicse-pro-form-disabled-indicator, #c5cacf);
 }
 
-html body .ant-switch.ant-switch-disabled,
-html body .ant-switch.ant-switch-disabled:hover {
-  background: var(--cvicse-pro-form-disabled-bg, #f0f5fa);
+html body .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after,
+html body .ant-checkbox-disabled.ant-checkbox-indeterminate .ant-checkbox-inner::after {
+  border-color: var(--cvicse-pro-form-disabled-indicator, #c5cacf);
+  background-color: var(--cvicse-pro-form-disabled-indicator, #c5cacf);
+}
+
+/* Keep switch aligned with common AntD visual semantics. */
+html body .ant-switch.ant-switch-checked,
+html body .ant-switch.ant-switch-checked:hover:not(.ant-switch-disabled) {
+  background: #4096ff;
+}
+
+html body .ant-switch.ant-switch-disabled:not(.ant-switch-checked),
+html body .ant-switch.ant-switch-disabled:not(.ant-switch-checked):hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+html body .ant-switch.ant-switch-checked.ant-switch-disabled,
+html body .ant-switch.ant-switch-checked.ant-switch-disabled:hover {
+  background: #91caff;
 }
 
 .cvicse-pro-table .ant-table-wrapper .ant-table-thead > tr > th {

@@ -95,8 +95,19 @@ describe('ProForm', () => {
 
     expect(screen.getByTestId('pro-form--container')).toHaveStyle({
       '--cvicse-pro-form-label-width': '180px',
+      '--cvicse-pro-form-footer-offset': '180px',
     });
     expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(2);
+  });
+
+  it('passes through string labelWidth values and mirrors footer offset token', () => {
+    render(<ProForm labelWidth="14rem" fields={[{ key: 'name', label: '姓名', type: 'input' }]} />);
+
+    expect(screen.getByTestId('pro-form--container')).toHaveStyle({
+      '--cvicse-pro-form-label-width': '14rem',
+      '--cvicse-pro-form-footer-offset': '14rem',
+    });
+    expect(screen.getByTestId('pro-form--footer')).toHaveClass('cvicse-pro-form-footer-offset');
   });
 
   it('supports unified label width for ProForm.Item children in horizontal layout', () => {
@@ -113,6 +124,7 @@ describe('ProForm', () => {
 
     expect(screen.getByTestId('pro-form--container')).toHaveStyle({
       '--cvicse-pro-form-label-width': '180px',
+      '--cvicse-pro-form-footer-offset': '180px',
     });
     expect(container.querySelectorAll('.cvicse-pro-form-item-fixed-label')).toHaveLength(2);
   });
@@ -171,7 +183,86 @@ describe('ProForm', () => {
       ),
     ).toBe(false);
     expect(container.querySelector('.cvicse-pro-form-item-fixed-label')).not.toBeInTheDocument();
-    expect(screen.getByTestId('pro-form--footer')).not.toHaveStyle({ marginInlineStart: '180px' });
+    expect(screen.getByTestId('pro-form--footer')).not.toHaveClass('cvicse-pro-form-footer-offset');
+  });
+
+  it('does not inject optional size variables when dimension props are omitted', () => {
+    render(
+      <ProForm
+        showFootButton={false}
+        columns={2}
+        fields={[{ key: 'name', label: '姓名', type: 'input' }]}
+      />,
+    );
+
+    const rootStyle = screen.getByTestId('pro-form--container').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-form-label-width')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-form-footer-offset')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-form-row-gap')).toBe('');
+  });
+
+  it('applies adaptive-rem ProForm variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProForm
+          dataTestid="preset-pro-form"
+          showFootButton={false}
+          columns={2}
+          fields={[{ key: 'name', label: '姓名', type: 'input' }]}
+        />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-form-label-width: 14rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-space-sm: 0.8rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-space-lg: 1.6rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-surface-padding-lg: 2.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-form-row-gap: var(--cvicse-space-sm);');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-form-column-gap: var(--cvicse-space-lg);');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-form-footer-button-gap: var(--cvicse-space-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-form-item-margin-bottom: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-field-readonly-min-height: 3.2rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-form-readonly-min-height: var(--cvicse-field-readonly-min-height);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-picker-panel-cell-size: 2.4rem;');
+    expect(themeStyle?.textContent).toContain('--cvicse-switch-height: 2.2rem;');
+
+    const rootStyle = screen.getByTestId('preset-pro-form--container').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-form-label-width')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-form-row-gap')).toBe('');
+  });
+
+  it('uses CSS variables for component-owned ProForm layout styles', () => {
+    render(
+      <ProForm
+        showFootButton={false}
+        columns={2}
+        readonly
+        initialValues={{ name: '只读姓名' }}
+        fields={[{ key: 'name', label: '姓名', type: 'input' }]}
+      />,
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((styleElement) => styleElement.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-form-row-gap');
+    expect(styleText).toContain('var(--cvicse-pro-form-column-gap');
+    expect(styleText).toContain('var(--cvicse-pro-form-readonly-min-height');
+    expect(styleText).toContain('var(--cvicse-pro-form-error-font-size');
+    expect(styleText).toContain('var(--cvicse-pro-form-item-margin-bottom');
+    expect(styleText).toContain('var(--cvicse-pro-select-height-md');
+    expect(styleText).toContain('var(--cvicse-pro-select-padding-inline');
+    expect(styleText).toContain('var(--cvicse-choice-size-md');
+    expect(styleText).toContain('var(--cvicse-switch-height');
+    expect(styleText).toContain('var(--cvicse-picker-panel-font-size');
   });
 
   it('exposes ProForm.List as a current-form-context compatible alias', async () => {
@@ -981,6 +1072,29 @@ describe('ProForm', () => {
     expect(screen.getAllByPlaceholderText('请选择生效区间')).toHaveLength(2);
   });
 
+  it('merges scoped picker popup class for built-in picker fields', () => {
+    render(
+      <ProForm
+        showFootButton={false}
+        fields={[
+          {
+            name: 'scheduleDate',
+            label: '计划日期',
+            type: 'date',
+            componentProps: {
+              open: true,
+              popupClassName: 'custom-pro-form-picker-popup',
+            },
+          },
+        ]}
+      />,
+    );
+
+    const popup = document.querySelector('.cvicse-pro-form-picker-popup');
+    expect(popup).toBeInTheDocument();
+    expect(popup).toHaveClass('custom-pro-form-picker-popup');
+  });
+
   it('supports built-in autoComplete, multiSelect, radio, checkbox and checkboxGroup field types', () => {
     const { container } = render(
       <ProForm
@@ -1235,7 +1349,10 @@ describe('ProForm', () => {
       <ProForm labelWidth={180} fields={[{ name: 'keyword', label: '关键词', type: 'input' }]} />,
     );
 
-    expect(screen.getByTestId('pro-form--footer')).toHaveStyle({ marginInlineStart: '180px' });
+    expect(screen.getByTestId('pro-form--container')).toHaveStyle({
+      '--cvicse-pro-form-footer-offset': '180px',
+    });
+    expect(screen.getByTestId('pro-form--footer')).toHaveClass('cvicse-pro-form-footer-offset');
   });
 
   it('does not force footer fallback offset when operation is custom', () => {
@@ -1247,7 +1364,7 @@ describe('ProForm', () => {
       />,
     );
 
-    expect(screen.getByTestId('pro-form--footer')).not.toHaveStyle({ marginInlineStart: '180px' });
+    expect(screen.getByTestId('pro-form--footer')).not.toHaveClass('cvicse-pro-form-footer-offset');
   });
 
   it('supports right aligned footer', () => {

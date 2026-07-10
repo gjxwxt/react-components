@@ -47,7 +47,7 @@ function resolveRuntimeEnvironment(env?: RuntimeEnvironment): RuntimeEnvironment
   }
 
   return {
-    window: typeof window !== 'undefined' ? (window as unknown as WindowLike) : undefined,
+    window: typeof window !== 'undefined' ? window : undefined,
     document: typeof document !== 'undefined' ? document : undefined,
   };
 }

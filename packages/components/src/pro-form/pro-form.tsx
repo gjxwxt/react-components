@@ -244,6 +244,47 @@ const normalizeLabelWidth = (labelWidth: ProFormProps['labelWidth']) => {
   return typeof labelWidth === 'number' ? `${labelWidth}px` : labelWidth;
 };
 
+const PRO_FORM_LABEL_WIDTH_VARIABLE = '--cvicse-pro-form-label-width';
+const PRO_FORM_FOOTER_OFFSET_VARIABLE = '--cvicse-pro-form-footer-offset';
+const PRO_FORM_PICKER_POPUP_CLASS = 'cvicse-pro-form-picker-popup';
+
+const mergePickerPopupProps = (
+  componentProps: Record<string, unknown>,
+  scopedPopupClassName: string,
+) => {
+  const {
+    popupClassName: legacyPopupClassName,
+    classNames: rawClassNames,
+    ...restComponentProps
+  } = componentProps as Record<string, unknown> & {
+    popupClassName?: string;
+    classNames?: Record<string, unknown>;
+  };
+  const resolvedClassNames: Record<string, unknown> =
+    typeof rawClassNames === 'object' && rawClassNames !== null ? rawClassNames : {};
+  const resolvedPopupClassNames: Record<string, unknown> =
+    typeof resolvedClassNames['popup'] === 'object' && resolvedClassNames['popup'] !== null
+      ? (resolvedClassNames['popup'] as Record<string, unknown>)
+      : {};
+  const existingPopupRootClassName =
+    typeof resolvedPopupClassNames['root'] === 'string'
+      ? resolvedPopupClassNames['root']
+      : undefined;
+
+  return {
+    ...restComponentProps,
+    classNames: {
+      ...resolvedClassNames,
+      popup: {
+        ...resolvedPopupClassNames,
+        root: [scopedPopupClassName, existingPopupRootClassName, legacyPopupClassName]
+          .filter(Boolean)
+          .join(' '),
+      },
+    },
+  };
+};
+
 type ProFormItemLayoutContextValue = {
   useFixedLabelWidth: boolean;
 };
@@ -465,7 +506,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const mergedCancelText = cancelText ?? locale.cancelText;
   const [localForm] = Form.useForm();
   const form = propsForm || localForm;
-  const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
+  const watchedValues = Form.useWatch([], form) as Record<string, unknown> | undefined;
+  const values = React.useMemo(() => watchedValues ?? {}, [watchedValues]);
   const scope = dataTestid ?? 'pro-form';
   const mergedComponentRegistry = React.useMemo(
     () => ({
@@ -635,24 +677,18 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
     return {
       ...(style ?? {}),
-      ['--cvicse-pro-form-label-width' as string]: normalizedLabelWidth,
+      [PRO_FORM_LABEL_WIDTH_VARIABLE as string]: normalizedLabelWidth,
+      [PRO_FORM_FOOTER_OFFSET_VARIABLE as string]: normalizedLabelWidth,
     } as React.CSSProperties;
   }, [normalizedLabelWidth, shouldUseFixedLabelWidth, style]);
-  const footerWithFallbackStyle = React.useMemo(() => {
-    if (!normalizedLabelWidth || !shouldUseFixedLabelWidth || operation !== undefined) {
-      return footerStyle;
-    }
-
-    return {
-      marginInlineStart: normalizedLabelWidth,
-      ...(footerStyle ?? {}),
-    } as React.CSSProperties;
-  }, [footerStyle, normalizedLabelWidth, operation, shouldUseFixedLabelWidth]);
+  const shouldUseFooterOffset =
+    Boolean(normalizedLabelWidth) && shouldUseFixedLabelWidth && operation === undefined;
 
   const renderControl = (field: ProFormField, fieldName: NamePath, fieldReadonly: boolean) => {
     const componentProps = field.componentProps ?? {};
     const componentClassName =
       typeof componentProps.className === 'string' ? componentProps.className : undefined;
+    const mergedPickerPopupClassName = cx(PRO_FORM_PICKER_POPUP_CLASS, styles.pickerPopup);
     const dependencyOptions = dependencyResult.optionsMap.get(serializeNamePath(fieldName));
     const options = dependencyOptions ?? field.options;
 
@@ -727,20 +763,18 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
     }
 
     if (field.type === 'date') {
+      const pickerProps = mergePickerPopupProps(inputLikeProps, mergedPickerPopupClassName);
+
       return (
-        <DatePicker
-          {...inputLikeProps}
-          className={cx(styles.fullWidthControl, componentClassName)}
-        />
+        <DatePicker {...pickerProps} className={cx(styles.fullWidthControl, componentClassName)} />
       );
     }
 
     if (field.type === 'time') {
+      const pickerProps = mergePickerPopupProps(inputLikeProps, mergedPickerPopupClassName);
+
       return (
-        <TimePicker
-          {...inputLikeProps}
-          className={cx(styles.fullWidthControl, componentClassName)}
-        />
+        <TimePicker {...pickerProps} className={cx(styles.fullWidthControl, componentClassName)} />
       );
     }
 
@@ -751,10 +785,11 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
         field.placeholder && !hasExplicitPlaceholder
           ? { placeholder: [field.placeholder, field.placeholder] as [string, string] }
           : {};
+      const rangePickerProps = mergePickerPopupProps(componentProps, mergedPickerPopupClassName);
 
       return (
         <DatePicker.RangePicker
-          {...componentProps}
+          {...rangePickerProps}
           {...rangePlaceholder}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
@@ -770,6 +805,8 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
 
   const footerClassName = cx(
     styles.footer,
+    shouldUseFooterOffset && 'cvicse-pro-form-footer-offset',
+    shouldUseFooterOffset && styles.footerOffset,
     footerAlign === 'center' && styles.footerCenter,
     footerAlign === 'right' && styles.footerRight,
   );
@@ -792,7 +829,7 @@ const ProFormInner: React.ForwardRefRenderFunction<ProFormRef, ProFormProps> = (
   const footer = mergedShowFootButton ? (
     <div
       className={cx('cvicse-pro-form-footer', footerClassName)}
-      style={footerWithFallbackStyle}
+      style={footerStyle}
       data-testid={createTestId(scope, 'footer')}
     >
       {footerContent}

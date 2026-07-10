@@ -23,7 +23,8 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 
 当前 [`.gitlab-ci.yml`](../.gitlab-ci.yml) 主要负责：
 
-1. 固定发布环境：统一 `Node 20 + pnpm 10.32.1`
+1. 固定发布环境：统一 `Node 22 + pnpm 10.32.1`（通过 `CI_NODE_IMAGE` 可切换到内部 CI 基础镜像）
+   - 当前 shell runner 模式下，CI 仅执行 `nvm use 22.22.0`，不在 job 内执行在线安装；Node 版本需预装在 runner 机器上。
 2. 安装依赖时走 `npm-zjj-group`
 3. 自动执行发布前门禁：
    - `pnpm gate:static`
@@ -34,7 +35,7 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
    - `pnpm --filter @cvicse/react-components smoke:consumer`
    - `pnpm observe:nonfunctional:check`
 4. 在 `release` job 中切换到 `npm-zjj`
-5. 通过 `NPM_TOKEN` 注入发布认证
+5. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
 6. 仅允许默认分支手工触发 `release` job，避免误发
 
 ### 2.2 Nexus 负责什么

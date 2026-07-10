@@ -2,6 +2,7 @@ import React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 
 import { ProAlert } from '../src/pro-alert';
+import { ProConfigProvider } from '../src/pro-config-provider';
 
 const meta: Meta<typeof ProAlert> = {
   title: '反馈/ProAlert-提示',
@@ -239,4 +240,45 @@ export const 自定义操作项Action: Story = {
       />
     </div>
   ),
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider sizePreset="adaptive-rem">
+      <div style={{ display: 'grid', gap: 12, padding: 24 }}>
+        <ProAlert
+          type="info"
+          message="adaptive-rem 提示"
+          description="这条示例主要验收 Alert 的 padding、文案字号和 icon size 是否跟随 preset。"
+          showIcon
+        />
+        <ProAlert
+          type="warning"
+          message="验收说明"
+          description="这一类组件目前走 alias 层 preset 回归，不强行挂到现有 action/field/list/surface 语义角色族。"
+          showIcon
+        />
+      </div>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset=\"adaptive-rem\"` 下 ProAlert 的 padding、font-size 与 icon size 都能通过组件库预设统一缩放。',
+      },
+      source: {
+        code: `
+<ProConfigProvider sizePreset="adaptive-rem">
+  <ProAlert
+    type="info"
+    message="adaptive-rem 提示"
+    description="内容..."
+    showIcon
+  />
+</ProConfigProvider>`,
+      },
+    },
+  },
 };

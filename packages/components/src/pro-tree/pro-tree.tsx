@@ -281,6 +281,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
       [
         searchValue,
         actionRender,
+        locale.actionText,
         styles.highlight,
         styles.customNodeBase,
         styles.customTitle,
@@ -353,9 +354,7 @@ export const ProTree: ProTreeComponent = React.forwardRef<ProTreeRef, ProTreePro
                 <ProEmpty
                   description={locale.emptyText}
                   dataTestid={createTestId(scope, 'empty-illustration')}
-                  styles={{
-                    image: resolvedEmptyImageSize,
-                  }}
+                  imageStyle={resolvedEmptyImageSize}
                 />
               )}
             </div>

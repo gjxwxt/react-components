@@ -25,6 +25,7 @@ vi.mock('antd', async () => {
 });
 
 import { ProNavigation } from '..';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 
 describe('ProNavigation', () => {
   afterEach(() => {
@@ -344,8 +345,11 @@ describe('ProNavigation', () => {
     const root = screen.getByTestId('pro-navigation--navigation');
     const computedStyle = getComputedStyle(root);
 
-    expect(computedStyle.minHeight).toBe('56px');
     expect(computedStyle.boxShadow).not.toBe('none');
+    expect(Array.from(document.querySelectorAll('style')).some((node) => {
+      const text = (node.textContent ?? '').replace(/\s+/g, '');
+      return text.includes('min-height:var(--cvicse-pro-navigation-min-height,56px)');
+    })).toBe(true);
     expect(root.getAttribute('style')).toContain(
       '--cvicse-pro-navigation-menu-selected-indicator: var(--cvicse-theme-navigation-menu-selected-indicator, var(--cvicse-pro-navigation-menu-selected-text));',
     );
@@ -357,6 +361,34 @@ describe('ProNavigation', () => {
     expect(styleText).toContain(
       'border-bottom-color:var(--cvicse-pro-navigation-menu-selected-indicator,var(--cvicse-pro-navigation-menu-selected-text))',
     );
+  });
+
+  it('applies adaptive-rem navigation variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProNavigation
+          data={[
+            { title: '首页', url: '/home' },
+            { title: '资产中心', url: '/assets' },
+          ]}
+          actions={[{ key: 'refresh', type: 'refresh' }]}
+          user={{ name: '管理员' }}
+        />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-navigation-min-height: 5.6rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-navigation-font-size: var(--cvicse-font-size-md);',
+    );
+
+    const styleText = Array.from(document.querySelectorAll('style'))
+      .map((node) => node.textContent ?? '')
+      .join('\n');
+
+    expect(styleText).toContain('var(--cvicse-pro-navigation-min-height');
+    expect(styleText).toContain('var(--cvicse-pro-navigation-font-size');
   });
 
   it('uses built-in fullscreen toggle and still runs action onClick', () => {

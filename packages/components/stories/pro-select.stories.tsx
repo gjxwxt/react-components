@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Button, Divider, Space, Tag, Tooltip } from 'antd';
 import { PlusOutlined, SmileOutlined } from '@ant-design/icons';
 import type { SelectProps } from 'antd';
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProSelect } from '../src/pro-select';
 import { createObjectTypeDetail } from './story-type-detail';
 
@@ -1015,6 +1016,83 @@ export const VirtualScroll: Story = {
   virtual={false}
   style={{ width: 320 }}
 />`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-field-height-md': '3rem',
+        '--cvicse-field-option-height': '3rem',
+      }}
+    >
+      <Space direction="vertical" size={16} style={{ width: 360 }}>
+        <ProSelect
+          open
+          defaultValue="running"
+          options={[
+            { label: '运行中', value: 'running' },
+            { label: '已完成', value: 'done' },
+            { label: '已归档', value: 'archived' },
+          ]}
+          style={{ width: '100%' }}
+        />
+        <ProSelect
+          readonly
+          value="done"
+          options={[
+            { label: '运行中', value: 'running' },
+            { label: '已完成', value: 'done' },
+            { label: '已归档', value: 'archived' },
+          ]}
+          style={{ width: '100%' }}
+        />
+      </Space>
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProSelect 通过 `field-*` 语义角色层统一驱动选择器高度、字号、下拉选项高度与只读态最小高度；这里额外覆盖了 `--cvicse-field-height-md` 与 `--cvicse-field-option-height`，便于观察联动。',
+      },
+      source: {
+        language: 'tsx',
+        code: `<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-field-height-md': '3rem',
+    '--cvicse-field-option-height': '3rem',
+  }}
+>
+  <Space direction="vertical" size={16} style={{ width: 360 }}>
+    <ProSelect
+      open
+      defaultValue="running"
+      options={[
+        { label: '运行中', value: 'running' },
+        { label: '已完成', value: 'done' },
+        { label: '已归档', value: 'archived' },
+      ]}
+      style={{ width: '100%' }}
+    />
+    <ProSelect
+      readonly
+      value="done"
+      options={[
+        { label: '运行中', value: 'running' },
+        { label: '已完成', value: 'done' },
+        { label: '已归档', value: 'archived' },
+      ]}
+      style={{ width: '100%' }}
+    />
+  </Space>
+</ProConfigProvider>`,
       },
     },
   },

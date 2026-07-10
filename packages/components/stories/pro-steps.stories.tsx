@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Button, Card, Tag, message } from 'antd';
 import { SmileOutlined, SolutionOutlined, UserOutlined } from '@ant-design/icons';
 
+import { ProConfigProvider } from '../src/pro-config-provider';
 import { ProForm } from '../src/pro-form';
 import { ProSteps } from '../src/pro-steps';
 import { ProTable } from '../src/pro-table';
@@ -1018,6 +1019,65 @@ const ProFormIntegrationDemo = () => {
     />
   );
 };`,
+      },
+    },
+  },
+};
+
+export const 尺寸预设AdaptiveRem: Story = {
+  name: '尺寸预设 adaptive-rem',
+  render: () => (
+    <ProConfigProvider
+      sizePreset="adaptive-rem"
+      cssVariables={{
+        '--cvicse-pro-steps-footer-gap': '1.6rem',
+      }}
+    >
+      <ProSteps
+        items={[
+          {
+            title: '第一步',
+            description: '填写基本信息',
+            panel: (
+              <div style={{ padding: '2.4rem', background: '#fafafa', textAlign: 'center' }}>
+                这是第一步的内容面板
+              </div>
+            ),
+          },
+          {
+            title: '第二步',
+            description: '配置审批规则',
+            panel: (
+              <div style={{ padding: '2.4rem', background: '#fafafa', textAlign: 'center' }}>
+                这是第二步的内容面板
+              </div>
+            ),
+          },
+        ]}
+      />
+    </ProConfigProvider>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '验证 `sizePreset="adaptive-rem"` 下 ProSteps 的面板上边距和 footer 按钮间距走组件 alias 变量；这里额外覆盖 footer gap，便于观察 alias 单点覆盖。',
+      },
+      source: {
+        code: `
+<ProConfigProvider
+  sizePreset="adaptive-rem"
+  cssVariables={{
+    '--cvicse-pro-steps-footer-gap': '1.6rem',
+  }}
+>
+  <ProSteps
+    items={[
+      { title: '第一步', panel: <div>这是第一步的内容面板</div> },
+      { title: '第二步', panel: <div>这是第二步的内容面板</div> },
+    ]}
+  />
+</ProConfigProvider>`,
       },
     },
   },

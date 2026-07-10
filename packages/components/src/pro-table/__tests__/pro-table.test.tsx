@@ -1,9 +1,10 @@
-﻿import React from 'react';
+import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import '../../__tests__/setup';
+import { ProConfigProvider } from '../../pro-config-provider/index.js';
 import type { SearchFormField } from '../../search-form';
 import { ProTable, type ProTableActionRef } from '..';
 
@@ -169,6 +170,187 @@ describe('ProTable', () => {
 
     expect(screen.getByText('Search Area')).toBeInTheDocument();
     expect(screen.getByText('Batch Action')).toBeInTheDocument();
+  });
+
+  it('supports search separator divider mode and style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        search={<div>Search Area</div>}
+        searchSeparator={{ mode: 'divider', gap: 16, color: '#d9d9d9' }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-search-divider-gap': '16px',
+      '--cvicse-pro-table-search-divider-color': '#d9d9d9',
+      '--cvicse-pro-table-search-form-margin-bottom': '0px',
+    });
+    expect(
+      screen.getByText('Search Area').closest('[data-search-divider="true"]'),
+    ).toBeInTheDocument();
+  });
+
+  it('supports search split mode with card-like style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        search={<div>Search Split Area</div>}
+        searchSeparator={{
+          mode: 'split',
+          gap: 16,
+          splitBackground: '#fafafa',
+          splitBorderColor: '#d9d9d9',
+          splitBorderRadius: 12,
+          splitPadding: 20,
+        }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-layout-gap': '16px',
+      '--cvicse-pro-table-search-split-bg': '#fafafa',
+      '--cvicse-pro-table-search-split-border-color': '#d9d9d9',
+      '--cvicse-pro-table-search-split-radius': '12px',
+      '--cvicse-pro-table-search-split-padding': '20px',
+      '--cvicse-pro-table-search-form-margin-bottom': '0px',
+    });
+
+    expect(
+      screen.getByText('Search Split Area').closest('[data-search-separator="split"]'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('任务A').closest('[data-search-separator="split-main"]'),
+    ).toBeInTheDocument();
+  });
+
+  it('supports embedded variant with plain container variables', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} variant="embedded" />);
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-root-padding': '0px',
+      '--cvicse-pro-table-root-bg': 'transparent',
+      '--cvicse-pro-table-root-radius': '0px',
+    });
+  });
+
+  it('supports splitting custom toolbar into left and right areas', () => {
+    const { container } = render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        headerExtra={<span>Header Extra</span>}
+        toolbarLeft={<button type="button">Create</button>}
+        toolbar={<button type="button">Batch Action</button>}
+      />,
+    );
+
+    const header = container.querySelector('header');
+    const toolbarGroup = screen.getByText('Batch Action').closest('[role="group"]');
+    const createButton = screen.getByText('Create');
+
+    expect(header).toBeInTheDocument();
+    expect(toolbarGroup).toBeInTheDocument();
+    expect(header?.firstElementChild).toContainElement(createButton);
+    expect(header?.lastElementChild).toBe(toolbarGroup);
+  });
+
+  it('does not render header container when no toolbar area content is configured', () => {
+    const { container } = render(
+      <ProTable<DemoRow> columns={columns} dataSource={dataSource} options={false} />,
+    );
+
+    expect(container.querySelector('header')).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: '表格工具栏' })).not.toBeInTheDocument();
+  });
+
+  it('supports table scrollbar style variables', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        scroll={{ x: 1200 }}
+        scrollbar={{
+          size: 6,
+          borderRadius: 4,
+          thumbColor: '#bfbfbf',
+          thumbHoverColor: '#8c8c8c',
+          trackColor: '#f5f5f5',
+        }}
+      />,
+    );
+
+    const root = screen.getByTestId('pro-table--table');
+    expect(root).toHaveStyle({
+      '--cvicse-pro-table-scrollbar-size': '6px',
+      '--cvicse-pro-table-scrollbar-radius': '4px',
+      '--cvicse-pro-table-scrollbar-thumb-color': '#bfbfbf',
+      '--cvicse-pro-table-scrollbar-thumb-hover-color': '#8c8c8c',
+      '--cvicse-pro-table-scrollbar-track-color': '#f5f5f5',
+    });
+  });
+
+  it('applies adaptive-rem ProTable variables through ProConfigProvider sizePreset', () => {
+    const { container } = render(
+      <ProConfigProvider sizePreset="adaptive-rem">
+        <ProTable<DemoRow> columns={columns} dataSource={dataSource} />
+      </ProConfigProvider>,
+    );
+
+    const themeStyle = container.querySelector('style[data-cvicse-theme-vars]');
+    expect(themeStyle?.textContent).toContain('--cvicse-list-header-gap: 1.2rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-header-gap: var(--cvicse-list-header-gap);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-selection-alert-padding-inline: var(--cvicse-surface-padding-sm);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-selection-alert-font-size: var(--cvicse-action-font-size-md);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-root-padding: var(--cvicse-surface-padding-lg);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-search-split-padding: var(--cvicse-surface-padding-md);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-table-setting-panel-min-width: 22rem;');
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-setting-panel-padding: var(--cvicse-surface-padding-xs);',
+    );
+    expect(themeStyle?.textContent).toContain(
+      '--cvicse-pro-table-setting-fixed-button-font-size: var(--cvicse-font-size-sm);',
+    );
+    expect(themeStyle?.textContent).toContain('--cvicse-pro-table-empty-text-font-size: 1.4rem;');
+
+    const rootStyle = screen.getByTestId('pro-table--table').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-header-gap')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-setting-panel-min-width')).toBe('');
+  });
+
+  it('uses CSS variables for ProTable-owned layout and overlay styles', () => {
+    render(<ProTable<DemoRow> columns={columns} dataSource={dataSource} />);
+
+    const rootStyle = screen.getByTestId('pro-table--table').style;
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-header-gap')).toBe('');
+    expect(rootStyle.getPropertyValue('--cvicse-pro-table-selection-alert-padding-inline')).toBe(
+      '',
+    );
+
+    const styleText = document.head.textContent ?? '';
+    expect(styleText).toContain('--cvicse-pro-table-header-gap');
+    expect(styleText).toContain('--cvicse-pro-table-selection-alert-padding-inline');
+    expect(styleText).toContain('--cvicse-pro-table-search-split-padding');
+    expect(styleText).toContain('--cvicse-pro-table-setting-panel-min-width');
+    expect(styleText).toContain('--cvicse-pro-table-setting-panel-padding');
+    expect(styleText).toContain('--cvicse-pro-table-empty-text-font-size');
+    expect(styleText).toContain('var(--cvicse-pro-table-selection-alert-font-size');
+    expect(styleText).toContain('var(--cvicse-pro-table-empty-padding-block');
   });
 
   it('supports batch actions and resolves disabled state from context', () => {
@@ -430,7 +612,11 @@ describe('ProTable', () => {
 
     fireEvent.click(screen.getByTestId('pro-table-column-setting-trigger--button'));
     await screen.findByRole('group', { name: '列设置面板' });
-    fireEvent.click(await screen.findByTestId('pro-table--column-setting-fixed-status-left'));
+    const fixedLeftButton = await screen.findByTestId(
+      'pro-table--column-setting-fixed-status-left',
+    );
+    expect(fixedLeftButton).toHaveClass('ant-btn');
+    fireEvent.click(fixedLeftButton);
 
     await waitFor(() => {
       expect(screen.getByRole('columnheader', { name: '状态' })).toHaveClass(
@@ -646,13 +832,15 @@ describe('ProTable', () => {
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
     expect(screen.getByLabelText('名称')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
+        'ant-btn-loading',
+      );
     });
 
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
       target: { value: '任务A' },
     });
-    fireEvent.click(screen.getByTestId('search-form-submit--button'));
+    fireEvent.click(screen.getByTestId('pro-table-search-form-submit--button'));
 
     await waitFor(() => {
       expect(request).toHaveBeenLastCalledWith(
@@ -703,11 +891,13 @@ describe('ProTable', () => {
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
       target: { value: '任务A' },
     });
-    fireEvent.click(screen.getByTestId('search-form-submit--button'));
+    fireEvent.click(screen.getByTestId('pro-table-search-form-submit--button'));
 
     await waitFor(() => {
       expect(request).toHaveBeenCalledTimes(2);
-      expect(screen.getByTestId('search-form-submit--button')).toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).toHaveClass(
+        'ant-btn-loading',
+      );
     });
 
     resolveSecondRequest?.({
@@ -717,7 +907,9 @@ describe('ProTable', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByTestId('search-form-submit--button')).not.toHaveClass('ant-btn-loading');
+      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
+        'ant-btn-loading',
+      );
     });
   });
 
@@ -1112,6 +1304,20 @@ describe('ProTable', () => {
     expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
   });
 
+  it('hides selection alert area when showSelectionAlert is false', () => {
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        dataSource={dataSource}
+        rowKey="id"
+        rowSelection={{ selectedRowKeys: ['1'] }}
+        showSelectionAlert={false}
+      />,
+    );
+
+    expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+  });
+
   it('hides selection alert area when custom alert render callbacks return false', () => {
     render(
       <ProTable<DemoRow>
@@ -1319,5 +1525,128 @@ describe('ProTable', () => {
       expect(screen.getByRole('columnheader', { name: '有效期' })).toBeInTheDocument();
       expect(screen.getAllByText('30天')).toHaveLength(2);
     });
+  });
+
+  it('shows all children columns when a grouped column is visible', async () => {
+    type GroupedRow = { id: string; firstName: string; lastName: string };
+    const groupedColumns = [
+      {
+        key: 'name',
+        title: '姓名',
+        children: [
+          { key: 'firstName', title: '名', dataIndex: 'firstName' as const },
+          { key: 'lastName', title: '姓', dataIndex: 'lastName' as const },
+        ],
+      },
+    ];
+    const groupedData: GroupedRow[] = [{ id: '1', firstName: '三', lastName: '张' }];
+
+    render(
+      <ProTable<GroupedRow>
+        columns={groupedColumns as never}
+        dataSource={groupedData}
+        options={false}
+      />,
+    );
+
+    // 父列 key='name' 可见，子列应全部渲染，不因子列 key 不在 mergedVisibleKeys 中而被过滤掉
+    expect(screen.getByRole('columnheader', { name: '名' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: '姓' })).toBeInTheDocument();
+    expect(screen.getByText('三')).toBeInTheDocument();
+    expect(screen.getByText('张')).toBeInTheDocument();
+  });
+
+  it('keeps hidden children columns hidden in a grouped column', async () => {
+    type GroupedRow = { id: string; firstName: string; middleName: string; lastName: string };
+    const groupedColumns = [
+      {
+        key: 'name',
+        title: '姓名',
+        children: [
+          { key: 'firstName', title: '名', dataIndex: 'firstName' as const },
+          { key: 'middleName', title: '中间名', dataIndex: 'middleName' as const, hidden: true },
+          { key: 'lastName', title: '姓', dataIndex: 'lastName' as const },
+        ],
+      },
+    ];
+    const groupedData: GroupedRow[] = [
+      { id: '1', firstName: '三', middleName: '中', lastName: '张' },
+    ];
+
+    render(
+      <ProTable<GroupedRow>
+        columns={groupedColumns as never}
+        dataSource={groupedData}
+        options={false}
+      />,
+    );
+
+    expect(screen.getByRole('columnheader', { name: '名' })).toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: '中间名' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: '姓' })).toBeInTheDocument();
+    expect(screen.queryByText('中')).not.toBeInTheDocument();
+  });
+
+  it('actionRef.reset triggers request exactly once even when current is not 1', async () => {
+    const request = vi.fn().mockResolvedValue({
+      data: dataSource,
+      total: dataSource.length,
+      success: true,
+    });
+    const actionRef: React.MutableRefObject<ProTableActionRef | undefined> = {
+      current: undefined,
+    };
+
+    render(
+      <ProTable<DemoRow>
+        columns={columns}
+        request={request}
+        actionRef={actionRef}
+        // 起始在第 2 页，reset 应回到第 1 页，但只触发一次请求
+        pagination={{ current: 2, pageSize: 10, total: 20 }}
+      />,
+    );
+
+    // 等初始请求稳定（mount 阶段可能因 runRequest 引用更新产生多次 effect）
+    await waitFor(() => {
+      expect(request).toHaveBeenCalled();
+    });
+    // 额外等待确保所有 effect 链跑完
+    await new Promise((r) => setTimeout(r, 50));
+
+    const callCountBeforeReset = request.mock.calls.length;
+    let resolveResetRequest!: (value: { data: DemoRow[]; total: number; success: boolean }) => void;
+    const resetRequest = new Promise<{
+      data: DemoRow[];
+      total: number;
+      success: boolean;
+    }>((resolve) => {
+      resolveResetRequest = resolve;
+    });
+    request.mockImplementationOnce(() => resetRequest);
+
+    const resetPromise = actionRef.current?.reset() ?? Promise.resolve();
+    let resetResolved = false;
+    void resetPromise.then(() => {
+      resetResolved = true;
+    });
+
+    await waitFor(() => {
+      // reset 只应在 callCountBeforeReset 基础上增加 1 次请求
+      expect(request).toHaveBeenCalledTimes(callCountBeforeReset + 1);
+    });
+    expect(resetResolved).toBe(false);
+
+    resolveResetRequest({
+      data: dataSource,
+      total: dataSource.length,
+      success: true,
+    });
+    await resetPromise;
+    expect(resetResolved).toBe(true);
+
+    // 最后一次调用应携带 current: 1
+    const lastCall = request.mock.calls[request.mock.calls.length - 1];
+    expect(lastCall[0]).toEqual(expect.objectContaining({ current: 1 }));
   });
 });
