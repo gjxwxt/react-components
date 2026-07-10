@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main # 如果你的默认主分支叫 master，请改成 master
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+        with:
+          # fetch-depth: 0 是必需的，changesets 需要完整的 Git 历史来比对变更集
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22 # 保持与你本地项目/GitLab CI一致
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10.32.1
+
+      - name: Install Dependencies
+        run: pnpm install
+
+      - name: Create Release Pull Request or Publish to npm
+        id: changesets
+        uses: changesets/action@v1
+        with:
+          # 这条命令会在发现有 changeset 文件时，生成并更新 Changelog，同时拉起一个包含所有版本升级的 PR
+          version: pnpm release:version
+          # 当这个自动生成的 PR 被合并到主分支时，这个命令才会被真正触发执行发包
+          publish: pnpm release:publish
+          # 核心参数：发包成功后，利用刚刚生成的 Changelog 在 GitHub 上自动创建 Release 页面
+          createGithubReleases: true
+        env:
+          # GitHub 会自动提供这个内置的 Token 来创建 PR 和 Release，无需手动配置
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 要想推送到 npm 官方源，你需要去 github repo 里的 secrets 配一个 NPM_TOKEN
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
