@@ -141,13 +141,6 @@ release:
       const os = require('os');
       const path = require('path');
 
-      const projectNpmrcPath = path.join(process.cwd(), '.npmrc');
-      if (fs.existsSync(projectNpmrcPath)) {
-        let content = fs.readFileSync(projectNpmrcPath, 'utf8');
-        content = content.replace(/registry=.*/g, 'registry=' + process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL);
-        fs.writeFileSync(projectNpmrcPath, content);
-      }
-
       const registry = new URL(process.env.NPM_EFFECTIVE_PUBLISH_REGISTRY_URL);
       let registryPath = registry.host + registry.pathname;
       if (!registryPath.endsWith('/')) registryPath += '/';

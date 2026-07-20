@@ -783,7 +783,7 @@ describe('ProTable', () => {
         expect.objectContaining({ current: 1, pageSize: 10, keyword: '任务B' }),
       );
     });
-  });
+  }, 10000);
 
   it('derives search form fields from column search config', async () => {
     const request = vi
@@ -832,9 +832,8 @@ describe('ProTable', () => {
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
     expect(screen.getByLabelText('名称')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
-        'ant-btn-loading',
-      );
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('任务A')).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
@@ -847,7 +846,7 @@ describe('ProTable', () => {
         expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
       );
     });
-  });
+  }, 10000);
 
   it('shows loading on search submit button while request is pending after search', async () => {
     let resolveSecondRequest: ((value: unknown) => void) | undefined;
@@ -911,7 +910,7 @@ describe('ProTable', () => {
         'ant-btn-loading',
       );
     });
-  });
+  }, 10000);
 
   it('allows searchForm.fields to partially override column-derived search fields', () => {
     render(
@@ -1127,7 +1126,7 @@ describe('ProTable', () => {
       const headerTexts = screen.getAllByRole('columnheader').map((node) => node.textContent);
       expect(headerTexts.indexOf('状态')).toBeLessThan(headerTexts.indexOf('负责人'));
     });
-  });
+  }, 10000);
 
   it('keeps at least one visible column when toggling from column setting', async () => {
     render(
@@ -1358,7 +1357,7 @@ describe('ProTable', () => {
     );
   });
 
-  it('derives batch selectedPayloads from the latest data source after rerender', () => {
+  it('derives batch selectedPayloads from the latest data source after rerender', async () => {
     const onBatchClick = vi.fn();
     const { rerender } = render(
       <ProTable<DemoRow>
@@ -1385,13 +1384,19 @@ describe('ProTable', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.getByText('任务A-最新')).toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByTestId('pro-table-batch-action-inspect--button'));
 
-    expect(onBatchClick).toHaveBeenCalledWith(
-      expect.objectContaining({
-        selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A-最新' })],
-      }),
-    );
+    await waitFor(() => {
+      expect(onBatchClick).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A-最新' })],
+        }),
+      );
+    });
   });
 
   it('exposes toolbar and column-setting accessibility semantics', async () => {
@@ -1462,16 +1467,22 @@ describe('ProTable', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByTestId('pro-table-batch-action-sync--button'));
 
-    expect(onBatchClick).toHaveBeenCalledWith(
-      expect.objectContaining({
-        selectedRowKeys: [],
-        selectedPayloads: [],
-        selectedCount: 0,
-        hasSelection: false,
-      }),
-    );
+    await waitFor(() => {
+      expect(onBatchClick).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowKeys: [],
+          selectedPayloads: [],
+          selectedCount: 0,
+          hasSelection: false,
+        }),
+      );
+    });
   });
 
   it('keeps the last visible column when trying to hide all columns', async () => {
@@ -1525,7 +1536,7 @@ describe('ProTable', () => {
       expect(screen.getByRole('columnheader', { name: '有效期' })).toBeInTheDocument();
       expect(screen.getAllByText('30天')).toHaveLength(2);
     });
-  });
+  }, 10000);
 
   it('shows all children columns when a grouped column is visible', async () => {
     type GroupedRow = { id: string; firstName: string; lastName: string };

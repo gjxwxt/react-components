@@ -4,23 +4,25 @@
 
 说明：`package.json` 不能写注释，本文件用于统一维护脚本用途与使用场景。
 
+当前仓库不再维护 `demo-react` 独立演示应用；组件调试统一走 Storybook，发布态接入验证统一走 `smoke:consumer` 或业务模板。
+
 ## 1. 根目录脚本（`/package.json`）
 
 ### 1.1 日常开发
 
-| 命令                 | 用途                     | 备注                                  |
-| -------------------- | ------------------------ | ------------------------------------- |
-| `pnpm dev`           | 启动 Storybook 开发环境  | 等价于 `pnpm storybook`               |
-| `pnpm storybook`     | 启动组件库 Storybook     | 实际转发到 `@cvicse/react-components` |
-| `pnpm demo:dev`      | 启动 demo-react 开发环境 | 会先构建 icons 与 components          |
-| `pnpm gen:component` | 生成组件模板             | 转发到组件包脚本                      |
+| 命令                      | 用途                    | 备注                                               |
+| ------------------------- | ----------------------- | -------------------------------------------------- |
+| `pnpm bootstrap:public`   | 外网安装依赖            | 用环境变量覆盖 install registry，不改仓库 `.npmrc` |
+| `pnpm bootstrap:internal` | 内网安装依赖            | 显式走 Nexus install/publish registry              |
+| `pnpm dev`                | 启动 Storybook 开发环境 | 等价于 `pnpm storybook`                            |
+| `pnpm storybook`          | 启动组件库 Storybook    | 实际转发到 `@cvicse/react-components`              |
+| `pnpm gen:component`      | 生成组件模板            | 转发到组件包脚本                                   |
 
 ### 1.2 构建与清理
 
 | 命令                   | 用途                         | 备注                 |
 | ---------------------- | ---------------------------- | -------------------- |
 | `pnpm build`           | 全仓构建                     | 递归执行各包 `build` |
-| `pnpm demo:build`      | 构建 demo-react              | 包含依赖包预构建     |
 | `pnpm storybook:build` | 构建 Storybook 静态站点      | 用于文档部署         |
 | `pnpm clean`           | 清理 `dist/storybook-static` | 递归执行             |
 
@@ -37,24 +39,26 @@
 
 ### 1.4 发布与版本
 
-| 命令                     | 用途                        | 备注                                 |
-| ------------------------ | --------------------------- | ------------------------------------ |
-| `pnpm changeset`         | 生成 changeset              | 记录版本变更意图                     |
-| `pnpm changeset:version` | 版本提升 + changelog 生成   | 发布前执行                           |
-| `pnpm changeset:publish` | 直接执行 Changesets 发包    | 仅建议在已确认 registry 后使用       |
-| `pnpm pack:all`          | 一次打出 5 个发布包 tarball | 输出到仓库根 `.pack-artifacts/`      |
-| `pnpm release:publish`   | 受保护发包入口              | 会阻止发到常见公网 registry / 镜像源 |
-| `pnpm publish:internal`  | 内网发布别名                | 当前等价于 `pnpm release:publish`    |
-| `pnpm release`           | 一键发布流程                | 当前为 `check + version + publish`   |
+| 命令                          | 用途                        | 备注                                                       |
+| ----------------------------- | --------------------------- | ---------------------------------------------------------- |
+| `pnpm changeset`              | 生成 changeset              | 记录版本变更意图                                           |
+| `pnpm changeset:version`      | 版本提升 + changelog 生成   | 发布前执行                                                 |
+| `pnpm changeset:publish`      | 直接执行 Changesets 发包    | 仅建议在已确认 registry 后使用                             |
+| `pnpm pack:all`               | 一次打出 5 个发布包 tarball | 输出到仓库根 `.pack-artifacts/`                            |
+| `pnpm release:publish`        | 受保护发包入口              | 会阻止发到常见公网 registry / 镜像源                       |
+| `pnpm release:publish:github` | GitHub Packages 发包入口    | 源码包名不改，发布时按外网 scope 重写                      |
+| `pnpm release:check:github`   | 外网发布前检查              | 当前为 `gate:static:packages + api:check + build:packages` |
+| `pnpm publish:internal`       | 内网发布别名                | 当前等价于 `pnpm release:publish`                          |
+| `pnpm release`                | 一键发布流程                | 当前为 `check + version + publish`                         |
+| `pnpm release:github`         | 外网一键发布流程            | 当前为 `check:github + publish:github`                     |
 
-### 1.5 API 兼容与非功能治理
+### 1.5 API 兼容与集成验证
 
-| 命令                               | 用途               | 备注                              |
-| ---------------------------------- | ------------------ | --------------------------------- |
-| `pnpm api:baseline`                | 生成 API 基线      | 转发到 `@cvicse/react-components` |
-| `pnpm api:check`                   | API 兼容检查       | 用于门禁与回归                    |
-| `pnpm observe:nonfunctional`       | 生成非功能基线报告 | 输出到 `docs/reports`             |
-| `pnpm observe:nonfunctional:check` | 非功能阈值检查     | 先刷新报告，再按阈值判定          |
+| 命令                                                    | 用途          | 备注                                 |
+| ------------------------------------------------------- | ------------- | ------------------------------------ |
+| `pnpm api:baseline`                                     | 生成 API 基线 | 转发到 `@cvicse/react-components`    |
+| `pnpm api:check`                                        | API 兼容检查  | 用于门禁与回归                       |
+| `pnpm --filter @cvicse/react-components smoke:consumer` | 消费链路冒烟  | 构建后验证 `dist-cjs` 消费与产物语法 |
 
 ## 2. 组件包脚本（`/packages/components/package.json`）
 
@@ -87,9 +91,9 @@
 
 ### 2.4 组件脚手架
 
-| 命令                                                          | 用途         | 备注                                                                    |
-| ------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------- | ----------------------- |
-| `pnpm --filter @cvicse/react-components gen:component <Name>` | 生成组件模板 | 默认生成 `component/style/test/story/index` 五件套，支持 `--kind atomic | composite`与`--dry-run` |
+| 命令                                                          | 用途         | 备注                                                                                                        |
+| ------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @cvicse/react-components gen:component <Name>` | 生成组件模板 | 默认生成 `component/style/test/story/index` 五件套，支持 `--kind atomic`、`--kind composite` 和 `--dry-run` |
 
 补充约定：
 
@@ -99,8 +103,39 @@
 
 ## 3. 推荐使用顺序
 
-1. 日常开发前：`pnpm demo:dev` 或 `pnpm storybook`
-2. 提交前最小检查：`pnpm gate:static`
-3. 试点接入前回归：`pnpm --filter @cvicse/react-components smoke:consumer`
-4. 发布前检查：`pnpm api:check` + `pnpm observe:nonfunctional:check`
-5. 发布：`pnpm release`
+1. 外网开发前：`pnpm bootstrap:public`
+2. 内网开发前：`pnpm bootstrap:internal`
+3. 日常开发：`pnpm storybook`
+4. 提交前最小检查：`pnpm gate:static`
+5. 试点接入前回归：`pnpm --filter @cvicse/react-components smoke:consumer`
+6. 发布前检查：`pnpm api:check` + `pnpm --filter @cvicse/react-components smoke:consumer`
+7. 外网 GitHub Packages 发布：`pnpm release:github`
+8. 内网发布：`pnpm release`
+
+## 4. GitHub Actions
+
+### 4.1 `verify.yml`
+
+路径：`.github/workflows/verify.yml`
+
+职责：
+
+1. 外网 `push / pull_request` 基础门禁
+2. 覆盖 `lint / typecheck / test / build / storybook / smoke`
+3. 普通 PR 保留 `changeset:check`
+4. 外网基础门禁入口，不负责正式发包
+
+### 4.2 `release-github-packages.yml`
+
+路径：`.github/workflows/release-github-packages.yml`
+
+职责：
+
+1. 基于 Changesets 自动创建版本 PR
+2. 在版本 PR 合并后发布到 GitHub Packages
+3. 自动创建 GitHub tag / Release
+4. 默认按 GitHub owner scope 重写外网包名
+5. 如果发布到其它 GitHub 组织 scope，需要额外配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
+6. tag 规则固定为：
+   - `react-components` -> `vX.Y.Z`
+   - 其他发布包 -> `{pkg}-vX.Y.Z`

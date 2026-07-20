@@ -5,17 +5,57 @@
 ## 1. 快速开始
 
 ```bash
-pnpm install
+pnpm bootstrap:public
+pnpm storybook
+```
+
+如果当前在内网 Nexus 环境，改用：
+
+```bash
+pnpm bootstrap:internal
 pnpm storybook
 ```
 
 常用命令：
 
-1. `pnpm demo:dev`：启动 demo（Vite）
-2. `pnpm gate:static`：`lint + typecheck + test`
-3. `pnpm release:check`：发版前全链路检查
-4. `pnpm release`：`check + version + publish`（会阻止误发公网 registry）
-5. CI 基础镜像维护：`docker/ci/README.md`
+1. `pnpm bootstrap:public`：外网安装依赖，不改仓库 `.npmrc`
+2. `pnpm bootstrap:internal`：内网安装依赖，显式带上 Nexus 环境变量
+3. `pnpm storybook`：启动组件调试环境
+4. `pnpm --filter @cvicse/react-components smoke:consumer`：验证发布态消费链路
+5. `pnpm gate:static`：`lint + typecheck + test`
+6. `pnpm release:check`：发版前全链路检查
+7. `pnpm release`：`check + version + publish`（内网受控发布）
+8. CI 基础镜像维护：`docker/ci/README.md`
+
+## 1.1 GitHub Actions 外网协作
+
+仓库当前保留两条外网 GitHub Actions：
+
+1. [verify.yml](/Users/imac/Documents/code/react-components/.github/workflows/verify.yml)
+   - 用于 `push / pull_request`
+   - 验证 `lint / typecheck / test / build / storybook / smoke`
+2. [release-github-packages.yml](/Users/imac/Documents/code/react-components/.github/workflows/release-github-packages.yml)
+   - 用于 `main` 分支或手工触发
+   - 通过 Changesets 自动创建版本 PR，并在合并后发布到 GitHub Packages
+   - 自定义 tag / release 规则：`react-components -> vX.Y.Z`，其他发布包 -> `{pkg}-vX.Y.Z`
+
+因此外网仓库的职责只保留为：
+
+1. 镜像代码
+2. 跑 verify
+3. 维护 GitHub Packages 发布线
+
+外网正式发布不走 npmjs.org，而走 GitHub Packages。原因：
+
+1. `@cvicse` 在公网 npm 已不可用，无法原样发到 npmjs.org
+2. GitHub Packages 支持私有 npm 包和仓库级协作
+3. 可以先在外网把 release / tag / package 流程跑通，再平移到本地 GitLab 和内网
+
+注意：
+
+1. GitHub Packages 只支持 scoped npm 包，scope 需要映射到 GitHub 用户或组织命名空间
+2. 当前仓库默认按 GitHub owner 生成外网发布包名，例如 owner 为 `gjxwxt` 时，外网发布结果会是 `@gjxwxt/react-components`
+3. 如果未来要改成其它 GitHub 组织 scope，需要同时配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`，并提供有 `write:packages` 权限的 `GITHUB_PACKAGES_TOKEN`
 
 ## 2. 业务接入最佳实践
 

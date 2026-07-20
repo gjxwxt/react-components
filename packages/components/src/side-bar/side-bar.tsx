@@ -161,6 +161,50 @@ const hasSelectableKey = (items: NonNullable<MenuProps['items']>, targetKey: str
   return false;
 };
 
+const getSelectedAncestorOpenKeys = (
+  items: NonNullable<MenuProps['items']>,
+  targetKey: string,
+): string[] => {
+  const walk = (nodes: NonNullable<MenuProps['items']>): string[] | null => {
+    for (const item of nodes) {
+      if (!item || item.type === 'divider') continue;
+
+      if (item.type === 'group') {
+        const groupPath = item.children ? walk(item.children) : null;
+        if (groupPath) {
+          return groupPath;
+        }
+        continue;
+      }
+
+      if ('disabled' in item && item.disabled) continue;
+
+      const itemKey = 'key' in item && item.key ? String(item.key) : '';
+
+      if ('children' in item && item.children?.length) {
+        if (itemKey === targetKey) {
+          return itemKey ? [itemKey] : [];
+        }
+
+        const childPath = walk(item.children);
+        if (childPath) {
+          return itemKey ? [itemKey, ...childPath] : childPath;
+        }
+
+        continue;
+      }
+
+      if (itemKey === targetKey) {
+        return [];
+      }
+    }
+
+    return null;
+  };
+
+  return walk(items) ?? [];
+};
+
 export interface SideBarProps {
   /** 侧边栏尺寸配置，支持 number(px) 或任意合法 CSS 长度 */
   dimensions?: {
@@ -342,10 +386,10 @@ export const SideBar: React.FC<SideBarProps> = ({
 
   const mergedCollapsed = isCollapsedControlled ? collapsed : innerCollapsed;
   const isSelectedControlled = selectedKey !== undefined;
-  const mergedSelectedKeys = [isSelectedControlled ? selectedKey : innerSelectedKey].filter(
-    Boolean,
-  );
+  const activeSelectedKey = isSelectedControlled ? selectedKey : innerSelectedKey;
+  const mergedSelectedKeys = [activeSelectedKey].filter(Boolean);
   const mergedOpenKeys = isOpenControlled ? openKeys : innerOpenKeys;
+  const mergedOpenKeysRef = React.useRef<string[]>(mergedOpenKeys);
   const popupThemeClassName = popupThemeIdRef.current;
   const headerTestId = createTestId(dataTestid ?? 'side-bar', 'header');
   const titleTestId = createTestId(dataTestid ?? 'side-bar', 'title');
@@ -683,6 +727,15 @@ export const SideBar: React.FC<SideBarProps> = ({
     [cx, items, mergedSubmenuPopupOffset, popupThemeClassName, styles.popupMenu],
   );
   const firstSelectableKey = React.useMemo(() => getFirstSelectableKey(items), [items]);
+  const selectedAncestorOpenKeys = React.useMemo(
+    () => (activeSelectedKey ? getSelectedAncestorOpenKeys(items, activeSelectedKey) : []),
+    [activeSelectedKey, items],
+  );
+  const selectedAncestorSignature = React.useMemo(
+    () => selectedAncestorOpenKeys.join('|'),
+    [selectedAncestorOpenKeys],
+  );
+  const lastAutoExpandedSignatureRef = React.useRef('');
 
   const menuThemeConfig = React.useMemo<ThemeConfig>(
     () => ({
@@ -738,6 +791,45 @@ export const SideBar: React.FC<SideBarProps> = ({
     if (innerSelectedKey === firstSelectableKey) return;
     setInnerSelectedKey(firstSelectableKey);
   }, [firstSelectableKey, innerSelectedKey, isSelectedControlled, items]);
+
+  React.useEffect(() => {
+    mergedOpenKeysRef.current = mergedOpenKeys;
+  }, [mergedOpenKeys]);
+
+  React.useEffect(() => {
+    if (mergedCollapsed || selectedAncestorOpenKeys.length === 0) {
+      return;
+    }
+
+    if (lastAutoExpandedSignatureRef.current === selectedAncestorSignature) {
+      return;
+    }
+
+    lastAutoExpandedSignatureRef.current = selectedAncestorSignature;
+    const currentOpenKeys = mergedOpenKeysRef.current;
+    const nextOpenKeys = Array.from(new Set([...currentOpenKeys, ...selectedAncestorOpenKeys]));
+    const isAlreadySynced =
+      nextOpenKeys.length === currentOpenKeys.length &&
+      nextOpenKeys.every((key, index) => key === currentOpenKeys[index]);
+
+    if (isAlreadySynced) {
+      return;
+    }
+
+    // 只在选中链路切换时补开祖先分组，保留后续手动收起的空间。
+    if (isOpenControlled) {
+      onOpenChange?.(nextOpenKeys);
+      return;
+    }
+
+    setInnerOpenKeys(nextOpenKeys);
+  }, [
+    isOpenControlled,
+    mergedCollapsed,
+    onOpenChange,
+    selectedAncestorSignature,
+    selectedAncestorOpenKeys,
+  ]);
 
   return (
     <aside

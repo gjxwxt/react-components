@@ -15,7 +15,7 @@
 1. CI 新增 `sonar` job，支持在流水线手动触发。
 2. Scanner 使用 runner 绝对路径变量（`SONAR_SCANNER_BIN`），避免 shell 环境差异导致 `command not found`。
 3. Sonar 参数通过 CI 变量传入（`SONAR_HOST_URL`、`SONAR_PROJECT_KEY`、`SONAR_TOKEN`）。
-4. `sonar-project.properties` 扫描范围覆盖 `packages`，并排除 `apps/demo-react`、`dist`、`dist-cjs` 等无效目录。
+4. `sonar-project.properties` 扫描范围覆盖 `packages`，并排除 `dist`、`dist-cjs` 等无效目录。
 5. 覆盖率报告接入 components/utils 的 `lcov.info`。
 
 ## 3. 关键兼容点（必须注意）
