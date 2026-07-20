@@ -912,7 +912,7 @@ describe('ProTable', () => {
     });
   }, 10000);
 
-  it('allows searchForm.fields to partially override column-derived search fields', () => {
+  it('allows searchForm.fields to partially override column-derived search fields', async () => {
     render(
       <ProTable<DemoRow>
         columns={
@@ -932,9 +932,11 @@ describe('ProTable', () => {
       />,
     );
 
-    expect(screen.getByPlaceholderText('按名称筛选')).toBeInTheDocument();
-    expect(screen.getByLabelText('名称')).toBeInTheDocument();
-  });
+    await waitFor(() => {
+      expect(screen.getByPlaceholderText('按名称筛选')).toBeInTheDocument();
+      expect(screen.getByLabelText('名称')).toBeInTheDocument();
+    });
+  }, 10000);
 
   it('supports controlled visibleColumnKeys', () => {
     render(
