@@ -22,9 +22,24 @@ function getBaseRef() {
 }
 
 function listChangedFiles(baseRef) {
-  const diffOutput = runGit(['diff', '--name-only', '--diff-filter=ACMR', `${baseRef}...HEAD`]);
+  const diffOutput = execFileSync(
+    'git',
+    [
+      '-c',
+      'core.quotepath=false',
+      'diff',
+      '--name-only',
+      '--diff-filter=ACMR',
+      '-z',
+      `${baseRef}...HEAD`,
+    ],
+    {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
   return diffOutput
-    .split(/\r?\n/)
+    .split('\0')
     .map((line) => line.trim())
     .filter(Boolean);
 }
