@@ -153,6 +153,33 @@ function rewriteDependencySection(section, nameMap) {
   return nextSection;
 }
 
+function rewriteChangesetPackageNameList(entries, nameMap) {
+  if (!Array.isArray(entries)) {
+    return entries;
+  }
+
+  return entries.map((entry) => {
+    if (Array.isArray(entry)) {
+      return rewriteChangesetPackageNameList(entry, nameMap);
+    }
+
+    if (typeof entry !== 'string') {
+      return entry;
+    }
+
+    return nameMap.get(entry) || entry;
+  });
+}
+
+function rewriteChangesetsConfig(config, nameMap) {
+  return {
+    ...config,
+    fixed: rewriteChangesetPackageNameList(config.fixed, nameMap),
+    linked: rewriteChangesetPackageNameList(config.linked, nameMap),
+    ignore: rewriteChangesetPackageNameList(config.ignore, nameMap),
+  };
+}
+
 function stageWorkspace(packageMetadata, targetScope, repositoryUrl) {
   const stagingRoot = mkdtempSync(path.join(tmpdir(), 'cvicse-gpr-'));
   const workspaceRoot = path.join(stagingRoot, 'workspace');
@@ -168,9 +195,10 @@ function stageWorkspace(packageMetadata, targetScope, repositoryUrl) {
     private: true,
     packageManager: readJson(path.join(rootDir, 'package.json')).packageManager,
   });
+  const rootChangesetsConfig = readJson(path.join(rootDir, '.changeset', 'config.json'));
   writeJson(
     path.join(workspaceRoot, '.changeset', 'config.json'),
-    readJson(path.join(rootDir, '.changeset', 'config.json')),
+    rewriteChangesetsConfig(rootChangesetsConfig, nameMap),
   );
   writeFileSync(path.join(workspaceRoot, 'pnpm-workspace.yaml'), 'packages:\n  - packages/*\n');
   writeFileSync(
