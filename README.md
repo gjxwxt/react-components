@@ -20,11 +20,12 @@ pnpm storybook
 
 1. `pnpm bootstrap:public`：外网安装依赖，不改仓库 `.npmrc`
 2. `pnpm bootstrap:internal`：内网安装依赖，显式带上 Nexus 环境变量
-3. `pnpm demo:dev`：启动 demo（Vite）
-4. `pnpm gate:static`：`lint + typecheck + test`
-5. `pnpm release:check`：发版前全链路检查
-6. `pnpm release`：`check + version + publish`（内网受控发布）
-7. CI 基础镜像维护：`docker/ci/README.md`
+3. `pnpm storybook`：启动组件调试环境
+4. `pnpm --filter @cvicse/react-components smoke:consumer`：验证发布态消费链路
+5. `pnpm gate:static`：`lint + typecheck + test`
+6. `pnpm release:check`：发版前全链路检查
+7. `pnpm release`：`check + version + publish`（内网受控发布）
+8. CI 基础镜像维护：`docker/ci/README.md`
 
 ## 1.1 GitHub Actions 外网协作
 

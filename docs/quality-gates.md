@@ -18,7 +18,7 @@
 ### 2.2 API 与接入方式
 
 1. 对外导出已在 `packages/components/src/index.ts` 注册。
-2. props、事件、回调等变更已同步到 Storybook、Demo 或接入示例。
+2. props、事件、回调等变更已同步到 Storybook、业务模板或接入示例。
 3. 兼容边界、例外项与替代方案已更新到 `docs/api-compatibility-boundaries.md`。
 
 ### 2.3 样式与分层
@@ -31,7 +31,7 @@
 
 1. 单测放置于 `src/**/__tests__`，关键行为具备用例覆盖。
 2. Storybook 至少包含一个可运行故事；复杂组件应补交互态。
-3. Demo 若承载联动场景，需要可复现的路径与说明。
+3. 业务模板或接入示例若承载联动场景，需要可复现的路径与说明。
 
 ### 2.5 工程质量
 
@@ -101,7 +101,7 @@ PR 评审按以下维度逐项核查：
 2. What：具体改什么，边界在哪里。
 3. Impact：影响哪些组件、业务接入与发布流程。
 4. Risk：风险点、降级方案、回滚策略。
-5. Verify：测试、Storybook、Demo、非功能检查怎么验收。
+5. Verify：测试、Storybook、接入示例、消费链路检查怎么验收。
 
 ### 4.3 看板记录要求
 
@@ -115,12 +115,11 @@ PR 评审按以下维度逐项核查：
 
 1. `pnpm gate:static`：lint、typecheck、test
 2. `pnpm api:check`：公共 API 兼容检查
-3. `pnpm observe:nonfunctional`：非功能基线采集
-4. `pnpm observe:nonfunctional:check`：非功能阈值检查（bundle + a11y warning）
+3. `pnpm --filter @cvicse/react-components smoke:consumer`：消费链路冒烟检查
 
 ### 5.2 当前未完全自动化的部分
 
-1. Demo 场景级联动回归
+1. 业务模板或页面级接入场景回归
 2. Storybook 视觉回归
 3. CSS 语义与 token 级契约变化
 4. 第三方依赖 warning 的根因修复

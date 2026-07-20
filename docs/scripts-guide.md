@@ -4,25 +4,25 @@
 
 说明：`package.json` 不能写注释，本文件用于统一维护脚本用途与使用场景。
 
+当前仓库不再维护 `demo-react` 独立演示应用；组件调试统一走 Storybook，发布态接入验证统一走 `smoke:consumer` 或业务模板。
+
 ## 1. 根目录脚本（`/package.json`）
 
 ### 1.1 日常开发
 
-| 命令                      | 用途                     | 备注                                               |
-| ------------------------- | ------------------------ | -------------------------------------------------- |
-| `pnpm bootstrap:public`   | 外网安装依赖             | 用环境变量覆盖 install registry，不改仓库 `.npmrc` |
-| `pnpm bootstrap:internal` | 内网安装依赖             | 显式走 Nexus install/publish registry              |
-| `pnpm dev`                | 启动 Storybook 开发环境  | 等价于 `pnpm storybook`                            |
-| `pnpm storybook`          | 启动组件库 Storybook     | 实际转发到 `@cvicse/react-components`              |
-| `pnpm demo:dev`           | 启动 demo-react 开发环境 | 会先构建 icons 与 components                       |
-| `pnpm gen:component`      | 生成组件模板             | 转发到组件包脚本                                   |
+| 命令                      | 用途                    | 备注                                               |
+| ------------------------- | ----------------------- | -------------------------------------------------- |
+| `pnpm bootstrap:public`   | 外网安装依赖            | 用环境变量覆盖 install registry，不改仓库 `.npmrc` |
+| `pnpm bootstrap:internal` | 内网安装依赖            | 显式走 Nexus install/publish registry              |
+| `pnpm dev`                | 启动 Storybook 开发环境 | 等价于 `pnpm storybook`                            |
+| `pnpm storybook`          | 启动组件库 Storybook    | 实际转发到 `@cvicse/react-components`              |
+| `pnpm gen:component`      | 生成组件模板            | 转发到组件包脚本                                   |
 
 ### 1.2 构建与清理
 
 | 命令                   | 用途                         | 备注                 |
 | ---------------------- | ---------------------------- | -------------------- |
 | `pnpm build`           | 全仓构建                     | 递归执行各包 `build` |
-| `pnpm demo:build`      | 构建 demo-react              | 包含依赖包预构建     |
 | `pnpm storybook:build` | 构建 Storybook 静态站点      | 用于文档部署         |
 | `pnpm clean`           | 清理 `dist/storybook-static` | 递归执行             |
 
@@ -52,14 +52,13 @@
 | `pnpm release`                | 一键发布流程                | 当前为 `check + version + publish`                         |
 | `pnpm release:github`         | 外网一键发布流程            | 当前为 `check:github + publish:github`                     |
 
-### 1.5 API 兼容与非功能治理
+### 1.5 API 兼容与集成验证
 
-| 命令                               | 用途               | 备注                              |
-| ---------------------------------- | ------------------ | --------------------------------- |
-| `pnpm api:baseline`                | 生成 API 基线      | 转发到 `@cvicse/react-components` |
-| `pnpm api:check`                   | API 兼容检查       | 用于门禁与回归                    |
-| `pnpm observe:nonfunctional`       | 生成非功能基线报告 | 输出到 `docs/reports`             |
-| `pnpm observe:nonfunctional:check` | 非功能阈值检查     | 先刷新报告，再按阈值判定          |
+| 命令                                                    | 用途          | 备注                                 |
+| ------------------------------------------------------- | ------------- | ------------------------------------ |
+| `pnpm api:baseline`                                     | 生成 API 基线 | 转发到 `@cvicse/react-components`    |
+| `pnpm api:check`                                        | API 兼容检查  | 用于门禁与回归                       |
+| `pnpm --filter @cvicse/react-components smoke:consumer` | 消费链路冒烟  | 构建后验证 `dist-cjs` 消费与产物语法 |
 
 ## 2. 组件包脚本（`/packages/components/package.json`）
 
@@ -106,10 +105,10 @@
 
 1. 外网开发前：`pnpm bootstrap:public`
 2. 内网开发前：`pnpm bootstrap:internal`
-3. 日常开发：`pnpm demo:dev` 或 `pnpm storybook`
+3. 日常开发：`pnpm storybook`
 4. 提交前最小检查：`pnpm gate:static`
 5. 试点接入前回归：`pnpm --filter @cvicse/react-components smoke:consumer`
-6. 发布前检查：`pnpm api:check` + `pnpm observe:nonfunctional:check`
+6. 发布前检查：`pnpm api:check` + `pnpm --filter @cvicse/react-components smoke:consumer`
 7. 外网 GitHub Packages 发布：`pnpm release:github`
 8. 内网发布：`pnpm release`
 

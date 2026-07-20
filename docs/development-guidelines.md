@@ -50,7 +50,7 @@
 
 - `pnpm --filter @cvicse/react-components typecheck`
 - `pnpm --filter @cvicse/react-components test`
-- `pnpm --filter @cvicse/demo-react build`
+- `pnpm --filter @cvicse/react-components smoke:consumer`
 
 3. warning 若暂不处理，需在变更说明中标注原因与后续计划。
 4. 对第三方库在测试环境中的已知噪声 warning，可在 `setup.ts` 做定向过滤，禁止全量屏蔽 console。
@@ -64,11 +64,11 @@
 4. 受控/非受控边界需明确：能支持非受控时，优先同时提供 `value + onChange` 与 `defaultValue`。
 5. 新增/调整 API 时，需同步更新 Storybook 示例与类型注释（JSDoc）。
 
-## 7. Storybook 与 Demo 约束
+## 7. Storybook 与接入示例约束
 
 1. stories 必须可独立运行，不依赖未声明的全局变量。
 2. 弹层类示例使用触发式展示，保证预览容器有合理 padding。
-3. demo 页面中的交互按钮优先使用组件库原子按钮，不使用原生按钮拼装交互。
+3. 接入示例中的交互按钮优先使用组件库原子按钮，不使用原生按钮拼装交互。
 
 ## 7.1 测试标识字段约定（新增）
 

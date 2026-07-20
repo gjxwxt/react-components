@@ -34,7 +34,6 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
    - `pnpm storybook:build`
    - `pnpm changeset:check`
    - `pnpm --filter @cvicse/react-components smoke:consumer`
-   - `pnpm observe:nonfunctional:check`
 4. 在 `release` job 中切换到 `npm-zjj`
 5. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
 6. 仅允许默认分支手工触发 `release` job，避免误发

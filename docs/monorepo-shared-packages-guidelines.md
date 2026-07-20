@@ -64,4 +64,4 @@ import { UmpAddIcon, HomeOutlined } from '@cvicse/icons';
 3. `pnpm --filter @cvicse/react-components typecheck` 通过。
 4. `pnpm --filter @cvicse/react-components test` 通过。
 5. `pnpm --filter @cvicse/react-components build-storybook` 通过。
-6. `apps/demo-react` 与 `packages/components/.storybook` 已接入 `@cvicse/config-react`。
+6. `packages/components/.storybook` 已接入 `@cvicse/config-react`；后续新增业务模板或验证壳层时也应复用这套配置。

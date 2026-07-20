@@ -67,6 +67,3 @@ jobs:
 
       - name: Consumer smoke
         run: pnpm --filter @cvicse/react-components smoke:consumer
-
-      - name: Nonfunctional check
-        run: pnpm observe:nonfunctional:check

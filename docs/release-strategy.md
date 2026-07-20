@@ -79,7 +79,7 @@
 1. 组件对外 API、导出、类型或行为变化
 2. 组件样式协议、主题能力或显式暴露 class 的变化
 3. 公共包能力变化，例如 `utils / style-base / icons`
-4. 会影响 Demo、Storybook、构建产物或接入路径的工程变更
+4. 会影响 Storybook、业务模板、构建产物或接入路径的工程变更
 
 ### 5.2 可降级处理的变更
 
@@ -101,7 +101,7 @@
 
 ### 6.2 中风险
 
-场景：组件行为增强、受控/非受控逻辑调整、样式架构收敛、Storybook / Demo 接入变化
+场景：组件行为增强、受控/非受控逻辑调整、样式架构收敛、Storybook / 业务模板接入变化
 
 要求：
 
@@ -139,7 +139,7 @@
 ### 9.1 Tag 命名规则
 
 1. 组件库主发布线使用无前缀 tag：`vX.Y.Z`
-2. 模板或其他交付物使用带前缀 tag：`template-react-vX.Y.Z`、`demo-react-vX.Y.Z`
+2. 模板或其他交付物使用带前缀 tag：`template-react-vX.Y.Z`
 3. 预发布沿用同一规则追加后缀：`vX.Y.Z-rc.1`、`template-react-vX.Y.Z-rc.1`
 4. Git tag 代表“可回溯交付点”，不要把临时验证提交打成正式 tag
 5. 当前外网 GitHub Packages 发布线与该规则保持一致：
@@ -216,7 +216,6 @@
 4. `pnpm storybook:build`
 5. `pnpm changeset:check`
 6. `pnpm --filter @cvicse/react-components smoke:consumer`
-7. `pnpm observe:nonfunctional:check`
 
 说明：
 
