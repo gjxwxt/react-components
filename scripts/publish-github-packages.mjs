@@ -127,6 +127,37 @@ function resolvePackageMetadata() {
   });
 }
 
+function rewriteWorkspaceProtocolVersion(rawVersion, resolvedVersion) {
+  if (typeof rawVersion !== 'string' || !rawVersion.startsWith('workspace:')) {
+    return rawVersion;
+  }
+
+  const workspaceRange = rawVersion.slice('workspace:'.length).trim();
+
+  if (
+    !workspaceRange ||
+    workspaceRange === '*' ||
+    workspaceRange === '^' ||
+    workspaceRange === '~'
+  ) {
+    if (workspaceRange === '^') {
+      return `^${resolvedVersion}`;
+    }
+
+    if (workspaceRange === '~') {
+      return `~${resolvedVersion}`;
+    }
+
+    return resolvedVersion;
+  }
+
+  if (workspaceRange.startsWith('^') || workspaceRange.startsWith('~')) {
+    return `${workspaceRange[0]}${resolvedVersion}`;
+  }
+
+  return workspaceRange;
+}
+
 function validateArtifacts(packageInfo) {
   const files = Array.isArray(packageInfo.manifest.files) ? packageInfo.manifest.files : [];
 
@@ -139,7 +170,7 @@ function validateArtifacts(packageInfo) {
   }
 }
 
-function rewriteDependencySection(section, nameMap) {
+function rewriteDependencySection(section, nameMap, versionMap) {
   if (!section || typeof section !== 'object') {
     return section;
   }
@@ -147,7 +178,12 @@ function rewriteDependencySection(section, nameMap) {
   const nextSection = {};
 
   for (const [dependencyName, dependencyVersion] of Object.entries(section)) {
-    nextSection[nameMap.get(dependencyName) || dependencyName] = dependencyVersion;
+    const nextDependencyName = nameMap.get(dependencyName) || dependencyName;
+    const resolvedVersion = versionMap.get(dependencyName);
+
+    nextSection[nextDependencyName] = resolvedVersion
+      ? rewriteWorkspaceProtocolVersion(dependencyVersion, resolvedVersion)
+      : dependencyVersion;
   }
 
   return nextSection;
@@ -186,6 +222,7 @@ function stageWorkspace(packageMetadata, targetScope, repositoryUrl) {
   const nameMap = new Map(
     packageMetadata.map((pkg) => [pkg.originalName, `@${targetScope}/${pkg.baseName}`]),
   );
+  const versionMap = new Map(packageMetadata.map((pkg) => [pkg.originalName, pkg.version]));
 
   mkdirSync(workspaceRoot, { recursive: true });
   mkdirSync(path.join(workspaceRoot, '.changeset'), { recursive: true });
@@ -235,7 +272,7 @@ function stageWorkspace(packageMetadata, targetScope, repositoryUrl) {
     };
 
     for (const field of DEPENDENCY_FIELDS) {
-      stagedManifest[field] = rewriteDependencySection(stagedManifest[field], nameMap);
+      stagedManifest[field] = rewriteDependencySection(stagedManifest[field], nameMap, versionMap);
     }
 
     writeJson(targetManifestPath, stagedManifest);

@@ -20,11 +20,31 @@ const outputPath =
 const baseRefFlagIndex = args.indexOf('--base-ref');
 const baseRef =
   baseRefFlagIndex >= 0 && args[baseRefFlagIndex + 1] ? args[baseRefFlagIndex + 1] : 'HEAD';
+const allowEmpty = args.includes('--allow-empty');
 
 const plan = resolveReleasePlanFromWorktree(process.cwd(), { baseRef });
 
 if (plan.length === 0) {
-  fail('No package version changes detected after `pnpm release:version`.');
+  if (!allowEmpty) {
+    fail('No package version changes detected after `pnpm release:version`.');
+  }
+
+  writeFileSync(
+    outputPath,
+    `${JSON.stringify(
+      {
+        baseRef,
+        createdAt: new Date().toISOString(),
+        plan: [],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+
+  console.log(`[release:plan] no package version changes detected from ${baseRef}.`);
+  console.log(`[release:plan] output: ${outputPath}`);
+  process.exit(0);
 }
 
 writeFileSync(

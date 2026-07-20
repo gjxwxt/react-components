@@ -52,23 +52,38 @@ jobs:
       - name: Install dependencies
         run: pnpm bootstrap:public
 
-      - name: Create release PR or publish to GitHub Packages
+      - name: Create release PR
         id: changesets
         uses: changesets/action@v1.9.0
         with:
-          publish: pnpm release:github
+          version: pnpm changeset:version
           commit: 'chore(release): version packages'
           title: 'chore(release): version packages'
-          createGithubReleases: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Resolve release plan
+        id: release_plan
+        if: ${{ steps.changesets.outputs.hasChangesets == 'false' }}
+        run: |
+          node scripts/resolve-release-plan.mjs --base-ref HEAD^ --allow-empty --output .github-release-plan.json
+          node -e "const fs=require('fs');const payload=JSON.parse(fs.readFileSync('.github-release-plan.json','utf8'));fs.appendFileSync(process.env.GITHUB_OUTPUT, `has_plan=${Array.isArray(payload.plan) && payload.plan.length > 0}\n`);"
+
+      - name: Release checks
+        if: ${{ steps.changesets.outputs.hasChangesets == 'false' && steps.release_plan.outputs.has_plan == 'true' }}
+        run: pnpm release:check:github
+
+      - name: Publish to GitHub Packages
+        if: ${{ steps.changesets.outputs.hasChangesets == 'false' && steps.release_plan.outputs.has_plan == 'true' }}
+        run: pnpm release:publish:github
+        env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: ${{ env.GITHUB_PACKAGES_SCOPE }}
           GITHUB_PACKAGES_REPOSITORY_URL: ${{ env.GITHUB_PACKAGES_REPOSITORY_URL }}
 
       - name: Create custom tags and releases
-        if: ${{ steps.changesets.outputs.published == 'true' }}
-        run: node scripts/create-github-tags-and-releases.mjs
+        if: ${{ steps.changesets.outputs.hasChangesets == 'false' && steps.release_plan.outputs.has_plan == 'true' }}
+        run: node scripts/create-github-tags-and-releases.mjs --plan-file .github-release-plan.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
-          PUBLISHED_PACKAGES_JSON: ${{ steps.changesets.outputs['published-packages'] }}
+          GITHUB_PACKAGES_SCOPE: ${{ env.GITHUB_PACKAGES_SCOPE }}

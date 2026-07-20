@@ -39,18 +39,18 @@
 
 ### 1.4 发布与版本
 
-| 命令                          | 用途                        | 备注                                                       |
-| ----------------------------- | --------------------------- | ---------------------------------------------------------- |
-| `pnpm changeset`              | 生成 changeset              | 记录版本变更意图                                           |
-| `pnpm changeset:version`      | 版本提升 + changelog 生成   | 发布前执行                                                 |
-| `pnpm changeset:publish`      | 直接执行 Changesets 发包    | 仅建议在已确认 registry 后使用                             |
-| `pnpm pack:all`               | 一次打出 5 个发布包 tarball | 输出到仓库根 `.pack-artifacts/`                            |
-| `pnpm release:publish`        | 受保护发包入口              | 会阻止发到常见公网 registry / 镜像源                       |
-| `pnpm release:publish:github` | GitHub Packages 发包入口    | 源码包名不改，发布时按外网 scope 重写                      |
-| `pnpm release:check:github`   | 外网发布前检查              | 当前为 `gate:static:packages + api:check + build:packages` |
-| `pnpm publish:internal`       | 内网发布别名                | 当前等价于 `pnpm release:publish`                          |
-| `pnpm release`                | 一键发布流程                | 当前为 `check + version + publish`                         |
-| `pnpm release:github`         | 外网一键发布流程            | 当前为 `check:github + publish:github`                     |
+| 命令                          | 用途                        | 备注                                                                     |
+| ----------------------------- | --------------------------- | ------------------------------------------------------------------------ |
+| `pnpm changeset`              | 生成 changeset              | 记录版本变更意图                                                         |
+| `pnpm changeset:version`      | 版本提升 + changelog 生成   | 发布前执行                                                               |
+| `pnpm changeset:publish`      | 直接执行 Changesets 发包    | 仅建议在已确认 registry 后使用                                           |
+| `pnpm pack:all`               | 一次打出 5 个发布包 tarball | 输出到仓库根 `.pack-artifacts/`                                          |
+| `pnpm release:publish`        | 受保护发包入口              | 会阻止发到常见公网 registry / 镜像源                                     |
+| `pnpm release:publish:github` | GitHub Packages 发包入口    | 源码包名不改，发布时按外网 scope 重写，并将 `workspace:*` 改写为真实版本 |
+| `pnpm release:check:github`   | 外网发布前检查              | 当前为 `gate:static:packages + api:check + build:packages`               |
+| `pnpm publish:internal`       | 内网发布别名                | 当前等价于 `pnpm release:publish`                                        |
+| `pnpm release`                | 一键发布流程                | 当前为 `check + version + publish`                                       |
+| `pnpm release:github`         | 外网一键发布流程            | 当前为 `check:github + publish:github`                                   |
 
 ### 1.5 API 兼容与集成验证
 
@@ -146,10 +146,11 @@
 职责：
 
 1. 基于 Changesets 自动创建版本 PR
-2. 在版本 PR 合并后发布到 GitHub Packages
-3. 自动创建 GitHub tag / Release
-4. 默认按 GitHub owner scope 重写外网包名
-5. 如果发布到其它 GitHub 组织 scope，需要额外配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
-6. tag 规则固定为：
+2. `changesets/action` 不再直接 publish；正式 publish 由仓库脚本执行
+3. 只有当前 push 含真实版本号变更时，才会发布到 GitHub Packages
+4. 自动创建 GitHub tag / Release
+5. 默认按 GitHub owner scope 重写外网包名
+6. 如果发布到其它 GitHub 组织 scope，需要额外配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
+7. tag 规则固定为：
    - `react-components` -> `vX.Y.Z`
    - 其他发布包 -> `{pkg}-vX.Y.Z`
