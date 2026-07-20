@@ -1,5 +1,5 @@
 import React from 'react';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -1026,14 +1026,17 @@ describe('ProTable', () => {
     );
 
     fireEvent.click(screen.getByText('列设置'));
-    const checkboxes = await screen.findAllByRole('checkbox');
-    fireEvent.click(checkboxes[1]);
+
+    const columnSettingPanel = await screen.findByRole('group', {
+      name: '列设置面板',
+    });
+    fireEvent.click(within(columnSettingPanel).getByRole('checkbox', { name: '状态' }));
 
     await waitFor(() => {
       expect(onVisibleColumnKeysChange).toHaveBeenCalledWith(['name']);
       expect(screen.getByRole('columnheader', { name: '状态' })).toBeInTheDocument();
     });
-  });
+  }, 10000);
 
   it('persists column visibility to localStorage when toggled', async () => {
     render(

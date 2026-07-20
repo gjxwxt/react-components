@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { readFileSync } from 'node:fs';
 import process from 'node:process';
 
 import { normalizeReleasePlanFromPublishedPackages } from './release-metadata.mjs';
@@ -7,6 +8,7 @@ import { normalizeReleasePlanFromPublishedPackages } from './release-metadata.mj
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');
 const rootDir = process.cwd();
+const rawArgs = process.argv.slice(2);
 
 function fail(message) {
   console.error(`[release:github:meta] ${message}`);
@@ -19,6 +21,19 @@ function readJson(raw) {
   } catch {
     fail('Invalid PUBLISHED_PACKAGES_JSON payload.');
   }
+}
+
+function resolveTargetScope() {
+  const fallbackScope = (process.env.GITHUB_REPOSITORY || '').split('/')[0];
+  const rawScope =
+    process.env.GITHUB_PACKAGES_SCOPE || process.env.GITHUB_REPOSITORY_OWNER || fallbackScope;
+  const normalizedScope = rawScope.replace(/^@/, '').trim().toLowerCase();
+
+  if (!normalizedScope) {
+    fail('GITHUB_PACKAGES_SCOPE is required when resolving a release plan file.');
+  }
+
+  return normalizedScope;
 }
 
 function resolveRepository() {
@@ -65,6 +80,32 @@ function resolvePublishedPackages() {
   }
 
   return packages;
+}
+
+function resolvePlanFile() {
+  const planFileFlagIndex = rawArgs.indexOf('--plan-file');
+
+  if (planFileFlagIndex < 0 || !rawArgs[planFileFlagIndex + 1]) {
+    return null;
+  }
+
+  return rawArgs[planFileFlagIndex + 1];
+}
+
+function resolvePublishedPackagesFromPlanFile(planFilePath) {
+  const payload = readJson(readFileSync(planFilePath, 'utf8'));
+  const plan = Array.isArray(payload?.plan) ? payload.plan : [];
+
+  if (plan.length === 0) {
+    fail(`No release plan entries found in ${planFilePath}.`);
+  }
+
+  const targetScope = resolveTargetScope();
+
+  return plan.map((entry) => ({
+    name: `@${targetScope}/${entry.baseName}`,
+    version: entry.version,
+  }));
 }
 
 async function githubRequest(pathname, options = {}) {
@@ -154,6 +195,15 @@ async function upsertRelease(repository, tagName, targetSha, body, prerelease) {
 }
 
 function normalizeReleasePlan() {
+  const planFilePath = resolvePlanFile();
+
+  if (planFilePath) {
+    return normalizeReleasePlanFromPublishedPackages(
+      resolvePublishedPackagesFromPlanFile(planFilePath),
+      rootDir,
+    );
+  }
+
   return normalizeReleasePlanFromPublishedPackages(resolvePublishedPackages(), rootDir);
 }
 

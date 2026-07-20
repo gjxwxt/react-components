@@ -70,7 +70,9 @@
 1. 外网工作流使用 GitHub owner 作为默认 scope，例如 `gjxwxt/react-components` 仓库默认发布为 `@gjxwxt/*`。
 2. 如果要固定成其它 scope，需要同时配置仓库变量 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`，并提供有对应权限的 `GITHUB_PACKAGES_TOKEN`。
 3. 源码仓库内仍然保留 `@cvicse/*` 包名；外网发布时通过临时 staging 工作区做 scope 重写，不改源码。
-4. GitHub Packages 发布由 `release-github-packages.yml` 驱动，自动创建 changeset 版本 PR，并在合并后按仓库自定义规则创建 tag / release / package。
+4. GitHub Packages 发布由 `release-github-packages.yml` 驱动，自动创建 changeset 版本 PR，并在 release commit 落到 `main` 后按仓库自定义规则创建 tag / release / package。
+5. GitHub 工作流中 `changesets/action` 只负责 release PR，不再直接 publish。
+6. 正式 publish、tag、GitHub Release 统一由仓库脚本接管，避免 scope 改写后的包名与 `changesets/action` 内建 publish/tag 逻辑冲突。
 
 ## 5. 范围说明
 
@@ -163,6 +165,9 @@
    - 外网：GitHub Packages 自动 release
    - 内网：仍以手工触发 `release` job 为主，但 job 内已自动完成 version / publish / commit / tag / release
 5. GitHub Packages 工作流当前应统一使用 `changesets/action` 稳定版 `v1.x`；`v2` 仍处于开发/预发布阶段，不应直接引用 `changesets/action@v2`
+6. 当前外网自动化闭环分两段：
+   - `changesets/action` 创建或更新版本 PR
+   - 发布脚本基于 release commit 重新校验、发包、打 tag、创建 GitHub Release
 
 ### 9.4 为什么不做外网 npm 发布
 
