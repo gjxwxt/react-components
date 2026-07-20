@@ -32,8 +32,8 @@ pnpm storybook
 仓库当前保留两条外网 GitHub Actions：
 
 1. [verify.yml](/Users/imac/Documents/code/react-components/.github/workflows/verify.yml)
-   - 用于 `push / pull_request`
-   - 验证 `lint / typecheck / test / build / storybook / smoke`
+   - 用于 `pull_request` 和 `push main`
+   - 验证 `lint / typecheck / test / api:check / build / storybook / smoke`
 2. [release-github-packages.yml](/Users/imac/Documents/code/react-components/.github/workflows/release-github-packages.yml)
    - 用于 `main` 分支或手工触发
    - 通过 Changesets 自动创建版本 PR，并在合并后发布到 GitHub Packages

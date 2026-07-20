@@ -158,10 +158,11 @@
 
 1. 当前 GitLab `release` job 仍负责内网校验、版本提升和发包
 2. 外网 GitHub 当前同时承担 `verify.yml` 和 `release-github-packages.yml`
-3. GitLab 侧仍未落地自动回推 release commit、自动创建 GitLab tag / Release
+3. GitLab `release` job 现已补齐自动回推 release commit、自动创建 GitLab tag / Release
 4. 因此当前自动化状态是：
    - 外网：GitHub Packages 自动 release
-   - 内网：仍以手工 `release` job 为主
+   - 内网：仍以手工触发 `release` job 为主，但 job 内已自动完成 version / publish / commit / tag / release
+5. GitHub Packages 工作流当前应统一使用 `changesets/action` 稳定版 `v1.x`；`v2` 仍处于开发/预发布阶段，不应直接引用 `changesets/action@v2`
 
 ### 9.4 为什么不做外网 npm 发布
 

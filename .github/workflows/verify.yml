@@ -8,12 +8,6 @@ on:
   push:
     branches:
       - main
-      - develop
-      - 'feat/**'
-      - 'fix/**'
-      - 'chore/**'
-      - 'refactor/**'
-      - 'test/**'
 
 concurrency:
   group: verify-${{ github.event.pull_request.number || github.ref }}
@@ -54,6 +48,9 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+      - name: API check
+        run: pnpm api:check
 
       - name: Build
         run: pnpm build

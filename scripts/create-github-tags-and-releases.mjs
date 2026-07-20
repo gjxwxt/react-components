@@ -1,42 +1,12 @@
 #!/usr/bin/env node
 
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
 import process from 'node:process';
+
+import { normalizeReleasePlanFromPublishedPackages } from './release-metadata.mjs';
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');
 const rootDir = process.cwd();
-
-const PACKAGE_RELEASE_CONFIGS = {
-  icons: {
-    changelogPath: 'packages/icons/CHANGELOG.md',
-    internalName: '@cvicse/icons',
-  },
-  'react-style-base': {
-    changelogPath: 'packages/style-base/CHANGELOG.md',
-    internalName: '@cvicse/react-style-base',
-  },
-  'react-utils': {
-    changelogPath: 'packages/utils/CHANGELOG.md',
-    internalName: '@cvicse/react-utils',
-  },
-  'config-react': {
-    changelogPath: 'packages/config-react/CHANGELOG.md',
-    internalName: '@cvicse/config-react',
-  },
-  'react-components': {
-    changelogPath: 'packages/components/CHANGELOG.md',
-    internalName: '@cvicse/react-components',
-  },
-};
-const TAG_PRIORITY = [
-  'react-components',
-  'react-style-base',
-  'react-utils',
-  'config-react',
-  'icons',
-];
 
 function fail(message) {
   console.error(`[release:github:meta] ${message}`);
@@ -95,59 +65,6 @@ function resolvePublishedPackages() {
   }
 
   return packages;
-}
-
-function extractBaseName(packageName) {
-  const parts = String(packageName).split('/');
-  return parts.length === 2 ? parts[1] : parts[0];
-}
-
-function buildTagName(baseName, version) {
-  return baseName === 'react-components' ? `v${version}` : `${baseName}-v${version}`;
-}
-
-function extractChangelogSection(changelogPath, version) {
-  if (!existsSync(changelogPath)) {
-    return '';
-  }
-
-  const versionPattern = new RegExp(
-    `^##\\s+\\[?${version.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]?\\s*$`,
-  );
-  const lines = readFileSync(changelogPath, 'utf8').split('\n');
-  const startIndex = lines.findIndex((line) => versionPattern.test(line.trim()));
-
-  if (startIndex === -1) {
-    return '';
-  }
-
-  let endIndex = lines.length;
-
-  for (let index = startIndex + 1; index < lines.length; index += 1) {
-    if (/^##\s+/.test(lines[index])) {
-      endIndex = index;
-      break;
-    }
-  }
-
-  return lines.slice(startIndex, endIndex).join('\n').trim();
-}
-
-function buildReleaseBody(externalName, config, version) {
-  const changelogPath = path.join(rootDir, config.changelogPath);
-  const changelogSection = extractChangelogSection(changelogPath, version);
-  const summary = [
-    `Published package: \`${externalName}\``,
-    `Source package: \`${config.internalName}\``,
-    `Version: \`${version}\``,
-    '',
-  ].join('\n');
-
-  if (changelogSection) {
-    return `${summary}${changelogSection}\n`;
-  }
-
-  return `${summary}No package-specific changelog section was found for this version.\n`;
 }
 
 async function githubRequest(pathname, options = {}) {
@@ -237,28 +154,7 @@ async function upsertRelease(repository, tagName, targetSha, body, prerelease) {
 }
 
 function normalizeReleasePlan() {
-  return resolvePublishedPackages()
-    .map((entry) => {
-      const baseName = extractBaseName(entry.name);
-      const config = PACKAGE_RELEASE_CONFIGS[baseName];
-
-      if (!config) {
-        return null;
-      }
-
-      return {
-        baseName,
-        body: buildReleaseBody(entry.name, config, entry.version),
-        externalName: entry.name,
-        prerelease: entry.version.includes('-'),
-        tagName: buildTagName(baseName, entry.version),
-        version: entry.version,
-      };
-    })
-    .filter(Boolean)
-    .sort(
-      (left, right) => TAG_PRIORITY.indexOf(left.baseName) - TAG_PRIORITY.indexOf(right.baseName),
-    );
+  return normalizeReleasePlanFromPublishedPackages(resolvePublishedPackages(), rootDir);
 }
 
 const repository = resolveRepository();
