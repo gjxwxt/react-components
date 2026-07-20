@@ -764,7 +764,6 @@ export const 平台工作台模板: Story = {
             items={items}
             selectedKey={selectedKey}
             collapsed={collapsed}
-            defaultOpenKeys={['workflow']}
             onSelect={setSelectedKey}
             onCollapsedChange={setCollapsed}
           />
@@ -979,7 +978,6 @@ export const Controlled: Story = {
   args: {
     items,
     title: '受控侧栏',
-    defaultOpenKeys: ['workflow'],
   },
   render: (args) => {
     const [selectedKey, setSelectedKey] = React.useState('workflow-approval');

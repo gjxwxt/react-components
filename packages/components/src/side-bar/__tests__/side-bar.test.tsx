@@ -231,6 +231,65 @@ describe('SideBar', () => {
     expect(onOpenChange).toHaveBeenCalled();
   });
 
+  it('auto expands ancestor submenu when default selected key points to a child item', () => {
+    render(
+      <SideBar
+        title="场景导航"
+        items={nestedItems}
+        defaultSelectedKey="workflow-approval"
+        dataTestid="sidebar"
+      />,
+    );
+
+    expect(screen.getByText('流程引擎').closest('.ant-menu-submenu')).toHaveClass(
+      'ant-menu-submenu-open',
+    );
+    expect(screen.getByText('审批流程').closest('.ant-menu-item')).toHaveClass(
+      'ant-menu-item-selected',
+    );
+  });
+
+  it('requests controlled open keys sync when selected child route changes the active branch', () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <SideBar
+        title="场景导航"
+        items={nestedItems}
+        selectedKey="workflow-approval"
+        openKeys={[]}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    expect(onOpenChange).toHaveBeenCalledWith(['workflow']);
+  });
+
+  it('does not force reopen the selected parent submenu after the user manually closes it', () => {
+    const ControlledExample = () => {
+      const [openKeys, setOpenKeys] = React.useState<string[]>([]);
+
+      return (
+        <SideBar
+          title="场景导航"
+          items={nestedItems}
+          selectedKey="workflow-approval"
+          openKeys={openKeys}
+          onOpenChange={setOpenKeys}
+          dataTestid="sidebar"
+        />
+      );
+    };
+
+    render(<ControlledExample />);
+
+    const submenu = screen.getByText('流程引擎').closest('.ant-menu-submenu');
+    expect(submenu).toHaveClass('ant-menu-submenu-open');
+
+    fireEvent.click(screen.getByText('流程引擎'));
+    expect(submenu).not.toHaveClass('ant-menu-submenu-open');
+  });
+
   it('renders submenu arrows with the SideBar SVG chevron by default', () => {
     render(
       <SideBar

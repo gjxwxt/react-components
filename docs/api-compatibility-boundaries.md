@@ -75,6 +75,7 @@
 3. 上述能力属于增强型配置，不改变既有受控 / 非受控模式、默认折叠逻辑与菜单选中逻辑；历史仅传 `number` 的接入方式继续有效。
 4. 默认折叠按钮 hover/active 视觉目前由 `SideBar` 局部语义变量覆盖 antd `text` 按钮默认态；业务不应依赖全局 `Button` token 去推断侧栏底部按钮颜色。
 5. 折叠态 popup 子菜单当前允许通过 `popupMinInlineSize`、`popupMaxInlineSize`、`popupMenuIconOffsetInlineStart`、`popupMenuIconGap`、`popupPaddingInlineEnd` 调整弹层宽度、图标间距和文本截断行为；未配置时保持默认最小宽度与省略策略。
+6. 当 `selectedKey` 或 `defaultSelectedKey` 命中子菜单项时，组件会在初始化同步阶段自动补开祖先 submenu；该同步只在选中链路切换时触发，不会阻止后续手动收起当前父菜单。
 
 ## 6. 不兼容处理策略
 
