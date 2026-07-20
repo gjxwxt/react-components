@@ -97,6 +97,18 @@ function sortReleasePlan(plan) {
   );
 }
 
+function buildCurrentReleaseEntry(baseName, config, currentManifest, rootDir) {
+  return {
+    baseName,
+    body: buildReleaseBody(config.internalName, config, currentManifest.version, rootDir),
+    externalName: config.internalName,
+    internalName: config.internalName,
+    prerelease: currentManifest.version.includes('-'),
+    tagName: buildTagName(baseName, currentManifest.version),
+    version: currentManifest.version,
+  };
+}
+
 export function normalizeReleasePlanFromPublishedPackages(publishedPackages, rootDir) {
   return sortReleasePlan(
     publishedPackages
@@ -160,16 +172,44 @@ export function resolveReleasePlanFromWorktree(rootDir, options = {}) {
         }
 
         return {
-          baseName,
-          body: buildReleaseBody(config.internalName, config, currentManifest.version, rootDir),
-          externalName: config.internalName,
-          internalName: config.internalName,
+          ...buildCurrentReleaseEntry(baseName, config, currentManifest, rootDir),
           previousVersion: previousManifest.version,
-          prerelease: currentManifest.version.includes('-'),
-          tagName: buildTagName(baseName, currentManifest.version),
-          version: currentManifest.version,
         };
       })
       .filter(Boolean),
+  );
+}
+
+function tagExists(rootDir, tagName) {
+  try {
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${tagName}`], {
+      cwd: rootDir,
+      stdio: 'ignore',
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function resolveCurrentReleasePlanFromWorktree(rootDir) {
+  return sortReleasePlan(
+    Object.entries(PACKAGE_RELEASE_CONFIGS)
+      .map(([baseName, config]) => {
+        const manifestPath = path.join(rootDir, config.manifestPath);
+
+        if (!existsSync(manifestPath)) {
+          return null;
+        }
+
+        return buildCurrentReleaseEntry(baseName, config, readJson(manifestPath), rootDir);
+      })
+      .filter(Boolean),
+  );
+}
+
+export function resolveUnreleasedReleasePlanFromWorktree(rootDir) {
+  return resolveCurrentReleasePlanFromWorktree(rootDir).filter(
+    (entry) => !tagExists(rootDir, entry.tagName),
   );
 }

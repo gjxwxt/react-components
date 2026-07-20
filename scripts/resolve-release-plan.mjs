@@ -4,7 +4,10 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-import { resolveReleasePlanFromWorktree } from './release-metadata.mjs';
+import {
+  resolveReleasePlanFromWorktree,
+  resolveUnreleasedReleasePlanFromWorktree,
+} from './release-metadata.mjs';
 
 function fail(message) {
   console.error(`[release:plan] ${message}`);
@@ -21,8 +24,15 @@ const baseRefFlagIndex = args.indexOf('--base-ref');
 const baseRef =
   baseRefFlagIndex >= 0 && args[baseRefFlagIndex + 1] ? args[baseRefFlagIndex + 1] : 'HEAD';
 const allowEmpty = args.includes('--allow-empty');
+const fallbackUnreleased = args.includes('--fallback-unreleased');
 
-const plan = resolveReleasePlanFromWorktree(process.cwd(), { baseRef });
+let plan = resolveReleasePlanFromWorktree(process.cwd(), { baseRef });
+let source = 'diff';
+
+if (plan.length === 0 && fallbackUnreleased) {
+  plan = resolveUnreleasedReleasePlanFromWorktree(process.cwd());
+  source = plan.length > 0 ? 'unreleased-tags' : 'empty';
+}
 
 if (plan.length === 0) {
   if (!allowEmpty) {
@@ -35,6 +45,7 @@ if (plan.length === 0) {
       {
         baseRef,
         createdAt: new Date().toISOString(),
+        source,
         plan: [],
       },
       null,
@@ -43,6 +54,9 @@ if (plan.length === 0) {
   );
 
   console.log(`[release:plan] no package version changes detected from ${baseRef}.`);
+  if (fallbackUnreleased) {
+    console.log('[release:plan] no unreleased package versions detected by canonical tag scan.');
+  }
   console.log(`[release:plan] output: ${outputPath}`);
   process.exit(0);
 }
@@ -53,6 +67,7 @@ writeFileSync(
     {
       baseRef,
       createdAt: new Date().toISOString(),
+      source,
       plan,
     },
     null,
@@ -61,9 +76,15 @@ writeFileSync(
 );
 
 for (const entry of plan) {
-  console.log(
-    `[release:plan] ${entry.internalName}: ${entry.previousVersion} -> ${entry.version} (${entry.tagName})`,
-  );
+  if (entry.previousVersion) {
+    console.log(
+      `[release:plan] ${entry.internalName}: ${entry.previousVersion} -> ${entry.version} (${entry.tagName})`,
+    );
+    continue;
+  }
+
+  console.log(`[release:plan] ${entry.internalName}: unreleased ${entry.version} (${entry.tagName})`);
 }
 
+console.log(`[release:plan] source: ${source}`);
 console.log(`[release:plan] output: ${outputPath}`);

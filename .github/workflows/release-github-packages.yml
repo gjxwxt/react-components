@@ -66,7 +66,7 @@ jobs:
         id: release_plan
         if: ${{ steps.changesets.outputs.hasChangesets == 'false' }}
         run: |
-          node scripts/resolve-release-plan.mjs --base-ref HEAD^ --allow-empty --output .github-release-plan.json
+          node scripts/resolve-release-plan.mjs --base-ref HEAD^ --allow-empty --fallback-unreleased --output .github-release-plan.json
           node -e 'const fs=require("fs");const payload=JSON.parse(fs.readFileSync(".github-release-plan.json","utf8"));const hasPlan=Array.isArray(payload.plan)&&payload.plan.length>0;fs.appendFileSync(process.env.GITHUB_OUTPUT,"has_plan="+hasPlan+"\n");'
 
       - name: Release checks
