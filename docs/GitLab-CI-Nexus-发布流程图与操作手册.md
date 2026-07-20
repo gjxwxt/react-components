@@ -27,18 +27,19 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 1. 固定发布环境：统一 `Node 22 + pnpm 10.32.1`（通过 `CI_NODE_IMAGE` 可切换到内部 CI 基础镜像）
    - Docker runner 优先直接使用 `node:22.22.0` 镜像内的 Node。
    - Shell runner 模式下，CI 回退执行 `nvm use 22.22.0`，不在 job 内执行在线安装；Node 版本需预装在 runner 机器上。
-2. 安装依赖时走 `npm-zjj-group`，通过环境变量显式覆盖 registry，不改写仓库 `.npmrc`
-3. 自动执行发布前门禁：
+2. SonarQube 扫描默认用于真实内网环境；本地 GitLab（`localhost/127.0.0.1`）默认自动跳过 `sonar` job，避免本地无 Sonar 服务时阻塞链路验证。
+3. 安装依赖时走 `npm-zjj-group`，通过环境变量显式覆盖 registry，不改写仓库 `.npmrc`
+4. 自动执行发布前门禁：
    - `pnpm gate:static`
    - `pnpm api:check`
    - `pnpm build`
    - `pnpm storybook:build`
    - `pnpm changeset:check`
    - `pnpm --filter @cvicse/react-components smoke:consumer`
-4. 在 `release` job 中切换到 `npm-zjj`
-5. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
-6. 通过 `GITLAB_RELEASE_TOKEN` 回推 release commit、tag 和 GitLab Release
-7. 仅允许默认分支手工触发 `release` job，避免误发
+5. 在 `release` job 中切换到 `npm-zjj`
+6. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
+7. 通过 `GITLAB_RELEASE_TOKEN` 回推 release commit、tag 和 GitLab Release
+8. 仅允许默认分支手工触发 `release` job，避免误发
 
 ### 2.2 Nexus 负责什么
 

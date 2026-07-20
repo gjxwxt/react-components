@@ -2,6 +2,7 @@ variables:
   CI_NODE_IMAGE: 'node:22.22.0'
   NODE_VERSION: '22.22.0'
   PNPM_STORE_PATH: '$CI_PROJECT_DIR/.pnpm-store'
+  SONAR_ENABLED: 'true'
   SONAR_HOST_URL:
     value: 'http://192.168.55.250:32650'
     description: 'SonarQube server URL (can be overridden when running pipeline manually)'
@@ -129,11 +130,15 @@ sonar:
       -Dsonar.projectKey="${SONAR_PROJECT_KEY}"
       -Dsonar.qualitygate.wait=true
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_BRANCH == "develop"
+    - if: '$SONAR_ENABLED != "true"'
+      when: never
+    - if: '$CI_SERVER_HOST == "localhost" || $CI_SERVER_HOST == "127.0.0.1"'
+      when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SONAR_TOKEN'
+    - if: '$CI_COMMIT_BRANCH == "develop" && $SONAR_TOKEN'
       when: manual
       allow_failure: false
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $SONAR_TOKEN'
       when: manual
       allow_failure: false
 
