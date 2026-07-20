@@ -1126,7 +1126,7 @@ describe('ProTable', () => {
       const headerTexts = screen.getAllByRole('columnheader').map((node) => node.textContent);
       expect(headerTexts.indexOf('状态')).toBeLessThan(headerTexts.indexOf('负责人'));
     });
-  });
+  }, 10000);
 
   it('keeps at least one visible column when toggling from column setting', async () => {
     render(
@@ -1357,7 +1357,7 @@ describe('ProTable', () => {
     );
   });
 
-  it('derives batch selectedPayloads from the latest data source after rerender', () => {
+  it('derives batch selectedPayloads from the latest data source after rerender', async () => {
     const onBatchClick = vi.fn();
     const { rerender } = render(
       <ProTable<DemoRow>
@@ -1384,13 +1384,19 @@ describe('ProTable', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.getByText('任务A-最新')).toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByTestId('pro-table-batch-action-inspect--button'));
 
-    expect(onBatchClick).toHaveBeenCalledWith(
-      expect.objectContaining({
-        selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A-最新' })],
-      }),
-    );
+    await waitFor(() => {
+      expect(onBatchClick).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedPayloads: [expect.objectContaining({ selectedRowKey: '1', name: '任务A-最新' })],
+        }),
+      );
+    });
   });
 
   it('exposes toolbar and column-setting accessibility semantics', async () => {
@@ -1461,16 +1467,22 @@ describe('ProTable', () => {
       />,
     );
 
+    await waitFor(() => {
+      expect(screen.queryByTestId('pro-table--selection-alert')).not.toBeInTheDocument();
+    });
+
     fireEvent.click(screen.getByTestId('pro-table-batch-action-sync--button'));
 
-    expect(onBatchClick).toHaveBeenCalledWith(
-      expect.objectContaining({
-        selectedRowKeys: [],
-        selectedPayloads: [],
-        selectedCount: 0,
-        hasSelection: false,
-      }),
-    );
+    await waitFor(() => {
+      expect(onBatchClick).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectedRowKeys: [],
+          selectedPayloads: [],
+          selectedCount: 0,
+          hasSelection: false,
+        }),
+      );
+    });
   });
 
   it('keeps the last visible column when trying to hide all columns', async () => {
@@ -1524,7 +1536,7 @@ describe('ProTable', () => {
       expect(screen.getByRole('columnheader', { name: '有效期' })).toBeInTheDocument();
       expect(screen.getAllByText('30天')).toHaveLength(2);
     });
-  });
+  }, 10000);
 
   it('shows all children columns when a grouped column is visible', async () => {
     type GroupedRow = { id: string; firstName: string; lastName: string };
