@@ -25,7 +25,8 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 当前 [`.gitlab-ci.yml`](../.gitlab-ci.yml) 主要负责：
 
 1. 固定发布环境：统一 `Node 22 + pnpm 10.32.1`（通过 `CI_NODE_IMAGE` 可切换到内部 CI 基础镜像）
-   - 当前 shell runner 模式下，CI 仅执行 `nvm use 22.22.0`，不在 job 内执行在线安装；Node 版本需预装在 runner 机器上。
+   - Docker runner 优先直接使用 `node:22.22.0` 镜像内的 Node。
+   - Shell runner 模式下，CI 回退执行 `nvm use 22.22.0`，不在 job 内执行在线安装；Node 版本需预装在 runner 机器上。
 2. 安装依赖时走 `npm-zjj-group`，通过环境变量显式覆盖 registry，不改写仓库 `.npmrc`
 3. 自动执行发布前门禁：
    - `pnpm gate:static`
