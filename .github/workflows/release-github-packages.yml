@@ -1,0 +1,75 @@
+name: Release GitHub Packages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: release-github-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  packages: write
+  pull-requests: write
+
+jobs:
+  release:
+    name: Release GitHub Packages
+    runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: 22.22.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Resolve GitHub Packages scope
+        run: |
+          scope="${GITHUB_PACKAGES_SCOPE_OVERRIDE:-${GITHUB_REPOSITORY_OWNER}}"
+          repository_url="${GITHUB_PACKAGES_REPOSITORY_URL_OVERRIDE:-${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}}"
+          scope="$(printf '%s' "$scope" | tr '[:upper:]' '[:lower:]')"
+          echo "GITHUB_PACKAGES_SCOPE=$scope" >> "$GITHUB_ENV"
+          echo "GITHUB_PACKAGES_REPOSITORY_URL=$repository_url" >> "$GITHUB_ENV"
+        env:
+          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ vars.GITHUB_PACKAGES_SCOPE }}
+          GITHUB_PACKAGES_REPOSITORY_URL_OVERRIDE: ${{ vars.GITHUB_PACKAGES_REPOSITORY_URL }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@${{ env.GITHUB_PACKAGES_SCOPE }}'
+
+      - name: Install dependencies
+        run: pnpm bootstrap:public
+
+      - name: Create release PR or publish to GitHub Packages
+        id: changesets
+        uses: changesets/action@v2
+        with:
+          publish-script: pnpm release:github
+          commit-message: 'chore(release): version packages'
+          pr-title: 'chore(release): version packages'
+          create-github-releases: false
+          push-git-tags: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_PACKAGES_SCOPE: ${{ env.GITHUB_PACKAGES_SCOPE }}
+          GITHUB_PACKAGES_REPOSITORY_URL: ${{ env.GITHUB_PACKAGES_REPOSITORY_URL }}
+
+      - name: Create custom tags and releases
+        if: ${{ steps.changesets.outputs.published == 'true' }}
+        run: node scripts/create-github-tags-and-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
+          PUBLISHED_PACKAGES_JSON: ${{ steps.changesets.outputs['published-packages'] }}

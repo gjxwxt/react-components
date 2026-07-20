@@ -14,6 +14,7 @@
 2. 发布源：`http://192.168.55.3:8081/repository/npm-zjj/`
 3. GitLab 负责“统一校验 + 受控触发发布”
 4. Nexus 负责“真正托管和分发包”
+5. 外网 GitHub 现支持 GitHub Packages 发布演练，但 `@cvicse/*` 内网正式发布仍以 GitLab + Nexus 为准
 
 ## 2. 角色分工
 
@@ -25,7 +26,7 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 
 1. 固定发布环境：统一 `Node 22 + pnpm 10.32.1`（通过 `CI_NODE_IMAGE` 可切换到内部 CI 基础镜像）
    - 当前 shell runner 模式下，CI 仅执行 `nvm use 22.22.0`，不在 job 内执行在线安装；Node 版本需预装在 runner 机器上。
-2. 安装依赖时走 `npm-zjj-group`
+2. 安装依赖时走 `npm-zjj-group`，通过环境变量显式覆盖 registry，不改写仓库 `.npmrc`
 3. 自动执行发布前门禁：
    - `pnpm gate:static`
    - `pnpm api:check`
@@ -79,6 +80,7 @@ flowchart TD
 开发者本地至少要做这些事情：
 
 1. 安装依赖：`pnpm install`
+   - 外网环境建议改用 `pnpm bootstrap:public`
 2. 提交前静态检查：`pnpm gate:static`
 3. 如果改动影响对外行为或 API，补 changeset：`pnpm changeset`
 4. 发布前完整检查：`pnpm release:check`

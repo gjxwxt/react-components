@@ -35,8 +35,12 @@ function isNonReleaseChange(filePath) {
   return (
     normalized === 'README.md' ||
     normalized === '.gitlab-ci.yml' ||
+    normalized === 'package.json' ||
+    normalized === 'pnpm-lock.yaml' ||
+    normalized === 'pnpm-workspace.yaml' ||
     normalized.startsWith('docs/') ||
     normalized.startsWith('.github/') ||
+    normalized.startsWith('scripts/') ||
     normalized.startsWith('test-results/') ||
     normalized.includes('/__tests__/') ||
     normalized.endsWith('.test.ts') ||

@@ -1,5 +1,13 @@
 # @cvicse/react-components
 
+## 0.3.1
+
+### Patch Changes
+
+- 修复 `SideBar` 在进入子菜单页面时父级菜单不会自动展开的问题。
+
+  这次修复会让受控高亮路径与默认展开状态保持一致，减少业务接入时额外手工同步 `openKeys` 的成本。
+
 ## 0.3.0
 
 ### Minor Changes
