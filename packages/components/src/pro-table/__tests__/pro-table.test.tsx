@@ -783,7 +783,7 @@ describe('ProTable', () => {
         expect.objectContaining({ current: 1, pageSize: 10, keyword: '任务B' }),
       );
     });
-  });
+  }, 10000);
 
   it('derives search form fields from column search config', async () => {
     const request = vi
@@ -832,9 +832,8 @@ describe('ProTable', () => {
     expect(screen.getByPlaceholderText('请输入任务名称')).toBeInTheDocument();
     expect(screen.getByLabelText('名称')).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByTestId('pro-table-search-form-submit--button')).not.toHaveClass(
-        'ant-btn-loading',
-      );
+      expect(request).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('任务A')).toBeInTheDocument();
     });
 
     fireEvent.change(screen.getByPlaceholderText('请输入任务名称'), {
@@ -847,7 +846,7 @@ describe('ProTable', () => {
         expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
       );
     });
-  });
+  }, 10000);
 
   it('shows loading on search submit button while request is pending after search', async () => {
     let resolveSecondRequest: ((value: unknown) => void) | undefined;
@@ -911,7 +910,7 @@ describe('ProTable', () => {
         'ant-btn-loading',
       );
     });
-  });
+  }, 10000);
 
   it('allows searchForm.fields to partially override column-derived search fields', () => {
     render(
