@@ -147,7 +147,7 @@
 
 1. 基于 Changesets 自动创建版本 PR
 2. `changesets/action` 不再直接 publish；正式 publish 由仓库脚本执行
-3. 只有当前 push 含真实版本号变更时，才会发布到 GitHub Packages
+3. 当前 push 含真实版本号变更时会正常发布；如果历史 release commit 已经落到 `main`，但当次发包或打 tag 失败，工作流也会按缺失 canonical tag 的版本自动补发
 4. 自动创建 GitHub tag / Release
 5. 默认按 GitHub owner scope 重写外网包名
 6. 如果发布到其它 GitHub 组织 scope，需要额外配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
