@@ -36,7 +36,8 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
    - `pnpm --filter @cvicse/react-components smoke:consumer`
 4. 在 `release` job 中切换到 `npm-zjj`
 5. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
-6. 仅允许默认分支手工触发 `release` job，避免误发
+6. 通过 `GITLAB_RELEASE_TOKEN` 回推 release commit、tag 和 GitLab Release
+7. 仅允许默认分支手工触发 `release` job，避免误发
 
 ### 2.2 Nexus 负责什么
 
@@ -66,10 +67,12 @@ flowchart TD
     G --> H["CI 执行 release:check / release:version"]
     H --> I["CI 切换发布源到 npm-zjj"]
     I --> J["Changesets 发布到 Nexus hosted"]
-    J --> K["业务项目从 npm-zjj-group 安装"]
-    K --> L{"安装 / 运行验证通过?"}
-    L -- "否" --> M["回滚包版本或修复后重新发布"]
-    L -- "是" --> N["发布完成"]
+    J --> K["CI 回推 release commit 与 tag"]
+    K --> L["CI 创建 GitLab Release"]
+    L --> M["业务项目从 npm-zjj-group 安装"]
+    M --> N{"安装 / 运行验证通过?"}
+    N -- "否" --> O["回滚包版本或修复后重新发布"]
+    N -- "是" --> P["发布完成"]
 ```
 
 ## 4. 日常操作手册
@@ -116,6 +119,8 @@ pnpm pack:all
 4. 等待 `release` job 执行：
    - 安装阶段走 `npm-zjj-group`
    - 发布阶段走 `npm-zjj`
+   - 发布成功后自动回推 release commit
+   - 自动创建 tag 与 GitLab Release
 5. 到 Nexus 检查 `@cvicse/*` 新版本是否出现
 
 ### 4.4 业务验证阶段

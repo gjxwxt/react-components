@@ -120,10 +120,24 @@
 
 职责：
 
-1. 外网 `push / pull_request` 基础门禁
-2. 覆盖 `lint / typecheck / test / build / storybook / smoke`
+1. 外网 `pull_request` 和 `push main` 基础门禁
+2. 覆盖 `lint / typecheck / test / api:check / build / storybook / smoke`
 3. 普通 PR 保留 `changeset:check`
 4. 外网基础门禁入口，不负责正式发包
+
+### 4.3 GitLab release 闭环脚本
+
+当前 GitLab `release` job 依赖以下脚本：
+
+1. `node ./scripts/write-ci-npmrc.mjs <install|publish> <output-path> [public|internal]`
+   - 为当前 job 生成临时 npmrc
+   - 凭据只写到 job 工作目录，不再写 runner 用户 `~/.npmrc`
+2. `node ./scripts/resolve-release-plan.mjs --output <path>`
+   - 在 `pnpm release:version` 之后生成本次发版计划
+   - 明确受影响包、版本变化和 tag 名称
+3. `node ./scripts/finalize-gitlab-release.mjs --plan-file <path>`
+   - 在 `pnpm release:publish` 成功后执行
+   - 自动提交 release commit、推送分支与 tag、创建或更新 GitLab Release
 
 ### 4.2 `release-github-packages.yml`
 
