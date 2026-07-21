@@ -177,3 +177,7 @@
    - `TEMPLATE_REPO_NAME`
    - `TEMPLATE_REPO_BRANCH`
    - `PACKAGES_SCOPE`
+
+补充阅读：
+
+1. 如果需要结合 GitHub Actions 页面理解整条触发链路，参考 [《GitHub Actions 发布流水线说明》](./GitHub-Actions-发布流水线说明.md)

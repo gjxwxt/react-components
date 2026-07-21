@@ -69,6 +69,9 @@ export const DefaultEmptyIllustration: React_2.ForwardRefExoticComponent<Pick<De
 export type DefaultEmptyIllustrationProps = React_2.SVGProps<SVGSVGElement>;
 
 // @public (undocumented)
+export type DependencyStateResolver = boolean | Record<string, boolean> | ((sourceValue: unknown, values: Record<string, unknown>) => boolean);
+
+// @public (undocumented)
 export const DynamicForm: React_2.ForwardRefExoticComponent<DynamicFormProps & React_2.RefAttributes<DynamicFormRef>>;
 
 // @public (undocumented)
@@ -1230,6 +1233,16 @@ export interface SearchFormActionMeta {
 export type SearchFormComponentRegistry = Record<string, React_2.ComponentType<Record<string, unknown>>>;
 
 // @public (undocumented)
+export interface SearchFormDependency {
+    disabled?: DependencyStateResolver;
+    hidden?: DependencyStateResolver;
+    optionsMap?: Record<string, SelectProps['options']>;
+    resetOnSourceChange?: boolean;
+    source: string;
+    target: string;
+}
+
+// @public (undocumented)
 export type SearchFormField = {
     name: string;
     label: string;
@@ -1277,6 +1290,7 @@ export interface SearchFormProps extends Omit<FormProps, 'onFinish' | 'onReset' 
     componentRegistry?: SearchFormComponentRegistry;
     dataTestid?: string;
     defaultCollapsed?: boolean;
+    dependencies?: SearchFormDependency[];
     expandText?: React_2.ReactNode;
     fieldMaxWidth?: number | string;
     fieldMinWidth?: number | string;
@@ -1417,7 +1431,7 @@ export const zhCN: ProComponentsLocale;
 
 // Warnings were encountered during analysis:
 //
-// dist/search-form/search-form.d.ts:13:5 - (ae-forgotten-export) The symbol "SearchFormFieldType" needs to be exported by the entry point index.d.ts
+// dist/search-form/search-form.d.ts:28:5 - (ae-forgotten-export) The symbol "SearchFormFieldType" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

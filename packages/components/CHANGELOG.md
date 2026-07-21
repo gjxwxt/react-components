@@ -1,5 +1,11 @@
 # @cvicse/react-components
 
+## 0.4.0
+
+### Minor Changes
+
+- 为 `SearchForm` 增加 `dependencies` 联动能力，支持 `optionsMap`、`hidden`、`disabled` 与 `resetOnSourceChange`，并补齐 `ref.setValues` 的依赖清空行为。同时治理 `ProTable` 列设置测试超时问题，补充列设置挂载点说明，以及 SearchForm / ProTable 的联动 Storybook 示例。
+
 ## 0.3.3
 
 ### Patch Changes
