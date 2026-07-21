@@ -73,6 +73,7 @@
 4. GitHub Packages 发布由 `release-github-packages.yml` 驱动，自动创建 changeset 版本 PR，并在 release commit 落到 `main` 后按仓库自定义规则创建 tag / release / package。
 5. GitHub 工作流中 `changesets/action` 只负责 release PR，不再直接 publish。
 6. 正式 publish、tag、GitHub Release 统一由仓库脚本接管，避免 scope 改写后的包名与 `changesets/action` 内建 publish/tag 逻辑冲突。
+7. 如果某次 release commit 已经合入 `main`，但当次 publish 或打 tag 失败，后续 `push main` 或 `workflow_dispatch` 会按“当前版本缺失 canonical tag”自动进入补发逻辑，而不是永久 no-op。
 
 ## 5. 范围说明
 
