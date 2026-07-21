@@ -528,7 +528,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     const disabled =
       dependencyDisabled !== undefined
         ? dependencyDisabled
-        : (componentProps?.disabled as boolean | undefined);
+        : componentProps?.disabled !== undefined
+          ? (componentProps.disabled as boolean)
+          : (restConfig.disabled as boolean | undefined);
 
     if (render) return render({ field, values, form });
 

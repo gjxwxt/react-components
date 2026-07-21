@@ -643,11 +643,7 @@ export const 字段转换与空值过滤: Story = {
     { type: 'text', name: 'emptyField', label: '留空字段', placeholder: '不输入内容' },
   ]}
   onSearch={(values) => {
-    // values 中：
-    // 1. keyword 会被 trim
-    // 2. emptyField 如果为空会被移除 (stripEmptyValues=true)
-    console.log('查询结果:', values);
-    alert('查询结果 (请通过控制台查看详情): ' + JSON.stringify(values));
+    console.log('SearchForm 触发查询:', values);
   }}
 />`,
       },
@@ -676,7 +672,6 @@ export const 字段转换与空值过滤: Story = {
       ]}
       onSearch={(values) => {
         console.log('查询结果:', values);
-        alert('查询结果 (请查看控制台输出): ' + JSON.stringify(values));
       }}
     />
   ),
@@ -918,7 +913,6 @@ export const 表单项联动: Story = {
       ]}
       onSearch={(values) => {
         console.log('查询结果:', values);
-        alert('查询结果 (请查看控制台输出): ' + JSON.stringify(values));
       }}
     />
   ),

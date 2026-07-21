@@ -785,6 +785,19 @@ describe('SearchForm', () => {
     });
   });
 
+  it('respects field.disabled without dependencies', () => {
+    render(
+      <SearchForm
+        fields={[
+          { type: 'text', name: 'enabledField', label: 'Enabled Field' },
+          { type: 'text', name: 'disabledField', label: 'Disabled Field', disabled: true },
+        ]}
+      />,
+    );
+    expect(screen.getByLabelText('Enabled Field')).not.toBeDisabled();
+    expect(screen.getByLabelText('Disabled Field')).toBeDisabled();
+  });
+
   describe('dependencies', () => {
     it('updates optionsMap based on source value', async () => {
       render(
