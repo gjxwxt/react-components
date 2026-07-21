@@ -3027,7 +3027,7 @@ export const 尺寸预设AdaptiveRem: Story = {
 const advancedSearchLinkedCode = `
 import React from 'react';
 import { Tag, Space } from 'antd';
-import { ProTable, type ProColumns } from '@cvicse/react-components';
+import { ProTable, type ProTableColumn } from '@cvicse/react-components';
 
 interface CloudResource {
   id: string;
@@ -3046,7 +3046,7 @@ const mockData: CloudResource[] = [
   { id: '4', name: 'Analytics DB', cloudProvider: 'tencent', resourceType: 'db', dbType: 'tdsql', status: 'running' },
 ];
 
-const cloudResourceColumns: ProColumns<CloudResource>[] = [
+const cloudResourceColumns: ProTableColumn<CloudResource>[] = [
   {
     title: '资源名称',
     dataIndex: 'name',
