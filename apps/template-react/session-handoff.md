@@ -22,9 +22,10 @@
 - [x] 重写 `README.md`，使其与当前目录结构、验证链路和接入策略保持一致。
 - [x] 侧栏 header 改为独立壳层 logo 配置，登录页继续保留原有 `cvicse-logo`，并接入 `inforsuiteag_dashboard` 的侧栏 logo 资源与对应尺寸。
 - [x] 新增 `scripts/template/export-template-repo.mjs` 与 `scripts/template/sync-template-repo.mjs`，把模板从 monorepo 导出为独立仓库形态，并支持 dry-run 同步到 `gjxwxt/template-react-starter`。
-- [x] 更新根目录 `package.json`、`verify.yml`、`sync-template-repo.yml`、发布文档和模板同步文档，把模板导出 dry-run 和 `push main` 自动同步正式接入 GitHub 流程。
+- [x] 更新根目录 `package.json`、`verify.yml`、`release-github-packages.yml`、发布文档和模板同步文档，把模板导出 dry-run 和 `push main` 自动同步正式接入 GitHub 流程。
 - [x] 在 GitHub 创建独立模板仓库 `gjxwxt/template-react-starter`，并在源仓库配置 `TEMPLATE_REPO_OWNER`、`TEMPLATE_REPO_NAME`、`TEMPLATE_REPO_BRANCH`、`PACKAGES_SCOPE` 和 `TEMPLATE_REPO_SYNC_SSH_KEY`。
 - [x] 将模板目录命令统一为本地执行口径，补齐 `apps/template-react/eslint.config.mjs`，并清理未使用的直连 workspace 依赖。
+- [x] 将 GitHub 外网链路改为严格串行：`Verify(push main)` 成功后才触发 release workflow，模板同步收编为 release workflow 的下游 job，不再与 publish 并行。
 
 ## Verification Evidence
 
@@ -63,12 +64,14 @@
 - 发布阶段必须按文档定义的 feature 顺序推进，不允许跳阶段
 - 模板独立仓库继续采用“源仓库单向同步”模式，不允许在模板仓库长期双向开发
 - GitHub 仓库变量不能以 `GITHUB_` 开头，因此外网 scope / repository URL 变量统一采用 `PACKAGES_SCOPE`、`PACKAGES_REPOSITORY_URL`
+- 外网 workflow 现在采用严格链路：`PR -> Verify -> merge main -> Verify(push main) -> Release -> Template Sync`
 
 ## Blockers / Risks
 
 - 当前只是把发布计划固化到文档和状态文件，但已经开始逐项实现
 - `release-quality-gate` 已完整落地：已将 Playwright 作为 devDependency 安装，并修正了内网 registry 导致的拉取失败问题。同时修正了 Smoke Test 中的文案断言和页签 DOM 强耦合问题，本地执行已通过。
 - 独立模板仓库的本地安装验收仍未闭环：当前本机 `gh auth token` 缺少 `read:packages`，对私有 GitHub Packages 会返回 403，需使用具备该权限的 token 再完成一次消费侧安装验证。
+- 当前 GitHub 私有仓库在本账号/套餐下无法调用 branch protection API，无法直接从脚本侧确认 required checks 是否已强制开启；这部分需要在 GitHub 页面或升级套餐后确认。
 
 ## Next Session Startup
 

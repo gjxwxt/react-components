@@ -24,9 +24,10 @@
 - [x] 已完成第四批共享组件收口：反馈组件迁到 `src/components/feedback`，`ProtectedRoute` 迁回 `src/app/router`
 - [x] 已重写 `README.md`，同步当前结构、启动方式、接入方式和已知边界
 - [x] 已将侧栏 header logo 从登录 logo 中拆分，改为独立壳层 branding 配置，并替换为 `inforsuiteag_dashboard` 的侧栏图标资源
-- [x] 已在源仓库补齐模板独立仓库导出与同步底座：`scripts/template/export-template-repo.mjs`、`scripts/template/sync-template-repo.mjs`、`sync-template-repo.yml`
+- [x] 已在源仓库补齐模板独立仓库导出与同步底座：`scripts/template/export-template-repo.mjs`、`scripts/template/sync-template-repo.mjs`、`release-github-packages.yml` 内的下游同步 job
 - [x] 已在 GitHub 创建独立模板仓库 `gjxwxt/template-react-starter`，并配置源仓库变量与 deploy key 自动同步链路
 - [x] 已把模板目录命令改为本地执行口径，并补齐模板本地 `eslint.config.mjs`，避免独立仓库继续依赖 monorepo 根配置
+- [x] 已将外网链路改成严格串行：`PR -> Verify -> merge main -> Verify(push main) -> Release -> Template Sync`
 
 ## What's In Progress
 
@@ -34,7 +35,7 @@
   - Details: 沉淀登录、壳层上下文、服务端菜单树和错误码适配的真实后端接入样例
   - Blockers: 无
 - [ ] `release-publishing-ready` 的剩余收口
-  - Details: 模板 tag / release 自动化、独立仓库消费侧 `read:packages` 权限验证仍未完成
+  - Details: 模板 tag / release 自动化、`main` 分支 required checks 策略确认、独立仓库消费侧 `read:packages` 权限验证仍未完成
   - Blockers: 当前本机 `gh auth token` 不含 `read:packages`，无法完成 GitHub Packages 私有包安装验收
 
 ## What's Next
@@ -79,4 +80,4 @@
 - 如果任务和路由、壳层、会话有关，优先看 `src/app/router/*`、`src/app/session/*`、`src/app/navigation/*`
 - 如果任务和壳层、权限、菜单有关，先读 `docs/ROUTING_AND_PERMISSIONS.md`
 - 如果任务和收口、接入、发布有关，先读 `docs/RELEASE_PLAN.md`
-- 如果任务和模板独立仓库同步有关，先读 `docs/TEMPLATE_REPO_SYNC.md`、根目录 `scripts/template/*` 和 `.github/workflows/sync-template-repo.yml`
+- 如果任务和模板独立仓库同步有关，先读 `docs/TEMPLATE_REPO_SYNC.md`、根目录 `scripts/template/*` 和 `.github/workflows/release-github-packages.yml`

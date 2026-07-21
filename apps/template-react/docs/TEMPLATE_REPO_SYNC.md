@@ -243,10 +243,10 @@ apps/template-react/
 1. `verify.yml`
    - 执行模板自身 `lint / typecheck / build / smoke`
    - 额外执行模板导出 dry-run
-2. `sync-template-repo.yml`
-   - 只在 `push main` 或手工触发时执行
-   - 导出模板 staging
-   - 推送到 `gjxwxt/template-react-starter`
+2. `release-github-packages.yml`
+   - 只在 `Verify` 针对 `push main` 成功后，或手工触发时进入 release 链路
+   - 如存在未消费 changeset，则只创建或更新 release PR
+   - 如当前 commit 已进入正式发布阶段，则先完成 publish / tag / release，再执行模板同步 job
 
 ## 推荐流水线分层
 
@@ -266,6 +266,7 @@ apps/template-react/
 
 1. 这一步不负责同步模板仓库
 2. 只负责证明 template 可交付
+3. `push main` 的 Verify 成功结果，是后续 release 和 template sync 的唯一自动入口
 
 ### 阶段 2：源仓库 Release
 
@@ -408,6 +409,7 @@ Release note 中建议固定写明：
 3. 自动打模板 tag / release
 
 当前外网已经先把“自动导出 + 自动同步仓库”这两步落地，模板 tag / release 仍然保留为下一阶段增强项。
+同时外网链路已改为严格顺序：`PR -> Verify -> merge main -> Verify(push main) -> Release -> Template Sync`。
 
 ### 第四步
 

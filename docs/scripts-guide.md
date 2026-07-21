@@ -127,6 +127,7 @@
 3. 普通 PR 保留 `changeset:check`
 4. 外网基础门禁入口，不负责正式发包
 5. 额外执行模板导出 dry-run，保证 `apps/template-react` 可以整理成独立仓库形态
+6. `push main` 成功后的 Verify run 同时作为外网 release 链路的唯一上游入口
 
 ### 4.3 GitLab release 闭环脚本
 
@@ -149,22 +150,22 @@
 职责：
 
 1. 基于 Changesets 自动创建版本 PR
-2. `changesets/action` 不再直接 publish；正式 publish 由仓库脚本执行
-3. 当前 push 含真实版本号变更时会正常发布；如果历史 release commit 已经落到 `main`，但当次发包或打 tag 失败，工作流也会按缺失 canonical tag 的版本自动补发
-4. 自动创建 GitHub tag / Release
-5. 默认按 GitHub owner scope 重写外网包名
-6. 如果发布到其它 GitHub 组织 scope，需要额外配置 `PACKAGES_SCOPE`、`PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
-7. tag 规则固定为：
-   - `react-components` -> `vX.Y.Z`
-   - 其他发布包 -> `{pkg}-vX.Y.Z`
+2. 只在 `Verify` 针对 `push main` 成功后，或手工触发时进入正式 release 链路
+3. 如果当前 `main` commit 仍带未消费 changeset，则只创建或更新 release PR，不做 publish
+4. `changesets/action` 不再直接 publish；正式 publish 由仓库脚本执行
+5. 当前 push 含真实版本号变更时会正常发布；如果历史 release commit 已经落到 `main`，但当次发包或打 tag 失败，工作流也会按缺失 canonical tag 的版本自动补发
+6. 发布完成后，同一 workflow 内的下游 job 才会同步模板仓库，避免和 release 并行
+7. 自动创建 GitHub tag / Release
+8. 默认按 GitHub owner scope 重写外网包名
+9. 如果发布到其它 GitHub 组织 scope，需要额外配置 `PACKAGES_SCOPE`、`PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
+10. tag 规则固定为：
 
-### 4.4 `sync-template-repo.yml`
+- `react-components` -> `vX.Y.Z`
+- 其他发布包 -> `{pkg}-vX.Y.Z`
 
-路径：`.github/workflows/sync-template-repo.yml`
+下游模板同步职责：
 
-职责：
-
-1. 当 `main` 上存在模板源码、模板导出脚本或模板依赖版本变更时，自动导出 `apps/template-react`
+1. 当 `main` 上存在模板源码、模板导出脚本或模板依赖版本变更时，release workflow 的第二个 job 才会导出 `apps/template-react`
 2. 将模板的 workspace 依赖改写为 GitHub Packages 真实依赖版本
 3. 通过 deploy key 推送到独立模板仓库 `gjxwxt/template-react-starter`
 
