@@ -83,7 +83,9 @@ for (const entry of plan) {
     continue;
   }
 
-  console.log(`[release:plan] ${entry.internalName}: unreleased ${entry.version} (${entry.tagName})`);
+  console.log(
+    `[release:plan] ${entry.internalName}: unreleased ${entry.version} (${entry.tagName})`,
+  );
 }
 
 console.log(`[release:plan] source: ${source}`);

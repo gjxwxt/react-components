@@ -1,13 +1,15 @@
 name: Release GitHub Packages
 
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows:
+      - Verify
+    types:
+      - completed
   workflow_dispatch:
 
 concurrency:
-  group: release-github-packages-${{ github.ref }}
+  group: release-github-packages-${{ github.event.workflow_run.head_branch || github.ref_name || github.run_id }}
   cancel-in-progress: false
 
 permissions:
@@ -18,14 +20,39 @@ permissions:
 jobs:
   release:
     name: Release GitHub Packages
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'main'
+      )
     runs-on: ubuntu-latest
+    outputs:
+      source_sha: ${{ steps.context.outputs.source_sha }}
+      template_repo_slug: ${{ steps.template_settings.outputs.template_repo_slug }}
+      template_repo_branch: ${{ steps.template_settings.outputs.template_repo_branch }}
+      template_packages_scope: ${{ steps.template_settings.outputs.template_packages_scope }}
+      sync_ready: ${{ steps.release_gate.outputs.sync_ready }}
     env:
       NODE_VERSION: 22.22.0
     steps:
+      - name: Resolve workflow context
+        id: context
+        run: |
+          source_sha="${WORKFLOW_RUN_SHA:-$GITHUB_SHA}"
+          source_branch="${WORKFLOW_RUN_BRANCH:-$GITHUB_REF_NAME}"
+          echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
+          echo "source_branch=$source_branch" >> "$GITHUB_OUTPUT"
+        env:
+          WORKFLOW_RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+
       - name: Checkout
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          ref: ${{ steps.context.outputs.source_sha }}
 
       - name: Resolve GitHub Packages scope
         run: |
@@ -35,8 +62,43 @@ jobs:
           echo "GITHUB_PACKAGES_SCOPE=$scope" >> "$GITHUB_ENV"
           echo "GITHUB_PACKAGES_REPOSITORY_URL=$repository_url" >> "$GITHUB_ENV"
         env:
-          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ vars.GITHUB_PACKAGES_SCOPE }}
-          GITHUB_PACKAGES_REPOSITORY_URL_OVERRIDE: ${{ vars.GITHUB_PACKAGES_REPOSITORY_URL }}
+          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ vars.PACKAGES_SCOPE }}
+          GITHUB_PACKAGES_REPOSITORY_URL_OVERRIDE: ${{ vars.PACKAGES_REPOSITORY_URL }}
+
+      - name: Resolve template repo settings
+        id: template_settings
+        run: |
+          template_owner="${TEMPLATE_REPO_OWNER_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_name="${TEMPLATE_REPO_NAME_OVERRIDE:-template-react-starter}"
+          template_branch="${TEMPLATE_REPO_BRANCH_OVERRIDE:-main}"
+          packages_scope="${GITHUB_PACKAGES_SCOPE_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_owner="$(printf '%s' "$template_owner" | tr '[:upper:]' '[:lower:]')"
+          packages_scope="$(printf '%s' "$packages_scope" | tr '[:upper:]' '[:lower:]')"
+          echo "template_repo_slug=${template_owner}/${template_name}" >> "$GITHUB_OUTPUT"
+          echo "template_repo_branch=$template_branch" >> "$GITHUB_OUTPUT"
+          echo "template_packages_scope=$packages_scope" >> "$GITHUB_OUTPUT"
+        env:
+          TEMPLATE_REPO_OWNER_OVERRIDE: ${{ vars.TEMPLATE_REPO_OWNER }}
+          TEMPLATE_REPO_NAME_OVERRIDE: ${{ vars.TEMPLATE_REPO_NAME }}
+          TEMPLATE_REPO_BRANCH_OVERRIDE: ${{ vars.TEMPLATE_REPO_BRANCH }}
+          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ vars.PACKAGES_SCOPE }}
+
+      - name: Detect template sync inputs
+        id: template_changes
+        run: |
+          if git rev-parse HEAD^ >/dev/null 2>&1; then
+            changed_files="$(git diff --name-only HEAD^ HEAD)"
+          else
+            changed_files="$(git ls-tree --name-only -r HEAD)"
+          fi
+
+          printf '%s\n' "$changed_files"
+
+          if printf '%s\n' "$changed_files" | grep -Eq '^(apps/template-react/|scripts/template/|packages/components/package.json|packages/style-base/package.json|packages/icons/package.json|packages/config-react/package.json|package.json|\.github/workflows/release-github-packages\.yml|\.github/workflows/verify\.yml)$'; then
+            echo "template_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "template_changed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -87,3 +149,83 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_PACKAGES_SCOPE: ${{ env.GITHUB_PACKAGES_SCOPE }}
+
+      - name: Decide whether template sync should run
+        id: release_gate
+        run: |
+          has_changesets="${HAS_CHANGESETS:-false}"
+          has_plan="${HAS_PLAN:-false}"
+          template_changed="${TEMPLATE_CHANGED:-false}"
+
+          sync_ready=false
+          reason='nothing to sync'
+
+          if [ "$has_changesets" = 'true' ]; then
+            reason='release PR created or updated; wait for versioned commit on main'
+          elif [ "$has_plan" = 'true' ]; then
+            sync_ready=true
+            reason='package release finished; template should follow published versions'
+          elif [ "$template_changed" = 'true' ]; then
+            sync_ready=true
+            reason='template sources changed without package release'
+          fi
+
+          echo "sync_ready=$sync_ready" >> "$GITHUB_OUTPUT"
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+          echo "[release] sync_ready=$sync_ready reason=$reason"
+        env:
+          HAS_CHANGESETS: ${{ steps.changesets.outputs.hasChangesets }}
+          HAS_PLAN: ${{ steps.release_plan.outputs.has_plan }}
+          TEMPLATE_CHANGED: ${{ steps.template_changes.outputs.template_changed }}
+
+  sync-template-repo:
+    name: Sync Template Repo
+    needs: release
+    if: ${{ needs.release.outputs.sync_ready == 'true' && secrets.TEMPLATE_REPO_SYNC_SSH_KEY != '' }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: 22.22.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.release.outputs.source_sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Export template repo
+        run: |
+          node scripts/template/export-template-repo.mjs \
+            --target github \
+            --output .template-export \
+            --repository "${TEMPLATE_REPO_SLUG}" \
+            --scope "${TEMPLATE_PACKAGES_SCOPE}"
+        env:
+          TEMPLATE_REPO_SLUG: ${{ needs.release.outputs.template_repo_slug }}
+          TEMPLATE_PACKAGES_SCOPE: ${{ needs.release.outputs.template_packages_scope }}
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$TEMPLATE_REPO_SYNC_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+        env:
+          TEMPLATE_REPO_SYNC_SSH_KEY: ${{ secrets.TEMPLATE_REPO_SYNC_SSH_KEY }}
+
+      - name: Sync template repository
+        run: |
+          node scripts/template/sync-template-repo.mjs \
+            --source .template-export \
+            --repo-url "git@github.com:${TEMPLATE_REPO_SLUG}.git" \
+            --branch "${TEMPLATE_REPO_BRANCH}" \
+            --commit-message "chore(template): sync from ${GITHUB_REPOSITORY}@${SOURCE_SHA}"
+        env:
+          SOURCE_SHA: ${{ needs.release.outputs.source_sha }}
+          TEMPLATE_REPO_SLUG: ${{ needs.release.outputs.template_repo_slug }}
+          TEMPLATE_REPO_BRANCH: ${{ needs.release.outputs.template_repo_branch }}

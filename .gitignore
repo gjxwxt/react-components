@@ -11,6 +11,7 @@ storybook-static/
 coverage/
 test-results/
 apps/demo-react/test-results/
+apps/template-react/test-results/
 
 # Caches
 .cache/
@@ -37,7 +38,11 @@ pnpm-debug.log*
 # Temp files
 tmp/
 temp/
+work/
+.template-export/
+.template-sync/
 packages/components/temp/
+apps/template-react/work/
 *.tmp
 *.swp
 *.swo

@@ -68,12 +68,13 @@
 当前约定：
 
 1. 外网工作流使用 GitHub owner 作为默认 scope，例如 `gjxwxt/react-components` 仓库默认发布为 `@gjxwxt/*`。
-2. 如果要固定成其它 scope，需要同时配置仓库变量 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`，并提供有对应权限的 `GITHUB_PACKAGES_TOKEN`。
+2. 如果要固定成其它 scope，需要同时配置仓库变量 `PACKAGES_SCOPE`、`PACKAGES_REPOSITORY_URL`，并提供有对应权限的 `GITHUB_PACKAGES_TOKEN`。
 3. 源码仓库内仍然保留 `@cvicse/*` 包名；外网发布时通过临时 staging 工作区做 scope 重写，不改源码。
 4. GitHub Packages 发布由 `release-github-packages.yml` 驱动，自动创建 changeset 版本 PR，并在 release commit 落到 `main` 后按仓库自定义规则创建 tag / release / package。
 5. GitHub 工作流中 `changesets/action` 只负责 release PR，不再直接 publish。
 6. 正式 publish、tag、GitHub Release 统一由仓库脚本接管，避免 scope 改写后的包名与 `changesets/action` 内建 publish/tag 逻辑冲突。
 7. 如果某次 release commit 已经合入 `main`，但当次 publish 或打 tag 失败，后续 `push main` 或 `workflow_dispatch` 会按“当前版本缺失 canonical tag”自动进入补发逻辑，而不是永久 no-op。
+8. `apps/template-react` 不直接对业务方暴露 monorepo；模板交付会通过 `release-github-packages.yml` 内的下游同步 job 单向同步到独立模板仓库 `gjxwxt/template-react-starter`。
 
 ## 5. 范围说明
 
@@ -204,6 +205,8 @@
 2. GitHub 承担外网协作、镜像展示、verify 和 GitHub Packages 发布
 3. release 过程拆成“准备版本”和“正式发布”两段，而不是在一个 job 内把版本、tag、publish 全做完
 4. changeset 仍然是版本意图的唯一来源，禁止绕开 changeset 直接改版本号
+5. 模板独立仓库只承担业务交付入口，由源仓库自动同步，禁止长期双向开发
+6. GitHub 外网链路必须遵守 `PR -> Verify -> merge main -> Verify(push main) -> Release -> Template Sync` 的顺序，不允许 release 和 template sync 在 verify 之前启动
 
 ### 10.3 推荐流水线分层
 
@@ -228,6 +231,7 @@
 
 1. 这条线只负责证明“代码可发”，不做版本提升、不做 tag、不做 publish
 2. 当前仓库的 `verify` job 已基本覆盖这条职责
+3. `push main` 的 Verify 成功结果，是外网 release workflow 的唯一自动触发条件
 
 #### 10.3.2 Release Prepare Lane
 
@@ -274,6 +278,7 @@
 4. 创建 git tag
 5. 创建 GitLab Release
 6. 输出发布批次清单和可追溯产物
+7. 若模板需要同步，必须等当前发布 job 成功后，才能进入模板同步 job
 
 关键约束：
 
@@ -361,12 +366,14 @@ release note 不应手写起草，应由流水线自动生成基础内容，再�
 3. 外网 verify
 4. GitHub Packages 发包
 5. GitHub tag / Release 创建
+6. 模板独立仓库同步
 
 强约束：
 
 1. 内网 stable 发布不要由 GitHub Actions 触发
 2. 同一条版本线不要让 GitLab 和 GitHub 同时各自生成一套 tag
 3. GitHub 发布线默认使用 GitHub owner 对应 scope，不直接代表内网同名 `@cvicse/*` 包
+4. 模板仓库同步不能与 GitHub Packages publish 并行跑，必须挂在同一 release workflow 的下游 job 上
 
 ### 10.7 推荐权限与凭据模型
 

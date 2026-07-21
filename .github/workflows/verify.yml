@@ -55,6 +55,29 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Resolve template repo settings
+        run: |
+          template_owner="${TEMPLATE_REPO_OWNER_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_name="${TEMPLATE_REPO_NAME_OVERRIDE:-template-react-starter}"
+          packages_scope="${GITHUB_PACKAGES_SCOPE_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_owner="$(printf '%s' "$template_owner" | tr '[:upper:]' '[:lower:]')"
+          packages_scope="$(printf '%s' "$packages_scope" | tr '[:upper:]' '[:lower:]')"
+          echo "TEMPLATE_REPO_SLUG=${template_owner}/${template_name}" >> "$GITHUB_ENV"
+          echo "TEMPLATE_PACKAGES_SCOPE=${packages_scope}" >> "$GITHUB_ENV"
+        env:
+          TEMPLATE_REPO_OWNER_OVERRIDE: ${{ vars.TEMPLATE_REPO_OWNER }}
+          TEMPLATE_REPO_NAME_OVERRIDE: ${{ vars.TEMPLATE_REPO_NAME }}
+          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ vars.PACKAGES_SCOPE }}
+
+      - name: Template export dry-run
+        run: |
+          node scripts/template/export-template-repo.mjs \
+            --target github \
+            --output .template-export \
+            --repository "$TEMPLATE_REPO_SLUG" \
+            --scope "$TEMPLATE_PACKAGES_SCOPE" \
+            --dry-run
+
       - name: Storybook build
         run: pnpm storybook:build
 

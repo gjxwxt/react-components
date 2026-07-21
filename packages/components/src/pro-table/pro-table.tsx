@@ -1893,6 +1893,8 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                   onOpenChange={setColumnSettingOpen}
                   trigger={['click']}
                   popupRender={() => settingOverlay}
+                  destroyOnHidden
+                  getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
                 >
                   <ProButton
                     icon={<SettingOutlined />}

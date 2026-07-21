@@ -1,6 +1,24 @@
 {
   "name": "@cvicse/react-components",
   "version": "0.3.2",
+  "description": "Enterprise React components for admin consoles, starter templates, and internal product shells.",
+  "keywords": [
+    "react",
+    "antd",
+    "enterprise",
+    "admin",
+    "component-library",
+    "design-system"
+  ],
+  "homepage": "https://github.com/gjxwxt/react-components#readme",
+  "bugs": {
+    "url": "https://github.com/gjxwxt/react-components/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gjxwxt/react-components.git",
+    "directory": "packages/components"
+  },
   "type": "module",
   "main": "dist-cjs/index.js",
   "module": "dist/index.js",
