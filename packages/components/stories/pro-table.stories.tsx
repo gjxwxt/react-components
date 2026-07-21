@@ -3024,3 +3024,337 @@ export const 尺寸预设AdaptiveRem: Story = {
     },
   },
 };
+const advancedSearchLinkedCode = `
+import React from 'react';
+import { Tag, Space } from 'antd';
+import { ProTable, type ProColumns } from '@cvicse/react-components';
+
+interface CloudResource {
+  id: string;
+  name: string;
+  cloudProvider: 'aliyun' | 'tencent';
+  resourceType: 'vm' | 'db';
+  vmRegion?: string;
+  dbType?: string;
+  status: 'running' | 'stopped';
+}
+
+const mockData: CloudResource[] = [
+  { id: '1', name: 'Web Server', cloudProvider: 'aliyun', resourceType: 'vm', vmRegion: 'cn-hangzhou', status: 'running' },
+  { id: '2', name: 'App Server', cloudProvider: 'tencent', resourceType: 'vm', vmRegion: 'ap-guangzhou', status: 'stopped' },
+  { id: '3', name: 'Main DB', cloudProvider: 'aliyun', resourceType: 'db', dbType: 'polar', status: 'running' },
+  { id: '4', name: 'Analytics DB', cloudProvider: 'tencent', resourceType: 'db', dbType: 'tdsql', status: 'running' },
+];
+
+const cloudResourceColumns: ProColumns<CloudResource>[] = [
+  {
+    title: '资源名称',
+    dataIndex: 'name',
+    search: { type: 'text' },
+  },
+  {
+    title: '云厂商',
+    dataIndex: 'cloudProvider',
+    search: {
+      type: 'select',
+      options: [
+        { value: 'aliyun', label: '阿里云' },
+        { value: 'tencent', label: '腾讯云' },
+      ],
+    },
+    render: (val) => (val === 'aliyun' ? <Tag color="orange">阿里云</Tag> : <Tag color="blue">腾讯云</Tag>),
+  },
+  {
+    title: '资源类型',
+    dataIndex: 'resourceType',
+    search: {
+      type: 'select',
+      options: [
+        { value: 'vm', label: '虚拟机 (VM)' },
+        { value: 'db', label: '数据库 (DB)' },
+      ],
+    },
+    render: (val) => (val === 'vm' ? <Tag>虚拟机</Tag> : <Tag>数据库</Tag>),
+  },
+  {
+    title: '可用区',
+    dataIndex: 'vmRegion',
+    search: {
+      type: 'select',
+      options: [], // 由 optionsMap 动态注入
+    },
+  },
+  {
+    title: '数据库引擎',
+    dataIndex: 'dbType',
+    search: {
+      type: 'select',
+      options: [], // 由 optionsMap 动态注入
+    },
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    search: false,
+    render: (val) => (val === 'running' ? <Tag color="green">运行中</Tag> : <Tag color="red">已停止</Tag>),
+  },
+];
+
+export default () => {
+  const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({});
+
+  const filteredRows = React.useMemo(() => {
+    return mockData.filter((row) => {
+      const matchName = !submittedValues.name || row.name.includes(String(submittedValues.name));
+      const matchProvider = !submittedValues.cloudProvider || row.cloudProvider === submittedValues.cloudProvider;
+      const matchType = !submittedValues.resourceType || row.resourceType === submittedValues.resourceType;
+      const matchRegion = !submittedValues.vmRegion || row.vmRegion === submittedValues.vmRegion;
+      const matchDb = !submittedValues.dbType || row.dbType === submittedValues.dbType;
+      return matchName && matchProvider && matchType && matchRegion && matchDb;
+    });
+  }, [submittedValues]);
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Space wrap>
+        <Tag color="cyan">当前查询参数：{JSON.stringify(submittedValues)}</Tag>
+      </Space>
+      <ProTable<CloudResource>
+        rowKey="id"
+        columns={cloudResourceColumns}
+        dataSource={filteredRows}
+        headerExtra={<strong>高级表单联动 (多源组合)</strong>}
+        searchForm={{
+          onSearch: (values) => setSubmittedValues(values),
+          onReset: (values) => setSubmittedValues(values),
+          dependencies: [
+            // 1. 云厂商 -> 可用区 (动态注入选项)
+            {
+              source: 'cloudProvider',
+              target: 'vmRegion',
+              optionsMap: {
+                aliyun: [
+                  { value: 'cn-hangzhou', label: '阿里云-杭州' },
+                  { value: 'cn-beijing', label: '阿里云-北京' },
+                ],
+                tencent: [
+                  { value: 'ap-guangzhou', label: '腾讯云-广州' },
+                  { value: 'ap-shanghai', label: '腾讯云-上海' },
+                ],
+              },
+              resetOnSourceChange: true,
+            },
+            // 2. 云厂商 -> 数据库引擎 (动态注入选项)
+            {
+              source: 'cloudProvider',
+              target: 'dbType',
+              optionsMap: {
+                aliyun: [
+                  { value: 'polar', label: 'PolarDB' },
+                  { value: 'rds', label: 'RDS MySQL' },
+                ],
+                tencent: [
+                  { value: 'tdsql', label: 'TDSQL' },
+                  { value: 'cynos', label: 'CynosDB' },
+                ],
+              },
+              resetOnSourceChange: true,
+            },
+            // 3. 资源类型 -> 可用区 (控制显隐)
+            {
+              source: 'resourceType',
+              target: 'vmRegion',
+              hidden: { db: true },
+              resetOnSourceChange: true,
+            },
+            // 4. 资源类型 -> 数据库引擎 (控制显隐)
+            {
+              source: 'resourceType',
+              target: 'dbType',
+              hidden: { vm: true },
+              resetOnSourceChange: true,
+            },
+          ],
+        }}
+      />
+    </div>
+  );
+};
+`;
+
+const AdvancedSearchLinkedDemo = () => {
+  const [submittedValues, setSubmittedValues] = React.useState<Record<string, unknown>>({});
+
+  const filteredRows = React.useMemo(() => {
+    return [
+      {
+        id: '1',
+        name: 'Web Server',
+        cloudProvider: 'aliyun',
+        resourceType: 'vm',
+        vmRegion: 'cn-hangzhou',
+        status: 'running',
+      },
+      {
+        id: '2',
+        name: 'App Server',
+        cloudProvider: 'tencent',
+        resourceType: 'vm',
+        vmRegion: 'ap-guangzhou',
+        status: 'stopped',
+      },
+      {
+        id: '3',
+        name: 'Main DB',
+        cloudProvider: 'aliyun',
+        resourceType: 'db',
+        dbType: 'polar',
+        status: 'running',
+      },
+      {
+        id: '4',
+        name: 'Analytics DB',
+        cloudProvider: 'tencent',
+        resourceType: 'db',
+        dbType: 'tdsql',
+        status: 'running',
+      },
+    ].filter((row) => {
+      const matchName = !submittedValues.name || row.name.includes(String(submittedValues.name));
+      const matchProvider =
+        !submittedValues.cloudProvider || row.cloudProvider === submittedValues.cloudProvider;
+      const matchType =
+        !submittedValues.resourceType || row.resourceType === submittedValues.resourceType;
+      const matchRegion = !submittedValues.vmRegion || row.vmRegion === submittedValues.vmRegion;
+      const matchDb = !submittedValues.dbType || row.dbType === submittedValues.dbType;
+      return matchName && matchProvider && matchType && matchRegion && matchDb;
+    });
+  }, [submittedValues]);
+
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <Space wrap>
+        <Tag color="cyan">当前查询参数：{JSON.stringify(submittedValues)}</Tag>
+      </Space>
+      <ProTable<Record<string, unknown>>
+        rowKey="id"
+        columns={[
+          {
+            title: '资源名称',
+            dataIndex: 'name',
+            search: { type: 'text' },
+          },
+          {
+            title: '云厂商',
+            dataIndex: 'cloudProvider',
+            search: {
+              type: 'select',
+              options: [
+                { value: 'aliyun', label: '阿里云' },
+                { value: 'tencent', label: '腾讯云' },
+              ],
+            },
+            render: (val) =>
+              val === 'aliyun' ? <Tag color="orange">阿里云</Tag> : <Tag color="blue">腾讯云</Tag>,
+          },
+          {
+            title: '资源类型',
+            dataIndex: 'resourceType',
+            search: {
+              type: 'select',
+              options: [
+                { value: 'vm', label: '虚拟机 (VM)' },
+                { value: 'db', label: '数据库 (DB)' },
+              ],
+            },
+            render: (val) => (val === 'vm' ? <Tag>虚拟机</Tag> : <Tag>数据库</Tag>),
+          },
+          {
+            title: '可用区',
+            dataIndex: 'vmRegion',
+            search: {
+              type: 'select',
+              options: [],
+            },
+          },
+          {
+            title: '数据库引擎',
+            dataIndex: 'dbType',
+            search: {
+              type: 'select',
+              options: [],
+            },
+          },
+          {
+            title: '状态',
+            dataIndex: 'status',
+            search: false,
+            render: (val) =>
+              val === 'running' ? <Tag color="green">运行中</Tag> : <Tag color="red">已停止</Tag>,
+          },
+        ]}
+        dataSource={filteredRows}
+        headerExtra={<strong>高级表单联动 (多源组合)</strong>}
+        searchForm={{
+          onSearch: (values) => setSubmittedValues(values),
+          onReset: (values) => setSubmittedValues(values),
+          dependencies: [
+            {
+              source: 'cloudProvider',
+              target: 'vmRegion',
+              optionsMap: {
+                aliyun: [
+                  { value: 'cn-hangzhou', label: '阿里云-杭州' },
+                  { value: 'cn-beijing', label: '阿里云-北京' },
+                ],
+                tencent: [
+                  { value: 'ap-guangzhou', label: '腾讯云-广州' },
+                  { value: 'ap-shanghai', label: '腾讯云-上海' },
+                ],
+              },
+              resetOnSourceChange: true,
+            },
+            {
+              source: 'cloudProvider',
+              target: 'dbType',
+              optionsMap: {
+                aliyun: [
+                  { value: 'polar', label: 'PolarDB' },
+                  { value: 'rds', label: 'RDS MySQL' },
+                ],
+                tencent: [
+                  { value: 'tdsql', label: 'TDSQL' },
+                  { value: 'cynos', label: 'CynosDB' },
+                ],
+              },
+              resetOnSourceChange: true,
+            },
+            {
+              source: 'resourceType',
+              target: 'vmRegion',
+              hidden: { db: true },
+              resetOnSourceChange: true,
+            },
+            {
+              source: 'resourceType',
+              target: 'dbType',
+              hidden: { vm: true },
+              resetOnSourceChange: true,
+            },
+          ],
+        }}
+      />
+    </div>
+  );
+};
+
+export const 高级搜索联动: Story = {
+  render: () => <AdvancedSearchLinkedDemo />,
+  parameters: {
+    docs: {
+      source: {
+        code: advancedSearchLinkedCode,
+      },
+    },
+  },
+};
