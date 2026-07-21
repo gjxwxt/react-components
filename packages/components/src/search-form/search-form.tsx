@@ -490,9 +490,14 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           ...normalizedValues,
         };
         form.setFieldsValue(normalizedValues);
+        // 命令式赋值也需要显式触发联动依赖
+        applyDependencyResets(
+          normalizedValues,
+          form.getFieldsValue(true) as Record<string, unknown>,
+        );
       },
     }),
-    [form, handleReset, normalizeIncomingValues, normalizeResult],
+    [applyDependencyResets, form, handleReset, normalizeIncomingValues, normalizeResult],
   );
 
   const handleKeyDown: React.KeyboardEventHandler<HTMLFormElement> = (event) => {

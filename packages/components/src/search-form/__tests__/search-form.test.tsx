@@ -987,5 +987,39 @@ describe('SearchForm', () => {
         expect(screen.getByTestId('search-form-item-input')).toHaveValue('beef');
       });
     });
+
+    it('clears dependency target when source is imperatively updated via ref.setValues', async () => {
+      const ref = React.createRef<SearchFormRef>();
+      render(
+        <SearchForm
+          ref={ref}
+          initialValues={{ category: 'fruit', item: 'apple' }}
+          dependencies={[
+            {
+              source: 'category',
+              target: 'item',
+              resetOnSourceChange: true,
+            },
+          ]}
+          fields={[
+            { type: 'text', name: 'category', label: 'Category' },
+            { type: 'text', name: 'item', label: 'Item' },
+          ]}
+        />,
+      );
+
+      expect(screen.getByTestId('search-form-item-input')).toHaveValue('apple');
+
+      // Imperative single source update
+      ref.current?.setValues({
+        category: 'meat',
+      });
+
+      // Target should be wiped out by the dependency interceptor
+      await waitFor(() => {
+        expect(screen.getByTestId('search-form-category-input')).toHaveValue('meat');
+        expect(screen.getByTestId('search-form-item-input')).toHaveValue('');
+      });
+    });
   });
 });
