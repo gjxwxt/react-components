@@ -34,6 +34,7 @@ jobs:
       template_repo_branch: ${{ steps.template_settings.outputs.template_repo_branch }}
       template_packages_scope: ${{ steps.template_settings.outputs.template_packages_scope }}
       sync_ready: ${{ steps.release_gate.outputs.sync_ready }}
+      template_sync_secret_ready: ${{ steps.release_gate.outputs.template_sync_secret_ready }}
     env:
       NODE_VERSION: 22.22.0
     steps:
@@ -156,6 +157,11 @@ jobs:
           has_changesets="${HAS_CHANGESETS:-false}"
           has_plan="${HAS_PLAN:-false}"
           template_changed="${TEMPLATE_CHANGED:-false}"
+          template_sync_secret_ready=false
+
+          if [ -n "${TEMPLATE_REPO_SYNC_SSH_KEY:-}" ]; then
+            template_sync_secret_ready=true
+          fi
 
           sync_ready=false
           reason='nothing to sync'
@@ -171,17 +177,19 @@ jobs:
           fi
 
           echo "sync_ready=$sync_ready" >> "$GITHUB_OUTPUT"
+          echo "template_sync_secret_ready=$template_sync_secret_ready" >> "$GITHUB_OUTPUT"
           echo "reason=$reason" >> "$GITHUB_OUTPUT"
-          echo "[release] sync_ready=$sync_ready reason=$reason"
+          echo "[release] sync_ready=$sync_ready template_sync_secret_ready=$template_sync_secret_ready reason=$reason"
         env:
           HAS_CHANGESETS: ${{ steps.changesets.outputs.hasChangesets }}
           HAS_PLAN: ${{ steps.release_plan.outputs.has_plan }}
           TEMPLATE_CHANGED: ${{ steps.template_changes.outputs.template_changed }}
+          TEMPLATE_REPO_SYNC_SSH_KEY: ${{ secrets.TEMPLATE_REPO_SYNC_SSH_KEY }}
 
   sync-template-repo:
     name: Sync Template Repo
     needs: release
-    if: ${{ needs.release.outputs.sync_ready == 'true' && secrets.TEMPLATE_REPO_SYNC_SSH_KEY != '' }}
+    if: ${{ needs.release.outputs.sync_ready == 'true' && needs.release.outputs.template_sync_secret_ready == 'true' }}
     runs-on: ubuntu-latest
     env:
       NODE_VERSION: 22.22.0
