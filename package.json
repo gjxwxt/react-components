@@ -35,6 +35,8 @@
     "release:version": "pnpm changeset:version",
     "release:publish": "node ./scripts/ensure-internal-registry.mjs && pnpm changeset:publish",
     "release:publish:github": "node ./scripts/publish-github-packages.mjs",
+    "template:export": "node ./scripts/template/export-template-repo.mjs",
+    "template:export:github": "node ./scripts/template/export-template-repo.mjs --target github",
     "release:plan:gitlab": "node ./scripts/resolve-release-plan.mjs",
     "release:finalize:gitlab": "node ./scripts/finalize-gitlab-release.mjs",
     "publish:internal": "pnpm release:publish",

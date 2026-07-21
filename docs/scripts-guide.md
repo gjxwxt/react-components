@@ -39,18 +39,20 @@
 
 ### 1.4 发布与版本
 
-| 命令                          | 用途                        | 备注                                                                     |
-| ----------------------------- | --------------------------- | ------------------------------------------------------------------------ |
-| `pnpm changeset`              | 生成 changeset              | 记录版本变更意图                                                         |
-| `pnpm changeset:version`      | 版本提升 + changelog 生成   | 发布前执行                                                               |
-| `pnpm changeset:publish`      | 直接执行 Changesets 发包    | 仅建议在已确认 registry 后使用                                           |
-| `pnpm pack:all`               | 一次打出 5 个发布包 tarball | 输出到仓库根 `.pack-artifacts/`                                          |
-| `pnpm release:publish`        | 受保护发包入口              | 会阻止发到常见公网 registry / 镜像源                                     |
-| `pnpm release:publish:github` | GitHub Packages 发包入口    | 源码包名不改，发布时按外网 scope 重写，并将 `workspace:*` 改写为真实版本 |
-| `pnpm release:check:github`   | 外网发布前检查              | 当前为 `gate:static:packages + api:check + build:packages`               |
-| `pnpm publish:internal`       | 内网发布别名                | 当前等价于 `pnpm release:publish`                                        |
-| `pnpm release`                | 一键发布流程                | 当前为 `check + version + publish`                                       |
-| `pnpm release:github`         | 外网一键发布流程            | 当前为 `check:github + publish:github`                                   |
+| 命令                          | 用途                            | 备注                                                                     |
+| ----------------------------- | ------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm changeset`              | 生成 changeset                  | 记录版本变更意图                                                         |
+| `pnpm changeset:version`      | 版本提升 + changelog 生成       | 发布前执行                                                               |
+| `pnpm changeset:publish`      | 直接执行 Changesets 发包        | 仅建议在已确认 registry 后使用                                           |
+| `pnpm pack:all`               | 一次打出 5 个发布包 tarball     | 输出到仓库根 `.pack-artifacts/`                                          |
+| `pnpm release:publish`        | 受保护发包入口                  | 会阻止发到常见公网 registry / 镜像源                                     |
+| `pnpm release:publish:github` | GitHub Packages 发包入口        | 源码包名不改，发布时按外网 scope 重写，并将 `workspace:*` 改写为真实版本 |
+| `pnpm release:check:github`   | 外网发布前检查                  | 当前为 `gate:static:packages + api:check + build:packages`               |
+| `pnpm template:export`        | 导出模板独立仓库 staging        | 默认输出到仓库根 `.template-export/`                                     |
+| `pnpm template:export:github` | 按 GitHub Packages 语义导出模板 | 会把 workspace 依赖改写为外网 scope + 真实版本                           |
+| `pnpm publish:internal`       | 内网发布别名                    | 当前等价于 `pnpm release:publish`                                        |
+| `pnpm release`                | 一键发布流程                    | 当前为 `check + version + publish`                                       |
+| `pnpm release:github`         | 外网一键发布流程                | 当前为 `check:github + publish:github`                                   |
 
 ### 1.5 API 兼容与集成验证
 
@@ -124,6 +126,7 @@
 2. 覆盖 `lint / typecheck / test / api:check / build / storybook / smoke`
 3. 普通 PR 保留 `changeset:check`
 4. 外网基础门禁入口，不负责正式发包
+5. 额外执行模板导出 dry-run，保证 `apps/template-react` 可以整理成独立仓库形态
 
 ### 4.3 GitLab release 闭环脚本
 
@@ -150,7 +153,26 @@
 3. 当前 push 含真实版本号变更时会正常发布；如果历史 release commit 已经落到 `main`，但当次发包或打 tag 失败，工作流也会按缺失 canonical tag 的版本自动补发
 4. 自动创建 GitHub tag / Release
 5. 默认按 GitHub owner scope 重写外网包名
-6. 如果发布到其它 GitHub 组织 scope，需要额外配置 `GITHUB_PACKAGES_SCOPE`、`GITHUB_PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
+6. 如果发布到其它 GitHub 组织 scope，需要额外配置 `PACKAGES_SCOPE`、`PACKAGES_REPOSITORY_URL`、`GITHUB_PACKAGES_TOKEN`
 7. tag 规则固定为：
    - `react-components` -> `vX.Y.Z`
    - 其他发布包 -> `{pkg}-vX.Y.Z`
+
+### 4.4 `sync-template-repo.yml`
+
+路径：`.github/workflows/sync-template-repo.yml`
+
+职责：
+
+1. 当 `main` 上存在模板源码、模板导出脚本或模板依赖版本变更时，自动导出 `apps/template-react`
+2. 将模板的 workspace 依赖改写为 GitHub Packages 真实依赖版本
+3. 通过 deploy key 推送到独立模板仓库 `gjxwxt/template-react-starter`
+
+依赖配置：
+
+1. Secret：`TEMPLATE_REPO_SYNC_SSH_KEY`
+2. Variables：
+   - `TEMPLATE_REPO_OWNER`
+   - `TEMPLATE_REPO_NAME`
+   - `TEMPLATE_REPO_BRANCH`
+   - `PACKAGES_SCOPE`

@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react",
+    "baseUrl": ".",
+    "paths": {
+      "@cvicse/react-components": ["../../packages/components/src/index.ts"],
+      "@cvicse/react-components/*": ["../../packages/components/src/*/index.ts"],
+      "@cvicse/icons": ["../../packages/icons/src/index.ts"],
+      "@cvicse/react-style-base": ["../../packages/style-base/index.css"],
+      "@cvicse/react-utils": ["../../packages/utils/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "vite-env.d.ts"]
+}
