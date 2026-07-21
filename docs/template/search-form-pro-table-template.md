@@ -249,7 +249,54 @@ export const SearchTableTemplate = () => {
 2. 在页面迁移或重构时评估是否需要调整 key，避免旧缓存污染。
 3. 如果业务项目已有统一偏好存储层，优先通过 `columnPersistence.storage` 接入。
 
-## 8. Storybook 对应入口
+## 8. 进阶：搜索表单字段联动与请求边界
+
+在复杂的级联搜索场景下，`SearchForm` 和 `ProTable` 遵循以下三层边界约定：
+
+### 8.1 简单联动（内部表单值驱动）
+
+**适用场景**：少数内部字段直接根据表单值做即时切换。
+
+**推荐做法**：`SearchForm` 内部已经使用 `Form.useWatch` 订阅了全量表单值。直接使用 `SearchFormField.render({ values, form })` 即可，**这是官方推荐的主路径**，不推荐再手动包裹 `<Form.Item shouldUpdate>`。
+
+```tsx
+{
+  name: 'subType',
+  label: '子类型',
+  render: ({ values }) => <Select options={getSubOptions(values.type)} />
+}
+```
+
+### 8.2 中等复杂度联动（声明式配置驱动）
+
+**适用场景**：常见的数据联查与视图变更，如级联下拉、条件显隐、条件禁用、源字段改动清空目标值。
+
+**推荐做法**：使用 `SearchForm` 的 `dependencies` 属性。它支持通过 JSON 声明式的方式管理 `optionsMap`, `hidden`, `disabled`, `resetOnSourceChange`，避免大量命令式清空逻辑。
+
+```tsx
+<SearchForm
+  dependencies={[
+    {
+      source: 'province',
+      target: 'city',
+      resetOnSourceChange: true,
+      optionsMap: {
+        ZJ: [{ label: '杭州', value: 'HZ' }],
+      },
+      disabled: (province) => !province,
+      hidden: (province) => province === 'FOREIGN',
+    },
+  ]}
+/>
+```
+
+### 8.3 复杂业务联动（页面状态驱动）
+
+**适用场景**：表单选项需要串行发起异步请求、极复杂的交叉校验、动态增加查询组。
+
+**推荐做法**：放弃内置表单增强，**由页面容器全权接管查询状态和请求流**。在页面外层自定义 `<Form>` 作为搜索区，完全解耦。切记**不要把异步请求、校验等复杂状态塞回 `ProTable` 内部**，`ProTable` 在这种场景下应当退回纯粹的“表格展示与分页组件”。
+
+## 9. Storybook 对应入口
 
 当前可直接参考以下已有场景：
 

@@ -784,4 +784,208 @@ describe('SearchForm', () => {
       expect(styleText).toContain('var(--cvicse-picker-panel-font-size');
     });
   });
+
+  describe('dependencies', () => {
+    it('updates optionsMap based on source value', async () => {
+      render(
+        <SearchForm
+          dependencies={[
+            {
+              source: 'category',
+              target: 'item',
+              optionsMap: {
+                fruit: [{ label: 'Apple', value: 'apple' }],
+                meat: [{ label: 'Beef', value: 'beef' }],
+              },
+            },
+          ]}
+          fields={[
+            {
+              type: 'select',
+              name: 'category',
+              label: 'Category',
+              options: [
+                { label: 'Fruit', value: 'fruit' },
+                { label: 'Meat', value: 'meat' },
+              ],
+            },
+            {
+              type: 'select',
+              name: 'item',
+              label: 'Item',
+            },
+          ]}
+        />,
+      );
+
+      // Select 'fruit'
+      fireEvent.mouseDown(
+        screen.getByTestId('search-form-category-select').querySelector('.ant-select-selector')!,
+      );
+      fireEvent.click(screen.getByText('Fruit'));
+
+      // Open 'item' dropdown
+      fireEvent.mouseDown(
+        screen.getByTestId('search-form-item-select').querySelector('.ant-select-selector')!,
+      );
+      await waitFor(() => {
+        expect(screen.getByText('Apple')).toBeInTheDocument();
+        expect(screen.queryByText('Beef')).not.toBeInTheDocument();
+      });
+
+      // Select 'meat'
+      fireEvent.mouseDown(
+        screen.getByTestId('search-form-category-select').querySelector('.ant-select-selector')!,
+      );
+      fireEvent.click(screen.getByText('Meat'));
+
+      // Open 'item' dropdown again
+      fireEvent.mouseDown(
+        screen.getByTestId('search-form-item-select').querySelector('.ant-select-selector')!,
+      );
+      await waitFor(() => {
+        expect(screen.queryByText('Apple')).not.toBeInTheDocument();
+        expect(screen.getByText('Beef')).toBeInTheDocument();
+      });
+    });
+
+    it('retains value of dynamically hidden field in submit payload using HiddenFieldCarrier', async () => {
+      const onSearch = vi.fn();
+      render(
+        <SearchForm
+          onSearch={onSearch}
+          initialValues={{ advancedMode: false, secretToken: '12345' }}
+          dependencies={[
+            {
+              source: 'advancedMode',
+              target: 'secretToken',
+              hidden: {
+                false: true,
+                true: false,
+              },
+            },
+          ]}
+          fields={[
+            {
+              type: 'select',
+              name: 'advancedMode',
+              label: 'Mode',
+              options: [
+                { label: 'Normal', value: false },
+                { label: 'Advanced', value: true },
+              ],
+            },
+            {
+              type: 'text',
+              name: 'secretToken',
+              label: 'Token',
+            },
+          ]}
+        />,
+      );
+
+      // Initially false, so 'secretToken' is visually hidden
+      expect(screen.queryByTestId('search-form-secretToken-input')).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByTestId('search-form-submit--button'));
+      await waitFor(() => {
+        expect(onSearch).toHaveBeenCalledWith(
+          expect.objectContaining({ advancedMode: false, secretToken: '12345' }),
+          expect.anything(),
+        );
+      });
+
+      // Switch to true
+      fireEvent.mouseDown(
+        screen
+          .getByTestId('search-form-advancedMode-select')
+          .querySelector('.ant-select-selector')!,
+      );
+      fireEvent.click(screen.getByText('Advanced'));
+
+      await waitFor(() => {
+        expect(screen.getByTestId('search-form-secretToken-input')).toBeInTheDocument();
+        expect(screen.getByTestId('search-form-secretToken-input')).toHaveValue('12345');
+      });
+    });
+
+    it('resets target field when resetOnSourceChange is true and source changes', async () => {
+      render(
+        <SearchForm
+          initialValues={{ category: 'fruit', item: 'apple' }}
+          dependencies={[
+            {
+              source: 'category',
+              target: 'item',
+              resetOnSourceChange: true,
+            },
+          ]}
+          fields={[
+            {
+              type: 'select',
+              name: 'category',
+              label: 'Category',
+              options: [
+                { label: 'Fruit', value: 'fruit' },
+                { label: 'Meat', value: 'meat' },
+              ],
+            },
+            {
+              type: 'text',
+              name: 'item',
+              label: 'Item',
+            },
+          ]}
+        />,
+      );
+
+      expect(screen.getByTestId('search-form-item-input')).toHaveValue('apple');
+
+      // Change category
+      fireEvent.mouseDown(
+        screen.getByTestId('search-form-category-select').querySelector('.ant-select-selector')!,
+      );
+      fireEvent.click(screen.getByText('Meat'));
+
+      // Target should be reset
+      await waitFor(() => {
+        expect(screen.getByTestId('search-form-item-input')).toHaveValue('');
+      });
+    });
+
+    it('does not reset target if both source and target are imperatively updated simultaneously', async () => {
+      const ref = React.createRef<SearchFormRef>();
+      render(
+        <SearchForm
+          ref={ref}
+          initialValues={{ category: 'fruit', item: 'apple' }}
+          dependencies={[
+            {
+              source: 'category',
+              target: 'item',
+              resetOnSourceChange: true,
+            },
+          ]}
+          fields={[
+            { type: 'text', name: 'category', label: 'Category' },
+            { type: 'text', name: 'item', label: 'Item' },
+          ]}
+        />,
+      );
+
+      expect(screen.getByTestId('search-form-item-input')).toHaveValue('apple');
+
+      // Imperative simultaneous update
+      ref.current?.form.setFieldsValue({
+        category: 'meat',
+        item: 'beef',
+      });
+
+      // Target should hold the new value, NOT get wiped out by the dependency interceptor
+      await waitFor(() => {
+        expect(screen.getByTestId('search-form-category-input')).toHaveValue('meat');
+        expect(screen.getByTestId('search-form-item-input')).toHaveValue('beef');
+      });
+    });
+  });
 });

@@ -20,6 +20,42 @@ type SearchFormFieldType = SearchFormBuiltinFieldType | string;
 // 补齐 AntD label 冒号及其右侧留白，保证输入控件起始线稳定对齐。
 const LABEL_SUFFIX_OFFSET = 12;
 const SEARCH_FORM_PICKER_POPUP_CLASS = 'cvicse-search-form-picker-popup';
+const EMPTY_VALUES = {};
+
+export type DependencyStateResolver =
+  | boolean
+  | Record<string, boolean>
+  | ((sourceValue: unknown, values: Record<string, unknown>) => boolean);
+
+export interface SearchFormDependency {
+  /** 触发联动的源字段 name */
+  source: string;
+  /** 被联动控制的目标字段 name */
+  target: string;
+  /** 当源字段的值匹配 keys 时，更新目标字段的 options */
+  optionsMap?: Record<string, SelectProps['options']>;
+  /** 控制目标字段的显隐。支持静态 boolean，值映射字典，或自定义函数 */
+  hidden?: DependencyStateResolver;
+  /** 控制目标字段的禁用状态。支持静态 boolean，值映射字典，或自定义函数 */
+  disabled?: DependencyStateResolver;
+  /** 当源字段的值发生变化时，自动清空目标字段的值 */
+  resetOnSourceChange?: boolean;
+}
+
+const resolveDependencyState = (
+  resolver: DependencyStateResolver | undefined,
+  sourceValue: unknown,
+  values: Record<string, unknown>,
+): boolean | undefined => {
+  if (resolver === undefined) return undefined;
+  if (typeof resolver === 'function') {
+    return resolver(sourceValue, values);
+  }
+  if (typeof resolver === 'object' && resolver !== null) {
+    return resolver[String(sourceValue)] ?? false;
+  }
+  return Boolean(resolver);
+};
 
 const normalizeCssLength = (value: number | string | undefined): string | undefined => {
   if (value === undefined) return undefined;
@@ -178,6 +214,8 @@ export interface SearchFormProps extends Omit<
   dataTestid?: string;
   /** 兼容外部直接透传 data-testid */
   'data-testid'?: string;
+  /** 表单项联动依赖配置 */
+  dependencies?: SearchFormDependency[];
 }
 
 const removeEmptyValues = (values: Record<string, unknown>) =>
@@ -272,8 +310,6 @@ const resolveAutoLabelWidth = (labels: HTMLLabelElement[]) => {
   }
 };
 
-const HiddenFieldCarrier: React.FC<Record<string, unknown>> = () => null;
-
 const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormProps> = (
   {
     fields = [],
@@ -302,6 +338,8 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
     dataTestid,
     ['data-testid']: explicitDataTestid,
     className,
+    dependencies,
+    onValuesChange,
     ...formProps
   },
   ref,
@@ -320,7 +358,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
    * 不可删，否则 reset 后 label 可能左移。
    */
   const [resetCount, setResetCount] = React.useState(0);
-  const values = (Form.useWatch([], form) ?? {}) as Record<string, unknown>;
+  const values = (Form.useWatch([], form) ?? EMPTY_VALUES) as Record<string, unknown>;
   const isCollapsedControlled = collapsed !== undefined;
   const [innerCollapsed, setInnerCollapsed] = React.useState(
     Boolean(collapsible && defaultCollapsed),
@@ -332,6 +370,71 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       ...(componentRegistry ?? {}),
     }),
     [componentRegistry, componentsConfig.componentRegistry],
+  );
+
+  const dependencyResult = React.useMemo(() => {
+    const optionsMap = new Map<string, SelectProps['options']>();
+    const hiddenMap = new Map<string, boolean>();
+    const disabledMap = new Map<string, boolean>();
+
+    dependencies?.forEach((dependency) => {
+      const sourceValue = values[dependency.source];
+      const targetKey = dependency.target;
+
+      if (dependency.optionsMap) {
+        optionsMap.set(targetKey, dependency.optionsMap[String(sourceValue)] ?? []);
+      }
+
+      const hidden = resolveDependencyState(dependency.hidden, sourceValue, values);
+      if (hidden !== undefined) hiddenMap.set(targetKey, hidden);
+
+      const disabled = resolveDependencyState(dependency.disabled, sourceValue, values);
+      if (disabled !== undefined) disabledMap.set(targetKey, disabled);
+    });
+
+    return { optionsMap, hiddenMap, disabledMap };
+  }, [dependencies, values]);
+
+  const previousSourceValuesRef = React.useRef<Record<string, unknown>>({});
+
+  const clearSourceValueCache = React.useCallback(() => {
+    previousSourceValuesRef.current = {};
+  }, []);
+
+  const applyDependencyResets = React.useCallback(
+    (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
+      if (!dependencies?.length) return;
+
+      dependencies.forEach((dependency) => {
+        if (!dependency.resetOnSourceChange || !(dependency.source in changedValues)) {
+          return;
+        }
+
+        if (dependency.target in changedValues) return;
+
+        const sourceKey = `${dependency.source}->${dependency.target}`;
+        const previousValue = previousSourceValuesRef.current[sourceKey];
+        const currentValue = allValues[dependency.source];
+
+        const shouldReset =
+          previousValue === undefined ? currentValue !== undefined : previousValue !== currentValue;
+
+        if (shouldReset) {
+          form.setFieldValue(dependency.target, undefined);
+        }
+
+        previousSourceValuesRef.current[sourceKey] = currentValue;
+      });
+    },
+    [dependencies, form],
+  );
+
+  const handleValuesChange = React.useCallback(
+    (changedValues: Record<string, unknown>, allValues: Record<string, unknown>) => {
+      applyDependencyResets(changedValues, allValues);
+      onValuesChange?.(changedValues, allValues);
+    },
+    [applyDependencyResets, onValuesChange],
   );
 
   const normalizeResult = React.useCallback(
@@ -362,6 +465,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
 
   const handleReset = React.useCallback(() => {
     form.resetFields();
+    clearSourceValueCache();
     latestValuesRef.current = form.getFieldsValue(true);
     setResetCount((c) => c + 1);
     onReset?.(normalizeResult(latestValuesRef.current), {
@@ -369,7 +473,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       page: 1,
       trigger: 'reset',
     });
-  }, [form, normalizeResult, onReset, resetPageOnReset]);
+  }, [form, clearSourceValueCache, normalizeResult, onReset, resetPageOnReset]);
 
   React.useImperativeHandle(
     ref,
@@ -405,18 +509,32 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
       render,
       component,
       componentProps,
-      options,
+      options: staticOptions,
       placeholder,
       ...restConfig
     } = field;
     const componentClassName = getComponentClassName(componentProps);
     const mergedPickerPopupClassName = cx(SEARCH_FORM_PICKER_POPUP_CLASS, styles.pickerPopup);
 
+    const dependencyOptions = dependencyResult.optionsMap.get(name);
+    const options = dependencyOptions ?? staticOptions;
+
+    const dependencyDisabled = dependencyResult.disabledMap.get(name);
+    const disabled =
+      dependencyDisabled !== undefined
+        ? dependencyDisabled
+        : (componentProps?.disabled as boolean | undefined);
+
     if (render) return render({ field, values, form });
 
     const resolvedComponent = component ?? mergedRegistry[type];
     if (resolvedComponent) {
-      return React.createElement(resolvedComponent, { ...restConfig, ...componentProps, options });
+      return React.createElement(resolvedComponent, {
+        ...restConfig,
+        ...componentProps,
+        options,
+        disabled,
+      });
     }
 
     if (type === 'select') {
@@ -429,8 +547,9 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           {...componentProps}
           placeholder={selectPlaceholder}
           options={options}
+          disabled={disabled}
           aria-label={label}
-          dataTestid={`search-form-${name}-select`}
+          data-testid={`search-form-${name}-select`}
         />
       );
     }
@@ -444,6 +563,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           aria-label={label}
           {...restConfig}
           {...pickerProps}
+          disabled={disabled}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
@@ -463,6 +583,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           aria-label={label}
           {...restConfig}
           {...rangePickerProps}
+          disabled={disabled}
           className={cx(styles.fullWidthControl, componentClassName)}
         />
       );
@@ -474,6 +595,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         aria-label={label}
         {...restConfig}
         {...componentProps}
+        disabled={disabled}
         data-testid={`search-form-${name}-input`}
       />
     );
@@ -485,7 +607,10 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
   const createScopedTestId = (suffix: string) => `${testId}-${suffix}`;
   const mergedClassName = cx('cvicse-search-form', className, styles.root);
   const normalizedCollapseCount = Math.max(1, Math.floor(collapseRenderCount));
-  const renderedFields = React.useMemo(() => fields.filter((field) => !field.hidden), [fields]);
+  const renderedFields = React.useMemo(
+    () => fields.filter((field) => !field.hidden && !dependencyResult.hiddenMap.get(field.name)),
+    [fields, dependencyResult.hiddenMap],
+  );
   const visibleFields =
     collapsible && mergedCollapsed
       ? renderedFields.slice(0, normalizedCollapseCount)
@@ -628,6 +753,7 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
         layout="horizontal"
         onFinish={handleFinish}
         onKeyDown={handleKeyDown}
+        onValuesChange={handleValuesChange}
         {...formProps}
         style={rootStyle}
         data-testid={createScopedTestId('form')}
@@ -648,10 +774,10 @@ const SearchFormInner: React.ForwardRefRenderFunction<SearchFormRef, SearchFormP
           }
         >
           {fields
-            .filter((field) => field.hidden)
+            .filter((field) => field.hidden || dependencyResult.hiddenMap.get(field.name))
             .map((field) => (
               <Form.Item key={field.name} name={field.name} hidden>
-                <HiddenFieldCarrier />
+                <Input />
               </Form.Item>
             ))}
           {visibleFields.map((field) => (
