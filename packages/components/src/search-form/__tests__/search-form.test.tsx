@@ -854,7 +854,7 @@ describe('SearchForm', () => {
       render(
         <SearchForm
           onSearch={onSearch}
-          initialValues={{ advancedMode: false, secretToken: '12345' }}
+          initialValues={{ advancedMode: 'false', secretToken: '12345' }}
           dependencies={[
             {
               source: 'advancedMode',
@@ -871,8 +871,8 @@ describe('SearchForm', () => {
               name: 'advancedMode',
               label: 'Mode',
               options: [
-                { label: 'Normal', value: false },
-                { label: 'Advanced', value: true },
+                { label: 'Normal', value: 'false' },
+                { label: 'Advanced', value: 'true' },
               ],
             },
             {
@@ -890,7 +890,7 @@ describe('SearchForm', () => {
       fireEvent.click(screen.getByTestId('search-form-submit--button'));
       await waitFor(() => {
         expect(onSearch).toHaveBeenCalledWith(
-          expect.objectContaining({ advancedMode: false, secretToken: '12345' }),
+          expect.objectContaining({ advancedMode: 'false', secretToken: '12345' }),
           expect.anything(),
         );
       });
