@@ -1894,6 +1894,10 @@ export const ProTable = <T extends object = Record<string, unknown>>({
                   trigger={['click']}
                   popupRender={() => settingOverlay}
                   destroyOnHidden
+                  // 注意：此处挂载点改成 trigger.parentElement 是一项真实的运行时行为调整。
+                  // 收敛 portal 挂载点不只是为了稳住测试环境中的定位，
+                  // 也是为了在生产环境中防止由于 document.body 滚动或局部复杂 z-index/overflow
+                  // 导致的弹层错位问题。如果未来遇到容器溢出裁剪现象，请从此处追溯。
                   getPopupContainer={(trigger) => trigger.parentElement ?? document.body}
                 >
                   <ProButton
