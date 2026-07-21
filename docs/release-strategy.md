@@ -170,6 +170,7 @@
 6. 当前外网自动化闭环分两段：
    - `changesets/action` 创建或更新版本 PR
    - 发布脚本基于 release commit 重新校验、发包、打 tag、创建 GitHub Release
+7. 如果需要从 GitHub Actions 列表视角理解 PR / main / release PR / 模板同步的完整顺序，参考 [《GitHub Actions 发布流水线说明》](./GitHub-Actions-发布流水线说明.md)
 
 ### 9.4 为什么不做外网 npm 发布
 

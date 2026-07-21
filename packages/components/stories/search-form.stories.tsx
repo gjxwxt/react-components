@@ -803,6 +803,127 @@ const AdaptiveRemPresetStory: React.FC = () => {
   );
 };
 
+export const 表单项联动: Story = {
+  name: '高级用法: 表单项联动',
+  args: { fields: [] },
+  parameters: {
+    docs: {
+      source: {
+        code: `
+<SearchForm
+  dependencies={[
+    {
+      source: 'resourceType',
+      target: 'vmRegion',
+      hidden: { db: true }, // 当 resourceType 是 db 时隐藏
+      resetOnSourceChange: true, // 当 resourceType 发生变化时重置该字段
+    },
+    {
+      source: 'resourceType',
+      target: 'dbType',
+      hidden: { vm: true }, // 当 resourceType 是 vm 时隐藏
+      optionsMap: {
+        db: [
+          { value: 'mysql', label: 'MySQL 8.0' },
+          { value: 'postgres', label: 'PostgreSQL 14' },
+        ],
+      },
+      resetOnSourceChange: true,
+    },
+  ]}
+  fields={[
+    {
+      type: 'select',
+      name: 'resourceType',
+      label: '资源类型',
+      options: [
+        { value: 'vm', label: '虚拟机 (VM)' },
+        { value: 'db', label: '数据库 (DB)' },
+      ],
+      placeholder: '请选择资源类型',
+    },
+    {
+      type: 'select',
+      name: 'vmRegion',
+      label: '可用区',
+      options: [
+        { value: 'cn-beijing-a', label: '北京一区' },
+        { value: 'cn-beijing-b', label: '北京二区' },
+      ],
+      placeholder: '请选择可用区',
+    },
+    {
+      type: 'select',
+      name: 'dbType',
+      label: '数据库引擎',
+      options: [],
+      placeholder: '请选择数据库引擎',
+    },
+  ]}
+  onSearch={(values) => console.log('查询:', values)}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <SearchForm
+      dependencies={[
+        {
+          source: 'resourceType',
+          target: 'vmRegion',
+          hidden: { db: true },
+          resetOnSourceChange: true,
+        },
+        {
+          source: 'resourceType',
+          target: 'dbType',
+          hidden: { vm: true },
+          optionsMap: {
+            db: [
+              { value: 'mysql', label: 'MySQL 8.0' },
+              { value: 'postgres', label: 'PostgreSQL 14' },
+            ],
+          },
+          resetOnSourceChange: true,
+        },
+      ]}
+      fields={[
+        {
+          type: 'select',
+          name: 'resourceType',
+          label: '资源类型',
+          options: [
+            { value: 'vm', label: '虚拟机 (VM)' },
+            { value: 'db', label: '数据库 (DB)' },
+          ],
+          placeholder: '请选择资源类型',
+        },
+        {
+          type: 'select',
+          name: 'vmRegion',
+          label: '可用区',
+          options: [
+            { value: 'cn-beijing-a', label: '北京一区' },
+            { value: 'cn-beijing-b', label: '北京二区' },
+          ],
+          placeholder: '请选择可用区',
+        },
+        {
+          type: 'select',
+          name: 'dbType',
+          label: '数据库引擎',
+          options: [],
+          placeholder: '请选择数据库引擎',
+        },
+      ]}
+      onSearch={(values) => {
+        console.log('查询结果:', values);
+        alert('查询结果 (请查看控制台输出): ' + JSON.stringify(values));
+      }}
+    />
+  ),
+};
+
 export const AdaptiveRemPresetSimulation: Story = {
   name: 'REM 缩放模拟 (Preset 注入)',
   args: { fields: [] },
