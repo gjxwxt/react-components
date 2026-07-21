@@ -3348,7 +3348,7 @@ const AdvancedSearchLinkedDemo = () => {
   );
 };
 
-export const 高级搜索联动: Story = {
+export const 高级搜索联动 = {
   render: () => <AdvancedSearchLinkedDemo />,
   parameters: {
     docs: {
