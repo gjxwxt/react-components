@@ -23,11 +23,12 @@
 
 ## 2. 对应的 Workflow
 
-| Workflow                | 文件                                            | 触发时机                                                   | 主要职责                                    |
-| ----------------------- | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- |
-| Verify                  | `.github/workflows/verify.yml`                  | `pull_request -> main/develop`、`push -> main`             | 合并门禁与主线校验                          |
-| Release GitHub Packages | `.github/workflows/release-github-packages.yml` | `Verify` 完成后的 `workflow_run`、手工 `workflow_dispatch` | 创建 release PR、发包、打 tag、同步模板仓库 |
-| Deploy Storybook Pages  | `.github/workflows/release-github-packages.yml` | `Release` 真正完成包发布（`release_ready=true`）时下游触发 | 部署 Storybook 静态站点到 GitHub Pages      |
+| Workflow                | 文件                                            | 触发时机                                                   | 主要职责                                      |
+| ----------------------- | ----------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------- |
+| Verify                  | `.github/workflows/verify.yml`                  | `pull_request -> main/develop`、`push -> main`             | 合并门禁与主线校验                            |
+| Release GitHub Packages | `.github/workflows/release-github-packages.yml` | `Verify` 完成后的 `workflow_run`、手工 `workflow_dispatch` | 创建 release PR、发包、打 tag、同步模板仓库   |
+| Sync Template Preview   | `.github/workflows/sync-template-preview.yml`   | 手工 `workflow_dispatch`                                   | 不走正式 release，直接同步指定 ref 的模板仓库 |
+| Deploy Storybook Pages  | `.github/workflows/release-github-packages.yml` | `Release` 真正完成包发布（`release_ready=true`）时下游触发 | 部署 Storybook 静态站点到 GitHub Pages        |
 
 ## 3. 主链路说明
 
@@ -105,8 +106,10 @@ PR 合并到 `main` 之后，会再次触发 `Verify`。
 
 它的执行逻辑为：
 
-1. 构建主仓 Storybook 静态资源，并注入 Pages 专属 `STORYBOOK_BASE_PATH`
-2. 上传 Storybook 产物并部署至主仓的 GitHub Pages 站点
+1. 先检查主仓是否已启用 GitHub Pages
+2. 如果仓库已启用 Pages，则构建主仓 Storybook 静态资源，并注入 Pages 专属 `STORYBOOK_BASE_PATH`
+3. 如果仓库尚未启用 Pages，但配置了 `GITHUB_PAGES_TOKEN` 或具备仓库写权限的 `GITHUB_PACKAGES_TOKEN`，workflow 会尝试自动启用后再部署
+4. 如果仓库尚未启用 Pages，且也没有可用于启用的 token，job 会给出 warning 并跳过部署，不会把整个 release 打红
 
 ### 3.6 独立模板仓库 Pages 部署
 
@@ -114,9 +117,39 @@ PR 合并到 `main` 之后，会再次触发 `Verify`。
 
 它的执行逻辑为：
 
-1. 运行 `pnpm build:pages` 构建模板预览产物，并自动复制 `dist/index.html` 为 `dist/404.html` 兼容 SPA 刷新
-2. 注入 `VITE_PUBLIC_BASE_PATH` 环境变量解决 GitHub Pages 项目站点的子路径加载问题
-3. 部署产物至独立模板仓库的 GitHub Pages 站点
+1. 先检查独立模板仓库是否已启用 GitHub Pages
+2. 模板仓库安装依赖时使用主仓 release 后发布到 GitHub Packages 的真实版本号依赖，不再依赖 monorepo 的 `workspace:*`
+3. 如果模板仓库自己的 `GITHUB_TOKEN` 无法读取主仓发布的私有包，需要在模板仓库配置 `GITHUB_PACKAGES_TOKEN`（`read:packages`，必要时带 `repo`）作为安装凭证
+4. 如果仓库已启用 Pages，则运行 `pnpm build:pages` 构建模板预览产物，并自动复制 `dist/index.html` 为 `dist/404.html` 兼容 SPA 刷新
+5. 由于导出的独立模板仓库默认不提交 `pnpm-lock.yaml`，其 Pages workflow 不启用 `setup-node` 的 pnpm cache，避免因为缺少 lockfile 在安装前直接失败
+6. 注入 `VITE_PUBLIC_BASE_PATH` 环境变量解决 GitHub Pages 项目站点的子路径加载问题
+7. 部署产物至独立模板仓库的 GitHub Pages 站点
+8. 如果仓库尚未启用 Pages，且没有配置 `GITHUB_PAGES_TOKEN` 或具备仓库写权限的 `GITHUB_PACKAGES_TOKEN`，job 会给出 warning 并跳过部署，避免同步成功但预览部署把 workflow 打红
+
+### 3.7 手动同步模板预览
+
+`Sync Template Preview` 用来解决“只是想验证 template 独立仓库和它自己的 Pages/安装链路，不想每次都走一次正式 release”的问题。
+
+它的执行逻辑为：
+
+1. 通过 `workflow_dispatch` 指定任意 monorepo ref（分支、tag 或 SHA）
+2. 直接导出该 ref 下的 `apps/template-react`
+3. 使用和正式 release 相同的导出逻辑改写 workspace 依赖
+4. 推送到独立模板仓库指定分支
+5. 由模板仓库自己的 `push main` workflow 自动继续执行 Pages 部署
+
+适用场景：
+
+1. 只改了模板页面、模板导出脚本或模板仓库 workflow，想快速验证独立模板仓库链路
+2. 不想为了测一次模板仓库 Pages 就额外发一个正式版本
+3. 想验证 `Settings -> Pages`、`.npmrc.example`、模板仓库安装权限是否已经配齐
+
+补充说明：
+
+1. 这条链路不会发布新的组件库 npm 包
+2. 如果模板代码依赖的是“当前分支里尚未正式发布的新组件能力”，独立模板仓库仍然装不到，因为它消费的是已发布包版本
+3. 这种情况下应该先正式 release 组件包，再走模板同步
+4. 本地也可以直接执行 `pnpm template:sync:github`，它会导出当前工作区并同步到默认模板仓库；如果只想先看差异不真正推送，可以运行 `node scripts/template/manual-sync-template-repo.mjs --target github --dry-run`
 
 ## 4. 为什么 Actions 列表里会出现多条记录
 

@@ -1,0 +1,104 @@
+name: Sync Template Preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: 要导出的 monorepo ref（分支、tag 或 SHA）
+        required: true
+        default: develop
+        type: string
+      template_repo_owner:
+        description: 模板仓库 owner，留空则读取仓库变量或当前 owner
+        required: false
+        type: string
+      template_repo_name:
+        description: 模板仓库名
+        required: false
+        default: template-react-starter
+        type: string
+      template_repo_branch:
+        description: 模板仓库目标分支
+        required: false
+        default: main
+        type: string
+      packages_scope:
+        description: 导出后依赖使用的 npm scope，留空则读取仓库变量
+        required: false
+        type: string
+
+concurrency:
+  group: sync-template-preview-${{ github.event.inputs.template_repo_owner || github.repository_owner }}-${{ github.event.inputs.template_repo_name || 'template-react-starter' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync-template-preview:
+    name: Sync Template Preview
+    runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: 22.22.0
+    steps:
+      - name: Resolve template repo settings
+        id: template_settings
+        run: |
+          template_owner="${TEMPLATE_REPO_OWNER_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_name="${TEMPLATE_REPO_NAME_OVERRIDE:-template-react-starter}"
+          template_branch="${TEMPLATE_REPO_BRANCH_OVERRIDE:-main}"
+          packages_scope="${GITHUB_PACKAGES_SCOPE_OVERRIDE:-$GITHUB_REPOSITORY_OWNER}"
+          template_owner="$(printf '%s' "$template_owner" | tr '[:upper:]' '[:lower:]')"
+          packages_scope="$(printf '%s' "$packages_scope" | tr '[:upper:]' '[:lower:]')"
+          echo "template_repo_slug=${template_owner}/${template_name}" >> "$GITHUB_OUTPUT"
+          echo "template_repo_branch=$template_branch" >> "$GITHUB_OUTPUT"
+          echo "template_packages_scope=$packages_scope" >> "$GITHUB_OUTPUT"
+        env:
+          TEMPLATE_REPO_OWNER_OVERRIDE: ${{ github.event.inputs.template_repo_owner || vars.TEMPLATE_REPO_OWNER }}
+          TEMPLATE_REPO_NAME_OVERRIDE: ${{ github.event.inputs.template_repo_name || vars.TEMPLATE_REPO_NAME }}
+          TEMPLATE_REPO_BRANCH_OVERRIDE: ${{ github.event.inputs.template_repo_branch || vars.TEMPLATE_REPO_BRANCH }}
+          GITHUB_PACKAGES_SCOPE_OVERRIDE: ${{ github.event.inputs.packages_scope || vars.PACKAGES_SCOPE }}
+
+      - name: Checkout source ref
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.source_ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Export template repo
+        run: |
+          node scripts/template/export-template-repo.mjs \
+            --target github \
+            --output .template-export \
+            --repository "${TEMPLATE_REPO_SLUG}" \
+            --scope "${TEMPLATE_PACKAGES_SCOPE}"
+        env:
+          TEMPLATE_REPO_SLUG: ${{ steps.template_settings.outputs.template_repo_slug }}
+          TEMPLATE_PACKAGES_SCOPE: ${{ steps.template_settings.outputs.template_packages_scope }}
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$TEMPLATE_REPO_SYNC_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts
+        env:
+          TEMPLATE_REPO_SYNC_SSH_KEY: ${{ secrets.TEMPLATE_REPO_SYNC_SSH_KEY }}
+
+      - name: Sync template repository
+        run: |
+          node scripts/template/sync-template-repo.mjs \
+            --source .template-export \
+            --repo-url "git@github.com:${TEMPLATE_REPO_SLUG}.git" \
+            --branch "${TEMPLATE_REPO_BRANCH}" \
+            --commit-message "chore(template): manual sync from ${GITHUB_REPOSITORY}@${SOURCE_SHA}"
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          TEMPLATE_REPO_SLUG: ${{ steps.template_settings.outputs.template_repo_slug }}
+          TEMPLATE_REPO_BRANCH: ${{ steps.template_settings.outputs.template_repo_branch }}

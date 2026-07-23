@@ -39,6 +39,8 @@
     "template:export": "node ./scripts/template/export-template-repo.mjs",
     "template:export:github": "node ./scripts/template/export-template-repo.mjs --target github",
     "template:export:gitlab": "node ./scripts/template/export-template-repo.mjs --target gitlab",
+    "template:sync:github": "node ./scripts/template/manual-sync-template-repo.mjs --target github",
+    "template:sync:gitlab": "node ./scripts/template/manual-sync-template-repo.mjs --target gitlab",
     "release:plan:gitlab": "node ./scripts/resolve-release-plan.mjs",
     "release:finalize:gitlab": "node ./scripts/finalize-gitlab-release.mjs",
     "publish:internal": "pnpm release:publish",
