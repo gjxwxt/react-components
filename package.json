@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "pnpm -r test",
+    "test:ci:coverage": "pnpm --filter @cvicse/react-utils test:coverage && pnpm --filter @cvicse/react-components test:coverage",
     "test:packages": "pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r test",
     "typecheck": "pnpm -r typecheck",
     "typecheck:packages": "pnpm --filter @cvicse/react-components --filter @cvicse/react-style-base --filter @cvicse/icons --filter @cvicse/react-utils --filter @cvicse/config-react -r typecheck",

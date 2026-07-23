@@ -27,6 +27,7 @@
 | ----------------------- | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------- |
 | Verify                  | `.github/workflows/verify.yml`                  | `pull_request -> main/develop`、`push -> main`             | 合并门禁与主线校验                          |
 | Release GitHub Packages | `.github/workflows/release-github-packages.yml` | `Verify` 完成后的 `workflow_run`、手工 `workflow_dispatch` | 创建 release PR、发包、打 tag、同步模板仓库 |
+| Deploy Storybook Pages  | `.github/workflows/release-github-packages.yml` | `Release` 真正完成包发布（`release_ready=true`）时下游触发 | 部署 Storybook 静态站点到 GitHub Pages      |
 
 ## 3. 主链路说明
 
@@ -97,6 +98,25 @@ PR 合并到 `main` 之后，会再次触发 `Verify`。
 1. 导出 `apps/template-react`
 2. 把 workspace 依赖改写成真实的 GitHub Packages 依赖版本
 3. 推送到独立模板仓库 `gjxwxt/template-react-starter`
+
+### 3.5 Storybook Pages 部署
+
+`Deploy Storybook Pages` 作为 `Release GitHub Packages` workflow 内的下游 job 存在，其触发条件为 `release_ready == 'true'`（即只有当有待发布的 changeset 并成功完成了正式 Release 包发布时才会执行）。在仅创建/更新 release PR 或仅修改模板源码（未发版）时均不会触发部署。
+
+它的执行逻辑为：
+
+1. 构建主仓 Storybook 静态资源，并注入 Pages 专属 `STORYBOOK_BASE_PATH`
+2. 上传 Storybook 产物并部署至主仓的 GitHub Pages 站点
+
+### 3.6 独立模板仓库 Pages 部署
+
+独立模板仓库由 `sync-template-repo` 更新后，会自动触发其内部由主仓导出的 `.github/workflows/deploy-pages.yml`。
+
+它的执行逻辑为：
+
+1. 运行 `pnpm build:pages` 构建模板预览产物，并自动复制 `dist/index.html` 为 `dist/404.html` 兼容 SPA 刷新
+2. 注入 `VITE_PUBLIC_BASE_PATH` 环境变量解决 GitHub Pages 项目站点的子路径加载问题
+3. 部署产物至独立模板仓库的 GitHub Pages 站点
 
 ## 4. 为什么 Actions 列表里会出现多条记录
 

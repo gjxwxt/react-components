@@ -19,6 +19,11 @@
 | `@cvicse/react-utils`      | 公共工具         | 跨组件复用的运行时与工具方法                |
 | `@cvicse/config-react`     | 共享配置         | Storybook / Vite / alias 配置沉淀           |
 
+## 在线展示与预览
+
+- **组件库 Storybook 展示**：主仓在 `Release GitHub Packages` 成功后由 `Deploy Storybook Pages` 自动部署到 GitHub Pages。
+- **模板预览站点**：由独立模板仓库同步代码后自动在独立仓库的 GitHub Pages 上完成部署。
+
 ## 快速开始
 
 ### 外网开发
