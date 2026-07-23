@@ -49,6 +49,7 @@ function isNonReleaseChange(filePath) {
 
   return (
     normalized === 'README.md' ||
+    normalized === '.gitignore' ||
     normalized === '.gitlab-ci.yml' ||
     normalized === 'package.json' ||
     normalized === 'pnpm-lock.yaml' ||
