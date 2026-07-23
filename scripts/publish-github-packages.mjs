@@ -6,8 +6,10 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -189,6 +191,46 @@ function rewriteDependencySection(section, nameMap, versionMap) {
   return nextSection;
 }
 
+const TEXT_FILE_EXTENSIONS = new Set(['.js', '.cjs', '.mjs', '.d.ts', '.json', '.md']);
+
+function rewritePackageReferencesInFile(filePath, nameMap) {
+  const extension = path.extname(filePath);
+
+  if (!TEXT_FILE_EXTENSIONS.has(extension)) {
+    return;
+  }
+
+  let content = readFileSync(filePath, 'utf8');
+  let changed = false;
+
+  for (const [fromName, toName] of nameMap.entries()) {
+    if (!content.includes(fromName)) {
+      continue;
+    }
+
+    content = content.split(fromName).join(toName);
+    changed = true;
+  }
+
+  if (changed) {
+    writeFileSync(filePath, content);
+  }
+}
+
+function rewritePackageReferencesInDirectory(directoryPath, nameMap) {
+  for (const entry of readdirSync(directoryPath)) {
+    const entryPath = path.join(directoryPath, entry);
+    const entryStat = statSync(entryPath);
+
+    if (entryStat.isDirectory()) {
+      rewritePackageReferencesInDirectory(entryPath, nameMap);
+      continue;
+    }
+
+    rewritePackageReferencesInFile(entryPath, nameMap);
+  }
+}
+
 function rewriteChangesetPackageNameList(entries, nameMap) {
   if (!Array.isArray(entries)) {
     return entries;
@@ -276,6 +318,7 @@ function stageWorkspace(packageMetadata, targetScope, repositoryUrl) {
     }
 
     writeJson(targetManifestPath, stagedManifest);
+    rewritePackageReferencesInDirectory(targetDir, nameMap);
   }
 
   return {
