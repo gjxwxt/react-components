@@ -269,11 +269,15 @@ release:
 sync_template_repo:
   stage: sync
   script:
-    - test -n "${TEMPLATE_REPO_URL:-}" || { echo "TEMPLATE_REPO_URL is required for template sync."; exit 1; }
-    - export TEMPLATE_REPO_PATH_EFFECTIVE="${TEMPLATE_REPO_PATH:-${CI_PROJECT_NAMESPACE}/template-react-starter}"
-    - export TEMPLATE_REPO_WEB_URL_EFFECTIVE="${TEMPLATE_REPO_WEB_URL:-${CI_SERVER_URL}/${TEMPLATE_REPO_PATH_EFFECTIVE}}"
-    - export TEMPLATE_REPO_CLONE_URL="$TEMPLATE_REPO_URL"
     - |
+      test -n "${TEMPLATE_REPO_URL:-}" || {
+        echo "TEMPLATE_REPO_URL is required for template sync."
+        exit 1
+      }
+      export TEMPLATE_REPO_PATH_EFFECTIVE="${TEMPLATE_REPO_PATH:-${CI_PROJECT_NAMESPACE}/template-react-starter}"
+      export TEMPLATE_REPO_WEB_URL_EFFECTIVE="${TEMPLATE_REPO_WEB_URL:-${CI_SERVER_URL}/${TEMPLATE_REPO_PATH_EFFECTIVE}}"
+      export TEMPLATE_REPO_CLONE_URL="$TEMPLATE_REPO_URL"
+
       if [ -n "${TEMPLATE_REPO_SYNC_SSH_KEY:-}" ]; then
         mkdir -p ~/.ssh
         chmod 700 ~/.ssh
@@ -287,8 +291,9 @@ sync_template_repo:
         echo "Either TEMPLATE_REPO_SYNC_SSH_KEY or TEMPLATE_REPO_SYNC_USERNAME/TEMPLATE_REPO_SYNC_TOKEN is required."
         exit 1
       fi
-    - node ./scripts/template/export-template-repo.mjs --target "${TEMPLATE_EXPORT_TARGET:-gitlab}" --output .template-export-internal --repository "$TEMPLATE_REPO_PATH_EFFECTIVE" --repository-url "$TEMPLATE_REPO_WEB_URL_EFFECTIVE" --scope "${TEMPLATE_PACKAGES_SCOPE:-cvicse}"
-    - node ./scripts/template/sync-template-repo.mjs --source .template-export-internal --repo-url "$TEMPLATE_REPO_CLONE_URL" --branch "${TEMPLATE_REPO_BRANCH:-main}" --commit-message "chore(template): sync from ${CI_PROJECT_PATH}@${CI_COMMIT_SHA}"
+
+      node ./scripts/template/export-template-repo.mjs --target "${TEMPLATE_EXPORT_TARGET:-gitlab}" --output .template-export-internal --repository "$TEMPLATE_REPO_PATH_EFFECTIVE" --repository-url "$TEMPLATE_REPO_WEB_URL_EFFECTIVE" --scope "${TEMPLATE_PACKAGES_SCOPE:-cvicse}"
+      node ./scripts/template/sync-template-repo.mjs --source .template-export-internal --repo-url "$TEMPLATE_REPO_CLONE_URL" --branch "${TEMPLATE_REPO_BRANCH:-main}" --commit-message "chore(template): sync from ${CI_PROJECT_PATH}@${CI_COMMIT_SHA}"
   artifacts:
     when: always
     expire_in: 7 days
