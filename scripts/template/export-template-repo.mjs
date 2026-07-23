@@ -463,11 +463,6 @@ function buildStandaloneViteConfig() {
 import react from '@vitejs/plugin-react';
 import process from 'node:process';
 
-const isNodeModulePackage = (id, packageName) => {
-  const normalized = id.replace(/\\\\/g, '/');
-  return normalized.includes(\`/node_modules/\${packageName}/\`);
-};
-
 export default defineConfig({
   base: process.env.VITE_PUBLIC_BASE_PATH || '/',
   plugins: [react()],
@@ -475,15 +470,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       output: {
-        manualChunks(id) {
+        // 模板预览优先保证运行时稳定，三方依赖统一收敛到一个 vendor chunk。
+        manualChunks(id: string) {
           if (id.includes('node_modules')) {
-            if (
-              isNodeModulePackage(id, 'echarts') ||
-              isNodeModulePackage(id, 'echarts-for-react')
-            ) {
-              return 'vendor-echarts';
-            }
-
             return 'vendor';
           }
         },
