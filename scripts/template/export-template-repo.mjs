@@ -29,7 +29,21 @@ const dependencyFields = [
   'peerDependencies',
   'optionalDependencies',
 ];
-const excludedNames = new Set(['dist', 'node_modules', 'test-results', 'work', '.DS_Store']);
+const excludedNames = new Set([
+  'dist',
+  'node_modules',
+  'test-results',
+  'work',
+  '.DS_Store',
+  'STARTER_HARDENING_PLAN.md',
+  'TEMPLATE_REPO_SYNC.md',
+  'AI_WORKFLOW.md',
+  'RELEASE_PLAN.md',
+  'progress.md',
+  'session-handoff.md',
+  'feature_list.json',
+  'AGENT.md',
+]);
 const textExtensions = new Set([
   '.cjs',
   '.css',
@@ -395,10 +409,102 @@ function rewriteReadme(readmePath, context) {
     `当前仓库是从 ${sourceRepositoryReference} 的 \`apps/template-react\` 单向同步导出的独立模板仓库，发布镜像地址是 ${targetRepositoryReference}。\n\n它基于 \`@${packagesScope}/react-components\` 体系运行，不是单纯的组件演示工程。\n`,
   );
   content = content.replaceAll(repoRootPhrase, '在仓库根目录执行：');
+  content = content.replace(
+    /\n如果你在维护模板母版而不是接业务项目，继续看：\n\n- \[docs\/STARTER_HARDENING_PLAN\.md\]\(\.\/docs\/STARTER_HARDENING_PLAN\.md\)\n/,
+    '\n',
+  );
   content = replacePreviewSection(content, previewSection);
   content = replaceInstallSection(content, installSection);
 
   writeFileSync(readmePath, `${content.trim()}\n`);
+}
+
+function sanitizeExportedDocsIndex(filePath) {
+  if (!existsSync(filePath)) {
+    return;
+  }
+
+  let content = readFileSync(filePath, 'utf8');
+  content = content.replace(/\n### 平台维护侧文档[\s\S]*?(?=\n## |$)/, '');
+  content = content.replace(/- `STARTER_HARDENING_PLAN\.md`[^\n]*\n?/g, '');
+  content = content.replace(/- `RELEASE_PLAN\.md`[^\n]*\n?/g, '');
+  content = content.replace(/- `TEMPLATE_REPO_SYNC\.md`[^\n]*\n?/g, '');
+  content = content.replace(/- `AI_WORKFLOW\.md`[^\n]*\n?/g, '');
+  content = content.replace(/- [^\n]*progress\.md[^\n]*\n?/gi, '');
+
+  writeFileSync(filePath, `${content.trim()}\n`);
+}
+
+function writeExportedAgentsMd(filePath) {
+  if (!existsSync(filePath)) {
+    return;
+  }
+
+  writeFileSync(
+    filePath,
+    `# AGENTS.md
+
+当前目录是独立模板仓库根目录。这里的任务通常是新增业务页面、接真实后端、裁剪默认样例，或者调整模板壳层与权限接法，让项目组可以长期在这份 starter 上继续开发。
+
+## 启动顺序
+
+Before writing code:
+
+1. 确认当前目录是模板项目根目录
+2. 先读本文件
+3. 再读 \`docs/README.md\`
+4. 运行 \`./init.sh\`
+
+## 文档路由
+
+- 改模板定位、范围、边界：读 \`docs/PRODUCT.md\`
+- 改壳层、布局、主题、异常页、mock/real API 切换：读 \`docs/ARCHITECTURE.md\`
+- 改目录组织、模块拆分、页面归类、入口约束：读 \`docs/PROJECT_STRUCTURE.md\`
+- 改路由、菜单、权限、后端菜单树适配：读 \`docs/ROUTING_AND_PERMISSIONS.md\`
+
+## 强约束
+
+- 页面注册的唯一真源是 \`src/app/router/routes.tsx\`
+- 服务端菜单模式只负责裁剪页面可见性、分组、展示名和 \`permissionCodes\`
+- 默认不要实现“后端给什么 URL 就动态生成什么页面”
+- 行为变化要同步更新 \`README.md\` 和相关 \`docs/*.md\`
+- 改壳层、路由、菜单、权限时，同时兼顾 \`local\` 和 \`server\` 两种导航模式
+- 关键约束注释统一使用简洁中文，直接说明约束和设计意图
+
+## 范围边界
+
+- 当前仓库目标是“业务项目可直接接手的企业 starter”，不是“组织级全动态平台”
+- 如果一个改动不服务于页面落地、接入真实接口或沉淀通用后台结构，默认不做
+
+## 常用入口
+
+- 路由注册：\`src/app/router/routes.tsx\`
+- 服务端菜单适配：\`src/app/server-menu.ts\`
+- 壳层布局：\`src/layouts/app-shell.tsx\`
+- 会话持久化：\`src/app/session/storage.ts\`
+- 请求层：\`src/api/client.ts\`
+- mock 菜单与壳层上下文：\`src/api/mock/server-menu.ts\`、\`src/api/mock/user-context.ts\`
+
+## 验证命令
+
+\`\`\`bash
+./init.sh
+\`\`\`
+
+等价命令：
+
+- \`corepack pnpm lint\`
+- \`corepack pnpm typecheck\`
+- \`corepack pnpm build\`
+- \`corepack pnpm smoke\`
+
+## 结束会话前
+
+1. 记录变更文件、验证结果和未验证风险
+2. 同步行为变化到 \`README.md\` 和相关 \`docs/*.md\`
+3. 保持模板处于可重启、可继续开发的状态
+`,
+  );
 }
 
 function rewriteTextFile(filePath, replacementPairs) {
@@ -681,6 +787,8 @@ function main() {
     sourceRepository: sourceRepositoryContext.repository,
     sourceRepositoryUrl: sourceRepositoryContext.url,
   });
+  sanitizeExportedDocsIndex(path.join(outputDir, 'docs', 'README.md'));
+  writeExportedAgentsMd(path.join(outputDir, 'AGENTS.md'));
   rewriteExportedFiles(outputDir, replacementPairs);
   writeJson(path.join(outputDir, 'tsconfig.json'), buildStandaloneTsconfig());
   writeFileSync(path.join(outputDir, 'vite.config.ts'), buildStandaloneViteConfig());

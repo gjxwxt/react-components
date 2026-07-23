@@ -57,10 +57,13 @@
 
 ## 按钮级权限 (可选示范能力)
 
-本模板将按钮级 `permissionCodes` 定位为**“可选示范能力”**，而不是强制的统一策略。这意味着模板天然支持以下两种用法：
+本模板将按钮级 `permissionCodes` 定位为**“可选示范能力”**，而不是强制的统一策略。通过 `templateAppConfig.permissions.mode`（环境变量 `VITE_TEMPLATE_PERMISSION_MODE`）支持以下三种模式：
 
-1. **粗粒度 (仅页面可见性)**：如果你的业务方或后端系统不需要细粒度权限控制，前端完全可以不维护按钮级 `permissionCode`。只要在页面注册 `allowedRouteIds`，未传 `permissionCodes` 数组时模板会自动放行所有按钮。
-2. **细粒度 (按钮与操作收口)**：如果需要细粒度管控，后端可通过 `type=3` 节点下发动作权限码。通过 `hasPermissionCode(session, 'Domain:action')` 即可将非法操作按钮在视图层隐藏。
+- **`off` 模式 (默认值)**：关闭按钮级权限判定，模板默认放行所有按钮，适合只做页面权限控制的项目。
+- **`permissive` 模式**：迁移或 demo 调试期可选，未返回或缺少 `permissionCodes` 数组时默认放行；包含 `permissionCodes` 时按实际匹配。
+- **`strict` 模式**：明确要求按钮权限闭环的企业项目开启。未配置或未返回 `permissionCodes` 时默认隐藏/拦截按钮。
+
+在细粒度控制下，后端可通过 `type=3` 节点下发动作权限码，页面通过 `hasPermissionCode(session, 'Domain:action')` 判定按钮显隐。
 
 ### 明确不收口的公开操作
 

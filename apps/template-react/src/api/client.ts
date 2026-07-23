@@ -108,10 +108,21 @@ const buildErrorNavigationState = (status: number, message: string) => {
   };
 };
 
-const handleApiError = (error: ApiError) => {
-  // 请求异常统一转成路由级异常页，页面代码只关注业务态。
+const handleApiError = (
+  error: ApiError,
+  errorPresentation: 'inherit' | 'inline' | 'page' = 'inherit',
+) => {
   if (error.status === 401) {
     handleUnauthorized(error.message);
+    return;
+  }
+
+  const effectivePresentation =
+    errorPresentation === 'inherit'
+      ? templateAppConfig.api.errorPresentationDefault
+      : errorPresentation;
+
+  if (effectivePresentation !== 'page') {
     return;
   }
 
@@ -179,7 +190,7 @@ const request = async <TResponse, TBody = unknown>(options: RequestOptions<TBody
     } catch (error) {
       if (error instanceof ApiError) {
         const normalizedError = normalizeApiError(error);
-        handleApiError(normalizedError);
+        handleApiError(normalizedError, options.errorPresentation);
         throw normalizedError;
       }
       throw error;
@@ -223,7 +234,7 @@ const request = async <TResponse, TBody = unknown>(options: RequestOptions<TBody
           : response.statusText || 'Request failed.',
         payload,
       );
-      handleApiError(apiError);
+      handleApiError(apiError, options.errorPresentation);
 
       throw apiError;
     }
@@ -244,7 +255,7 @@ const request = async <TResponse, TBody = unknown>(options: RequestOptions<TBody
           extractEnvelopeMessage(payload),
           payload,
         );
-        handleApiError(apiError);
+        handleApiError(apiError, options.errorPresentation);
         throw apiError;
       }
 
@@ -268,7 +279,7 @@ const request = async <TResponse, TBody = unknown>(options: RequestOptions<TBody
       undefined,
       error instanceof Error ? error.message : 'Request failed.',
     );
-    handleApiError(apiError);
+    handleApiError(apiError, options.errorPresentation);
     throw apiError;
   } finally {
     window.clearTimeout(timeoutId);

@@ -99,6 +99,10 @@ corepack pnpm smoke
 - [src/pages](./src/pages)
 - [src/app/i18n/texts.ts](./src/app/i18n/texts.ts)
 
+如果你在维护模板母版而不是接业务项目，继续看：
+
+- [docs/STARTER_HARDENING_PLAN.md](./docs/STARTER_HARDENING_PLAN.md)
+
 ## mock 模式说明
 
 默认使用 mock：
@@ -127,24 +131,28 @@ mock 模式下的演示约定：
 ```bash
 VITE_API_BASE_URL=/api
 VITE_API_MOCK=true
+VITE_API_ERROR_PRESENTATION_DEFAULT=inline
 VITE_TEMPLATE_ENABLE_LOCALE_SWITCH=false
 VITE_TEMPLATE_NAVIGATION_MODE=local
+VITE_TEMPLATE_PERMISSION_MODE=off
 ```
 
 配置含义：
 
 - `VITE_API_BASE_URL`：真实后端地址
 - `VITE_API_MOCK`：是否走模板内置 mock
+- `VITE_API_ERROR_PRESENTATION_DEFAULT`：接口异常默认是页内处理还是整页异常页
 - `VITE_TEMPLATE_ENABLE_LOCALE_SWITCH`：是否开启语言切换
 - `VITE_TEMPLATE_NAVIGATION_MODE`：`local` 或 `server`
+- `VITE_TEMPLATE_PERMISSION_MODE`：按钮级权限模式，支持 `off / permissive / strict`
 
 模板级总配置在 [src/app/config/template-config.ts](./src/app/config/template-config.ts)，这里集中控制：
 
 - 登录、首页、403、404、500 路径
 - API 基础地址和超时
-- mock 开关
+- mock 开关和异常呈现默认策略
 - branding 资源（登录页 logo 和侧栏 header logo）
-- 语言和导航模式开关
+- 语言、导航和按钮权限模式开关
 
 ## 路由、菜单、权限
 
@@ -201,6 +209,7 @@ VITE_TEMPLATE_NAVIGATION_MODE=local
 
 - 只做页面权限的项目可以直接接
 - 需要细粒度按钮权限的项目也可以继续增强
+- 默认模式是 `off`，不会因为后端没返回 `permissionCodes` 就把按钮误收起来
 
 ## 常见业务裁剪
 

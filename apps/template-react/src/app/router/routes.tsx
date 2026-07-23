@@ -9,15 +9,22 @@ import {
   TeamOutlined,
 } from '@ant-design/icons';
 
-import AssetDetailPage from '../../pages/assets/asset-detail';
-import DashboardPage from '../../pages/workbench/dashboard';
-import DepartmentManagePage from '../../pages/system/departments';
-import DictionaryManagePage from '../../pages/system/dictionaries';
-import RoleManagePage from '../../pages/system/roles';
-import TaskListPage from '../../pages/workbench/tasks';
-import UserManagePage from '../../pages/system/users';
+const AssetDetailPage = React.lazy(() => import('../../pages/assets/asset-detail'));
+const DashboardPage = React.lazy(() => import('../../pages/workbench/dashboard'));
+const DepartmentManagePage = React.lazy(() => import('../../pages/system/departments'));
+const DictionaryManagePage = React.lazy(() => import('../../pages/system/dictionaries'));
+const RoleManagePage = React.lazy(() => import('../../pages/system/roles'));
+const TaskListPage = React.lazy(() => import('../../pages/workbench/tasks'));
+const UserManagePage = React.lazy(() => import('../../pages/system/users'));
+
 import type { AppText } from '../i18n';
 import type { AppRole, AppSession } from '../session';
+
+const renderLazyPage = (LazyComponent: React.LazyExoticComponent<React.ComponentType<object>>) => (
+  <React.Suspense fallback={null}>
+    <LazyComponent />
+  </React.Suspense>
+);
 
 export type AppRouteId =
   | 'dashboard'
@@ -62,7 +69,7 @@ export const appSidebarGroups: SidebarGroupDefinition[] = [
 export const appRoutes: AppRouteDefinition[] = [
   {
     affix: true,
-    element: <DashboardPage />,
+    element: renderLazyPage(DashboardPage),
     icon: <DashboardOutlined />,
     id: 'dashboard',
     labelKey: 'menuDashboard',
@@ -73,7 +80,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'workbench',
   },
   {
-    element: <TaskListPage />,
+    element: renderLazyPage(TaskListPage),
     icon: <DeploymentUnitOutlined />,
     id: 'tasks',
     labelKey: 'menuTasks',
@@ -85,7 +92,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'workbench',
   },
   {
-    element: <AssetDetailPage />,
+    element: renderLazyPage(AssetDetailPage),
     icon: <AppstoreOutlined />,
     id: 'assetDetail',
     labelKey: 'menuAssetDetail',
@@ -96,7 +103,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'asset',
   },
   {
-    element: <UserManagePage />,
+    element: renderLazyPage(UserManagePage),
     icon: <TeamOutlined />,
     id: 'userManage',
     labelKey: 'menuUsers',
@@ -108,7 +115,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'system',
   },
   {
-    element: <RoleManagePage />,
+    element: renderLazyPage(RoleManagePage),
     icon: <SafetyCertificateOutlined />,
     id: 'roleManage',
     labelKey: 'menuRoles',
@@ -120,7 +127,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'system',
   },
   {
-    element: <DepartmentManagePage />,
+    element: renderLazyPage(DepartmentManagePage),
     icon: <ApartmentOutlined />,
     id: 'departmentManage',
     labelKey: 'menuDepartments',
@@ -132,7 +139,7 @@ export const appRoutes: AppRouteDefinition[] = [
     topNavKey: 'system',
   },
   {
-    element: <DictionaryManagePage />,
+    element: renderLazyPage(DictionaryManagePage),
     icon: <BookOutlined />,
     id: 'dictionaryManage',
     labelKey: 'menuDictionaries',

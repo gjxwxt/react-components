@@ -4,6 +4,7 @@ export type QueryRecord = Record<string, QueryValue | QueryValue[]>;
 
 export interface RequestOptions<TBody = unknown> {
   body?: TBody;
+  errorPresentation?: 'inherit' | 'inline' | 'page';
   headers?: Record<string, string>;
   method: HttpMethod;
   path: string;

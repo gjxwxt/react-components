@@ -10,6 +10,41 @@ const parseNavigationMode = (value: string | undefined) => {
   return value === 'server' ? 'server' : 'local';
 };
 
+const parseErrorPresentationDefault = (value: string | undefined): 'inline' | 'page' => {
+  const trimmed = value?.trim().toLowerCase();
+  if (trimmed === 'page') {
+    return 'page';
+  }
+  if (trimmed === 'inline') {
+    return 'inline';
+  }
+  if (trimmed && import.meta.env.DEV) {
+    console.warn(
+      `[template-config] Invalid VITE_API_ERROR_PRESENTATION_DEFAULT "${value}". Expected "inline" or "page". Fallback to "inline".`,
+    );
+  }
+  return 'inline';
+};
+
+const parsePermissionMode = (value: string | undefined): 'off' | 'permissive' | 'strict' => {
+  const trimmed = value?.trim().toLowerCase();
+  if (trimmed === 'permissive') {
+    return 'permissive';
+  }
+  if (trimmed === 'strict') {
+    return 'strict';
+  }
+  if (trimmed === 'off') {
+    return 'off';
+  }
+  if (trimmed && import.meta.env.DEV) {
+    console.warn(
+      `[template-config] Invalid VITE_TEMPLATE_PERMISSION_MODE "${value}". Expected "off", "permissive", or "strict". Fallback to "off".`,
+    );
+  }
+  return 'off';
+};
+
 const normalizePublicBasePath = (value: string | undefined) => {
   const trimmed = value?.trim();
 
@@ -35,6 +70,7 @@ export const resolveTemplateAssetPath = (assetPath: string) => {
 export interface TemplateAppConfig {
   api: {
     baseUrl: string;
+    errorPresentationDefault: 'inline' | 'page';
     timeoutMs: number;
     useMock: boolean;
   };
@@ -61,11 +97,17 @@ export interface TemplateAppConfig {
     enableLocaleSwitch: boolean;
     navigationMode: 'local' | 'server';
   };
+  permissions: {
+    mode: 'off' | 'permissive' | 'strict';
+  };
 }
 
 export const templateAppConfig: TemplateAppConfig = {
   api: {
     baseUrl: import.meta.env.VITE_API_BASE_URL?.trim() || '/api',
+    errorPresentationDefault: parseErrorPresentationDefault(
+      import.meta.env.VITE_API_ERROR_PRESENTATION_DEFAULT,
+    ),
     timeoutMs: 10000,
     useMock: parseBooleanEnv(import.meta.env.VITE_API_MOCK, true),
   },
@@ -90,5 +132,8 @@ export const templateAppConfig: TemplateAppConfig = {
   features: {
     enableLocaleSwitch: parseBooleanEnv(import.meta.env.VITE_TEMPLATE_ENABLE_LOCALE_SWITCH, false),
     navigationMode: parseNavigationMode(import.meta.env.VITE_TEMPLATE_NAVIGATION_MODE),
+  },
+  permissions: {
+    mode: parsePermissionMode(import.meta.env.VITE_TEMPLATE_PERMISSION_MODE),
   },
 };
