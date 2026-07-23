@@ -15,6 +15,30 @@ const command =
     ? ['corepack', 'pnpm', 'install', '--frozen-lockfile']
     : args.slice(separatorIndex + 1);
 
+const resolveCommandBinary = (value) => {
+  if (process.platform !== 'win32') {
+    return value;
+  }
+
+  if (value === 'corepack') {
+    return 'corepack.cmd';
+  }
+
+  if (value === 'pnpm') {
+    return 'pnpm.cmd';
+  }
+
+  if (value === 'npm') {
+    return 'npm.cmd';
+  }
+
+  if (value === 'npx') {
+    return 'npx.cmd';
+  }
+
+  return value;
+};
+
 if (!['public', 'internal'].includes(profile)) {
   fail(
     'Usage: node scripts/bootstrap-install.mjs <public|internal> [-- <command...>]',
@@ -44,7 +68,8 @@ if (profile === 'internal') {
 writeFileSync(userConfigPath, `${userConfigLines.join('\n')}\n`);
 
 try {
-  const result = spawnSync(command[0], command.slice(1), {
+  // Windows 下 corepack/pnpm 通常以 .cmd shim 形式存在，直接 spawn 原始命令名会报 ENOENT。
+  const result = spawnSync(resolveCommandBinary(command[0]), command.slice(1), {
     cwd: process.cwd(),
     env: {
       ...process.env,
