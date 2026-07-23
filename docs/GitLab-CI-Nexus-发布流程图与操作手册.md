@@ -1,6 +1,6 @@
 # GitLab CI + Nexus 发布流程图与操作手册
 
-更新时间：2026-04-16
+更新时间：2026-07-22
 
 ## 1. 这份文档解决什么问题
 
@@ -30,16 +30,15 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
 2. SonarQube 扫描默认用于真实内网环境；本地 GitLab（`localhost/127.0.0.1`）默认自动跳过 `sonar` job，避免本地无 Sonar 服务时阻塞链路验证。
 3. 安装依赖时走 `npm-zjj-group`，通过环境变量显式覆盖 registry，不改写仓库 `.npmrc`
 4. 自动执行发布前门禁：
-   - `pnpm gate:static`
-   - `pnpm api:check`
-   - `pnpm build`
-   - `pnpm storybook:build`
-   - `pnpm changeset:check`
-   - `pnpm --filter @cvicse/react-components smoke:consumer`
+   - `verify_static`：`pnpm lint + pnpm typecheck`
+   - `verify_test_coverage`：`pnpm test:ci:coverage`
+   - `verify_build_artifacts`：`pnpm api:check + pnpm build + pnpm storybook:build + pnpm changeset:check`
+   - `verify_consumer_nonfunctional`：`pnpm --filter @cvicse/react-components smoke:consumer + pnpm observe:nonfunctional:check`
 5. 在 `release` job 中切换到 `npm-zjj`
 6. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
 7. 通过 `GITLAB_RELEASE_TOKEN` 回推 release commit、tag 和 GitLab Release
 8. 仅允许默认分支手工触发 `release` job，避免误发
+9. SonarQube job 显式消费 `verify_test_coverage` 产出的 `lcov.info`，不在扫描阶段重复跑测试
 
 ### 2.2 Nexus 负责什么
 
@@ -101,15 +100,22 @@ pnpm pack:all
 
 代码推到 GitLab 后，重点看两类流水线：
 
-1. `verify`
-   作用：证明这批代码在统一环境下可构建、可测试、可消费
+1. `verify / quality`
+   作用：证明这批代码在统一环境下可 lint、可 typecheck、可输出 coverage、可构建、可消费、可做 Sonar 扫描
 2. `release`
    作用：在默认分支上，由维护者手工触发真正的发包动作
 
 这意味着：
 
-1. `verify` 通过，不代表已经发包
+1. `verify_static`、`verify_test_coverage`、`verify_build_artifacts`、`verify_consumer_nonfunctional` 通过，不代表已经发包
 2. `release` 执行成功，才代表包已经进入 Nexus
+
+其中 `verify_test_coverage` 会把下面产物挂到 GitLab UI：
+
+1. `packages/utils/coverage/junit.xml`
+2. `packages/components/coverage/junit.xml`
+3. `packages/*/coverage/cobertura-coverage.xml`
+4. `packages/*/coverage/lcov.info`
 
 ### 4.3 正式发包阶段
 
@@ -214,3 +220,4 @@ pnpm add @cvicse/react-components @cvicse/react-style-base
 1. [内网发布与接入指南](./内网发布与接入指南.md)
 2. [Release Strategy（Changeset 基线）](./release-strategy.md)
 3. [脚本命令说明](./scripts-guide.md)
+4. [GitLab CI 内网优化清单](./GitLab-CI-内网优化清单.md)

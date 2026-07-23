@@ -4,6 +4,7 @@
 
 - 开始项目任务先读本文件；中等及以上复杂度任务再读 `tasks/index.md`，按任务类型加载最少必要文档。
 - 涉及组件 API、组件行为、Storybook、发布、质量门禁时，必须读 `docs/rules.md`；具体专项规则按 `tasks/index.md` 路由。
+- 涉及代码、脚本、CI 配置的注释编写或注释风格统一时，读 `docs/注释风格规范.md`。
 - 涉及历史纠错或踩坑时读 `tasks/lessons.md`；涉及长期架构事实或领域约束时读 `tasks/knowledge.md`。
 - 涉及 public API、组件行为、测试/Storybook/docs 同步、发布/CI/构建脚本、架构/规则/流程/长期记忆时，按中等及以上任务处理，需要先有计划或明确 Spec 再实现。
 - 临时文件放 `work/`；用户可交付成品放 `outputs/`。没有输出文件时，最终回复写明“无输出文件”。
@@ -64,17 +65,18 @@
 - 源码中文案走 `locale`：同步更新 `packages/components/src/locale/zh-CN.ts` 和 `en-US.ts`；文案类 props 优先于 locale 默认值。
 - Storybook 的 `title` 使用 `分类/组件名`；复杂 `render` 必须补 `parameters.docs.source.code`，保证 Docs 代码面板可用。
 - 公共 API、props、事件、默认行为变更时，同步更新测试、Storybook、相关 docs 和必要的 changeset。
+- 注释默认使用中文；非显然逻辑、状态流转、权限判断、兼容分支、CI/脚本特殊处理按 `docs/注释风格规范.md` 执行，不补逐行翻译式废话注释。
 
 ## CSS Token 同步规则
 
 `--cvicse-*` 尺寸 token 存在四个平行位置，**改任意一处必须同步其余三处**，否则不同接入路径会出现不一致：
 
-| 文件 | 单位 | 接入方式 |
-|---|---|---|
-| `packages/style-base/tokens.css` | `px` | `@import` 默认层，所有场景的基准 |
-| `packages/style-base/presets/adaptive-rem.css` | `rem` | `@import` 覆盖层，纯 CSS rem 接入 |
-| `packages/components/src/pro-config-provider/size-presets.ts` | `rem` | `<ProConfigProvider sizePreset="adaptive-rem">` React 组件接入 |
-| `packages/components/src/<component>/style/index.ts` | `px`（CSS 变量 fallback） | 组件自身 fallback，变量不存在时的最终兜底 |
+| 文件                                                          | 单位                      | 接入方式                                                       |
+| ------------------------------------------------------------- | ------------------------- | -------------------------------------------------------------- |
+| `packages/style-base/tokens.css`                              | `px`                      | `@import` 默认层，所有场景的基准                               |
+| `packages/style-base/presets/adaptive-rem.css`                | `rem`                     | `@import` 覆盖层，纯 CSS rem 接入                              |
+| `packages/components/src/pro-config-provider/size-presets.ts` | `rem`                     | `<ProConfigProvider sizePreset="adaptive-rem">` React 组件接入 |
+| `packages/components/src/<component>/style/index.ts`          | `px`（CSS 变量 fallback） | 组件自身 fallback，变量不存在时的最终兜底                      |
 
 **换算规则**：adaptive-rem 设计基准为 `1rem = 10px`，所以 `260px = 26rem`、`160px = 16rem`，以此类推。
 

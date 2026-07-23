@@ -1,6 +1,6 @@
 # SonarQube 扫描接入与排障小结
 
-更新时间：2026-06-01
+更新时间：2026-07-22
 
 ## 1. 目标与范围
 
@@ -16,7 +16,8 @@
 2. Scanner 使用 runner 绝对路径变量（`SONAR_SCANNER_BIN`），避免 shell 环境差异导致 `command not found`。
 3. Sonar 参数通过 CI 变量传入（`SONAR_HOST_URL`、`SONAR_PROJECT_KEY`、`SONAR_TOKEN`）。
 4. `sonar-project.properties` 扫描范围覆盖 `packages`，并排除 `dist`、`dist-cjs` 等无效目录。
-5. 覆盖率报告接入 components/utils 的 `lcov.info`。
+5. 覆盖率报告接入 `packages/components/coverage/lcov.info` 与 `packages/utils/coverage/lcov.info`。
+6. `sonar` job 不再在自身阶段重跑 Vitest，而是显式消费 `verify_test_coverage` 产出的 coverage artifact。
 
 ## 3. 关键兼容点（必须注意）
 
@@ -53,6 +54,7 @@
 1. 将 `SONAR_TOKEN` 从仓库明文变量迁移到受保护 CI 变量，并定期轮换。
 2. 若团队不依赖 PDF，建议关闭或卸载 PDF 插件，避免扫描后置失败噪音。
 3. 保持 `develop` 手动扫描、`default branch` 自动扫描策略，兼顾成本与门禁。
+4. 如 `verify_test_coverage` 未产出 `lcov.info`，应直接在 verify 阶段修复，而不是在 `sonar` job 中补跑测试。
 
 ## 6. 快速自检命令
 
@@ -92,9 +94,11 @@ curl -u "$SONAR_TOKEN:" "$SONAR_HOST_URL/api/projects/search?projects=$SONAR_PRO
 
 1. SonarQube `9.7.x` 使用 `-Dsonar.login="${SONAR_TOKEN}"`
 2. 设置 `-Dsonar.qualitygate.wait=true` 以在流水线内等待质量门禁结果
-3. job 开头做前置校验：
+3. job 通过 `needs: verify_test_coverage` 读取 coverage artifact
+4. job 开头做前置校验：
    - 必填变量非空
    - `SONAR_SCANNER_BIN` 可执行
+   - `packages/components/coverage/lcov.info` 与 `packages/utils/coverage/lcov.info` 存在
    - `curl ${SONAR_HOST_URL}/api/server/version` 可连通
 
 ### 8.3 runner 环境前置
