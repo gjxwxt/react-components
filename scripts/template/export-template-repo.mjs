@@ -441,16 +441,18 @@ function rewriteExportedFiles(currentDir, replacementPairs) {
 function buildStandaloneTsconfig() {
   return {
     compilerOptions: {
-      target: 'ES2018',
+      target: 'ES2019',
       module: 'ESNext',
       moduleResolution: 'Bundler',
       jsx: 'react',
       baseUrl: '.',
+      lib: ['DOM', 'ES2019'],
       strict: true,
       esModuleInterop: true,
       skipLibCheck: true,
       forceConsistentCasingInFileNames: true,
       resolveJsonModule: true,
+      types: ['node'],
     },
     include: ['src', 'vite.config.ts', 'vite-env.d.ts'],
   };
@@ -459,6 +461,7 @@ function buildStandaloneTsconfig() {
 function buildStandaloneViteConfig() {
   return `import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import process from 'node:process';
 
 export default defineConfig({
   base: process.env.VITE_PUBLIC_BASE_PATH || '/',
@@ -594,6 +597,7 @@ jobs:
         if: \${{ steps.pages_preflight.outputs.deploy_ready == 'true' }}
         run: pnpm build:pages
         env:
+          GITHUB_PACKAGES_TOKEN: \${{ secrets.GITHUB_PACKAGES_TOKEN != '' && secrets.GITHUB_PACKAGES_TOKEN || github.token }}
           VITE_PUBLIC_BASE_PATH: \${{ steps.pages.outputs.base_path }}/
 
       - name: Upload Pages Artifact

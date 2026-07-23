@@ -54,6 +54,7 @@ function isNonReleaseChange(filePath) {
     normalized === 'package.json' ||
     normalized === 'pnpm-lock.yaml' ||
     normalized === 'pnpm-workspace.yaml' ||
+    normalized.startsWith('apps/template-react/') ||
     normalized.startsWith('docs/') ||
     normalized.startsWith('.github/') ||
     normalized.startsWith('scripts/') ||
