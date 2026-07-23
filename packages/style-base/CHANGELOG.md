@@ -1,5 +1,11 @@
 # @cvicse/react-style-base
 
+## 0.2.1
+
+### Patch Changes
+
+- ec74113: Add GitHub Pages build deployment support, font-display swap, and vitest coverage configurations.
+
 ## 0.2.0
 
 ### Minor Changes

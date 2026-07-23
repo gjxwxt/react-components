@@ -1,5 +1,14 @@
 # @cvicse/react-components
 
+## 0.4.1
+
+### Patch Changes
+
+- ec74113: Add GitHub Pages build deployment support, font-display swap, and vitest coverage configurations.
+- Updated dependencies [ec74113]
+  - @cvicse/react-style-base@0.2.1
+  - @cvicse/react-utils@0.1.2
+
 ## 0.4.0
 
 ### Minor Changes
