@@ -5,6 +5,10 @@ import path from 'node:path';
 import process from 'node:process';
 
 const workspaceRoot = path.resolve(__dirname, '../..');
+const isNodeModulePackage = (id: string, packageName: string) => {
+  const normalized = id.replace(/\\/g, '/');
+  return normalized.includes(`/node_modules/${packageName}/`);
+};
 
 export default defineConfig({
   base: process.env.VITE_PUBLIC_BASE_PATH || '/',
@@ -16,18 +20,13 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules')) {
             if (
-              id.includes('react/') ||
-              id.includes('react-dom/') ||
-              id.includes('react-router-dom/')
+              isNodeModulePackage(id, 'echarts') ||
+              isNodeModulePackage(id, 'echarts-for-react')
             ) {
-              return 'vendor-react';
-            }
-            if (id.includes('antd/') || id.includes('antd-style/')) {
-              return 'vendor-antd';
-            }
-            if (id.includes('echarts/')) {
               return 'vendor-echarts';
             }
+
+            return 'vendor';
           }
         },
       },
