@@ -6,6 +6,7 @@ import path from 'node:path';
 const workspaceRoot = path.resolve(__dirname, '../..');
 
 export default defineConfig({
+  base: process.env.VITE_PUBLIC_BASE_PATH || '/',
   plugins: [react()],
   resolve: {
     alias: [

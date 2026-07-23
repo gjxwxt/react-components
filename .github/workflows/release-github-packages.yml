@@ -16,6 +16,8 @@ permissions:
   contents: write
   packages: write
   pull-requests: write
+  pages: write
+  id-token: write
 
 jobs:
   release:
@@ -33,6 +35,7 @@ jobs:
       template_repo_slug: ${{ steps.template_settings.outputs.template_repo_slug }}
       template_repo_branch: ${{ steps.template_settings.outputs.template_repo_branch }}
       template_packages_scope: ${{ steps.template_settings.outputs.template_packages_scope }}
+      release_ready: ${{ steps.release_gate.outputs.release_ready }}
       sync_ready: ${{ steps.release_gate.outputs.sync_ready }}
       template_sync_secret_ready: ${{ steps.release_gate.outputs.template_sync_secret_ready }}
     env:
@@ -163,23 +166,27 @@ jobs:
             template_sync_secret_ready=true
           fi
 
+          release_ready=false
           sync_ready=false
           reason='nothing to sync'
 
           if [ "$has_changesets" = 'true' ]; then
             reason='release PR created or updated; wait for versioned commit on main'
           elif [ "$has_plan" = 'true' ]; then
+            release_ready=true
             sync_ready=true
             reason='package release finished; template should follow published versions'
           elif [ "$template_changed" = 'true' ]; then
+            release_ready=false
             sync_ready=true
             reason='template sources changed without package release'
           fi
 
+          echo "release_ready=$release_ready" >> "$GITHUB_OUTPUT"
           echo "sync_ready=$sync_ready" >> "$GITHUB_OUTPUT"
           echo "template_sync_secret_ready=$template_sync_secret_ready" >> "$GITHUB_OUTPUT"
           echo "reason=$reason" >> "$GITHUB_OUTPUT"
-          echo "[release] sync_ready=$sync_ready template_sync_secret_ready=$template_sync_secret_ready reason=$reason"
+          echo "[release] release_ready=$release_ready sync_ready=$sync_ready template_sync_secret_ready=$template_sync_secret_ready reason=$reason"
         env:
           HAS_CHANGESETS: ${{ steps.changesets.outputs.hasChangesets }}
           HAS_PLAN: ${{ steps.release_plan.outputs.has_plan }}
@@ -237,3 +244,47 @@ jobs:
           SOURCE_SHA: ${{ needs.release.outputs.source_sha }}
           TEMPLATE_REPO_SLUG: ${{ needs.release.outputs.template_repo_slug }}
           TEMPLATE_REPO_BRANCH: ${{ needs.release.outputs.template_repo_branch }}
+
+  deploy-storybook-pages:
+    name: Deploy Storybook Pages
+    needs: release
+    if: ${{ needs.release.outputs.release_ready == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_VERSION: 22.22.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.release.outputs.source_sha }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm bootstrap:public
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build Storybook
+        run: pnpm storybook:build
+        env:
+          STORYBOOK_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/components/storybook-static
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

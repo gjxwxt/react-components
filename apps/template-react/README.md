@@ -30,6 +30,10 @@
 - 个人中心弹窗：资料维护 + 修改密码
 - `lint / typecheck / build / smoke` 发布前质量门禁
 
+## GitHub Pages 预览部署
+
+独立模板仓库已集成 GitHub Pages 自动化部署。构建命令使用 `pnpm build:pages`（环境变量 `VITE_PUBLIC_BASE_PATH` + 自动生成 `dist/404.html` 保证 `BrowserRouter` 刷新回退）。
+
 ## 快速开始
 
 ### 环境要求

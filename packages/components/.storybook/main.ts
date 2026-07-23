@@ -19,7 +19,11 @@ const config: StorybookConfig = {
   },
   async viteFinal(baseConfig) {
     const workspaceRoot = path.resolve(__dirname, '../../..');
-    return withWorkspaceAliasesForStorybook(baseConfig, { workspaceRoot });
+    const configured = withWorkspaceAliasesForStorybook(baseConfig, { workspaceRoot });
+    if (process.env.STORYBOOK_BASE_PATH) {
+      configured.base = process.env.STORYBOOK_BASE_PATH;
+    }
+    return configured;
   },
 };
 
