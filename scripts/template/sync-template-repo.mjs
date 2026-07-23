@@ -112,10 +112,14 @@ function main() {
   const repositoryUrl = options['repo-url'] || options.repository;
   const branch = options.branch || 'main';
   const commitMessage =
-    options['commit-message'] || `chore(template): sync from ${process.env.GITHUB_SHA || 'local'}`;
-  const authorName = process.env.GIT_AUTHOR_NAME || 'github-actions[bot]';
+    options['commit-message'] ||
+    `chore(template): sync from ${process.env.CI_COMMIT_SHA || process.env.GITHUB_SHA || 'local'}`;
+  const authorName =
+    process.env.GIT_AUTHOR_NAME || process.env.GITLAB_USER_NAME || 'github-actions[bot]';
   const authorEmail =
-    process.env.GIT_AUTHOR_EMAIL || '41898282+github-actions[bot]@users.noreply.github.com';
+    process.env.GIT_AUTHOR_EMAIL ||
+    process.env.GITLAB_USER_EMAIL ||
+    '41898282+github-actions[bot]@users.noreply.github.com';
   const targetDir = options.workdir || mkdtempSync(path.join(tmpdir(), 'template-repo-sync-'));
 
   if (!repositoryUrl) {
