@@ -12,11 +12,30 @@ variables:
   SONAR_SCANNER_BIN:
     value: '/home/mquser/tools/sonar-scanner/bin/sonar-scanner'
     description: 'Absolute path of sonar-scanner binary on runner host'
+  TEMPLATE_EXPORT_TARGET:
+    value: 'gitlab'
+    description: 'Template export target profile used by GitLab verify/sync jobs'
+  TEMPLATE_PACKAGES_SCOPE:
+    value: 'cvicse'
+    description: 'Package scope written into exported standalone template dependencies'
+  TEMPLATE_REPO_BRANCH:
+    value: 'main'
+    description: 'Default branch of the standalone template repository'
+  TEMPLATE_REPO_PATH:
+    value: ''
+    description: 'Standalone template repository path, e.g. group/template-react-starter'
+  TEMPLATE_REPO_WEB_URL:
+    value: ''
+    description: 'Optional web URL injected into exported README'
+  TEMPLATE_SYNC_ENABLED:
+    value: 'false'
+    description: 'Set true after standalone template repository and sync auth are ready'
 
 stages:
   - verify
   - quality
   - release
+  - sync
 
 default:
   image: $CI_NODE_IMAGE
@@ -156,6 +175,20 @@ verify_consumer_nonfunctional:
       - docs/reports
   rules: *verify_rules
 
+# 提前导出独立模板仓库 dry-run，避免把 README/依赖改写问题拖到真正同步时才暴露。
+verify_template_export:
+  stage: verify
+  script:
+    - export TEMPLATE_REPO_PATH_EFFECTIVE="${TEMPLATE_REPO_PATH:-${CI_PROJECT_NAMESPACE}/template-react-starter}"
+    - export TEMPLATE_REPO_WEB_URL_EFFECTIVE="${TEMPLATE_REPO_WEB_URL:-${CI_SERVER_URL}/${TEMPLATE_REPO_PATH_EFFECTIVE}}"
+    - node ./scripts/template/export-template-repo.mjs --target "${TEMPLATE_EXPORT_TARGET:-gitlab}" --output .template-export-internal --repository "$TEMPLATE_REPO_PATH_EFFECTIVE" --repository-url "$TEMPLATE_REPO_WEB_URL_EFFECTIVE" --scope "${TEMPLATE_PACKAGES_SCOPE:-cvicse}" --dry-run
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - .template-export-internal
+  rules: *verify_rules
+
 sonar:
   stage: quality
   variables:
@@ -231,3 +264,37 @@ release:
       - docs/reports
       - packages/components/etc/api
       - packages/components/storybook-static
+
+# 模板仓库同步先保持手工触发，等内网认证和分支保护链路稳定后再考虑自动下挂 release。
+sync_template_repo:
+  stage: sync
+  script:
+    - test -n "${TEMPLATE_REPO_URL:-}" || { echo "TEMPLATE_REPO_URL is required for template sync."; exit 1; }
+    - export TEMPLATE_REPO_PATH_EFFECTIVE="${TEMPLATE_REPO_PATH:-${CI_PROJECT_NAMESPACE}/template-react-starter}"
+    - export TEMPLATE_REPO_WEB_URL_EFFECTIVE="${TEMPLATE_REPO_WEB_URL:-${CI_SERVER_URL}/${TEMPLATE_REPO_PATH_EFFECTIVE}}"
+    - export TEMPLATE_REPO_CLONE_URL="$TEMPLATE_REPO_URL"
+    - |
+      if [ -n "${TEMPLATE_REPO_SYNC_SSH_KEY:-}" ]; then
+        mkdir -p ~/.ssh
+        chmod 700 ~/.ssh
+        printf '%s\n' "$TEMPLATE_REPO_SYNC_SSH_KEY" > ~/.ssh/id_ed25519
+        chmod 600 ~/.ssh/id_ed25519
+        template_repo_host="$(node -e 'const raw=process.argv[1]||"";let host="";if(raw.includes("://")){host=new URL(raw).host;}else{const match=raw.match(/@([^:/]+)[:/]/);host=match?match[1]:"";}if(!host){process.exit(1);}process.stdout.write(host);' "$TEMPLATE_REPO_CLONE_URL")"
+        ssh-keyscan "$template_repo_host" >> ~/.ssh/known_hosts
+      elif [ -n "${TEMPLATE_REPO_SYNC_TOKEN:-}" ] && [ -n "${TEMPLATE_REPO_SYNC_USERNAME:-}" ]; then
+        export TEMPLATE_REPO_CLONE_URL="$(node -e 'const raw=process.argv[1];const username=process.argv[2];const token=process.argv[3];const url=new URL(raw);url.username=username;url.password=token;process.stdout.write(url.toString());' "$TEMPLATE_REPO_CLONE_URL" "$TEMPLATE_REPO_SYNC_USERNAME" "$TEMPLATE_REPO_SYNC_TOKEN")"
+      else
+        echo "Either TEMPLATE_REPO_SYNC_SSH_KEY or TEMPLATE_REPO_SYNC_USERNAME/TEMPLATE_REPO_SYNC_TOKEN is required."
+        exit 1
+      fi
+    - node ./scripts/template/export-template-repo.mjs --target "${TEMPLATE_EXPORT_TARGET:-gitlab}" --output .template-export-internal --repository "$TEMPLATE_REPO_PATH_EFFECTIVE" --repository-url "$TEMPLATE_REPO_WEB_URL_EFFECTIVE" --scope "${TEMPLATE_PACKAGES_SCOPE:-cvicse}"
+    - node ./scripts/template/sync-template-repo.mjs --source .template-export-internal --repo-url "$TEMPLATE_REPO_CLONE_URL" --branch "${TEMPLATE_REPO_BRANCH:-main}" --commit-message "chore(template): sync from ${CI_PROJECT_PATH}@${CI_COMMIT_SHA}"
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - .template-export-internal
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $TEMPLATE_SYNC_ENABLED == "true"'
+      when: manual
+      allow_failure: false

@@ -49,8 +49,9 @@
 | `pnpm release:publish`        | 受保护发包入口                  | 会阻止发到常见公网 registry / 镜像源                                     |
 | `pnpm release:publish:github` | GitHub Packages 发包入口        | 源码包名不改，发布时按外网 scope 重写，并将 `workspace:*` 改写为真实版本 |
 | `pnpm release:check:github`   | 外网发布前检查                  | 当前为 `gate:static:packages + api:check + build:packages`               |
-| `pnpm template:export`        | 导出模板独立仓库 staging        | 默认输出到仓库根 `.template-export/`                                     |
+| `pnpm template:export`        | 导出模板独立仓库 staging        | 默认输出到仓库根 `.template-export/`，默认 target 为 `github`            |
 | `pnpm template:export:github` | 按 GitHub Packages 语义导出模板 | 会把 workspace 依赖改写为外网 scope + 真实版本                           |
+| `pnpm template:export:gitlab` | 按 GitLab / Nexus 语义导出模板  | 会把 workspace 依赖改写为 `@cvicse/*` 真实版本，并生成内网安装说明       |
 | `pnpm publish:internal`       | 内网发布别名                    | 当前等价于 `pnpm release:publish`                                        |
 | `pnpm release`                | 一键发布流程                    | 当前为 `check + version + publish`                                       |
 | `pnpm release:github`         | 外网一键发布流程                | 当前为 `check:github + publish:github`                                   |
@@ -144,6 +145,12 @@
 3. `node ./scripts/finalize-gitlab-release.mjs --plan-file <path>`
    - 在 `pnpm release:publish` 成功后执行
    - 自动提交 release commit、推送分支与 tag、创建或更新 GitLab Release
+4. `node ./scripts/template/export-template-repo.mjs --target gitlab ...`
+   - 供 `verify_template_export` 与 `sync_template_repo` 复用
+   - 导出内网独立模板仓库 staging，改写 README / `.npmrc.example` / workspace 依赖
+5. `node ./scripts/template/sync-template-repo.mjs --source <dir> --repo-url <url> ...`
+   - 将导出的模板 staging 推送到独立模板仓库
+   - 同时兼容 SSH 与 HTTPS token 两种认证方式
 
 ### 4.2 `release-github-packages.yml`
 
@@ -183,3 +190,39 @@
 补充阅读：
 
 1. 如果需要结合 GitHub Actions 页面理解整条触发链路，参考 [《GitHub Actions 发布流水线说明》](./GitHub-Actions-发布流水线说明.md)
+
+## 5. GitLab 模板同步
+
+当前 `.gitlab-ci.yml` 已补齐内网模板独立仓库的基础 job，但默认保持手工触发优先。
+
+### 5.1 `verify_template_export`
+
+职责：
+
+1. 在 GitLab `MR / develop / 默认分支` 上执行模板导出 dry-run
+2. 提前验证 `apps/template-react` 能否整理成独立仓库形态
+3. 提前暴露 README 改写、依赖改写、`.npmrc.example` 生成问题
+
+关键变量：
+
+1. `TEMPLATE_EXPORT_TARGET`：默认 `gitlab`
+2. `TEMPLATE_PACKAGES_SCOPE`：默认 `cvicse`
+3. `TEMPLATE_REPO_PATH`：默认回退到 `${CI_PROJECT_NAMESPACE}/template-react-starter`
+4. `TEMPLATE_REPO_WEB_URL`：可选，用于导出 README 中的仓库链接
+
+### 5.2 `sync_template_repo`
+
+职责：
+
+1. 在默认分支上手工触发模板独立仓库同步
+2. 先导出 GitLab 版模板 staging，再推送到目标仓库
+3. 作为内网模板仓库联调的第一版底座，不与 `release` 自动强绑定
+
+关键变量：
+
+1. `TEMPLATE_SYNC_ENABLED=true`
+2. `TEMPLATE_REPO_URL`
+3. `TEMPLATE_REPO_BRANCH`
+4. 认证二选一：
+   - `TEMPLATE_REPO_SYNC_SSH_KEY`
+   - `TEMPLATE_REPO_SYNC_USERNAME` + `TEMPLATE_REPO_SYNC_TOKEN`

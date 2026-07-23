@@ -40,6 +40,7 @@ tmp/
 temp/
 work/
 .template-export/
+.template-export-internal/
 .template-sync/
 packages/components/temp/
 apps/template-react/work/

@@ -7,7 +7,6 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  statSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -45,6 +44,122 @@ const textExtensions = new Set([
   '.tsx',
   '.txt',
 ]);
+const standaloneExportName = 'template-react-starter';
+const githubPagesSection = `## GitHub Pages 预览部署
+
+独立模板仓库已集成 GitHub Pages 自动化部署。构建命令使用 \`pnpm build:pages\`（环境变量 \`VITE_PUBLIC_BASE_PATH\` + 自动生成 \`dist/404.html\` 保证 \`BrowserRouter\` 刷新回退）。`;
+const gitlabDeliverySection = `## 模板仓库交付说明
+
+内网独立模板仓库默认不内置 GitHub Pages 部署。它的职责是给业务方提供可直接拉取的模板基线；如果后续需要静态预览，应由内网 GitLab Pages 或其他统一部署平台按需补齐。`;
+
+const targetProfiles = {
+  github: {
+    defaultRepository: 'gjxwxt/template-react-starter',
+    defaultScope(options) {
+      const sourceRepository = resolveSourceRepositorySlug();
+      const fallbackOwner = sourceRepository.split('/')[0] || 'gjxwxt';
+      return (
+        options.scope ||
+        process.env.GITHUB_PACKAGES_SCOPE ||
+        process.env.GITHUB_REPOSITORY_OWNER ||
+        fallbackOwner
+      );
+    },
+    sourceRepositoryContext() {
+      const repository = resolveSourceRepositorySlug();
+      return {
+        repository,
+        url: `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${repository}`,
+      };
+    },
+    repositoryWebUrl(options, repositorySlug) {
+      return (
+        options['repository-url'] ||
+        options['repository-web-url'] ||
+        process.env.TEMPLATE_REPO_WEB_URL ||
+        `https://github.com/${repositorySlug}`
+      );
+    },
+    installSection(scope) {
+      return `## GitHub Packages 安装准备
+
+独立模板仓库默认从 GitHub Packages 安装组件依赖。首次安装前，请按 [\`.npmrc.example\`](./.npmrc.example) 准备根目录 \`.npmrc\`，并提供具备 \`read:packages\` 权限的 \`GITHUB_PACKAGES_TOKEN\`。
+
+\`@${scope}/*\` 相关依赖会在导出阶段被改写为真实版本号，不再保留 monorepo 内的 \`workspace:*\` 写法。`;
+    },
+    previewSection: githubPagesSection,
+    npmrcExample(scope) {
+      return [
+        `@${scope}:registry=https://npm.pkg.github.com`,
+        '//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}',
+        'always-auth=true',
+      ].join('\n');
+    },
+    standaloneCiFiles(outputDir) {
+      const workflowDir = path.join(outputDir, '.github', 'workflows');
+      mkdirSync(workflowDir, { recursive: true });
+      writeFileSync(
+        path.join(workflowDir, 'deploy-pages.yml'),
+        buildStandaloneDeployPagesWorkflow(),
+      );
+    },
+  },
+  gitlab: {
+    defaultRepository: 'infor/template-react-starter',
+    defaultScope(options) {
+      return (
+        options.scope ||
+        process.env.TEMPLATE_PACKAGES_SCOPE ||
+        process.env.PACKAGES_SCOPE ||
+        'cvicse'
+      );
+    },
+    sourceRepositoryContext() {
+      const repository =
+        process.env.CI_PROJECT_PATH ||
+        process.env.TEMPLATE_SOURCE_REPOSITORY ||
+        resolveSourceRepositorySlug();
+      return {
+        repository,
+        url: process.env.CI_PROJECT_URL || process.env.TEMPLATE_SOURCE_REPOSITORY_URL || repository,
+      };
+    },
+    repositoryWebUrl(options, repositorySlug) {
+      return (
+        options['repository-url'] ||
+        options['repository-web-url'] ||
+        process.env.TEMPLATE_REPO_WEB_URL ||
+        (process.env.CI_SERVER_URL
+          ? `${process.env.CI_SERVER_URL}/${repositorySlug}`
+          : repositorySlug)
+      );
+    },
+    installSection(scope) {
+      return `## 内网安装准备
+
+独立模板仓库默认从内网 Nexus 安装组件依赖。首次安装前，请按 [\`.npmrc.example\`](./.npmrc.example) 准备根目录 \`.npmrc\`，并确认当前开发机已具备对 install 源的访问权限。
+
+推荐安装源：
+
+\`\`\`ini
+registry=http://192.168.55.3:8081/repository/npm-zjj-group/
+@${scope}:registry=http://192.168.55.3:8081/repository/npm-zjj-group/
+\`\`\`
+
+\`@${scope}/*\` 相关依赖会在导出阶段被改写为真实版本号，不再保留 monorepo 内的 \`workspace:*\` 写法。`;
+    },
+    previewSection: gitlabDeliverySection,
+    npmrcExample(scope) {
+      return [
+        'registry=http://192.168.55.3:8081/repository/npm-zjj-group/',
+        `@${scope}:registry=http://192.168.55.3:8081/repository/npm-zjj-group/`,
+      ].join('\n');
+    },
+    standaloneCiFiles() {
+      // 内网模板仓库的 GitLab CI 触发策略仍由业务接入阶段按需补齐，这里先不自动生成。
+    },
+  },
+};
 
 function fail(message) {
   console.error(`[template:export] ${message}`);
@@ -92,9 +207,10 @@ function writeJson(filePath, value) {
   writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function resolveGitHubRepository() {
+function resolveSourceRepositorySlug() {
   const repository =
     process.env.GITHUB_REPOSITORY ||
+    process.env.CI_PROJECT_PATH ||
     process.env.TEMPLATE_REPO ||
     process.env.TEMPLATE_SOURCE_REPOSITORY ||
     '';
@@ -106,7 +222,19 @@ function resolveGitHubRepository() {
   return repository;
 }
 
-function resolveRepositorySlug(options) {
+function resolveTargetProfile(target) {
+  const profile = targetProfiles[target];
+
+  if (!profile) {
+    fail(
+      `Unsupported --target "${target}". Expected one of: ${Object.keys(targetProfiles).join(', ')}`,
+    );
+  }
+
+  return profile;
+}
+
+function resolveRepositorySlug(options, profile) {
   if (options.repository) {
     return options.repository;
   }
@@ -118,19 +246,15 @@ function resolveRepositorySlug(options) {
     return `${owner}/${name}`;
   }
 
-  return 'gjxwxt/template-react-starter';
+  return profile.defaultRepository;
 }
 
-function resolvePackagesScope(options) {
-  const sourceRepository = resolveGitHubRepository();
-  const fallbackOwner = sourceRepository.split('/')[0] || 'gjxwxt';
-  const scope =
-    options.scope ||
-    process.env.GITHUB_PACKAGES_SCOPE ||
-    process.env.GITHUB_REPOSITORY_OWNER ||
-    fallbackOwner;
-
+function normalizeScope(scope) {
   return scope.replace(/^@/, '').trim().toLowerCase();
+}
+
+function resolvePackagesScope(options, profile) {
+  return normalizeScope(profile.defaultScope(options));
 }
 
 function rewriteWorkspaceProtocolVersion(rawVersion, resolvedVersion) {
@@ -218,23 +342,61 @@ function shouldCopy(sourcePath) {
   return !relativePath.split(path.sep).some((segment) => excludedNames.has(segment));
 }
 
-function rewriteReadme(readmePath, repositorySlug, packagesScope) {
+function replaceSection(content, headingText, nextSectionText) {
+  const escapedHeading = headingText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`${escapedHeading}[\\s\\S]*?(?=\\n## |$)`);
+
+  if (pattern.test(content)) {
+    return content.replace(pattern, `${nextSectionText}\n`);
+  }
+
+  return `${content.trim()}\n\n${nextSectionText}\n`;
+}
+
+function replacePreviewSection(content, sectionText) {
+  return replaceSection(content, '## GitHub Pages 预览部署', sectionText);
+}
+
+function replaceInstallSection(content, sectionText) {
+  let nextContent = replaceSection(content, '## GitHub Packages 安装准备', sectionText);
+  nextContent = replaceSection(nextContent, '## 内网安装准备', sectionText);
+  return nextContent;
+}
+
+function formatRepositoryReference(name, url) {
+  if (url && /^https?:\/\//.test(url)) {
+    return `[${name}](${url})`;
+  }
+
+  return `\`${name}\``;
+}
+
+function rewriteReadme(readmePath, context) {
   let content = readFileSync(readmePath, 'utf8');
-  const sourceRepository = resolveGitHubRepository();
-  const sourceRepositoryUrl = `https://github.com/${sourceRepository}`;
-  const targetRepositoryUrl = `https://github.com/${repositorySlug}`;
+  const {
+    installSection,
+    packagesScope,
+    previewSection,
+    repositorySlug,
+    repositoryWebUrl,
+    sourceRepository,
+    sourceRepositoryUrl,
+  } = context;
+  const sourceRepositoryReference = formatRepositoryReference(
+    sourceRepository,
+    sourceRepositoryUrl,
+  );
+  const targetRepositoryReference = formatRepositoryReference(repositorySlug, repositoryWebUrl);
   const repoRootPhrase =
     '在模板项目根目录执行；在 monorepo 研发态下，这个目录通常是 `apps/template-react`：';
 
   content = content.replace(
     /当前目录对应的是模板项目根目录。在 monorepo 研发态下，这个目录通常位于 `apps\/template-react`。它是基于 `@cvicse\/react-components` 的企业后台母版，不是单纯的组件演示工程。\n/,
-    `当前仓库是从 [${sourceRepository}](${sourceRepositoryUrl}) 的 \`apps/template-react\` 单向同步导出的独立模板仓库，发布镜像地址是 [${repositorySlug}](${targetRepositoryUrl})。\n\n它基于 \`@${packagesScope}/react-components\` 体系运行，不是单纯的组件演示工程。\n`,
+    `当前仓库是从 ${sourceRepositoryReference} 的 \`apps/template-react\` 单向同步导出的独立模板仓库，发布镜像地址是 ${targetRepositoryReference}。\n\n它基于 \`@${packagesScope}/react-components\` 体系运行，不是单纯的组件演示工程。\n`,
   );
   content = content.replaceAll(repoRootPhrase, '在仓库根目录执行：');
-
-  if (!content.includes('## GitHub Packages 安装准备')) {
-    content = `${content.trim()}\n\n## GitHub Packages 安装准备\n\n独立模板仓库默认从 GitHub Packages 安装组件依赖。首次安装前，请按 [\`.npmrc.example\`](./.npmrc.example) 准备根目录 \`.npmrc\`，并提供具备 \`read:packages\` 权限的 \`GITHUB_PACKAGES_TOKEN\`。\n`;
-  }
+  content = replacePreviewSection(content, previewSection);
+  content = replaceInstallSection(content, installSection);
 
   writeFileSync(readmePath, `${content.trim()}\n`);
 }
@@ -420,18 +582,13 @@ function buildGitIgnore() {
   ].join('\n');
 }
 
-function buildNpmrcExample(scope) {
-  return [
-    `@${scope}:registry=https://npm.pkg.github.com`,
-    '//npm.pkg.github.com/:_authToken=${GITHUB_PACKAGES_TOKEN}',
-    'always-auth=true',
-  ].join('\n');
-}
-
 function main() {
   const options = parseArgs(process.argv.slice(2));
-  const packagesScope = resolvePackagesScope(options);
-  const repositorySlug = resolveRepositorySlug(options);
+  const profile = resolveTargetProfile(options.target);
+  const packagesScope = resolvePackagesScope(options, profile);
+  const repositorySlug = resolveRepositorySlug(options, profile);
+  const sourceRepositoryContext = profile.sourceRepositoryContext();
+  const repositoryWebUrl = profile.repositoryWebUrl(options, repositorySlug);
   const outputDir = path.resolve(rootDir, options.output);
   const packageMap = new Map(
     resolveWorkspacePackages(packagesScope).map((pkg) => [pkg.originalName, pkg]),
@@ -460,7 +617,7 @@ function main() {
   const exportedManifest = readJson(exportedPackageJsonPath);
   const rootManifest = readJson(path.join(rootDir, 'package.json'));
 
-  exportedManifest.name = options['package-name'] || 'template-react-starter';
+  exportedManifest.name = options['package-name'] || standaloneExportName;
   exportedManifest.packageManager = rootManifest.packageManager;
 
   for (const field of dependencyFields) {
@@ -468,16 +625,21 @@ function main() {
   }
 
   writeJson(exportedPackageJsonPath, exportedManifest);
-  rewriteReadme(path.join(outputDir, 'README.md'), repositorySlug, packagesScope);
+  rewriteReadme(path.join(outputDir, 'README.md'), {
+    installSection: profile.installSection(packagesScope),
+    packagesScope,
+    previewSection: profile.previewSection,
+    repositorySlug,
+    repositoryWebUrl,
+    sourceRepository: sourceRepositoryContext.repository,
+    sourceRepositoryUrl: sourceRepositoryContext.url,
+  });
   rewriteExportedFiles(outputDir, replacementPairs);
   writeJson(path.join(outputDir, 'tsconfig.json'), buildStandaloneTsconfig());
   writeFileSync(path.join(outputDir, 'vite.config.ts'), buildStandaloneViteConfig());
   writeFileSync(path.join(outputDir, '.gitignore'), `${buildGitIgnore()}\n`);
-  writeFileSync(path.join(outputDir, '.npmrc.example'), `${buildNpmrcExample(packagesScope)}\n`);
-
-  const workflowDir = path.join(outputDir, '.github', 'workflows');
-  mkdirSync(workflowDir, { recursive: true });
-  writeFileSync(path.join(workflowDir, 'deploy-pages.yml'), buildStandaloneDeployPagesWorkflow());
+  writeFileSync(path.join(outputDir, '.npmrc.example'), `${profile.npmrcExample(packagesScope)}\n`);
+  profile.standaloneCiFiles(outputDir);
 
   console.log(`[template:export] target=${options.target}`);
   console.log(`[template:export] repository=${repositorySlug}`);
