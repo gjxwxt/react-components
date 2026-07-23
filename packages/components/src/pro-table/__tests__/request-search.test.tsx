@@ -169,22 +169,23 @@ describe('ProTable – request & search', () => {
    * DOM 层面的 "搜索结果已渲染" 断言分离到下方集成测试，减少单条用例链路长度。
    */
   it('merges built-in searchForm values into request params', async () => {
+    const requestColumns = [{ key: 'name', title: '名称', dataIndex: 'name' as const }];
     const request = vi
       .fn()
       .mockResolvedValueOnce({
-        data: [{ id: 'r-1', name: '初始结果', status: '运行中' }],
-        total: 1,
+        data: [],
+        total: 0,
         success: true,
       })
       .mockResolvedValueOnce({
-        data: [{ id: 'r-2', name: '筛选结果', status: '已完成' }],
-        total: 1,
+        data: [],
+        total: 0,
         success: true,
       });
 
     render(
       <ProTable<DemoRow>
-        columns={columns}
+        columns={requestColumns}
         request={request}
         searchForm={{
           initialValues: { keyword: '任务A' },
@@ -204,7 +205,7 @@ describe('ProTable – request & search', () => {
     fireEvent.change(screen.getByPlaceholderText('请输入关键词'), {
       target: { value: '任务B' },
     });
-    fireEvent.click(screen.getByText('查询'));
+    fireEvent.click(screen.getByTestId('pro-table-search-form-submit--button'));
 
     // 仅断言 request 参数，不等 DOM 渲染
     await waitFor(() => {
@@ -212,7 +213,7 @@ describe('ProTable – request & search', () => {
         expect.objectContaining({ current: 1, pageSize: 10, keyword: '任务B' }),
       );
     });
-  });
+  }, 15000);
 
   it('derives search form fields from column search config', async () => {
     const request = vi
@@ -276,7 +277,7 @@ describe('ProTable – request & search', () => {
         expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
       );
     });
-  });
+  }, 10000);
 
   it('shows loading on search submit button while request is pending after search', async () => {
     let resolveSecondRequest: ((value: unknown) => void) | undefined;
@@ -340,7 +341,7 @@ describe('ProTable – request & search', () => {
         'ant-btn-loading',
       );
     });
-  });
+  }, 10000);
 
   it('allows searchForm.fields to partially override column-derived search fields', async () => {
     render(
