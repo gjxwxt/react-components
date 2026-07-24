@@ -21,5 +21,10 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // 每个测试文件默认起独立 worker 线程并各自重新 import 整套 antd/antd-style，
+    // 文件并行一多就会把 CPU/内存打满，worker 被饿死并抛
+    // `[vitest-worker]: Timeout calling "onTaskUpdate"`，表现为大量用例伪超时。
+    // 关闭文件级并行后，文件串行复用同一 worker 与已缓存的模块图，消除该问题。
+    fileParallelism: false,
   },
 });
