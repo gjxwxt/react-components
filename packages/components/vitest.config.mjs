@@ -30,5 +30,17 @@ export default defineConfig({
     // 渲染 + 异步 request 链路耗时明显更长，抬高全局超时避免伪超时。
     // 个别用例仍有显式超时，见各 *.test.tsx 中的 it(..., timeout) 参数。
     testTimeout: 30000,
+    // 覆盖率模式（test:coverage）下主进程要合并 v8 覆盖率 + 写 junit/cobertura 报告，
+    // 事件循环被长时间占用，默认的 threads 池其 worker_threads RPC 会在 60s 内收不到
+    // 主进程 ACK，抛 `[vitest-worker]: Timeout calling "onTaskUpdate"` 并导致整个
+    // test:coverage 以 exit 1 失败（即便 466 条用例全过）。改用 forks 池 + singleFork，
+    // 全程只起一个持久子进程，复用已加载的模块图（保留上面的内存收益），并用更稳健的
+    // 进程 IPC 替代 worker_threads RPC，消除该死锁。
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        singleFork: true,
+      },
+    },
   },
 });
