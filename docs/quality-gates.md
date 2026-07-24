@@ -137,5 +137,5 @@ PR 评审按以下维度逐项核查：
 1. 范围：组件列表
 2. 状态：已完成 / 延期 / 阻塞
 3. 风险：风险描述 + 影响 + 处置
-4. 质量结论：lint / typecheck / test / api / observe 结果
+4. 质量结论：lint / typecheck / test / api / smoke(consumer) 结果
 5. 下一步：下一批组件与前置条件

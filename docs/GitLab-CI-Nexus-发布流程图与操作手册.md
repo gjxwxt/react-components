@@ -33,7 +33,7 @@ GitLab CI 不是包仓库，它的职责是把“这批代码值不值得发”�
    - `verify_static`：`pnpm lint + pnpm typecheck`
    - `verify_test_coverage`：`pnpm test:ci:coverage`
    - `verify_build_artifacts`：`pnpm api:check + pnpm build + pnpm storybook:build + pnpm changeset:check`
-   - `verify_consumer_nonfunctional`：`pnpm --filter @cvicse/react-components smoke:consumer + pnpm observe:nonfunctional:check`
+   - `verify_consumer_nonfunctional`：`pnpm --filter @cvicse/react-components smoke:consumer`（非功能观测门禁 `observe:nonfunctional:check` 已随 `@cvicse/demo-react` 退役而移除）
 5. 在 `release` job 中切换到 `npm-zjj`
 6. 通过 `NPM_TOKEN` 或账号密码变量注入发布认证
 7. 通过 `GITLAB_RELEASE_TOKEN` 回推 release commit、tag 和 GitLab Release

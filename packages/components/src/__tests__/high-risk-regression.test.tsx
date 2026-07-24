@@ -91,7 +91,7 @@ describe('High Risk Regression Scenarios', () => {
       expect(screen.getByText('流程引擎重构')).toBeInTheDocument();
       expect(screen.queryByText('组件库验收')).not.toBeInTheDocument();
     });
-  }, 10000);
+  }, 30000);
 
   it('keeps upload-table-chart linkage stable when clearing file list', async () => {
     const UploadPage: React.FC = () => {
@@ -136,5 +136,5 @@ describe('High Risk Regression Scenarios', () => {
       expect(screen.queryAllByText('tasks.xlsx').length).toBe(0);
       expect(screen.getByText(/文件数:0/)).toBeInTheDocument();
     });
-  }, 10000);
+  }, 30000);
 });

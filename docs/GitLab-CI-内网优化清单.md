@@ -32,8 +32,7 @@
 
 1. 为测试输出 `junit.xml`
 2. 为覆盖率输出 `coverage/lcov.info` 和 `coverage/cobertura-coverage.xml`
-3. 为非功能检查保留 `docs/reports/**` artifact
-4. 为 API 检查保留必要产物或差异报告
+3. 为 API 检查保留必要产物或差异报告
 
 验收口径：
 
@@ -134,7 +133,7 @@
 1. `lint-typecheck`
 2. `unit-test-and-coverage`
 3. `build-and-api-check`
-4. `consumer-smoke-and-nonfunctional`
+4. `consumer-smoke`
 
 说明：
 

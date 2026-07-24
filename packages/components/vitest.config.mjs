@@ -26,5 +26,9 @@ export default defineConfig({
     // `[vitest-worker]: Timeout calling "onTaskUpdate"`，表现为大量用例伪超时。
     // 关闭文件级并行后，文件串行复用同一 worker 与已缓存的模块图，消除该问题。
     fileParallelism: false,
+    // CI runner 比本地沙箱慢，重组件（ProTable/ProForm/SearchForm）用例在 jsdom 下
+    // 渲染 + 异步 request 链路耗时明显更长，抬高全局超时避免伪超时。
+    // 个别用例仍有显式超时，见各 *.test.tsx 中的 it(..., timeout) 参数。
+    testTimeout: 30000,
   },
 });

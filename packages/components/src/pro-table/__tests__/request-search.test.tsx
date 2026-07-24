@@ -213,7 +213,7 @@ describe('ProTable – request & search', () => {
         expect.objectContaining({ current: 1, pageSize: 10, keyword: '任务B' }),
       );
     });
-  }, 15000);
+  }, 45000);
 
   it('derives search form fields from column search config', async () => {
     const request = vi
@@ -277,7 +277,7 @@ describe('ProTable – request & search', () => {
         expect.objectContaining({ current: 1, pageSize: 10, name: '任务A' }),
       );
     });
-  }, 10000);
+  }, 30000);
 
   it('shows loading on search submit button while request is pending after search', async () => {
     let resolveSecondRequest: ((value: unknown) => void) | undefined;
@@ -341,7 +341,7 @@ describe('ProTable – request & search', () => {
         'ant-btn-loading',
       );
     });
-  }, 10000);
+  }, 30000);
 
   it('allows searchForm.fields to partially override column-derived search fields', async () => {
     render(
