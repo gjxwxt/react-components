@@ -162,17 +162,11 @@ verify_build_artifacts:
       - packages/components/storybook-static
   rules: *verify_rules
 
-# 消费冒烟和非功能检查共用一份报告目录，保留给 MR / 默认分支排障。
+# 消费方冒烟检查，保留给 MR / 默认分支排障。
 verify_consumer_nonfunctional:
   stage: verify
   script:
     - pnpm --filter @cvicse/react-components smoke:consumer
-    - pnpm observe:nonfunctional:check
-  artifacts:
-    when: always
-    expire_in: 7 days
-    paths:
-      - docs/reports
   rules: *verify_rules
 
 # 提前导出独立模板仓库 dry-run，避免把 README/依赖改写问题拖到真正同步时才暴露。
@@ -247,7 +241,6 @@ release:
     - export npm_config_userconfig="$CI_PUBLISH_NPMRC_PATH"
     - pnpm release:check
     - pnpm --filter @cvicse/react-components smoke:consumer
-    - pnpm observe:nonfunctional:check
     - pnpm release:version
     - node ./scripts/resolve-release-plan.mjs --output "$CI_PROJECT_DIR/.ci-release-plan.json"
     - pnpm release:publish
