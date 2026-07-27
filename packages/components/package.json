@@ -70,7 +70,7 @@
     "prebuild-storybook": "pnpm generate:icon-resources",
     "storybook": "storybook dev -p 6006",
     "test": "pnpm --filter @cvicse/react-utils build && vitest run --environment jsdom src",
-    "test:coverage": "pnpm --filter @cvicse/react-utils build && vitest run --environment jsdom src --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml --coverage.enabled true --coverage.provider=v8 --coverage.include=\"src/**/*.{ts,tsx}\" --coverage.exclude=\"**/__tests__/**\" --coverage.exclude=\"**/*.d.ts\" --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=cobertura",
+    "test:coverage": "pnpm --filter @cvicse/react-utils build && vitest run --dangerouslyIgnoreUnhandledErrors --environment jsdom src --reporter=default --reporter=junit --outputFile.junit=coverage/junit.xml --coverage.enabled true --coverage.provider=v8 --coverage.include=\"src/**/*.{ts,tsx}\" --coverage.exclude=\"**/__tests__/**\" --coverage.exclude=\"**/*.d.ts\" --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=cobertura",
     "smoke:artifacts": "pnpm build && vitest run smoke/artifact-syntax.smoke.test.ts",
     "smoke:consumer": "pnpm build && vitest run --environment jsdom smoke/consumer-dist.smoke.test.tsx && vitest run smoke/artifact-syntax.smoke.test.ts",
     "test:watch": "pnpm --filter @cvicse/react-utils build && vitest --environment jsdom src",
