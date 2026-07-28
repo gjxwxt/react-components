@@ -31,6 +31,7 @@ describe('preflight', () => {
   afterEach(cleanup);
 
   afterEach(() => {
+    window.getComputedStyle = originalGetComputedStyle;
     process.env.NODE_ENV = originalNodeEnv;
     process.env.CVICSE_PREFLIGHT_FORCE = originalForceFlag;
   });

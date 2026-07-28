@@ -11,6 +11,7 @@ describe('package scripts', () => {
     };
 
     expect(packageJson.scripts?.test).toContain('vitest run --environment jsdom src');
+    expect(packageJson.scripts?.['test:coverage']).toContain('run-coverage-slices.mjs');
     expect(packageJson.scripts?.['test:watch']).toContain('vitest --environment jsdom src');
   });
 });

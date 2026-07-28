@@ -91,7 +91,11 @@ describe('runtime helpers', () => {
   });
 
   it('returns null when getComputedStyle is unavailable', () => {
-    expect(getComputedStyleSafe({ ownerDocument: { defaultView: null } } as Element)).toBeNull();
+    expect(
+      getComputedStyleSafe({ ownerDocument: { defaultView: null } } as Element, {
+        window: undefined,
+      }),
+    ).toBeNull();
   });
 
   it('exposes ResizeObserver constructor only when supported', () => {

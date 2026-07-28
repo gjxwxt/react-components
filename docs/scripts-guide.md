@@ -28,15 +28,15 @@
 
 ### 1.3 质量门禁
 
-| 命令                    | 用途              | 备注                                                              |
-| ----------------------- | ----------------- | ----------------------------------------------------------------- |
-| `pnpm lint`             | 全仓 lint         | 递归执行                                                          |
-| `pnpm typecheck`        | 全仓类型检查      | 递归执行                                                          |
-| `pnpm test`             | 全仓测试          | 递归执行                                                          |
-| `pnpm test:ci:coverage` | CI 覆盖率产物入口 | 输出 `react-utils` / `react-components` 的 junit、lcov、cobertura |
-| `pnpm gate:static`      | 静态门禁总入口    | `lint + typecheck + test`                                         |
-| `pnpm check`            | 门禁别名          | 当前指向 `gate:static`                                            |
-| `pnpm ci`               | CI 入口           | `gate:static + build`                                             |
+| 命令                    | 用途              | 备注                                                                                        |
+| ----------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
+| `pnpm lint`             | 全仓 lint         | 递归执行                                                                                    |
+| `pnpm typecheck`        | 全仓类型检查      | 递归执行                                                                                    |
+| `pnpm test`             | 全仓测试          | 递归执行                                                                                    |
+| `pnpm test:ci:coverage` | CI 覆盖率产物入口 | `react-utils` 产出单份报告，`react-components` 产出分批 coverage 子目录并合并根 `lcov.info` |
+| `pnpm gate:static`      | 静态门禁总入口    | `lint + typecheck + test`                                                                   |
+| `pnpm check`            | 门禁别名          | 当前指向 `gate:static`                                                                      |
+| `pnpm ci`               | CI 入口           | `gate:static + build`                                                                       |
 
 ### 1.4 发布与版本
 
@@ -77,14 +77,14 @@
 
 ### 2.2 质量检查
 
-| 命令                                                     | 用途                    | 备注                                                             |
-| -------------------------------------------------------- | ----------------------- | ---------------------------------------------------------------- |
-| `pnpm --filter @cvicse/react-components lint`            | 组件源码与 stories lint |                                                                  |
-| `pnpm --filter @cvicse/react-components typecheck`       | 组件包类型检查          |                                                                  |
-| `pnpm --filter @cvicse/react-components test`            | 组件包单测              | vitest + jsdom，仅跑 `src`                                       |
-| `pnpm --filter @cvicse/react-components test:coverage`   | 组件包覆盖率测试        | 输出 `coverage/junit.xml`、`lcov.info`、`cobertura-coverage.xml` |
-| `pnpm --filter @cvicse/react-components smoke:artifacts` | 发布产物语法冒烟        | 检查 `dist/dist-cjs` 产物不回退到过新语法                        |
-| `pnpm --filter @cvicse/react-components smoke:consumer`  | 消费链路冒烟            | 构建后验证 `dist-cjs` 消费与产物语法                             |
+| 命令                                                     | 用途                    | 备注                                                                                                        |
+| -------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @cvicse/react-components lint`            | 组件源码与 stories lint |                                                                                                             |
+| `pnpm --filter @cvicse/react-components typecheck`       | 组件包类型检查          |                                                                                                             |
+| `pnpm --filter @cvicse/react-components test`            | 组件包单测              | vitest + jsdom，仅跑 `src`                                                                                  |
+| `pnpm --filter @cvicse/react-components test:coverage`   | 组件包覆盖率测试        | 输出 `coverage/<slice>/junit.xml`、`coverage/<slice>/cobertura-coverage.xml`，并合并根 `coverage/lcov.info` |
+| `pnpm --filter @cvicse/react-components smoke:artifacts` | 发布产物语法冒烟        | 检查 `dist/dist-cjs` 产物不回退到过新语法                                                                   |
+| `pnpm --filter @cvicse/react-components smoke:consumer`  | 消费链路冒烟            | 构建后验证 `dist-cjs` 消费与产物语法                                                                        |
 
 ### 2.3 API 兼容检查
 

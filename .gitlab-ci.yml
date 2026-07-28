@@ -125,11 +125,11 @@ verify_test_coverage:
   script:
     - pnpm test:ci:coverage
     - test -f packages/utils/coverage/junit.xml || { echo "packages/utils/coverage/junit.xml not found"; exit 1; }
-    - test -f packages/components/coverage/junit.xml || { echo "packages/components/coverage/junit.xml not found"; exit 1; }
+    - find packages/components/coverage -mindepth 2 -maxdepth 2 -name 'junit.xml' | grep -q . || { echo "packages/components/coverage/*/junit.xml not found"; exit 1; }
     - test -f packages/utils/coverage/lcov.info || { echo "packages/utils/coverage/lcov.info not found"; exit 1; }
     - test -f packages/components/coverage/lcov.info || { echo "packages/components/coverage/lcov.info not found"; exit 1; }
     - test -f packages/utils/coverage/cobertura-coverage.xml || { echo "packages/utils/coverage/cobertura-coverage.xml not found"; exit 1; }
-    - test -f packages/components/coverage/cobertura-coverage.xml || { echo "packages/components/coverage/cobertura-coverage.xml not found"; exit 1; }
+    - find packages/components/coverage -mindepth 2 -maxdepth 2 -name 'cobertura-coverage.xml' | grep -q . || { echo "packages/components/coverage/*/cobertura-coverage.xml not found"; exit 1; }
   coverage: '/All files\s*\|\s*([\d.]+)/'
   artifacts:
     when: always
@@ -140,10 +140,10 @@ verify_test_coverage:
     reports:
       junit:
         - packages/utils/coverage/junit.xml
-        - packages/components/coverage/junit.xml
+        - packages/components/coverage/*/junit.xml
       coverage_report:
         coverage_format: cobertura
-        path: 'packages/*/coverage/cobertura-coverage.xml'
+        path: 'packages/**/coverage/**/cobertura-coverage.xml'
   rules: *verify_rules
 
 # 构建类产物单独保留，失败时可以直接从 GitLab UI 下载检查。

@@ -17,6 +17,7 @@
 3. Sonar 参数通过 CI 变量传入（`SONAR_HOST_URL`、`SONAR_PROJECT_KEY`、`SONAR_TOKEN`）。
 4. `sonar-project.properties` 扫描范围覆盖 `packages`，并排除 `dist`、`dist-cjs` 等无效目录。
 5. 覆盖率报告接入 `packages/components/coverage/lcov.info` 与 `packages/utils/coverage/lcov.info`。
+   - `react-components` 内部采用分批 coverage，Sonar 只消费最终合并后的根 `lcov.info`。
 6. `sonar` job 不再在自身阶段重跑 Vitest，而是显式消费 `verify_test_coverage` 产出的 coverage artifact。
 
 ## 3. 关键兼容点（必须注意）

@@ -113,9 +113,10 @@ pnpm pack:all
 其中 `verify_test_coverage` 会把下面产物挂到 GitLab UI：
 
 1. `packages/utils/coverage/junit.xml`
-2. `packages/components/coverage/junit.xml`
-3. `packages/*/coverage/cobertura-coverage.xml`
-4. `packages/*/coverage/lcov.info`
+2. `packages/components/coverage/*/junit.xml`
+3. `packages/**/coverage/**/cobertura-coverage.xml`
+4. `packages/utils/coverage/lcov.info`
+5. `packages/components/coverage/lcov.info`
 
 ### 4.3 正式发包阶段
 

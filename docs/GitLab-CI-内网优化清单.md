@@ -31,7 +31,7 @@
 建议动作：
 
 1. 为测试输出 `junit.xml`
-2. 为覆盖率输出 `coverage/lcov.info` 和 `coverage/cobertura-coverage.xml`
+2. 为覆盖率输出稳定的根 `coverage/lcov.info`，并保留分批 `coverage/*/cobertura-coverage.xml`
 3. 为 API 检查保留必要产物或差异报告
 
 验收口径：
